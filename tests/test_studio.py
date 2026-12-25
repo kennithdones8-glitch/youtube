@@ -402,13 +402,11 @@ def test_posting_needs_the_owner_and_only_sends_approved_videos(studio, monkeypa
     studio.set(wait, "awaiting approval")
     assert autopilot.post_next(studio, now) is None and not sent  # off until the owner turns it on
     with pytest.raises(ValueError, match="Connect"):
-        autopilot.set_posting(studio, True, "no", True)
+        autopilot.set_posting(studio, True, "no")
     monkeypatch.setattr(youtube, "can_post", lambda: True)
     with pytest.raises(ValueError, match="kids"):
-        autopilot.set_posting(studio, True, "", True)
-    with pytest.raises(ValueError, match="review"):
-        autopilot.set_posting(studio, True, "no", False)
-    autopilot.set_posting(studio, True, "no", True)
+        autopilot.set_posting(studio, True, "")
+    autopilot.set_posting(studio, True, "no")
     studio.db.set("paused", True)
     assert autopilot.post_next(studio, now) is None and not sent
     studio.db.set("paused", False)
@@ -421,7 +419,7 @@ def test_posting_needs_the_owner_and_only_sends_approved_videos(studio, monkeypa
     assert autopilot.post_next(studio, now) is None and len(sent) == 1 and studio.db.get("posting") is None and "private" in studio.db.get("posting_error")
     # three failures: stop instead of trying for ever
     studio.db.set("youtube", None)
-    autopilot.set_posting(studio, True, "no", True)
+    autopilot.set_posting(studio, True, "no")
 
     def broken(*a):
         raise net.Offline("youtube.googleapis.com: HTTP 500")

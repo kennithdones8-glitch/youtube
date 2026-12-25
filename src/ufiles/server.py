@@ -147,7 +147,7 @@ def act(st, name, b):
         threading.Thread(target=go, daemon=True).start()
         return {}
     if name == "posting":
-        autopilot.set_posting(st, bool(b.get("on")), b.get("kids"), bool(b.get("reviewed")))
+        autopilot.set_posting(st, bool(b.get("on")), b.get("kids"))
         return {}
     if name == "sync":
         youtube.sync(db)

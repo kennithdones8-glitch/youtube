@@ -91,7 +91,7 @@ const posting = () => {
   const y = S.youtube, err = y.posting_error ? `<p class="bad">${esc(y.posting_error)}</p>` : "";
   if (y.posting) return `${err}<div class="row"><button data-do="posting" data-on="">Posting approved videos is on. Turn off</button></div>`;
   if (!y.can_post) return `${err}<details><summary>Let the studio post approved videos for you</summary>${y.error ? `<p class="bad">${esc(y.error)}</p>` : ""}<p>Connect your channel first. The steps are in docs/CHANNEL.md.</p><button data-do="connect">Connect YouTube</button></details>`;
-  return `${err}<details><summary>Let the studio post approved videos for you</summary><div class="row"><label for="kids">Are your videos made for kids?</label><select id="kids"><option value="">Choose</option><option value="no">No</option><option value="yes">Yes</option></select></div><div class="row"><label><input type="checkbox" id="reviewed"> Google has reviewed and approved my app</label></div><p class="dim">Before that review, YouTube locks every video sent this way as private, for good.</p><button class="go" data-do="posting" data-on="1">Turn posting on</button></details>`;
+  return `${err}<details><summary>Let the studio post approved videos for you</summary><div class="row"><label for="kids">Are your videos made for kids?</label><select id="kids"><option value="">Choose</option><option value="no">No</option><option value="yes">Yes</option></select></div><p class="dim">Your Approve on a finished video then sends it to YouTube. It goes public at its time below. Videos that you have not approved are never sent.</p><button class="go" data-do="posting" data-on="1">Turn posting on</button></details>`;
 };
 const quality = q => q ? `<p><b>${q.score}/100</b> ${q.passed ? "Passed every required check." : "Did not pass."}</p><div class="scroll"><table>${q.checks.map(c => `<tr><td class="${c.ok ? "good" : c.critical ? "bad" : ""}">${c.ok ? "Pass" : c.critical ? "Fail" : "Note"}</td><td>${esc(c.name)}</td><td class="dim">${esc(c.detail)}</td></tr>`).join("")}</table></div><details><summary>What only you can judge</summary><ul>${q.human.map(h => `<li>${esc(h)}</li>`).join("")}</ul></details>` : "";
 const decide = j => `<div class="row"><button class="go" data-do="review" data-job="${j.id}" data-decision="approved">Approve</button><button data-do="review" data-job="${j.id}" data-decision="rejected">Reject</button></div>
@@ -146,7 +146,7 @@ document.addEventListener("click", async e => {
   else if (d.do === "autopilot") await post("autopilot", { on: !!d.on });
   else if (d.do === "copy") { await navigator.clipboard.writeText(d.text); toast("Copied"); }
   else if (d.do === "connect") { const val = n => document.getElementById(n)?.value || ""; const r = await post("connect", d.paste ? { id: val("cid") || " ", secret: val("csec") } : {}); if (!r.error) toast("Google's sign-in page opens in your browser."); }
-  else if (d.do === "posting") await post("posting", { on: !!d.on, kids: document.getElementById("kids")?.value, reviewed: document.getElementById("reviewed")?.checked });
+  else if (d.do === "posting") await post("posting", { on: !!d.on, kids: document.getElementById("kids")?.value });
   else if (d.do === "posted") await post("posted", { job: d.job, url: document.getElementById("pl-" + d.job).value });
   else await post(d.do, { job: d.job, decision: d.decision });
   b.disabled = false;

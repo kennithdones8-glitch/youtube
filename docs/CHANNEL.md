@@ -36,10 +36,7 @@ The studio can then see your numbers and add videos. It cannot edit or delete an
 
 ## 4. Let the studio post for you
 
-YouTube locks every video as private, for good, when it was sent by an app that Google has not reviewed. So:
-
-1. Ask for the review: the **YouTube API Services Audit and Quota Extension Form**, linked from developers.google.com/youtube/v3/guides/quota_and_compliance_audits. It is free. Until it is granted, post by hand as in step 2.
-2. When Google says yes, open the **Posting calendar**, answer the "made for kids" question, tick that the review is done, and turn posting on.
+Open the **Posting calendar**, open **Let the studio post approved videos for you**, answer the "made for kids" question, and turn posting on. Google does not have to review your app for this: YouTube dropped that rule on 2 November 2026.
 
 From then on, your **Approve** on a finished video is what posts it: it is sent up to two days early and goes public at its time in the calendar. Nothing else is ever sent. Posting stops by itself when a video fails three times or when YouTube keeps one private, and **Pause everything** stops it too.
 

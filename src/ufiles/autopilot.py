@@ -88,14 +88,12 @@ def mark_posted(st, jid, url):
 
 
 
-def set_posting(st, on, kids=None, reviewed=False):
+def set_posting(st, on, kids=None):
     if on:
         if not youtube.can_post():
             raise ValueError("Connect YouTube first, and allow it to add videos.")
         if kids not in ("yes", "no"):
             raise ValueError("Answer YouTube's question first: are your videos made for kids?")
-        if not reviewed:
-            raise ValueError("Google has to review your app first. Until then YouTube locks every video it uploads as private, for good.")
     st.db.set("posting", {"on": bool(on), "kids": kids == "yes"} if on else None)
     st.db.set("posting_error", None)
     st.db.log("Posting approved videos: " + ("on" if on else "off"))
