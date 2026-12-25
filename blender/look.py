@@ -102,7 +102,8 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"goat_square": (.05, .10, 6.0), "goat_build": (0, .10, 6.0), "goat_cafe": (.05, .10, 5.0), "goat_arrow": (.05, .10, 5.0), "goat_birds": (0, .10, 5.6), "goat_court": (.05, .10, 5.0),
+NEW = {"frog_autumn": (0, .10, 4.0), "frog_frozen": (.05, .10, 4.5), "frog_cells": (.05, .10, 3.6), "frog_flatline": (.05, .10, 4.5), "frog_pond": (0, .10, 5.0),
+       "goat_square": (.05, .10, 6.0), "goat_build": (0, .10, 6.0), "goat_cafe": (.05, .10, 5.0), "goat_arrow": (.05, .10, 5.0), "goat_birds": (0, .10, 5.6), "goat_court": (.05, .10, 5.0),
        "cen_street": (0, .10, 6.0), "cen_dump": (.05, .10, 5.0), "cen_seam": (.05, .10, 5.0), "cen_garden": (.05, .10, 4.5), "cen_road": (0, .10, 5.0), "cen_hole": (0, .10, 5.0),
        "mov_field": (0, .10, 5.0), "mov_shaft": (.05, .10, 5.0), "mov_lake": (.10, .10, 5.0), "mov_life": (.05, .10, 4.0), "mov_king": (.05, .10, 4.0), "mov_germs": (.05, .10, 3.6), "mov_lock": (.10, .10, 4.5),
        "voy_book": (.05, .10, 4.0), "voy_garden": (0, .10, 4.5), "voy_stars": (.05, .10, 5.0), "voy_gold": (.05, .10, 4.0), "voy_code": (.05, .10, 5.0), "voy_lab": (0, .10, 5.0),

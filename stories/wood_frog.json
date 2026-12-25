@@ -1,0 +1,154 @@
+{
+ "topic": "The wood frog that freezes solid every winter and thaws in spring",
+ "music": "wonder",
+ "category": "Strange natural phenomena",
+ "angle": "A frog freezes solid for months with no heartbeat, then thaws and hops away, and nobody knows what restarts its heart",
+ "title": "This Frog Freezes Solid. Then Its Heart Restarts.",
+ "description": "In Alaska, wood frogs freeze solid for up to eight months. No heartbeat, no breathing. Then spring comes, and the heart starts again. According to the US National Park Service, nobody yet understands what starts it.",
+ "hashtags": [
+  "WoodFrog",
+  "Alaska",
+  "Nature",
+  "Science",
+  "Shorts"
+ ],
+ "sources": {
+  "nps": {
+   "kind": "official",
+   "title": "Biological Miracle: the wood frog, Gates of the Arctic National Park",
+   "url": "https://www.nps.gov/gaar/learn/nature/wood-frog-page-2.htm",
+   "authors": "U.S. National Park Service",
+   "year": "n.d."
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "Wood frog",
+   "url": "https://en.wikipedia.org/wiki/Wood_frog",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "solid": {
+   "text": "Wood frogs of the northern forests of Alaska and Canada can freeze solid for up to eight months (8) each year.",
+   "quotes": {
+    "nps": "The northern forests of Alaska and Canada ... wood frogs have evolved ways to freeze solid for up to eight months each year"
+   }
+  },
+  "dead": {
+   "text": "No heartbeat and no breathing. All winter the frog is like a lump of icy stone in the shape of a frog, but it is alive.",
+   "quotes": {
+    "nps": "No heartbeat. No breathing. For the entire winter, the wood frog is like a lump of hard, frigid, icy stone carved in the shape of a frog. But it’s alive"
+   }
+  },
+  "brain": {
+   "text": "Frozen wood frogs have no detectable heartbeat, breathing or brain activity.",
+   "quotes": {
+    "wiki": "When frozen, wood frogs have no detectable vital signs: no heartbeat, breathing, blood circulation, muscle movement, or detectable brain activity"
+   }
+  },
+  "sugar": {
+   "text": "The liver makes large amounts of glucose, a sugar, that floods every cell and stops the cells from freezing. Ice forms around the outsides of cells but not inside them.",
+   "quotes": {
+    "nps": "large amounts of glucose that flushes into every cell in its body. This syrupy sugar solution prevents the cells from freezing ... allows ice to form around the outsides of cells and organs; and on the other hand, it prevents ice from forming inside the cells"
+   }
+  },
+  "thaw": {
+   "text": "In spring the frog thaws from the inside out. First the heart starts beating, then the brain, and finally the legs move.",
+   "quotes": {
+    "nps": "In spring, the wood frog thaws from the inside outward. First the heart starts beating. Then the brain activates. Finally, the legs move"
+   }
+  },
+  "why": {
+   "text": "Nobody yet understands what starts the frog's heart after a whole winter frozen.",
+   "quotes": {
+    "nps": "Nobody yet understands what starts the wood frog’s heart after being frozen and inert for the entire northern winter"
+   }
+  },
+  "pond": {
+   "text": "Once thawed, the frog heads off through the woods to find a breeding pond, completely undamaged.",
+   "quotes": {
+    "nps": "Once the frog is fully thawed, it heads off through the woods to find a breeding pond ... The wood frog is completely undamaged"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "This little frog is about to freeze solid. On purpose.",
+   "facts": [
+    "solid"
+   ],
+   "scene": "frog_autumn",
+   "emphasis": "freeze solid",
+   "purpose": "a frog in the leaves",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "In Alaska, it can stay frozen for up to eight months. Hard and icy, like a stone shaped like a frog.",
+   "facts": [
+    "solid",
+    "dead"
+   ],
+   "scene": "frog_frozen",
+   "emphasis": "eight months",
+   "purpose": "under the snow",
+   "params": {
+    "show": "night"
+   }
+  },
+  {
+   "line": "No heartbeat. No breathing. Not even any brain activity that we can detect.",
+   "facts": [
+    "dead",
+    "brain"
+   ],
+   "scene": "frog_flatline",
+   "emphasis": "No heartbeat",
+   "purpose": "the flat line"
+  },
+  {
+   "line": "Its secret is sugar. The liver floods every cell with sweet syrup, so ice grows around the cells, but never inside them.",
+   "facts": [
+    "sugar"
+   ],
+   "scene": "frog_cells",
+   "emphasis": "sugar",
+   "purpose": "syrup and ice"
+  },
+  {
+   "line": "Then spring comes, and the frog thaws from the inside out. First, the heart starts beating. Then the brain. Then the legs.",
+   "facts": [
+    "thaw"
+   ],
+   "scene": "frog_frozen",
+   "emphasis": "the heart starts beating",
+   "purpose": "a heart glows",
+   "params": {
+    "show": "sun"
+   }
+  },
+  {
+   "line": "What starts that heart again? Nobody knows yet.",
+   "facts": [
+    "why"
+   ],
+   "scene": "frog_flatline",
+   "emphasis": "Nobody knows",
+   "purpose": "the question"
+  },
+  {
+   "line": "And the frog? It just hops off to find a pond, as if nothing happened.",
+   "facts": [
+    "pond"
+   ],
+   "scene": "frog_pond",
+   "emphasis": "as if nothing happened",
+   "purpose": "the leap",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
