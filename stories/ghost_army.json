@@ -1,0 +1,174 @@
+{
+ "topic": "The Ghost Army of World War II",
+ "music": "adventure",
+ "category": "Unexplained historical events",
+ "angle": "A secret unit of artists fooled the enemy with inflatable tanks and giant speakers",
+ "title": "They Fooled an Army With Balloon Tanks",
+ "description": "In 1944, the US Army sent a secret unit of artists to Europe with inflatable tanks, giant speakers and fake radio messages. This is the true story of the Ghost Army.",
+ "hashtags": [
+  "GhostArmy",
+  "History",
+  "WW2",
+  "TrueStory",
+  "Shorts"
+ ],
+ "sources": {
+  "smithsonian": {
+   "kind": "news",
+   "title": "When an Army of Artists Fooled Hitler",
+   "url": "https://www.smithsonianmag.com/history/when-an-army-of-artists-fooled-hitler-71563360/",
+   "authors": "Smithsonian Magazine",
+   "year": "n.d."
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "Ghost Army",
+   "url": "https://en.wikipedia.org/wiki/Ghost_Army",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "y1944": {
+   "text": "Shortly after D-Day in 1944, two (2) Frenchmen on bicycles got inside the unit's perimeter and were astounded.",
+   "quotes": {
+    "smithsonian": "Shortly after the D-Day invasion on June 6, 1944, two Frenchmen on bicycles managed to cross the perimeter"
+   }
+  },
+  "lift": {
+   "text": "They saw four (4) American soldiers lift a 40-ton tank.",
+   "quotes": {
+    "smithsonian": "two Frenchmen looking shocked upon seeing four American soldiers lift a 40-ton tank"
+   }
+  },
+  "balloon": {
+   "text": "The unit had inflatable tanks. It is known as the Ghost Army.",
+   "quotes": {
+    "smithsonian": "They did, however, have inflatable tanks"
+   }
+  },
+  "artists": {
+   "text": "The Ghost Army's soldiers had been artists, architects, actors and set designers.",
+   "quotes": {
+    "wiki": "ghost soldiers had been artists, ... architects, actors, set designers, engineers and lawyers"
+   }
+  },
+  "camp": {
+   "text": "They made dummy airfields, camps with fake laundry on clotheslines, and tank formations in a few hours.",
+   "quotes": {
+    "wiki": "They could create dummy airfields, troop bivouacs (complete with fake laundry hanging on clotheslines), motor pools, artillery batteries, and tank formations in a few hours"
+   }
+  },
+  "sound": {
+   "text": "Recorded sounds of armoured units were played on powerful speakers and could be heard 15 miles away.",
+   "quotes": {
+    "wiki": "These sounds were audible 15 miles (24 km) away"
+   }
+  },
+  "rhine": {
+   "text": "At the Rhine river, 1,100 men pretended to be more than 30,000.",
+   "quotes": {
+    "smithsonian": "1,100 men had to pretend to be more than 30,000"
+   }
+  },
+  "worked": {
+   "text": "When the real crossing came, there was little German resistance.",
+   "quotes": {
+    "smithsonian": "they were met with little German resistance"
+   }
+  },
+  "secret": {
+   "text": "The story was kept secret for decades after the war.",
+   "quotes": {
+    "wiki": "Their story was kept a secret for more than 50 years after the war, until it was declassified in 1996"
+   }
+  },
+  "medal": {
+   "text": "In 2022 the Ghost Army was awarded the Congressional Gold Medal.",
+   "quotes": {
+    "wiki": "In February 2022, members of the Ghost Army were awarded the Congressional Gold Medal for their service"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 1944, two Frenchmen watched four American soldiers pick up a tank.",
+   "facts": [
+    "y1944",
+    "lift"
+   ],
+   "scene": "decoy_lift",
+   "emphasis": "pick up a tank",
+   "purpose": "the impossible lift",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "It was a balloon. And it belonged to a secret unit called the Ghost Army.",
+   "facts": [
+    "balloon",
+    "secret"
+   ],
+   "scene": "decoy_field",
+   "emphasis": "a balloon",
+   "purpose": "a tank inflates",
+   "params": {
+    "show": "inflate"
+   }
+  },
+  {
+   "line": "Many of them were artists, actors, and designers. Their job was to trick the enemy.",
+   "facts": [
+    "artists"
+   ],
+   "scene": "decoy_studio",
+   "emphasis": "trick the enemy",
+   "purpose": "the secret workshop"
+  },
+  {
+   "line": "In just a few hours, they could fake a whole army camp. They even hung up fake laundry.",
+   "facts": [
+    "camp"
+   ],
+   "scene": "decoy_field",
+   "emphasis": "fake laundry",
+   "purpose": "rows of rubber tanks",
+   "params": {
+    "show": "army"
+   }
+  },
+  {
+   "line": "Giant speakers played the sounds of tanks on the move. You could hear them 15 miles away.",
+   "facts": [
+    "sound"
+   ],
+   "scene": "decoy_sound",
+   "emphasis": "15 miles away",
+   "purpose": "sound in the forest"
+  },
+  {
+   "line": "At the Rhine river, 1,100 of them pretended to be 30,000. So when the real army crossed, there was little resistance.",
+   "facts": [
+    "rhine",
+    "worked"
+   ],
+   "scene": "decoy_rhine",
+   "emphasis": "30,000",
+   "purpose": "the real crossing"
+  },
+  {
+   "line": "Their story stayed secret for decades. Then, in 2022, they were awarded a gold medal. Not bad, for a bunch of balloons.",
+   "facts": [
+    "secret",
+    "medal"
+   ],
+   "scene": "decoy_medal",
+   "emphasis": "a gold medal",
+   "purpose": "the medal",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
