@@ -325,6 +325,7 @@ class Studio:
         tags = " ".join("#" + "".join(ch for ch in h if ch.isalnum()) for h in script["hashtags"])
         pics = sorted({f"- {s['picture']['credit']}, public domain, images.nasa.gov/details/{s['picture']['paper'][5:]}, cropped" if s["picture"]["paper"].startswith("nasa:") else f"- {s['picture']['credit']} 4.0, https://doi.org/{s['picture']['doi']}, cropped" for s in n["shots"] if s.get("picture")})
         pics = "\n\nReal pictures" + (" (https://creativecommons.org/licenses/by/4.0/)" if any(" 4.0, " in p for p in pics) else "") + ":\n" + "\n".join(pics) if pics else ""
+        pics += "".join(f"\n\nReal recording:\n- {s['recording']['credit']}, {s['recording']['url']}" for s in n["shots"] if s.get("recording"))
         (d / "description.txt").write_text(f"{script['title']}\n\n{script['description']}\n\nSources:\n" + "\n".join(f"- {b}\n  {a}" for a, b in srcs.items()) + pics + f"\n\nAnimated reconstruction. Narration is a synthetic voice.\n\n{tags}\n")
         return {**r, "voice_over_bed_db": round(ratio, 1), "video": "final.mp4", "cover": "cover.jpg"}
 

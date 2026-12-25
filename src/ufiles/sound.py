@@ -347,6 +347,12 @@ def mix(voice, shots, seed, mood="mystery", photos=()):
     for k, s in enumerate(q for q in shots if q.get("meow_at") is not None):
         if s:  # in its own pause, so it never covers a word
             _add(out, meow(k), s["start"] + s["meow_at"], 0, .19)
+    for s in shots:
+        if s.get("recording_at") is not None:
+            from . import voice
+            x, sr = sf.read(voice.recording(s["recording"]["file"]), dtype="float32")
+            assert sr == SR
+            _add(out, x, s["start"] + s["recording_at"], 0, .60)
     return np.tanh(out * .95) / np.tanh(1), float(ratio)
 
 

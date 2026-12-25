@@ -216,6 +216,12 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
                     if a <= t < b:
                         g = alpha(credit_line("Picture: " + s["picture"]["credit"]), min(1, (t - a) / .3, (b - t) / .2))
                         im.paste(g, ((W - g.width) // 2, CREDIT_Y), g)
+                if s.get("recording_at") is not None:  # say plainly that this sound is real, and what was done to it
+                    a = s["start"] + s["recording_at"] - .1
+                    b = min(a + s["recording_for"] + .2, s["start"] + s["duration"])
+                    if a <= t < b:
+                        g = alpha(credit_line("REAL RECORDING: " + s["recording"]["credit"]), min(1, (t - a) / .2, (b - t) / .2))
+                        im.paste(g, ((W - g.width) // 2, CREDIT_Y), g)
                 while ci < len(cards) - 1 and t >= cards[ci + 1]["s"]:
                     ci += 1
                 c = cards[ci]

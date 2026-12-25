@@ -6,7 +6,7 @@ import json
 import time
 from pathlib import Path
 
-from . import pictures, sound, writer
+from . import pictures, sound, voice, writer
 
 
 def load(st, path):
@@ -41,6 +41,12 @@ def load(st, path):
     board = writer.storyboard(db, None, {"title": d["topic"]}, script, claims, jid, picks)
     for s, b in zip(board["shots"], d["beats"]):
         s["host"].update({"meow": False, **b.get("milo", {})})  # he meows only where the story says so
+        if b.get("recording"):
+            if s["host"]["meow"]:
+                raise ValueError("Milo cannot meow over a real recording")
+            if not voice.recording(b["recording"]["file"]).exists():
+                raise ValueError(f"No such recording: {b['recording']['file']}")
+            s["recording"] = b["recording"]
         if b.get("picture"):
             p = b["picture"]
             pictures.attach(s, p["paper"], p["figure"], p["crop"], p["kind"], p["word"])

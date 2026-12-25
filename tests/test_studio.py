@@ -488,3 +488,18 @@ def test_writer_and_renderer_take_different_jobs(studio):
     studio.db.run("UPDATE stages SET status='done' WHERE job_id=? AND name IN ('research','script','storyboard')", b)
     assert studio.claim(part="make") == b and studio.claim(part="make") is None
     assert studio.claim(part="write") == a and studio.claim() is None
+
+
+def test_a_real_recording_gets_its_own_pause_and_never_meets_a_meow(tmp_path):
+    from ufiles import story
+    from ufiles.pipeline import Studio
+    d = json.loads((config.ROOT / "stories" / "bloop.json").read_text())
+    st = Studio(DB(tmp_path / "a.db"))
+    s = next(x for x in st.out(story.load(st, config.ROOT / "stories" / "bloop.json"), "storyboard")["shots"] if x.get("recording"))
+    assert voice.recording(s["recording"]["file"]).exists() and s["recording"]["url"].startswith("https://www.pmel.noaa.gov/")
+    b = next(x for x in d["beats"] if x.get("recording"))
+    b["milo"] = {"meow": True}
+    f = tmp_path / "bad.json"
+    f.write_text(json.dumps(d))
+    with pytest.raises(ValueError, match="cannot meow"):
+        story.load(Studio(DB(tmp_path / "b.db")), f)

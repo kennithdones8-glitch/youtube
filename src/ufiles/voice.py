@@ -99,6 +99,11 @@ def perform(lines, cfg, limit=430):
     return out
 
 
+def recording(name):
+    """A real sound from history, free to reuse; assets/sounds/CREDITS.md says who recorded it."""
+    return config.ROOT / "assets" / "sounds" / f"real_{name}.flac"
+
+
 def narrate(shots, cfg, out, lead=0.15, tail=1.7, meow=0.8):
     """Speak the story; each shot lasts as long as its words, so pictures always follow the voice. Milo meows only in a pause of his own."""
     parts, t = [np.zeros(int(lead * SR), np.float32)], lead
@@ -119,6 +124,11 @@ def narrate(shots, cfg, out, lead=0.15, tail=1.7, meow=0.8):
             if last and s.get("host", {}).get("meow"):
                 s["meow_at"] = round(t + len(a) / SR + .20 - s["start"], 3)
                 g = max(g, .3 + meow)
+            if last and s.get("recording"):  # the narrator stops so everyone can hear the real sound
+                n = sf.info(recording(s["recording"]["file"])).duration
+                s["recording_at"] = round(t + len(a) / SR + .25 - s["start"], 3)
+                s["recording_for"] = round(n, 3)
+                g = max(g, .25 + n + .2)
             parts += [a, np.zeros(int(g * SR), np.float32)]
             t += len(a) / SR + g
     for a, b in zip(shots, shots[1:]):
