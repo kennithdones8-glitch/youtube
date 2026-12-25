@@ -33,9 +33,12 @@ def load(st, path):
     if bad:
         raise ValueError("The script breaks the fact rules: " + " | ".join(bad))
     j = db.one("SELECT id, status FROM jobs WHERE topic_id=? ORDER BY created DESC LIMIT 1", tid)
+    if j:
+        db.run("UPDATE jobs SET priority=1 WHERE id=?", j["id"])  # hand-directed stories go before the ones the studio writes itself
     if j and j["status"] not in ("script review", "queued", "failed"):
         raise ValueError(f"This story is already {j['status']} as job {j['id']}")
     jid = j["id"] if j else st.create(tid)
+    db.run("UPDATE jobs SET priority=1 WHERE id=?", jid)
     st.set(jid, "script review")
     picks = [{"scene": b["scene"], "purpose": b["purpose"], "place": "", "emphasis": b["emphasis"], "params": b.get("params")} for b in d["beats"]]
     board = writer.storyboard(db, None, {"title": d["topic"]}, script, claims, jid, picks)
