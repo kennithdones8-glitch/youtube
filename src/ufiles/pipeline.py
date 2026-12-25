@@ -21,6 +21,25 @@ class Paused(Exception):
     pass
 
 
+def angles(n, pic, seed):
+    """Where the camera cuts inside a shot of n frames. A real picture is always shown whole, from the main camera."""
+    even = lambda f: int(f) // 2 * 2
+    a, b = ("face", "detail") if seed % 2 else ("detail", "face")
+    if pic:
+        lo, hi, out = even(pic["from"]) - 4, even(pic["to"]) + 4, []
+        out += [[0, "main"], [even(lo / 2), a]] if lo >= 100 else [[0, a if lo >= 40 else "main"]]
+        if lo >= 40:
+            out.append([lo, "main"])
+        if n - hi >= 30:
+            out.append([hi, b])
+        return out
+    if n < 120:
+        return [[0, "main"]]
+    if n < 200:
+        return [[0, "main"], [even(n * .5), a]]
+    return [[0, "main"], [even(n * .36), a], [even(n * .68), b]]
+
+
 class Studio:
     def __init__(self, db=None, cfg=None, llm=None):
         self.cfg = cfg or config.load()
@@ -200,7 +219,8 @@ class Studio:
         if c["host"] and s.get("host", {}).get("on"):
             host = {k: s["host"][k] for k in ("front", "action", "mood")} | {"meow": s.get("meow_at")}
         pic = self.picture(jid, s, n) if s.get("picture") else None
-        return {"host": host, "picture": pic, "template": s["template"], "params": s["params"], "move": s["camera_move"], "amount": s["camera_amount"], "seed": s["seed"], "frames": n, "fps": c["fps"], "step": c["frame_step"],
+        plan = angles(n, pic, s["seed"]) if host and c["camera_cuts"] and s["template"] != "white_stage" else [[0, "main"]]
+        return {"host": host, "picture": pic, "look": c["look"], "cuts": plan, "template": s["template"], "params": s["params"], "move": s["camera_move"], "amount": s["camera_amount"], "seed": s["seed"], "frames": n, "fps": c["fps"], "step": c["frame_step"],
                 "width": w, "height": w * 16 // 9, "samples": c["samples"], "engine": c["engine"], **kw}
 
     def picture(self, jid, s, n):

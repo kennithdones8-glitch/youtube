@@ -25,6 +25,8 @@ DEFAULTS = {
     "engine": "cycles",         # cycles (CPU, reference look) or eevee (GPU; try it on the Mac)
     "render_width": 720,        # rendered size; the final file is always 1080x1920
     "samples": 10,
+    "look": "real",             # film lighting around the flat black cat; "" = the plain sets
+    "camera_cuts": True,        # change camera angle inside each scene every few seconds
     "frame_step": 2,            # 2 = render 15 real frames a second and motion-interpolate to 30
     "fps": 30,
     "approve_scripts": True,    # nothing is narrated or rendered until you approve its script

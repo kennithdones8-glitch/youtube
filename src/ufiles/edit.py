@@ -108,28 +108,49 @@ def credit_line(text):
 
 
 class Clip:
-    """Streams one shot's frames at full size; motion interpolation fills in when frames were rendered on twos."""
+    """Streams one shot's frames at full size. Motion interpolation fills in when frames were rendered on twos,
+    separately for each camera angle, so nothing ever smears across a cut."""
 
     def __init__(self, folder, step, fps, count):
-        src = sorted(Path(folder).glob("[0-9]*.png"))
+        self.folder, self.step, self.fps = Path(folder), step, fps
+        src = sorted(self.folder.glob("[0-9]*.png"))
         if not src:
             raise RuntimeError(f"No rendered frames in {folder}")
-        lst = Path(folder) / "list.txt"
-        lst.write_text("".join(f"file '{p.name}'\nduration {step / fps:.6f}\n" for p in src + [src[-1]] * 3))
-        vf = [f"fps={fps / step:.6f}"]
-        if step > 1:
-            vf.append(f"minterpolate=fps={fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none")
+        mark = self.folder / "spec.json"
+        cuts = [c[0] for c in json.loads(mark.read_text()).get("cuts") or []] if mark.exists() else []
+        edges = sorted({0, *(c for c in cuts if 0 < c < count)}) + [None]
+        self.parts = []  # (frames, how many output frames they cover)
+        for a, b in zip(edges, edges[1:]):
+            part = [p for p in src if int(p.stem) >= a and (b is None or int(p.stem) < b)]
+            if part:
+                self.parts.append((part, None if b is None else b - a))
+        self.p, self.last, self.count, self.i, self.left, self.k = None, None, count, 0, 0, 0
+        self.open()
+
+    def open(self):
+        if self.p:
+            self.close()
+        src, self.left = self.parts[self.k]
+        self.k += 1
+        lst = self.folder / f"list{self.k}.txt"
+        lst.write_text("".join(f"file '{p.name}'\nduration {self.step / self.fps:.6f}\n" for p in src + [src[-1]] * 3))
+        vf = [f"fps={self.fps / self.step:.6f}"]
+        if self.step > 1:
+            vf.append(f"minterpolate=fps={self.fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none")
         vf += [f"scale={W}:{H}:flags=lanczos", "unsharp=5:5:0.55:5:5:0"]
         self.p = subprocess.Popen([config.ffmpeg(), "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-vf", ",".join(vf), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
-        self.last, self.count, self.i = None, count, 0
 
     def next(self):
+        if self.left == 0:
+            self.open()
         b = self.p.stdout.read(W * H * 3)
         if len(b) == W * H * 3:
             self.last = np.frombuffer(b, np.uint8).reshape(H, W, 3)
         elif self.last is None:
             raise RuntimeError("Could not decode rendered frames")
         self.i += 1
+        if self.left:
+            self.left -= 1
         return self.last
 
     def close(self):

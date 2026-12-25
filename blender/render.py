@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402
+import cuts  # noqa: E402
 import dressing  # noqa: E402
 import look  # noqa: E402
 import scenes  # noqa: E402
@@ -35,6 +36,8 @@ def main(spec):
         dressing.exhibit(ctx, spec["picture"], getattr(ctx, "hero", None))
     if spec.get("look"):
         look.apply(spec["look"], spec["template"], ctx, staging.SETS[spec["template"]]["light"])
+    plan = spec.get("cuts") or [[0, "main"]]
+    angles, cast = cuts.build(plan, frames), cuts.cast(plan, bpy.data.objects.get("host"))
     r.fps = spec["fps"]
     r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.compression = "PNG", "RGB", 15
     r.use_persistent_data = True
@@ -59,6 +62,8 @@ def main(spec):
         if dst.exists():
             continue
         t = time.time()
+        scn.camera = cuts.camera_at(angles, f)
+        cast(f)
         scn.frame_set(f)
         tmp = out / f"tmp_{f:05d}.png"
         r.filepath = str(tmp)
