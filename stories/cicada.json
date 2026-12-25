@@ -1,0 +1,160 @@
+{
+ "topic": "Cicada 3301, the internet puzzle",
+ "music": "mystery",
+ "category": "Unsolved mysteries",
+ "angle": "Someone hid a recruitment test inside a picture, sent solvers around the real world, and never said who they were",
+ "title": "The Internet Puzzle Nobody Can Explain",
+ "description": "In January 2012 a picture appeared online with a hidden message, looking for highly intelligent people. The trail led to codes on lampposts around the world. Nobody knows for sure who made Cicada 3301.",
+ "hashtags": [
+  "Cicada3301",
+  "Mystery",
+  "Internet",
+  "Puzzle",
+  "Shorts"
+ ],
+ "sources": {
+  "wiki": {
+   "kind": "reference",
+   "title": "Cicada 3301",
+   "url": "https://en.wikipedia.org/wiki/Cicada_3301",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "guardian": {
+   "kind": "news",
+   "title": "Cicada 3301: I tried the hardest puzzle on the internet and failed spectacularly",
+   "url": "https://www.theguardian.com/technology/2014/jan/10/cicada-3301-i-tried-the-hardest-puzzle-on-the-internet-and-failed-spectacularly",
+   "authors": "Alex Hern, The Guardian",
+   "year": "2014"
+  }
+ },
+ "facts": {
+  "start": {
+   "text": "On January 4, 2012, a picture was posted online with a hidden message, looking for highly intelligent individuals.",
+   "quotes": {
+    "wiki": "The first puzzle started on January 4, 2012",
+    "guardian": "We are looking for highly intelligent individuals ... There is a message hidden in this image"
+   }
+  },
+  "hidden": {
+   "text": "In the 2014 picture, a cicada was hidden in very dark grey inside the black.",
+   "quotes": {
+    "guardian": "the black of the image isn't actually pure black ... in very dark grey, is the image of a cicada"
+   }
+  },
+  "hard": {
+   "text": "Each puzzle was harder than the last.",
+   "quotes": {
+    "guardian": "a series of puzzles, each harder than the last"
+   }
+  },
+  "posts": {
+   "text": "Coordinates led to codes attached to lampposts in 5 countries, from Poland to Australia.",
+   "quotes": {
+    "guardian": "a series of GPS co-ordinates were posted, leading to QR codes attached to lampposts over five different nations, from Poland to Australia"
+   }
+  },
+  "shut": {
+   "text": "Only the fastest saw the last page. Then it said: We want the best, not the followers.",
+   "quotes": {
+    "guardian": "only the fastest movers ever got to see what was on the page ... We want the best, not the followers"
+   }
+  },
+  "unknown": {
+   "text": "People guessed the CIA, the NSA or a secret society, but the ultimate purpose remains unknown.",
+   "quotes": {
+    "wiki": "Many have speculated that the puzzles are a recruitment tool for the NSA , CIA ... the ultimate purpose remains unknown ... a secret society"
+   }
+  },
+  "third": {
+   "text": "There were 3 sets of puzzles between 2012 and 2014. The third puzzle remains unsolved.",
+   "quotes": {
+    "wiki": "three sets of puzzles posted online under the name \"3301\" between 2012 and 2014 ... The third puzzle remains unsolved"
+   }
+  },
+  "together": {
+   "text": "No single person could hope to solve everything.",
+   "quotes": {
+    "guardian": "it was clear that no single person could hope to solve everything"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 2012, a strange picture showed up online. There was a message hidden inside it.",
+   "facts": [
+    "start"
+   ],
+   "scene": "cicada_screen",
+   "emphasis": "hidden inside it",
+   "purpose": "white words on a black screen",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "It said, we are looking for highly intelligent individuals. It was signed with just a number. 3301.",
+   "facts": [
+    "start",
+    "third"
+   ],
+   "scene": "cicada_screen",
+   "emphasis": "3301",
+   "purpose": "the insect starts to show",
+   "params": {
+    "show": "note"
+   }
+  },
+  {
+   "line": "People cracked it, and found another puzzle. Then another, each harder than the last. And its symbol was a cicada.",
+   "facts": [
+    "hard",
+    "hidden"
+   ],
+   "scene": "cicada_dark",
+   "emphasis": "a cicada",
+   "purpose": "the tiles turn over"
+  },
+  {
+   "line": "Then the clues left the internet. They pointed to real lampposts, with codes stuck on them.",
+   "facts": [
+    "posts"
+   ],
+   "scene": "cicada_lamp",
+   "emphasis": "real lampposts",
+   "purpose": "the paper in the rain"
+  },
+  {
+   "line": "5 countries, from Poland to Australia. No single person could reach them all.",
+   "facts": [
+    "posts",
+    "together"
+   ],
+   "scene": "cicada_world",
+   "emphasis": "5 countries",
+   "purpose": "pins light up around the globe"
+  },
+  {
+   "line": "Only the fastest saw the last page. Then it shut, and said, we want the best, not the followers.",
+   "facts": [
+    "shut"
+   ],
+   "scene": "cicada_door",
+   "emphasis": "not the followers",
+   "purpose": "the door closes"
+  },
+  {
+   "line": "Was it spies? A secret club? Nobody has proved it. And the third puzzle is still unsolved.",
+   "facts": [
+    "unknown",
+    "third"
+   ],
+   "scene": "cicada_dark",
+   "emphasis": "still unsolved",
+   "purpose": "the golden cicada waits",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
