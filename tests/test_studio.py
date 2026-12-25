@@ -318,6 +318,12 @@ def test_youtube_link_is_private_and_keeps_the_last_good_numbers(studio, monkeyp
         net.google(studio.db, "https://evil.example/", "x", token="t")
     f = tmp_path / "c.json"
     f.write_text(json.dumps({"installed": {"client_id": "cid", "client_secret": "SECRET1"}}))
+    for cid, sec in (("cid", "SECRET1SECRET1"), ("1-a.apps.googleusercontent.com", "****wxyz1234")):
+        with pytest.raises(ValueError) as e:
+            youtube.paste_client(cid, sec)
+        assert sec not in str(e.value)
+    youtube.paste_client(" 1-a.apps.googleusercontent.com ", " SECRET1SECRET1 ")
+    assert (config.DATA / "private" / "youtube_client.json").stat().st_mode & 0o77 == 0
     youtube.add_client(f)
 
     def ask(db, url, purpose, token=None, form=None):

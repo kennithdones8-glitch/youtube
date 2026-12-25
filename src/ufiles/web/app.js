@@ -78,7 +78,7 @@ const V = {
         <h2>Videos</h2>${y.videos.length ? `<div class="scroll"><table><tr><th>Video</th><th class="n">Views</th><th class="n">Watched</th><th class="n">Likes</th><th class="n">New subscribers</th></tr>${y.videos.map(v => `<tr><td><a href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener noreferrer">${esc(v.title)}</a></td><td class="n">${num(v.views)}</td><td class="n">${v.watched_pct == null ? "-" : Math.round(v.watched_pct) + "%"}</td><td class="n">${num(v.likes)}</td><td class="n">${num(v.subs)}</td></tr>`).join("")}</table></div><p class="dim">Watched is the average share of the video people see. Over 100% means people replay it.</p>` : `<p class="dim">No videos on the channel yet.</p>`}`;
     }
     if (y.connected) return `<h2>Channel performance</h2>${err}<div class="empty"><h3>Connected, no numbers yet</h3><p>They arrive after the first refresh.</p><button data-do="sync">Refresh now</button></div>`;
-    return `<h2>Channel performance</h2><div class="empty"><h3>Not connected to YouTube</h3>${err}<button class="go" data-do="connect">Connect YouTube</button><p>Views, how much of each video people watch, likes and subscribers show here once your channel is connected. No figures are estimated in the meantime. The steps are in docs/CHANNEL.md.</p></div>`;
+    return `<h2>Channel performance</h2><div class="empty"><h3>Not connected to YouTube</h3>${err}<button class="go" data-do="connect">Connect YouTube</button><details><summary>No file from Google? Paste the two codes</summary><div class="row"><label for="cid">Client ID</label><input id="cid" autocomplete="off" spellcheck="false"></div><div class="row"><label for="csec">Client secret</label><input id="csec" type="password" autocomplete="off"></div><button data-do="connect" data-paste="1">Connect with these codes</button><p class="dim">They are saved on this computer only.</p></details><p>Views, how much of each video people watch, likes and subscribers show here once your channel is connected. No figures are estimated in the meantime. The steps are in docs/CHANNEL.md.</p></div>`;
   },
   health() {
     const h = S.health, ok = (b, y, n) => `<span class="${b ? "good" : "bad"}">${b ? y : n}</span>`;
@@ -120,7 +120,13 @@ function draw() {
   const html = tab === "job" ? jobPage(J?.id === id ? J : null) : (V[tab] || V.overview)();
   const m = document.getElementById("main"), playing = [...m.querySelectorAll("video")].some(v => !v.paused || v.currentTime > 0), busy = m.contains(document.activeElement) && document.activeElement.matches("select,input");
   const key = tab + id + html;
-  if (key !== sig && !((playing || busy) && open === location.hash)) { m.innerHTML = html; sig = key; }
+  if (key !== sig && !((playing || busy) && open === location.hash)) {
+    const same = open === location.hash, shown = same ? [...m.querySelectorAll("details[open]>summary")].map(x => x.textContent) : [];  // a refresh keeps open sections and typed text
+    const typed = same ? [...m.querySelectorAll("input[id],select[id]")].map(x => [x.id, x.value, x.checked]) : [];
+    m.innerHTML = html; sig = key;
+    for (const x of m.querySelectorAll("details>summary")) if (shown.includes(x.textContent)) x.parentNode.open = true;
+    for (const [i, v, c] of typed) { const x = document.getElementById(i); if (x) { x.value = v; x.checked = c; } }
+  }
   open = location.hash;
 }
 async function tick() {
@@ -139,7 +145,7 @@ document.addEventListener("click", async e => {
   else if (d.do === "revise") await post("review", { job: d.job, decision: "revise", note: document.getElementById("rv-" + d.job).value });
   else if (d.do === "autopilot") await post("autopilot", { on: !!d.on });
   else if (d.do === "copy") { await navigator.clipboard.writeText(d.text); toast("Copied"); }
-  else if (d.do === "connect") { const r = await post("connect"); if (!r.error) toast("Google's sign-in page opens in your browser."); }
+  else if (d.do === "connect") { const val = n => document.getElementById(n)?.value || ""; const r = await post("connect", d.paste ? { id: val("cid") || " ", secret: val("csec") } : {}); if (!r.error) toast("Google's sign-in page opens in your browser."); }
   else if (d.do === "posting") await post("posting", { on: !!d.on, kids: document.getElementById("kids")?.value, reviewed: document.getElementById("reviewed")?.checked });
   else if (d.do === "posted") await post("posted", { job: d.job, url: document.getElementById("pl-" + d.job).value });
   else await post(d.do, { job: d.job, decision: d.decision });

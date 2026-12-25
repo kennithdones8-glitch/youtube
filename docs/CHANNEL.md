@@ -29,7 +29,7 @@ This shows your numbers in the studio and prepares it to post for you.
    If it asks for the **Branding** page: home page `https://github.com/kennithdones8-glitch/youtube`, privacy policy `https://github.com/kennithdones8-glitch/youtube/blob/main/PRIVACY.md`, authorised domain `github.com`. Leave the logo and terms of service empty.
 4. Under **Audience**, choose **Publish app**. In "Testing" mode Google ends the sign-in every 7 days.
 5. Under **Clients**, create a client of type **Desktop app** and download its JSON file. Leave it in Downloads.
-6. In the studio, open **Analytics** and press **Connect YouTube**. The studio takes the key file from Downloads.
+6. In the studio, open **Analytics** and press **Connect YouTube**. The studio takes the key file from Downloads. If Google would not give you the file, open **No file from Google?** there and paste the client ID and client secret.
 7. Google warns that the app is unverified. That is your own app: choose **Advanced**, then continue, and allow all three permissions.
 
 The studio can then see your numbers and add videos. It cannot edit or delete anything on the channel. The sign-in is kept in `data/private/`, readable only by your user account and never uploaded. Delete the downloaded JSON afterwards. `uv run ufiles youtube disconnect` removes the sign-in.

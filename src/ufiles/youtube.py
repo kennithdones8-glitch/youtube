@@ -48,13 +48,23 @@ def can_post():
     return "youtube.upload" in (_load("youtube_token.json") or {}).get("scope", "")
 
 
+def paste_client(cid, secret):
+    """For when Google's download button does not work: the two codes, copied by the owner into the studio on this computer."""
+    cid, secret = cid.strip(), secret.strip()
+    if not cid.endswith(".apps.googleusercontent.com") or " " in cid:
+        raise ValueError("The client ID should end in .apps.googleusercontent.com. Copy it again.")
+    if len(secret) < 10 or " " in secret or "*" in secret or "•" in secret:
+        raise ValueError("The client secret looks incomplete. Copy it with Google's copy button.")
+    _save("youtube_client.json", {"client_id": cid, "client_secret": secret})
+
+
 def find_client():
     """Pick up the key file that Google lets the owner download, from the Downloads folder."""
     found = sorted(Path.home().joinpath("Downloads").glob("client_secret*.json"), key=lambda p: p.stat().st_mtime)
     if found:
         add_client(found[-1])
     elif not _load("youtube_client.json"):
-        raise ValueError("Your Google key file is not in Downloads yet. The steps are in docs/CHANNEL.md.")
+        raise ValueError("There is no Google key file in Downloads. Paste the client ID and client secret instead.")
 
 
 def access(db):

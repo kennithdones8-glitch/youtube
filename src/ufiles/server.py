@@ -133,7 +133,10 @@ def act(st, name, b):
         autopilot.mark_posted(st, b["job"], str(b.get("url", "")))
         return {}
     if name == "connect":
-        youtube.find_client()
+        if b.get("id") or b.get("secret"):
+            youtube.paste_client(str(b.get("id", "")), str(b.get("secret", "")))
+        else:
+            youtube.find_client()
 
         def go():
             try:
