@@ -149,11 +149,14 @@ def approved_stories(st):
     """Hand-made stories the owner has approved, listed in stories/approved.txt, each put in the queue once."""
     from . import story
     f, seen = config.ROOT / "stories" / "approved.txt", st.db.get("approved_stories") or []
-    for name in f.read_text().split() if f.exists() else []:
+    for name, *first in (line.split() for line in (f.read_text().splitlines() if f.exists() else []) if line.strip()):
         if name in seen:
             continue
         try:
-            st.review_script(story.load(st, f.with_name(name + ".json")), "approved")
+            jid = story.load(st, f.with_name(name + ".json"))
+            if first:
+                st.db.run("UPDATE jobs SET priority=2 WHERE id=?", jid)
+            st.review_script(jid, "approved")
         except ValueError as e:  # already made, or being made
             st.db.log(f"{name}: {e}")
         except OSError as e:

@@ -264,6 +264,9 @@ class Studio:
         if n >= self.cfg["repair_limit"] or not res["repair_from"]:
             self.db.log(f"Quality failed and the repair limit is reached: {why}", jid, "quality", "error")
             return True
+        if res["repair_from"] in ("script", "storyboard") and ((self.out(jid, "research") or {}).get("by_hand") or (self.out(jid, "script") or {}).get("by_owner")):
+            self.db.log(f"Quality failed: {why}. This script was written by hand, so it is left as it is and the video is kept", jid, "quality", "error")
+            return True
         self.db.run("UPDATE jobs SET repairs=repairs+1 WHERE id=?", jid)
         self.db.log(f"Quality failed: {why}. Repairing from '{res['repair_from']}' ({n + 1} of {self.cfg['repair_limit']})", jid, "quality", "warn")
         if res["repair_from"] in ("script", "storyboard", "animation"):
@@ -432,7 +435,7 @@ class Studio:
         r = edit.assemble(n["shots"], n["words"], d / "frames", d / "mix.wav", d / "final.mp4", self.cfg, num, t["title"], lambda a, b: (self.progress(jid, "edit", a, b), self.check_pause(jid)))
         best = max(n["shots"], key=lambda s: qc.frame_ok(d / "previews" / f"{s['id']}.png")[1]["std"])
         edit.cover(d / "previews" / f"{best['id']}.png", script["title"], self.cfg, d / "cover.jpg")
-        srcs = {c["source_url"]: c["source_title"] for c in research.usable(self.db, t["id"]) if any(c["id"] in s["fact_ids"] for s in n["shots"])}
+        srcs = {c["source_url"]: c["source_title"] for c in research.citable(self.db, t["id"]) if any(c["id"] in s["fact_ids"] for s in n["shots"])}
         tags = " ".join("#" + "".join(ch for ch in h if ch.isalnum()) for h in script["hashtags"])
         pics = sorted({f"- {s['picture']['credit']}, public domain, images.nasa.gov/details/{s['picture']['paper'][5:]}, cropped" if s["picture"]["paper"].startswith("nasa:") else f"- {s['picture']['credit']}, public domain, https://collections.library.yale.edu/catalog/{s['picture']['paper'][5:].split('/')[0]}, cropped" if s["picture"]["paper"].startswith("yale:") else f"- {s['picture']['credit']} 4.0, https://doi.org/{s['picture']['doi']}, cropped" for s in n["shots"] if s.get("picture")})
         pics = "\n\nReal pictures" + (" (https://creativecommons.org/licenses/by/4.0/)" if any(" 4.0, " in p for p in pics) else "") + ":\n" + "\n".join(pics) if pics else ""

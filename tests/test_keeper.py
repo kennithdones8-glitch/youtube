@@ -19,7 +19,7 @@ def st(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA", tmp_path)
     monkeypatch.setattr(keeper, "_woke", {"at": 0.0, "last": 0.0})
     s = Studio(DB(tmp_path / "s.db"), dict(config.DEFAULTS), SimpleNamespace(available=lambda: False, url="http://127.0.0.1:1"))
-    s.db.set("approved_stories", (config.ROOT / "stories" / "approved.txt").read_text().split())
+    s.db.set("approved_stories", [line.split()[0] for line in (config.ROOT / "stories" / "approved.txt").read_text().splitlines()])
     return s
 
 
@@ -178,3 +178,13 @@ def test_reading_scripts_first_is_the_owners_choice(st, monkeypatch, tmp_path):
     assert st.cfg["approve_scripts"] is True
     server.act(st, "script-check", {"on": False})
     assert (status(st, j), status(st, mine)) == ("queued", "script review") and config.load()["approve_scripts"] is False
+
+
+def test_approved_stories_are_queued_once_with_the_first_one_first(st):
+    st.db.set("approved_stories", [])
+    keeper.approved_stories(st)
+    n = st.db.one("SELECT count(*) n FROM jobs WHERE status='queued'")["n"]
+    top = st.db.one("SELECT t.title FROM jobs j JOIN topics t ON t.id=j.topic_id WHERE j.status='queued' ORDER BY j.priority DESC, j.created LIMIT 1")["title"]
+    assert n == 9 and top == json.loads((config.ROOT / "stories" / "deinocheirus.json").read_text())["topic"]
+    keeper.approved_stories(st)
+    assert st.db.one("SELECT count(*) n FROM jobs")["n"] == n

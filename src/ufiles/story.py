@@ -6,7 +6,7 @@ import json
 import time
 from pathlib import Path
 
-from . import pictures, sound, voice, writer
+from . import pictures, research, sound, voice, writer
 
 
 def load(st, path):
@@ -25,7 +25,7 @@ def load(st, path):
         first = next(iter(quotes))
         r = db.one("SELECT id FROM claims WHERE topic_id=? AND text=?", tid, f["text"])
         ids[k] = r["id"] if r else db.run("INSERT INTO claims(topic_id,text,quote,source_id,support,status,note) VALUES(?,?,?,?,?,?,?)", tid, f["text"], " / ".join(quotes.values()), src[first],
-                                          json.dumps([src[q] for q in quotes]), "corroborated" if len(quotes) > 1 else "single", "quotes copied from the sources by hand")
+                                          json.dumps([src[q] for q in quotes]), "corroborated" if len(quotes) > 1 else "single", research.BY_HAND)
     claims = db.q("SELECT * FROM claims WHERE topic_id=?", tid)
     script = {"title": d["title"], "description": d["description"], "hashtags": d["hashtags"], "hook_style": d.get("hook_style", "A_question"), "drafts": 1, "music": sound.mood(d["category"], d.get("music")), "written_by": "directed by hand from checked facts",
               "beats": [{"line": b["line"], "fact_ids": [ids[f] for f in b["facts"]]} for b in d["beats"]]}
@@ -34,11 +34,11 @@ def load(st, path):
         raise ValueError("The script breaks the fact rules: " + " | ".join(bad))
     j = db.one("SELECT id, status FROM jobs WHERE topic_id=? ORDER BY created DESC LIMIT 1", tid)
     if j:
-        db.run("UPDATE jobs SET priority=1 WHERE id=?", j["id"])  # hand-directed stories go before the ones the studio writes itself
+        db.run("UPDATE jobs SET priority=max(priority,1) WHERE id=?", j["id"])  # hand-directed stories go before the ones the studio writes itself
     if j and j["status"] not in ("script review", "queued", "failed"):
         raise ValueError(f"This story is already {j['status']} as job {j['id']}")
     jid = j["id"] if j else st.create(tid)
-    db.run("UPDATE jobs SET priority=1 WHERE id=?", jid)
+    db.run("UPDATE jobs SET priority=max(priority,1) WHERE id=?", jid)
     st.set(jid, "script review")
     picks = [{"scene": b["scene"], "purpose": b["purpose"], "place": "", "emphasis": b["emphasis"], "params": b.get("params")} for b in d["beats"]]
     board = writer.storyboard(db, None, {"title": d["topic"]}, script, claims, jid, picks)

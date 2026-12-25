@@ -119,6 +119,21 @@ def test_crash_recovery(studio):
     assert ran[0] == "storyboard" and "research" not in ran
 
 
+def test_a_hand_written_story_is_never_rewritten_or_thrown_away(studio):
+    fake_stages(studio)
+    studio.do_quality = lambda j: {"passed": False, "score": 60, "repair_from": "script", "checks": [{"name": "x", "detail": "S01", "ok": False, "critical": True}]}
+    jid, wrote = studio.create(studio.tid), []
+    studio.do_research = lambda j: {"by_hand": True}
+    old = studio.do_script
+    studio.do_script = lambda j: wrote.append(1) or old(j)
+    keep = studio.folder(jid) / "frames" / "S01" / "00000.png"
+    keep.parent.mkdir(parents=True)
+    keep.write_bytes(b"x")
+    studio.run()
+    assert len(wrote) == 1 and keep.exists()
+    assert studio.db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] == "failed"
+
+
 def test_quality_repair_is_limited(studio):
     fake_stages(studio)
     n = []

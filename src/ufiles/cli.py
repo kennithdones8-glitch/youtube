@@ -32,6 +32,7 @@ def main(argv=None):
     b = s.add_parser("story", help="load a hand-directed story file; it waits for your OK before anything renders")
     b.add_argument("file")
     b.add_argument("--go", action="store_true", help="approve the script and put it in the queue")
+    b.add_argument("--first", action="store_true", help="make it before everything else that is waiting")
     yt = s.add_parser("youtube", help="link to your channel")
     yt.add_argument("do", choices=["connect", "sync", "disconnect"])
     yt.add_argument("file", nargs="?", help="connect: the client file downloaded from Google Cloud (first time only)")
@@ -88,6 +89,8 @@ def main(argv=None):
     elif a.cmd == "story":
         from . import story
         jid = story.load(st, a.file)
+        if a.first:
+            st.db.run("UPDATE jobs SET priority=2 WHERE id=?", jid)
         print(story.show(st, jid))
         if a.go:
             st.review_script(jid, "approved")
