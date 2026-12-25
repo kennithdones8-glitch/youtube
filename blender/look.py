@@ -102,7 +102,8 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"fjord_boats": (.0, .10, 4.0), "rock_fall": (.05, .10, 5.0), "wave_climb": (.0, .10, 5.0), "wave_ride": (.08, .10, 4.0), "wave_surf": (.08, .10, 4.0),
+NEW = {"blue_world": (.05, .10, 5.0), "twin_globes": (.10, .10, 4.0), "glass_storm": (.0, .10, 4.0), "hubble_orbit": (.05, .10, 5.0), "rotten_egg": (.10, .10, 3.2),
+       "fjord_boats": (.0, .10, 4.0), "rock_fall": (.05, .10, 5.0), "wave_climb": (.0, .10, 5.0), "wave_ride": (.08, .10, 4.0), "wave_surf": (.08, .10, 4.0),
        "nome_street": (.10, .10, 3.0), "pup_window": (-.10, .10, 3.2), "serum_map": (.10, .10, 3.2), "ice_crossing": (.05, .10, 3.0), "balto_statue": (-.05, .10, 3.2),
        "iran_road": (-.05, .10, 3.0), "bear_camp": (.0, .10, 3.0), "harbour_desk": (-.05, .10, 3.2), "mountain_guns": (.05, .10, 3.0), "bear_zoo": (-.05, .10, 3.2),
        "farm_shower": (-.05, .10, 3.2), "jelly_meadow": (.05, .10, 2.8), "meat_lab": (.05, .10, 2.4), "vulture_sky": (.0, .10, 3.5), "meat_jar": (.05, .10, 2.4),

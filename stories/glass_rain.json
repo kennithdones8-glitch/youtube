@@ -1,0 +1,154 @@
+{
+ "topic": "HD 189733 b, the planet where it may rain glass",
+ "music": "wonder",
+ "category": "Space and astronomy",
+ "angle": "A beautiful blue planet that looks a little like home may have glass rain flying sideways at seven times the speed of sound",
+ "title": "The Planet Where It Rains Glass Sideways",
+ "description": "HD 189733 b is a deep blue planet 63 light years away. NASA says it possibly rains glass there, sideways, in winds of up to 5,400 miles an hour. It also has the gas that makes rotten eggs smell.",
+ "hashtags": [
+  "Space",
+  "Exoplanet",
+  "NASA",
+  "Astronomy",
+  "Shorts"
+ ],
+ "sources": {
+  "rains": {
+   "kind": "official",
+   "title": "Rains of Terror on Exoplanet HD 189733b",
+   "url": "https://www.nasa.gov/image-article/rains-of-terror-exoplanet-hd-189733b/",
+   "authors": "NASA",
+   "year": "2016"
+  },
+  "blue": {
+   "kind": "official",
+   "title": "NASA Hubble Finds a True Blue Planet",
+   "url": "https://science.nasa.gov/missions/hubble/nasa-hubble-finds-a-true-blue-planet/",
+   "authors": "NASA, ESA",
+   "year": "2013"
+  },
+  "eos": {
+   "kind": "news",
+   "title": "Smells Like an Exoplanet",
+   "url": "https://eos.org/articles/smells-like-an-exoplanet",
+   "authors": "Katherine Kornei, Eos (American Geophysical Union)",
+   "year": "2024"
+  }
+ },
+ "facts": {
+  "rain": {
+   "text": "On the planet HD 189733 b it possibly rains glass, sideways, in winds of up to 5400 miles an hour, 7 times the speed of sound.",
+   "quotes": {
+    "rains": "Its winds blow up to 5,400 mph (2 km/s) at seven times the speed of sound ... This scorching alien world possibly rains glass—sideways—in its howling winds"
+   }
+  },
+  "far": {
+   "text": "It is 63 light years away and deep blue.",
+   "quotes": {
+    "blue": "a planet orbiting another star 63 light-years away ... measured the actual visible-light color of the planet, which is deep blue"
+   }
+  },
+  "haze": {
+   "text": "Seen directly it would be a deep blue dot, like Earth from space. But the blue is not ocean: it is haze, with tiny drops of glass that scatter blue light.",
+   "quotes": {
+    "blue": "this planet would look like a deep blue dot, reminiscent of Earth's color as seen from space ... The cobalt blue color comes not from the reflection of a tropical ocean as it does on Earth ... very small drops of glass that scatter blue light more than red light"
+   }
+  },
+  "hide": {
+   "text": "Hubble watched the planet pass behind its star. Blue light went missing, but not red, so the planet had to be blue.",
+   "quotes": {
+    "blue": "Light was missing in the blue but not in the red when it was hidden ... the object that disappeared was blue"
+   }
+  },
+  "side": {
+   "text": "It orbits so close that one side always faces the star and the other is always dark. The day side is nearly 2000 degrees Fahrenheit.",
+   "quotes": {
+    "blue": "One side always faces the star and the other side is always dark ... the daytime temperature is nearly 2,000 degrees Fahrenheit"
+   }
+  },
+  "egg": {
+   "text": "In 2024 scientists reported hydrogen sulfide there, the gas that gives rotten eggs their stink.",
+   "quotes": {
+    "eos": "detected hydrogen sulfide—the compound that gives rotten eggs their characteristic stench"
+   }
+  },
+  "cuts": {
+   "text": "NASA calls getting caught in the rain there death by a thousand cuts.",
+   "quotes": {
+    "rains": "it's death by a thousand cuts"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "There's a planet where it may rain glass. Sideways. The wind there blows 5400 miles an hour.",
+   "facts": [
+    "rain"
+   ],
+   "scene": "glass_storm",
+   "emphasis": "rain glass",
+   "purpose": "splinters fly past the platform",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "It's 63 light years away, and it's beautiful. A deep cobalt blue.",
+   "facts": [
+    "far"
+   ],
+   "scene": "blue_world",
+   "emphasis": "cobalt blue",
+   "purpose": "the planet hangs over the moonlet"
+  },
+  {
+   "line": "From far off, it would look a bit like home. But that blue is not an ocean. It's hot haze, with tiny drops of glass in it.",
+   "facts": [
+    "haze",
+    "side"
+   ],
+   "scene": "twin_globes",
+   "emphasis": "not an ocean",
+   "purpose": "two blue globes side by side"
+  },
+  {
+   "line": "How do we know the color? Hubble watched it slip behind its star, and the blue light went missing.",
+   "facts": [
+    "hide"
+   ],
+   "scene": "hubble_orbit",
+   "emphasis": "went missing",
+   "purpose": "Hubble watches the distant star"
+  },
+  {
+   "line": "It's so close to that star, one side always burns, at almost 2000 degrees. The other side is always dark.",
+   "facts": [
+    "side"
+   ],
+   "scene": "blue_world",
+   "emphasis": "always burns",
+   "purpose": "the star blazes beside the planet"
+  },
+  {
+   "line": "And in 2024, scientists found out what's in its air. The gas that makes rotten eggs stink.",
+   "facts": [
+    "egg"
+   ],
+   "scene": "rotten_egg",
+   "emphasis": "rotten eggs",
+   "purpose": "the cracked egg leaks green stink"
+  },
+  {
+   "line": "So it's pretty. But NASA says getting caught in the rain there would be death by a thousand cuts.",
+   "facts": [
+    "cuts"
+   ],
+   "scene": "glass_storm",
+   "emphasis": "a thousand cuts",
+   "purpose": "the umbrella never stood a chance",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
