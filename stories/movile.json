@@ -1,0 +1,193 @@
+{
+ "topic": "Movile Cave, a world sealed for millions of years",
+ "music": "adventure",
+ "category": "Strange natural phenomena",
+ "angle": "A drill broke into a cave sealed for about five and a half million years, and it was full of animals living without the sun",
+ "title": "This Cave Was Sealed for 5 Million Years. Things Lived In It.",
+ "description": "In 1986 a drill in Romania broke into a cave that had been cut off for about 5.5 million years. Inside was a whole world of pale, eyeless animals that live without the sun. Meet the king of the cave.",
+ "hashtags": [
+  "MovileCave",
+  "Romania",
+  "Cave",
+  "Nature",
+  "Shorts"
+ ],
+ "sources": {
+  "zookeys": {
+   "kind": "paper",
+   "title": "Five million years in the darkness: A new troglomorphic species of Cryptops from Movile Cave, Romania",
+   "url": "https://doi.org/10.3897/zookeys.1004.58537",
+   "authors": "Varpu Vahtera, Pavel Stoev, Nesrine Akkari",
+   "year": "2020"
+  },
+  "the": {
+   "kind": "news",
+   "title": "Way down in a hole",
+   "url": "https://www.timeshighereducation.com/way-down-in-a-hole/2003046.article",
+   "authors": "Times Higher Education",
+   "year": "2013"
+  },
+  "sciencenews": {
+   "kind": "news",
+   "title": "Romanian cave contains novel ecosystem",
+   "url": "https://www.math.ucdavis.edu/~saito/data/science-news/original%20CD/software/SNData/10571",
+   "authors": "Erik Skindrud, Science News",
+   "year": "1996"
+  }
+ },
+ "facts": {
+  "found": {
+   "text": "In 1986 people digging to see if the ground was right for a power station broke through into the cave. It is in southern Romania.",
+   "quotes": {
+    "the": "in southern Romania is no fantasy. Discovered in 1986 ... digging to see if it was a suitable place to build a power station and one of the holes broke through into the cave"
+   }
+  },
+  "closed": {
+   "text": "The cave had been completely cut off from the outside for 5.5 million years.",
+   "quotes": {
+    "zookeys": "Being completely isolated from the outside environment for 5.5 million years"
+   }
+  },
+  "air": {
+   "text": "The air is toxic. In the lower levels there is only 10 per cent oxygen, about half of normal. It is about 25 degrees and pitch dark.",
+   "quotes": {
+    "the": "the cave’s toxic atmosphere ... only 10 per cent oxygen"
+   }
+  },
+  "mats": {
+   "text": "Millions of bacteria stick together and float on the water like tissue paper.",
+   "quotes": {
+    "the": "bacteria stick together and rest on water inside the cave like tissue paper"
+   }
+  },
+  "gas": {
+   "text": "The whole web of life depends on bacteria that live on methane and sulfur, not on sunlight.",
+   "quotes": {
+    "zookeys": "entirely dependent on methane- and sulfur-oxidising bacteria"
+   }
+  },
+  "eyes": {
+   "text": "The animals seen there were completely white, with no eyes, and with bigger feelers and legs.",
+   "quotes": {
+    "the": "All the creatures we saw are completely white ... they have no eyes as they would never need to use them ... bigger antennae and bigger legs than similar species"
+   }
+  },
+  "only": {
+   "text": "35 kinds of animals are known from this cave and nowhere else.",
+   "quotes": {
+    "zookeys": "the number of endemic species known from the Movile Cave reaches 35"
+   }
+  },
+  "king": {
+   "text": "The centipede is the largest animal without a backbone in the cave, and was named for being the king of the cave. It is about 5 centimetres, or 2 inches, long.",
+   "quotes": {
+    "zookeys": "king of the cave\", referring to the species top position in the food chain ... largest invertebrate species in Movile Cave"
+   }
+  },
+  "long": {
+   "text": "The centipede is 2 inches long.",
+   "quotes": {
+    "sciencenews": "a 2-inch-long centipede"
+   }
+  },
+  "few": {
+   "text": "The cave has been kept sealed by the authorities, and fewer than 30 people had been inside by 2013.",
+   "quotes": {
+    "the": "The cave has remained sealed by the authorities since its discovery, and fewer than 30 people have set foot inside"
+   }
+  },
+  "kinds": {
+   "text": "The new meat-eaters include spiders and a water scorpion.",
+   "quotes": {
+    "sciencenews": "four spiders, and a water scorpion"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 1986, a drill in Romania broke into a secret world.",
+   "facts": [
+    "found"
+   ],
+   "scene": "mov_field",
+   "emphasis": "a secret world",
+   "purpose": "the cave under the field",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "It was a cave that had been sealed for about 5.5 million years. The air down there is toxic, with about half the normal oxygen.",
+   "facts": [
+    "closed",
+    "air"
+   ],
+   "scene": "mov_shaft",
+   "emphasis": "5.5 million years",
+   "purpose": "down the rope"
+  },
+  {
+   "line": "But it was alive. On the water floats a living film, like wet tissue paper.",
+   "facts": [
+    "mats"
+   ],
+   "scene": "mov_lake",
+   "emphasis": "it was alive",
+   "purpose": "the film on the lake"
+  },
+  {
+   "line": "It's made of germs that live on gas, not sunlight. And everything else down there depends on them.",
+   "facts": [
+    "gas"
+   ],
+   "scene": "mov_germs",
+   "emphasis": "not sunlight",
+   "purpose": "germs swallow gas"
+  },
+  {
+   "line": "Pale spiders. Water scorpions. No eyes, because there's nothing to see.",
+   "facts": [
+    "eyes",
+    "kinds"
+   ],
+   "scene": "mov_life",
+   "emphasis": "No eyes",
+   "purpose": "the blind animals"
+  },
+  {
+   "line": "And this centipede. Scientists named it the king of the cave. It's 2 inches long.",
+   "facts": [
+    "king",
+    "long"
+   ],
+   "scene": "mov_king",
+   "emphasis": "the king of the cave",
+   "purpose": "the king comes down",
+   "picture": {
+    "paper": "pensoft:58537",
+    "figure": 1,
+    "crop": [
+     0,
+     0.02,
+     1,
+     0.655
+    ],
+    "kind": "photo",
+    "word": "king"
+   }
+  },
+  {
+   "line": "35 kinds of animals live here and nowhere else on Earth, as far as we know. And the cave is kept sealed.",
+   "facts": [
+    "only",
+    "few"
+   ],
+   "scene": "mov_lock",
+   "emphasis": "nowhere else on Earth",
+   "purpose": "the locked hatch",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}

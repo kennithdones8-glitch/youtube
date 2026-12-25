@@ -244,6 +244,16 @@ def test_old_book_pages_only_when_public_domain(tmp_path, monkeypatch):
         pictures.yale("../x")
 
 
+def test_pensoft_papers_follow_the_same_licence_rule(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA", tmp_path)
+    x = '<journal-title>ZooKeys</journal-title><article-id pub-id-type="doi">10.3897/z.1</article-id><surname>Vahtera</surname><license>Creative Commons Attribution LICENCE</license><fig id="1"><caption>King</caption><uri>https://binary.pensoft.net/fig/7</uri></fig>'
+    monkeypatch.setattr(pictures, "_get", lambda u: x.encode())
+    p = pictures.paper("pensoft:1")
+    assert p["reusable"] and p["figures"][0]["file"] == "https://binary.pensoft.net/fig/7"
+    x = x.replace("LICENCE", "NonCommercial")
+    assert not pictures.paper("pensoft:2")["reusable"]
+
+
 def test_only_reusable_pictures_are_used(tmp_path, monkeypatch):
     from ufiles import pictures
     monkeypatch.setattr(config, "DATA", tmp_path)

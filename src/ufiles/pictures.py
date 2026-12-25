@@ -2,6 +2,7 @@
 
 Only papers whose own licence text is Creative Commons Attribution (or CC0) are accepted: those allow commercial reuse with
 credit. "nasa:ID" takes a picture from NASA's own library, which is in the public domain unless it says otherwise.
+"pensoft:NUMBER" is a paper in a Pensoft open journal such as ZooKeys, read from the publisher; the same licence rule applies.
 "yale:BOOK/PAGE" takes a page of an old book from Yale University Library, and only when the library dates the book before 1800.
 The credit is printed in the video description.
 """
@@ -61,7 +62,10 @@ def paper(pmc):
         d.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(p, indent=1))
         return p
-    t = _get(f"https://www.ebi.ac.uk/europepmc/webservices/rest/{pmc}/fullTextXML").decode("utf8", "ignore")
+    if re.fullmatch(r"pensoft:\d+", pmc):
+        t = _get(f"https://zookeys.pensoft.net/article/{pmc[8:]}/download/xml/").decode("utf8", "ignore")
+    else:
+        t = _get(f"https://www.ebi.ac.uk/europepmc/webservices/rest/{pmc}/fullTextXML").decode("utf8", "ignore")
     lic = _plain(" ".join(re.findall(r"<license.*?</license>", t, re.S)))
     bad = re.search(r"non-?commercial|no-?deriv|by-nc|by-nd", lic, re.I)
     ok = bool(re.search(r"Creative Commons Attribution|licenses/by/|publicdomain/zero", lic, re.I)) and not bad
@@ -69,7 +73,7 @@ def paper(pmc):
     names = re.findall(r"<surname>(.*?)</surname>", t.split("</contrib-group>")[0], re.S)
     p = {"pmc": pmc, "reusable": ok, "licence": lic[:600], "journal": one(r"<journal-title>(.*?)</journal-title>"), "year": one(r"<pub-date.*?<year>(\d{4})</year>"),
          "doi": one(r'<article-id pub-id-type="doi">(.*?)</article-id>'), "author": _plain(names[0]) if names else "", "more": len(set(names)) > 1,
-         "figures": [{"file": (re.findall(r'xlink:href="([^"]+)"', x) or [""])[0], "caption": _plain(x)[:1500]} for x in re.findall(r"<fig .*?</fig>", t, re.S)]}
+         "figures": [{"file": (re.findall(r"https://binary\.pensoft\.net/fig/\d+", x) or re.findall(r'xlink:href="([^"]+)"', x) or [""])[0], "caption": _plain(x)[:1500]} for x in re.findall(r"<fig .*?</fig>", t, re.S)]}
     d.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(p, indent=1))
     return p
@@ -91,7 +95,7 @@ def figure(pmc, number):
     f = config.DATA / "pictures" / re.sub(r"[:/]", "_", pmc) / f"fig{number}.img"
     if not f.exists():
         name = p["figures"][number - 1]["file"]
-        if name.startswith(("https://images-assets.nasa.gov/", "https://collections.library.yale.edu/iiif/")):
+        if name.startswith(("https://images-assets.nasa.gov/", "https://collections.library.yale.edu/iiif/", "https://binary.pensoft.net/fig/")):
             url = name
         elif p["doi"].startswith("10.1371/"):
             url = f"https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.{name.rsplit('.', 1)[0].removeprefix('journal.')}"
