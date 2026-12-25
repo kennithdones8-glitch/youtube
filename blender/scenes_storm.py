@@ -148,7 +148,7 @@ def _hut(ctx, loc, yaw, k, seed, paint, lit=True, laundry=False):
     st.box("room", (3.0, 2.3, 1.85), (0, .35, 1.95), wall, .02, parent=e)
     st.box("doorway", (.66, .06, 1.45), (-.70, -.81, 1.76), st.glow("hutdoor", (1, .60, .26), 1.9) if lit else st.surface("hutdark", (.006, .006, .008), (.016, .016, .02)), .01, parent=e)
     for x in (.62,):
-        st.box("win", (.70, .06, .62), (x, -.81, 2.05), st.glow("hutwindow", (1, .66, .30), 2.3) if lit else st.surface("hutdark", (0, 0, 0), (0, 0, 0)), .01, parent=e)
+        st.box("win", (.70, .06, .62), (x, -.81, 2.05), st.glow("hutwindow", (1, .66, .30), 2.3) if lit else st.surface("hutdark", (.006, .006, .008), (.016, .016, .02)), .01, parent=e)
         for dx in (-.42, .42):
             st.box("shutter", (.14, .06, .70), (x + dx, -.85, 2.05), wood, .01, parent=e)
         st.box("cross", (.70, .08, .04), (x, -.84, 2.05), wood, 0, parent=e)
@@ -200,7 +200,7 @@ def stilt_village(ctx):
     _hut(ctx, (5.6, 13.5, 0), -.45, 1.05, 3, 2, not dry)
     _hut(ctx, (.4, 17.5, 0), .10, 1.05, 4, 3, not dry)
     _hut(ctx, (-7.4, 18.5, 0), .4, 1.05, 5, 2, not dry)
-    wood = gs._wood("stilt", (0, 0, 0), (0, 0, 0))
+    wood = gs._wood("pilewood", (.060, .046, .034), (.185, .145, .108))
     # the jetty Milo stands on
     st.box("jetty", (4.6, 7.4, .10), (-.4, -4.0, -.055), gs._planks("jettywood", (.055, .043, .033), (.180, .140, .105), .24), .01)
     for x in (-2.6, 1.8):
@@ -593,7 +593,7 @@ def lightning_boat(ctx):
     st.tube("mastpole", [(1.15, .70, 0), (1.15, .70, .8), (1.15, .70, 1.55)], .028, wood, B)
     lamp = st.empty("lantern", (1.15, .70, 1.55), B)
     st.lathe("lampcap", [(0, .02), (.09, -.04), (.07, -.05), (0, -.03)], st.surface("lampiron", (.012, .012, .013), (.04, .04, .042), (.4, .6)), 20, lamp)
-    st.lathe("lampbase", [(0, -.24), (.08, -.24), (.08, -.28), (0, -.28)], st.surface("lampiron", (0, 0, 0), (0, 0, 0)), 20, lamp)
+    st.lathe("lampbase", [(0, -.24), (.08, -.24), (.08, -.28), (0, -.28)], st.surface("lampiron", (.012, .012, .013), (.04, .04, .042), (.4, .6)), 20, lamp)
     dr.ball("flame", .055, st.glow("boatlamp", (1, .66, .26), 22), (0, 0, -.15), lamp, 1.4, 16)
     q = st.light("POINT", (0, 0, -.12), (0, 0, 0), 95, (1, .64, .28), .10)
     q.parent = lamp

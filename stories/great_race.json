@@ -1,0 +1,170 @@
+{
+ "topic": "The 1908 car race from New York to Paris",
+ "music": "adventure",
+ "category": "Unexplained historical events",
+ "angle": "Six cars tried to drive around the world the long way, and a stranger's bicycle saved the winner",
+ "title": "The Craziest Car Race Ever Run",
+ "description": "In 1908, six cars left New York for Paris, the long way round: across America, Alaska and Siberia, in the middle of winter. 169 days later, a bicycle lamp saved the winners.",
+ "hashtags": [
+  "History",
+  "CarRace",
+  "Paris",
+  "TrueStory",
+  "Shorts"
+ ],
+ "sources": {
+  "smith": {
+   "kind": "news",
+   "title": "Paris or Bust: The Great New York-to-Paris Auto Race of 1908",
+   "url": "https://www.smithsonianmag.com/history/paris-or-bust-the-great-new-york-to-paris-auto-race-of-1908-116784616/",
+   "authors": "Karen Abbott, Smithsonian Magazine",
+   "year": "2012"
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "1908 New York to Paris Race",
+   "url": "https://en.wikipedia.org/wiki/1908_New_York_to_Paris_Race",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "sch": {
+   "kind": "reference",
+   "title": "George Schuster (driver)",
+   "url": "https://en.wikipedia.org/wiki/George_Schuster_(driver)",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "start": {
+   "text": "On February 12, 1908, 6 cars left New York for Paris, heading west, the long way.",
+   "quotes": {
+    "smith": "on the morning of February 12, 1908 ... a race from New York to Paris, westward ... crammed into six cars from four countries",
+    "wiki": "Six cars representing four nations were at the starting line"
+   }
+  },
+  "snow": {
+   "text": "There were very few paved roads. The cars ploughed through snow and got stuck, and 6 horses pulled them out.",
+   "quotes": {
+    "smith": "the cars plowed through foot-deep snow ... came with six horses to pull the cars through",
+    "wiki": "Ahead of the competitors were very few paved roads"
+   }
+  },
+  "alaska": {
+   "text": "The first plan was to cross the frozen sea between Alaska and Russia. In Alaska the American driver decided the only way was to take the car apart and send it by dogsled, so the plan was dropped and the cars went by ship.",
+   "quotes": {
+    "smith": "in the hope that the strait would be frozen ... the only way to cross Alaska in a car would be to dismantle it and ship the parts by dogsled ... abandoned the idea of Alaska"
+   }
+  },
+  "mud": {
+   "text": "In Russia the American car sank into a mudhole and needed a day of repairs, and its driver kept getting lost.",
+   "quotes": {
+    "smith": "Schuster kept getting lost ... the Flyer sunk into a mudhole and needed a day"
+   }
+  },
+  "train": {
+   "text": "The German car reached Paris first, 4 days ahead, but it had been carried part of the way by train and was penalized.",
+   "quotes": {
+    "wiki": "had arrived in Paris four days earlier, but were penalized",
+    "smith": "would be penalized 15 days for resorting to the train"
+   }
+  },
+  "police": {
+   "text": "When the Americans arrived in Paris at night on July 30, a policeman stopped them because the car had no lights.",
+   "quotes": {
+    "smith": "a gendarme stopped the car ... You have no lights on your car"
+   }
+  },
+  "bike": {
+   "text": "A man on a bicycle put his bike, which had a headlight, in the car. The Americans won. The race took 169 days.",
+   "quotes": {
+    "smith": "deposited his bike, which had a headlight, in the Flyer next to Schuster",
+    "wiki": "what would become a 169-day ordeal"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 1908, 6 cars left New York on a race to Paris. The long way round.",
+   "facts": [
+    "start"
+   ],
+   "scene": "race_start",
+   "emphasis": "The long way round",
+   "purpose": "the cars set off in the snow",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "There were hardly any paved roads. When the snow got too deep, horses had to pull them out.",
+   "facts": [
+    "snow"
+   ],
+   "scene": "stuck_car",
+   "emphasis": "horses had to pull them out",
+   "purpose": "horses hauling the car",
+   "params": {
+    "ground": "snow"
+   }
+  },
+  {
+   "line": "They hoped to drive over the frozen sea to Russia. But Alaska could only be crossed by dogsled, with the car in pieces. So they took a ship.",
+   "facts": [
+    "alaska"
+   ],
+   "scene": "alaska_dogs",
+   "emphasis": "the car in pieces",
+   "purpose": "the dog team with a wheel on the sled"
+  },
+  {
+   "line": "In Russia, the American car sank in a mudhole. And the driver kept getting lost.",
+   "facts": [
+    "mud"
+   ],
+   "scene": "stuck_car",
+   "emphasis": "sank in a mudhole",
+   "purpose": "the crew pushing the car out of the mud",
+   "params": {
+    "ground": "mud"
+   }
+  },
+  {
+   "line": "The Germans got to Paris first. But they'd put their car on a train, so they were penalized.",
+   "facts": [
+    "train"
+   ],
+   "scene": "train_ride",
+   "emphasis": "put their car on a train",
+   "purpose": "the car chained to a railway wagon"
+  },
+  {
+   "line": "4 days later, the Americans rolled in, and a policeman stopped them. No headlights!",
+   "facts": [
+    "train",
+    "police"
+   ],
+   "scene": "paris_night",
+   "emphasis": "No headlights",
+   "purpose": "the policeman with his hand up",
+   "params": {
+    "show": "stop"
+   }
+  },
+  {
+   "line": "So a stranger put his bicycle in the car. It had a lamp. And after 169 days, they won.",
+   "facts": [
+    "bike"
+   ],
+   "scene": "paris_night",
+   "emphasis": "they won",
+   "purpose": "the bicycle lamp shining from the front seat",
+   "params": {
+    "show": "lamp"
+   },
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
