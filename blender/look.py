@@ -102,7 +102,8 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"green_pit": (-.05, .10, 4.0), "green_hall": (.10, .10, 3.2), "green_land": (.05, .10, 4.0), "green_cave": (.10, .10, 3.6), "green_village": (.05, .10, 4.0),
+NEW = {"oak_dig": (-.05, .10, 4.0), "pit_shaft": (.05, .10, 4.5), "stone_signs": (.10, .10, 3.2), "treasure_vault": (.10, .10, 3.2), "oak_today": (.05, .10, 5.0),
+       "green_pit": (-.05, .10, 4.0), "green_hall": (.10, .10, 3.2), "green_land": (.05, .10, 4.0), "green_cave": (.10, .10, 3.6), "green_village": (.05, .10, 4.0),
        "fire_pit": (.10, .10, 5.0), "fire_fading": (.0, .10, 5.0), "rig_collapse": (-.05, .10, 4.0), "crater_floor": (.10, .10, 3.6), "photo_clue": (.10, .10, 3.6),
        "blue_world": (.05, .10, 5.0), "twin_globes": (.10, .10, 4.0), "glass_storm": (.0, .10, 4.0), "hubble_orbit": (.05, .10, 5.0), "rotten_egg": (.10, .10, 3.2),
        "fjord_boats": (.0, .10, 4.0), "rock_fall": (.05, .10, 5.0), "wave_climb": (.0, .10, 5.0), "wave_ride": (.08, .10, 4.0), "wave_surf": (.08, .10, 4.0),

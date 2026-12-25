@@ -1,0 +1,166 @@
+{
+ "topic": "The Oak Island money pit",
+ "music": "adventure",
+ "category": "Unsolved mysteries",
+ "angle": "People have dug the same hole for more than 200 years, and nobody has ever found the treasure, or proved there is one",
+ "title": "They've Dug This Hole for 200 Years",
+ "description": "The story goes that in 1795, friends on Oak Island, Canada, started digging into a strange dip in the ground. Log layers, a stone with signs, sudden floods, six deaths. The treasure has never been found.",
+ "hashtags": [
+  "OakIsland",
+  "Treasure",
+  "Mystery",
+  "History",
+  "Shorts"
+ ],
+ "sources": {
+  "wiki": {
+   "kind": "reference",
+   "title": "Oak Island mystery",
+   "url": "https://en.wikipedia.org/wiki/Oak_Island_mystery",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "never": {
+   "text": "People have searched Oak Island for treasure since the 1700s, more than 200 years. The alleged treasure has never been found.",
+   "quotes": {
+    "wiki": "Since the 18th century, attempts have been made to find treasure and artifacts ... The alleged treasure has never been found"
+   }
+  },
+  "found": {
+   "text": "The best known story: in 1795 Daniel McGinnis found a dip in the ground on Oak Island, Nova Scotia, and dug with two other men, 3 in all. They hit a layer of flat stones.",
+   "quotes": {
+    "wiki": "Daniel McGinnis found a depression in the ground in the summer of 1795 ... With the assistance of two men identified only as John Smith and Anthony Vaughn, he excavated the depression and discovered a layer of flagstones"
+   }
+  },
+  "tales": {
+   "text": "These early accounts are word of mouth stories.",
+   "quotes": {
+    "wiki": "the following accounts are word of mouth stories reportedly going back to the late eighteenth century"
+   }
+  },
+  "logs": {
+   "text": "Later diggers told of layers of logs about every 10 feet, down to about 90 feet.",
+   "quotes": {
+    "wiki": "They continued the excavation down to about 90 feet (27 m) , with layers of logs (or \"marks\") found about every ten feet (3.0 m)"
+   }
+  },
+  "stone": {
+   "text": "They also told of a large stone with symbols. One translation says 2 million pounds are buried below. Nobody knows what happened to the stone.",
+   "quotes": {
+    "wiki": "a large stone inscribed with symbols ... Ten feet below are two million pounds buried ... what happened to it after that I was unable to learn"
+   }
+  },
+  "flood": {
+   "text": "Then the pit flooded with 60 feet of water.",
+   "quotes": {
+    "wiki": "the pit flooded with 60 feet (18 m) of water for unknown reasons"
+   }
+  },
+  "dead": {
+   "text": "There have been 6 accidental deaths during the digs.",
+   "quotes": {
+    "wiki": "The first of six accidental deaths during excavations"
+   }
+  },
+  "nature": {
+   "text": "A 1995 survey by Woods Hole scientists concluded the flooding was natural. A skeptic says the pit is probably a sinkhole and there is no treasure.",
+   "quotes": {
+    "wiki": "concluded that the flooding was caused by a natural interaction ... there is no treasure; the pit is a natural phenomenon, probably a sinkhole"
+   }
+  },
+  "again": {
+   "text": "Later shafts flooded with seawater as well.",
+   "quotes": {
+    "wiki": "Once again though, seawater flooded this new shaft"
+   }
+  },
+  "now": {
+   "text": "The search still goes on, on a television show since 2014.",
+   "quotes": {
+    "wiki": "Exploration by the Lagina brothers has been documented in the reality television show The Curse of Oak Island , airing on History since 2014"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "For more than 200 years, people have been digging for the same treasure.",
+   "facts": [
+    "never"
+   ],
+   "scene": "treasure_vault",
+   "emphasis": "the same treasure",
+   "purpose": "the vault everyone dreams of",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "The story starts on Oak Island, Canada, in 1795. Three friends found a strange dip in the ground, and started to dig.",
+   "facts": [
+    "found"
+   ],
+   "scene": "oak_dig",
+   "emphasis": "strange dip",
+   "purpose": "three friends under the oak"
+  },
+  {
+   "line": "Later diggers told of layers of logs, about every 10 feet. Down, and down, to 90 feet.",
+   "facts": [
+    "logs"
+   ],
+   "scene": "pit_shaft",
+   "emphasis": "layers of logs",
+   "purpose": "the shaft cut open",
+   "params": {
+    "show": "logs"
+   }
+  },
+  {
+   "line": "They told of a stone covered in signs. Someone read it as, 2 million pounds are buried below. The stone is lost now.",
+   "facts": [
+    "stone"
+   ],
+   "scene": "stone_signs",
+   "emphasis": "2 million pounds",
+   "purpose": "the signs light up"
+  },
+  {
+   "line": "Then the sea came in. 60 feet of water. Every new try flooded too.",
+   "facts": [
+    "flood",
+    "again"
+   ],
+   "scene": "pit_shaft",
+   "emphasis": "the sea came in",
+   "purpose": "water climbs the shaft",
+   "params": {
+    "show": "flood"
+   }
+  },
+  {
+   "line": "6 people have died in the search. And one skeptic says it's just a natural sinkhole, with no treasure at all.",
+   "facts": [
+    "dead",
+    "nature"
+   ],
+   "scene": "oak_today",
+   "emphasis": "6 people",
+   "purpose": "the island at sunset"
+  },
+  {
+   "line": "They're still digging. So, treasure, or just a hole?",
+   "facts": [
+    "never",
+    "now"
+   ],
+   "scene": "treasure_vault",
+   "emphasis": "just a hole",
+   "purpose": "gold in the lantern light",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
