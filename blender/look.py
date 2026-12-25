@@ -102,7 +102,8 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"spy_office": (.0, .10, 2.2), "cat_gadget": (.0, .10, 2.4), "park_bench": (.0, .08, 2.4), "spy_van": (.0, .12, 2.4), "cat_street": (.0, .08, 2.6), "cat_nap": (.0, .12, 2.2),
+NEW = {"stilt_village": (.0, .10, 2.2), "river_storm": (.0, .10, 2.2), "storm_orbit": (.0, .08, 2.8), "night_winds": (.0, .10, 2.4), "lightning_boat": (.0, .10, 2.2),
+       "spy_office": (.0, .10, 2.2), "cat_gadget": (.0, .10, 2.4), "park_bench": (.0, .08, 2.4), "spy_van": (.0, .12, 2.4), "cat_street": (.0, .08, 2.6), "cat_nap": (.0, .12, 2.2),
        "mine_break": (.0, .06, 2.2), "crystal_cave": (.0, .12, 2.4), "under_mountain": (.0, .10, 2.8), "ice_age": (.0, .08, 2.6), "crystal_sleepers": (.0, .12, 2.4),
        "news_street": (.0, .08, 2.4), "moon_valley": (.0, .12, 2.6), "giant_telescope": (.0, .10, 2.6), "news_office": (.0, .12, 2.2), "joke_desk": (.0, .12, 2.0), "real_moon": (.0, .06, 2.8),
        "ghost_ship": (.0, .08, 2.6), "harbor": (.0, .08, 2.4), "ship_cabin": (.0, .12, 2.0), "ship_hold": (.0, .12, 2.0), "ship_deck": (.0, .08, 2.4), "sea_monster": (.0, .08, 2.6), "lifeboat": (.0, .08, 2.4),

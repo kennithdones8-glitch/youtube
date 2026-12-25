@@ -1,0 +1,173 @@
+{
+ "topic": "The everlasting storm of Lake Maracaibo, Venezuela",
+ "music": "wonder",
+ "category": "Strange natural phenomena",
+ "angle": "One lake where lightning flashes most nights of the year, until one winter it stopped",
+ "title": "The Storm That Never Ends",
+ "description": "Over Lake Maracaibo in Venezuela, lightning flashes for up to nine hours a night, most nights of the year. NASA calls it the lightning capital of the Earth. Then, in 2010, it went dark.",
+ "hashtags": [
+  "Lightning",
+  "Catatumbo",
+  "Venezuela",
+  "Nature",
+  "Shorts"
+ ],
+ "sources": {
+  "nasa": {
+   "kind": "official",
+   "title": "Earth's New Lightning Capital Revealed",
+   "url": "https://www.nasa.gov/centers-and-facilities/marshall/earths-new-lightning-capital-revealed/",
+   "authors": "NASA Marshall Space Flight Center",
+   "year": "2016"
+  },
+  "guard": {
+   "kind": "news",
+   "title": "Drought extinguishes Venezuela's lightning phenomenon",
+   "url": "https://www.theguardian.com/world/2010/mar/05/venezuela-lightning-el-nino",
+   "authors": "Rory Carroll, The Guardian",
+   "year": "2010"
+  },
+  "smith": {
+   "kind": "news",
+   "title": "NASA Announces World's New Lightning Hotspot",
+   "url": "https://www.smithsonianmag.com/smart-news/researchers-announce-worlds-new-lightning-hot-spot-180958994/",
+   "authors": "Smithsonian Magazine",
+   "year": "2016"
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "Catatumbo lightning",
+   "url": "https://en.wikipedia.org/wiki/Catatumbo_lightning",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "nights": {
+   "text": "Lake Maracaibo in Venezuela has about 297 night storms a year.",
+   "quotes": {
+    "nasa": "Lake Maracaibo in Venezuela earned the top spot ... an average of 297 nocturnal thunderstorms per year"
+   }
+  },
+  "rate": {
+   "text": "The lightning can last up to nine (9) hours a night and flash 16 to 40 times a minute.",
+   "quotes": {
+    "guard": "lasts up to nine hours a night ... strike 16 to 40 times a minute",
+    "wiki": "with lightning flashes from 16 to 40 times per minute"
+   }
+  },
+  "capital": {
+   "text": "NASA studied 16 years of observations from space to rank the places with the most lightning on Earth. The lake came first.",
+   "quotes": {
+    "nasa": "Earth's New Lightning Capital Revealed ... derived from 16 years of space-based LIS observations to identify and rank lightning hotspots"
+   }
+  },
+  "why": {
+   "text": "Cool breezes flow down from the mountains at night and meet the warm, moist air over the lake, and storms form.",
+   "quotes": {
+    "nasa": "Storms commonly form there at night as mountain breezes develop and converge over the warm, moist air over the lake",
+    "smith": "cool breezes from the nearby mountains flow down the slopes of the Andes"
+   }
+  },
+  "guide": {
+   "text": "Sailors used the flashes like a lighthouse. They can be seen from 400 km, about 250 miles, away.",
+   "quotes": {
+    "smith": "sailors in the Caribbean used the flashes as a lighthouse",
+    "guard": "from 400km away ... It guides us at night, like a lighthouse"
+   }
+  },
+  "stop": {
+   "text": "In early 2010 the lightning stopped for weeks during a severe drought. People in the stilt village of Congo Mirador were anxious.",
+   "quotes": {
+    "guard": "stopped in late January ... Now it is five weeks and there is still no sign ... are puzzled and anxious by its absence ... caused a severe drought",
+    "wiki": "it ceased from January to March 2010, apparently due to drought"
+   }
+  },
+  "flag": {
+   "text": "The lightning came back, and it is shown on the flag of the state of Zulia.",
+   "quotes": {
+    "wiki": "The phenomenon is represented on the flag and coat of arms of the state of Zulia ... it ceased from January to March 2010"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "There's a lake in Venezuela where a storm comes back almost every night.",
+   "facts": [
+    "nights"
+   ],
+   "scene": "stilt_village",
+   "emphasis": "almost every night",
+   "purpose": "stilt houses with lightning behind them",
+   "params": {
+    "sky": "storm"
+   }
+  },
+  {
+   "line": "It can last nine hours, with up to 40 flashes every minute.",
+   "facts": [
+    "rate"
+   ],
+   "scene": "river_storm",
+   "emphasis": "40 flashes every minute",
+   "purpose": "bolts over the river mouth",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "NASA checked the whole planet from space. This lake is the lightning capital of the Earth.",
+   "facts": [
+    "capital"
+   ],
+   "scene": "storm_orbit",
+   "emphasis": "lightning capital of the Earth",
+   "purpose": "the satellite over the flashing storm"
+  },
+  {
+   "line": "Here's why. At night, cool wind slides down the mountains, and crashes into warm, wet air over the lake.",
+   "facts": [
+    "why"
+   ],
+   "scene": "night_winds",
+   "emphasis": "cool wind slides down",
+   "purpose": "the model with blue and orange air"
+  },
+  {
+   "line": "For sailors, it was a lighthouse. You can see it from 250 miles away.",
+   "facts": [
+    "guide"
+   ],
+   "scene": "lightning_boat",
+   "emphasis": "a lighthouse",
+   "purpose": "the fisherman heading home by lightning"
+  },
+  {
+   "line": "Then, in 2010, it stopped. The sky stayed dark for weeks. There was a terrible drought, and people were worried.",
+   "facts": [
+    "stop"
+   ],
+   "scene": "stilt_village",
+   "emphasis": "it stopped",
+   "purpose": "villagers on the dry lakebed under a silent sky",
+   "params": {
+    "sky": "dark"
+   }
+  },
+  {
+   "line": "But the lightning came back. And today, it's on their flag.",
+   "facts": [
+    "flag"
+   ],
+   "scene": "stilt_village",
+   "emphasis": "it's on their flag",
+   "purpose": "the flag flying with the storm behind it",
+   "params": {
+    "sky": "flag"
+   },
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
