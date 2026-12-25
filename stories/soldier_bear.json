@@ -1,0 +1,167 @@
+{
+ "topic": "Wojtek the soldier bear",
+ "music": "folk",
+ "category": "Unexplained historical events",
+ "angle": "An orphan bear cub was given army papers, a number and pay so he could sail to war with the men who raised him",
+ "title": "The Bear Who Joined the Army",
+ "description": "In 1942, Polish soldiers adopted an orphan bear cub in Iran. When their ship would not take animals, he became a soldier. Whether he really carried shells in battle is still argued over.",
+ "hashtags": [
+  "Wojtek",
+  "History",
+  "WW2",
+  "TrueStory",
+  "Shorts"
+ ],
+ "sources": {
+  "wiki": {
+   "kind": "reference",
+   "title": "Wojtek (bear)",
+   "url": "https://en.wikipedia.org/wiki/Wojtek_(bear)",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "time": {
+   "kind": "news",
+   "title": "The Bear Who Became a Cigarette-Smoking, Beer-Drinking World War II Hero",
+   "url": "https://time.com/4731787/wojtek-the-bear-history/",
+   "authors": "Olivia B. Waxman, TIME",
+   "year": "2017"
+  },
+  "hn": {
+   "kind": "news",
+   "title": "Private Wojtek, Reporting for Duty",
+   "url": "https://www.historynet.com/private-wojtek-reporting-for-duty/",
+   "authors": "Karen Jensen, HistoryNet",
+   "year": "2012"
+  },
+  "culture": {
+   "kind": "reference",
+   "title": "One Photo One Story: Wojtek the Soldier Bear",
+   "url": "https://culture.pl/en/article/one-photo-one-story-wojtek-the-soldier-bear",
+   "authors": "Culture.pl, Adam Mickiewicz Institute",
+   "year": "2017"
+  }
+ },
+ "facts": {
+  "cub": {
+   "text": "In 1942 Polish soldiers in Iran took in an orphan bear cub, and named him Wojtek.",
+   "quotes": {
+    "wiki": "on 8 April 1942, Polish soldiers encountered a young Iranian boy who had found a bear cub whose mother had been shot by hunters",
+    "culture": "adopted a Syrian brown bear cub in the deserts of Iran"
+   }
+  },
+  "milk": {
+   "text": "They fed him milk from an old bottle.",
+   "quotes": {
+    "wiki": "was fed condensed milk from an old vodka bottle",
+    "time": "Nursing the bear with a bottle of condensed milk"
+   }
+  },
+  "grew": {
+   "text": "He wrestled with the soldiers, learned to salute, and slept beside them on cold nights.",
+   "quotes": {
+    "wiki": "slept with the other soldiers if they were cold at night ... He enjoyed wrestling with the soldiers and was taught to salute when greeted"
+   }
+  },
+  "ship": {
+   "text": "Animals were not allowed on the ship to Italy, so he was made a private, with his own paybook, rank and serial number.",
+   "quotes": {
+    "wiki": "Wojtek was officially drafted into the Polish Army as a private ... with his own paybook, rank, and serial number",
+    "culture": "Transport of animals was strictly forbidden",
+    "hn": "Some accounts say that the Poles skirted a British prohibition against troops bringing animals on board"
+   }
+  },
+  "ammo": {
+   "text": "The story goes that he carried heavy boxes of shells at the battle of Monte Cassino in 1944. But a soldier who served with him says it never happened.",
+   "quotes": {
+    "wiki": "during the Battle of Monte Cassino , Wojtek is said to have imitated his human comrades, carrying ammunition crates",
+    "hn": "The most repeated Wojtek story has the bear unloading and hauling ammunition at the 1944 Battle of Monte Cassino ... says it didn't happen"
+   }
+  },
+  "badge": {
+   "text": "A bear with a shell became the company's badge.",
+   "quotes": {
+    "hn": "an image of Wojtek holding a shell became the company's insignia",
+    "wiki": "adopted as the official emblem of the 22nd Company"
+   }
+  },
+  "zoo": {
+   "text": "After the war he lived at Edinburgh Zoo in Scotland. Old soldiers came to visit, and he still knew them, and still answered to Polish.",
+   "quotes": {
+    "wiki": "Wojtek was given to Edinburgh Zoo , where he spent the rest of his life ... often visited by journalists and former Polish soldiers ... He still happily responded to being spoken to in Polish, recognizing many of his former unit"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "This bear was a real soldier. In 1942, Polish troops in Iran found an orphan cub, and fed him milk from a bottle.",
+   "facts": [
+    "cub",
+    "milk",
+    "ship"
+   ],
+   "scene": "iran_road",
+   "emphasis": "a real soldier",
+   "purpose": "a soldier bottle-feeds the cub",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "They named him Wojtek. He wrestled with the men, and learned to salute.",
+   "facts": [
+    "cub",
+    "grew"
+   ],
+   "scene": "bear_camp",
+   "emphasis": "learned to salute",
+   "purpose": "the grown bear salutes in line",
+   "params": {
+    "show": "salute"
+   }
+  },
+  {
+   "line": "And on cold nights, he slept right beside them.",
+   "facts": [
+    "grew"
+   ],
+   "scene": "bear_camp",
+   "emphasis": "cold nights",
+   "purpose": "the bear among the men at the fire",
+   "params": {
+    "show": "night"
+   }
+  },
+  {
+   "line": "But their ship to Italy did not allow animals. So they made him a private, with his own rank, number, and paybook.",
+   "facts": [
+    "ship"
+   ],
+   "scene": "harbour_desk",
+   "emphasis": "made him a private",
+   "purpose": "the clerk stamps his papers"
+  },
+  {
+   "line": "They say he carried heavy boxes of shells in battle. A soldier who served with him says it never happened. But he was put on the company's badge.",
+   "facts": [
+    "ammo",
+    "badge"
+   ],
+   "scene": "mountain_guns",
+   "emphasis": "never happened",
+   "purpose": "the bear with a crate under the ruined abbey"
+  },
+  {
+   "line": "After the war, he lived at the zoo in Edinburgh. His old friends came to visit. And when they spoke Polish, he still answered.",
+   "facts": [
+    "zoo"
+   ],
+   "scene": "bear_zoo",
+   "emphasis": "he still answered",
+   "purpose": "the old bear waves back",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
