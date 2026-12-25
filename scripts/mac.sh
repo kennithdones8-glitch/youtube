@@ -1,9 +1,9 @@
 #!/bin/bash
 # Puts a Mac to work: finds or installs the studio, updates it, picks the faster renderer, starts the approved videos.
 # Safe to run again at any time. Your videos, settings and recordings (data, models, config.json) are never touched.
-set -euo pipefail
 
 main() {
+  set -euo pipefail
   export PATH="$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:$PATH"
   say() { printf '\n\033[1m%s\033[0m\n' "$1"; }
   local dir="" f
@@ -55,4 +55,7 @@ main() {
   exec caffeinate -is .venv/bin/ufiles dashboard
 }
 
-main "$@" </dev/null
+log="${TMPDIR:-/tmp}/kitty-setup.log"
+main "$@" </dev/null 2>&1 | tee "$log"
+code=${PIPESTATUS[0]}
+[ "$code" = 0 ] || printf '\n\033[1mIt stopped before the end (code %s). Take a screenshot of this window.\033[0m\n' "$code"
