@@ -223,5 +223,5 @@ def test_only_reusable_pictures_are_used(tmp_path, monkeypatch):
 
 def test_milo_meows_with_two_different_real_calls():
     a, b = sound.meow(0), sound.meow(1)
-    assert .4 < len(a) / sound.SR < 1.4 and abs(a).max() == pytest.approx(1)
+    assert .4 < len(a) / sound.SR < 1.0 and abs(a).max() == pytest.approx(1)
     assert len(a) != len(b)

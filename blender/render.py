@@ -23,7 +23,7 @@ def main(spec):
     r.resolution_x, r.resolution_y, r.resolution_percentage = spec["width"], spec["height"], 100  # framing depends on it
     frames = spec["frames"]
     ctx = SimpleNamespace(frames=frames, fps=spec["fps"], p=spec.get("params", {}), move=spec.get("move", "push_in"),
-                          amount=spec.get("amount", 1.0), seed=spec.get("seed", 1))
+                          amount=spec.get("amount", 1.0), seed=spec.get("seed", 1), picture=spec.get("picture"))
     staging.frame(spec["template"], spec.get("host"))
     scenes.SCENES[spec["template"]](ctx)
     if spec.get("detail", True):

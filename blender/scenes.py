@@ -255,11 +255,12 @@ def mechanism_assembly(ctx):
         for sx, sy, lx, ly in ((0, 1, w, .12), (0, -1, w, .12), (1, 0, .12, w), (-1, 0, .12, w)):
             st.box("rail", (lx, ly, .12), (sx * w / 2, sy * w / 2, 0), wood, .015, parent=fr)
         part(fr, z, s)
+    out = .30 if st.FRAMING else .72  # with Milo in front, parts must not fly out past him
     for o, z, spread, spin, x, y in parts:
         for f in range(0, F + 1, 2):
             t = f / max(1, F)
             e = 1 - st.smooth((t - .06) / .62)
-            o.location = (x, y, z + spread * .72 * e)
+            o.location = (x, y, z + spread * (out if spread > 0 else .72) * e)
             o.keyframe_insert("location", frame=f)
             run = max(0.0, t - .15) * T
             o.rotation_euler = (0, 0, spin * run * .9)

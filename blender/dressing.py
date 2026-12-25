@@ -423,7 +423,7 @@ def festival_night(ctx):
     """The sanctuary on a festival night: braziers, fires among the columns, grass, olive trees, fireflies, a town on the hills."""
     r = random.Random(ctx.seed + 5)
     F = ctx.frames
-    for i, (x, y, s) in enumerate(((-3.95, -3.4, .30), (-.55, -3.6, .32), (-3.9, .2, .34), (.9, -1.2, .34))):
+    for i, (x, y, s) in enumerate(((-3.95, -3.4, .30), (-.55, -3.6, .32), (-3.9, .2, .34))):
         brazier(ctx, (x, y, ground_z(x, y)), 1.15, s, 130 if y < -2 else 170, i)
     T = Vector((.6, 4.6, .84))
     c, s = math.cos(math.radians(27)), math.sin(math.radians(27))
@@ -544,6 +544,7 @@ def gallery(ctx):
         ring.keyframe_insert("location", index=2, frame=f)
     # letters
     lm = st.glow("letter", (.25, 1, .90), 5)
+    pic = ctx.picture
     chars = "ΑΒΓΔΕΖΗΘΛΞΠΣΦΨΩΚΜΝΡΤ"
     for i in range(46):
         cu = bpy.data.curves.new("ltr", "FONT")
@@ -557,6 +558,8 @@ def gallery(ctx):
             s = max(.001, min(1, u * 6, (1 - u) * 3)) if f / ctx.fps > .25 * T * (i % 3 > 0) else .001
             o.location = (x * (1 + 1.0 * u) + .08 * math.sin(u * 9 + i), y - .5 * u, z + 1.5 * u)
             o.rotation_euler = (math.pi / 2, .3 * math.sin(u * 5 + i), .4 * math.sin(u * 4 + i))
+            if pic:  # never in front of the real scan: decoration must not look like evidence
+                s *= max(.001, 1 - st.smooth((f - pic["from"] + 8) / 8) * (1 - st.smooth((f - pic["to"]) / 6)))
             o.scale = (s, s, s)
             for q in ("location", "rotation_euler", "scale"):
                 o.keyframe_insert(q, frame=f)
@@ -675,7 +678,7 @@ def open_sea(ctx):
             u = ((t - ph) / per) % 1
             hop = math.floor((t - ph) / per)
             a = min(1, u / .62)
-            d.location = (x0 - .9 * (t * .5) - 1.5 * (a - .5) + .15 * hop, y0, -.55 + 1.35 * math.sin(math.pi * a) if u < .62 else -2.2)
+            d.location = (x0 - .9 * (t * .5) - 1.5 * (a - .5) + .15 * hop, y0, -.62 + 1.0 * math.sin(math.pi * a) if u < .62 else -2.2)
             d.rotation_euler = (0, .95 * (1 - 2 * a) * -1, math.pi + .25)
             d.keyframe_insert("location", frame=fr)
             d.keyframe_insert("rotation_euler", frame=fr)

@@ -99,7 +99,7 @@ def perform(lines, cfg, limit=430):
     return out
 
 
-def narrate(shots, cfg, out, lead=0.15, tail=1.7, meow=1.05):
+def narrate(shots, cfg, out, lead=0.15, tail=1.7, meow=0.8):
     """Speak the story; each shot lasts as long as its words, so pictures always follow the voice. Milo meows only in a pause of his own."""
     parts, t = [np.zeros(int(lead * SR), np.float32)], lead
     split = [sentences(s["narration"]) for s in shots]

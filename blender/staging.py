@@ -24,12 +24,12 @@ SETS = {
     "mechanism_assembly": dict(at=(-1.62, -1.5, -.30), scale=0.88, yaw=32, look=(0, 0, 1.6), outfit="none", act="point", cam=((-.1, -8.6, 2.1), (-.42, 0, 1.38), 40),
                                front=dict(at=(-1.05, -2.6, -.30), yaw=2, cam=((-.25, -7.7, 1.75), (-.45, 0, 1.45), 42)), light=(WARM, COOL, .8)),
     "eclipse": dict(at=(-.22, -7.35, -.92), scale=.37, yaw=6, look=(.6, -2, .9), outfit="helmet", act="float", cam=None, front=dict(at=(-.14, -7.55, -.98), yaw=0), light=((1, .86, .70), (.45, .62, 1), 2.6)),
-    "temple": dict(at=(-2.45, -5.1, None), scale=.80, yaw=4, look=(2.5, -2.5, 4.2), outfit="none", act="point", cam=((-3.0, -10.4, 1.9), (-.9, 4, 2.7), 33),
+    "temple": dict(at=(-2.45, -5.1, None), calm=.13, scale=.80, yaw=4, look=(2.5, -2.5, 4.2), outfit="none", act="point", cam=((-3.0, -10.4, 1.9), (-.9, 4, 2.7), 33),
                    front=dict(at=(-2.55, -6.3, None), yaw=-8, cam=((-2.7, -10.4, 2.0), (-1.2, 4, 2.7), 31)), light=((1, .74, .50), (.65, .75, 1), .9)),
     "ancient_ship": dict(at=(0.05, -2.6, 1.12), scale=.80, yaw=-22, look=(9, -12, 3.0), outfit="none", act="brace", ship=True, cam=((-2.2, -9.2, 3.6), (.75, -1.7, 2.45), 35),
                          front=dict(scale=1.0, yaw=-36, cam=((-2.3, -9.0, 2.9), (.95, -1.7, 2.45), 31)), light=((.95, .90, .85), COOL, 1.6)),
-    "orrery": dict(at=(-.95, -4.9, -.1), scale=.80, yaw=34, look=(1.6, -2.5, .2), outfit="helmet", act="float", cam=((.2, -9.4, 3.3), (-.1, 0, .15), 33),
-                   front=dict(at=(-.35, -5.3, .25), yaw=-3, cam=((.1, -9.0, 2.4), (-.1, 0, .55), 36)), light=(WARM, (.45, .65, 1), 1)),
+    "orrery": dict(at=(-.95, -4.9, -.1), calm=.16, scale=.80, yaw=34, look=(1.6, -2.5, .2), outfit="helmet", act="float", cam=((.2, -9.4, 3.3), (-.1, 0, .15), 33),
+                   front=dict(at=(-.35, -5.3, .25), yaw=-3, cam=((.1, -9.0, 2.4), (-.1, 0, .55), 36)), light=(WARM, (.45, .65, 1), 2.6)),
     "dinosaur_valley": dict(at=(-1.15, -2.2, None), scale=.80, yaw=30, look=(3, -1.5, 2.6), outfit="none", act="point", cam=((-.7, -7.7, 1.75), (.25, 5, 2.55), 31),
                             front=dict(at=(-.95, -3.4, None), yaw=0, cam=((-.55, -7.6, 1.6), (.2, 5, 2.35), 34)), light=((1, .80, .56), (.65, .85, 1), .9)),
     "white_stage": dict(at=(0, 0, 0), scale=1, yaw=0, look=(0, -8, 1.2), outfit="none", act="dance", cam=None, front={}, light=((1, 1, 1), (1, 1, 1), 0)),
@@ -52,7 +52,7 @@ def frame(name, h):
         if s["cam"]:
             p, t, lens = s["cam"]
             at = s["at"]
-            st.FRAMING.update(pos=p, target=t, lens=lens, fstop=3.2, calm=.38 if h["front"] else .5)
+            st.FRAMING.update(pos=p, target=t, lens=lens, fstop=3.2, calm=s.get("calm", .38 if h["front"] else .5))
             if not s.get("ship") and at[2] is not None:
                 st.FRAMING["focus"] = (at[0], at[1], at[2] + 1.2 * s["scale"])
 
