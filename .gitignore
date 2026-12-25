@@ -1,0 +1,13 @@
+data/
+models/
+.venv/
+.blender-env/
+config.json
+__pycache__/
+.pytest_cache/
+.env*
+*.pem
+*.key
+client_secret*.json
+token*.json
+.DS_Store

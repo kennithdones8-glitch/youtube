@@ -1,0 +1,39 @@
+# How it works
+
+Each stage saves its result to `data/studio.db` before the next one starts. A crash or a failed stage never loses
+finished work, and rendering resumes from the last finished frame.
+
+| Stage | What happens | File |
+|---|---|---|
+| Research | Reads open papers (Europe PMC) and Wikipedia; extracts facts | `src/ufiles/research.py` |
+| Script | Writes 6 to 9 lines, each tied to facts; rejected until every rule passes | `writer.py` |
+| Storyboard | Picks sets, camera moves, and how the host plays each shot | `writer.py` |
+| Narration | Speaks the script, then listens back to time every word | `voice.py` |
+| Scene previews | One finished frame per shot, checked before the long render | `pipeline.py` |
+| Animation | Renders every frame in Blender | `blender/` |
+| Editing | Score, effects, captions, transitions, branding, export | `sound.py`, `edit.py` |
+| Quality check | Decodes the finished file and measures it | `qc.py` |
+| Approval | You decide, in the dashboard | `server.py` |
+
+Narration comes before animation because the length of each line sets the length of its shot and drives the host's mouth.
+
+## How facts are kept honest
+
+The model only points to a numbered sentence; code copies the quote. A fact is dropped if it contains a number the
+quote lacks, or if a second pass finds that the quote does not support it. It counts as corroborated only when a paper
+by different authors also says it. A script line may only use verified facts and the numbers in them.
+This lowers the risk of errors but does not remove it: the checker is a small local model, so read the evidence list
+before approving.
+
+## Adding a scene
+
+1. Write `my_scene(ctx)` in `blender/scenes.py` and add it to `SCENES`.
+2. Describe it in `src/ufiles/catalog.json` so the director can choose it.
+3. Give the host a place in `blender/staging.py`.
+
+A test fails if any of the three is missing.
+
+## Longer videos later
+
+Topics, sources, facts, sets and the host are independent of video length. Long form needs chapters, a landscape layout,
+and a script planner that works chapter by chapter.

@@ -1,0 +1,201 @@
+"""Fast tests: no model, no Blender, no network."""
+import http.client
+import json
+import threading
+import time
+
+import numpy as np
+import pytest
+
+from ufiles import config, net, qc, research, server, sound, voice, writer
+from ufiles.db import DB
+from ufiles.edit import groups
+from ufiles.llm import LLM
+from ufiles.pipeline import STAGES, Studio
+
+
+@pytest.fixture
+def studio(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA", tmp_path)
+    db = DB(tmp_path / "t.db")
+    tid = db.run("INSERT INTO topics(title,category,query,scores,total) VALUES('Antikythera Mechanism','Archaeology and ancient technology','x','{}',50)")
+    st = Studio(db, dict(config.DEFAULTS), llm=object())
+    st.tid = tid
+    return st
+
+
+def claims():
+    t = ["Divers found it in a shipwreck in 1901.", "It used at least 30 bronze gears.", "It could predict eclipses.", "Its dials followed the Moon.", "It may show five planets.", "Its maker is unknown."]
+    return [{"id": i + 1, "text": x, "quote": x} for i, x in enumerate(t)]
+
+
+def script(**kw):
+    base = "A lump of old bronze hid a secret under the sea for ages and nobody knew"
+    lines = ["This lump of bronze could see the future.", "In 1901, divers found it inside a shipwreck, crusted, green and broken into pieces.", "Inside were at least 30 bronze gears, cut by hand and packed together like a watch.",
+             "Turn the handle, and small dials followed the Moon as it moved across the sky.", "Another dial did something stranger. It could predict eclipses before anyone saw them.",
+             "Some researchers think it may even have shown five planets wandering around the heavens.", "And the person who built this machine? Nobody knows a name. The maker is still unknown."]
+    b = [{"line": x, "fact_ids": [i if i else 3]} for i, x in enumerate(lines)]
+    b[0]["fact_ids"] = [3]
+    del base
+    return {"title": "t", "beats": b, **kw}
+
+
+def test_numbers_and_quotes():
+    assert research.numbers("About 2,000 years, thirty gears") == {"2000", "30"}
+    assert research.numbers("one of the first") == set()
+    src = "It was recovered from a shipwreck in 1900 and consists of 82 corroded fragments. More text."
+    assert research.quote_in("recovered from a shipwreck in 1900 and consists of 82 corroded", src)
+    assert not research.quote_in("it was built by Archimedes as a gift for a king", src)
+
+
+def test_same_team_is_not_independent():
+    a, b = {"id": 1, "authors": "Freeth T, Higgon D"}, {"id": 2, "authors": "Freeth T."}
+    assert not research.independent(a, b) and research.independent(a, {"id": 3, "authors": "Carman CC"})
+
+
+def test_script_rules():
+    assert writer.problems(script(), claims()) == []
+    s = script()
+    s["beats"][2]["line"] = "Inside were 37 bronze gears."
+    assert any("37" in p for p in writer.problems(s, claims()))
+    s = script()
+    s["beats"][1]["fact_ids"] = [99]
+    assert any("cites no valid fact" in p for p in writer.problems(s, claims()))
+
+
+def test_storyboard_variety():
+    lines = [b["line"] for b in script()["beats"]]
+    out = writer.arrange(lines, ["gears_macro"] * 7, {}, 6)
+    assert len(set(out)) >= 6 and all(a != b for a, b in zip(out, out[1:])) and "map_flyover" not in out
+
+
+def test_network_is_locked_down(studio):
+    for u in ("https://example.com/x", "http://en.wikipedia.org/", "https://en.wikipedia.org.evil.com/"):
+        with pytest.raises(PermissionError):
+            net.get(studio.db, u, "test")
+    with pytest.raises(PermissionError):
+        LLM({"ollama_url": "https://api.example.com", "model": "x"})
+
+
+def fake_stages(st, fail=None):
+    ran = []
+
+    def mk(n):
+        def f(jid):
+            ran.append(n)
+            if fail and n == fail[0] and fail[1] > 0:
+                fail[1] -= 1
+                raise RuntimeError("boom")
+            return {"passed": True, "score": 95, "repair_from": None, "checks": []} if n == "quality" else {"n": n}
+        return f
+    for n in STAGES:
+        setattr(st, "do_" + n, mk(n))
+    return ran
+
+
+def test_retry_keeps_finished_work(studio):
+    ran = fake_stages(studio, ["edit", 1])
+    jid = studio.create(studio.tid)
+    studio.run()
+    assert ran.count("research") == 1 and ran.count("edit") == 2
+    assert studio.db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] == "awaiting approval"
+
+
+def test_gives_up_after_limit(studio):
+    ran = fake_stages(studio, ["script", 99])
+    jid = studio.create(studio.tid)
+    studio.run()
+    assert ran.count("script") == studio.cfg["stage_retries"] + 1
+    assert studio.db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] == "failed"
+
+
+def test_crash_recovery(studio):
+    ran = fake_stages(studio)
+    jid = studio.create(studio.tid)
+    studio.db.run("UPDATE stages SET status='done', output='{}' WHERE job_id=? AND name IN ('research','script')", jid)
+    studio.db.run("UPDATE stages SET status='running', attempts=1 WHERE job_id=? AND name='storyboard'", jid)
+    studio.db.run("UPDATE jobs SET status='running', worker='999999:1' WHERE id=?", jid)  # its process is gone
+    studio.run()
+    assert ran[0] == "storyboard" and "research" not in ran
+
+
+def test_quality_repair_is_limited(studio):
+    fake_stages(studio)
+    n = []
+    studio.do_quality = lambda j: n.append(1) or {"passed": False, "score": 40, "repair_from": "edit", "checks": [{"name": "x", "detail": "y", "ok": False, "critical": True}]}
+    jid = studio.create(studio.tid)
+    studio.run()
+    assert len(n) == 1 + studio.cfg["repair_limit"]
+    assert studio.db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] == "failed"
+
+
+def test_pause_stops_and_resumes(studio):
+    ran = fake_stages(studio)
+    jid = studio.create(studio.tid)
+    old = studio.do_script
+    studio.do_script = lambda j: (studio.db.set("paused", True), old(j))[1]
+    studio.run()
+    assert "storyboard" not in ran and studio.run() is None
+    studio.db.set("paused", False)
+    studio.run()
+    assert ran.count("script") == 1 and studio.db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] == "awaiting approval"
+
+
+def test_only_finished_videos_can_be_approved(studio):
+    with pytest.raises(ValueError):
+        studio.review(studio.create(studio.tid), "approved")
+
+
+def test_captions_and_alignment():
+    shots = [{"id": "S01", "narration": "In 1901, divers found it.", "voice_start": .1, "duration": 2.0}, {"id": "S02", "narration": "Thirty gears.", "voice_start": 2.1, "duration": 1.5}]
+    heard = [("In", .1, .2), ("1901,", .2, .9), ("divers", .9, 1.3), ("it.", 1.6, 1.8), ("30", 2.1, 2.5), ("gears.", 2.5, 3.0)]
+    w, matched = voice.align(shots, heard)
+    assert [x["w"] for x in w] == "In 1901, divers found it. Thirty gears.".split()
+    assert 1.2 < w[3]["s"] < 1.7 and matched > .8 and all(a["s"] < b["s"] for a, b in zip(w, w[1:]))
+    cards = groups(w)
+    assert " ".join(x["w"] for c in cards for x in c["words"]) == "In 1901, divers found it. Thirty gears."
+    assert all(len({x["shot"] for x in c["words"]}) == 1 for c in cards)
+
+
+def test_mix_keeps_voice_on_top():
+    n = 6 * sound.SR
+    v = (np.sin(np.arange(n) * .02) * .15).astype(np.float32)
+    shots = [{"start": 0, "duration": 3, "sfx": "gears", "transition": "cut"}, {"start": 3, "duration": 3, "sfx": "sea_storm", "transition": "whip"}]
+    x, ratio = sound.mix(v, shots, 1)
+    assert x.shape == (2, n) and np.abs(x).max() <= 1 and ratio > 9
+
+
+def test_black_run_detector():
+    assert qc.runs([False, True, True, False, True]) == 2
+
+
+def test_dashboard_refuses_outsiders(studio):
+    server.Handler.st = studio
+    s = server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+
+    def call(method, path, headers=None, body=None):
+        c = http.client.HTTPConnection("127.0.0.1", s.server_port, timeout=10)
+        c.request(method, path, body, headers or {})
+        r = c.getresponse()
+        return r.status, r.read()
+    studio.llm = type("L", (), {"available": lambda self: False})()
+    code, body = call("GET", "/api/state")
+    assert code == 200 and json.loads(body)["analytics"] == []
+    assert call("GET", "/api/state", {"Host": "evil.example"})[0] == 403
+    assert call("POST", "/api/pause", {}, "{}")[0] == 403
+    assert call("GET", "/media/x/../../t.db")[0] == 404
+    d = config.DATA / "jobs" / "j1"
+    d.mkdir(parents=True)
+    (d / "final.mp4").write_bytes(b"0123456789")
+    assert call("GET", "/media/j1/final.mp4", {"Range": "bytes=2-4"}) == (206, b"234")
+    s.shutdown()
+
+
+def test_every_scene_is_described_and_staged():
+    import re
+    src = (config.ROOT / "blender" / "scenes.py").read_text()
+    built = set(re.search(r"for f in \((.*?)\)\}", src)[1].split(", "))
+    staged = set(re.findall(r'^    "(\w+)": dict\(at=', (config.ROOT / "blender" / "staging.py").read_text(), re.M))
+    assert built == set(config.CATALOG["templates"]) == staged
+    assert time.time() > 0

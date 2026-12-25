@@ -1,0 +1,322 @@
+"""Persistent production line. Each stage saves its result before the next begins, so nothing finished is ever redone."""
+import json
+import os
+import resource
+import shutil
+import subprocess
+import time
+import traceback
+import uuid
+
+import psutil
+
+from . import config, qc, research, writer
+from .db import DB
+from .llm import LLM
+
+STAGES = ["research", "script", "storyboard", "narration", "previews", "animation", "edit", "quality"]
+
+
+class Paused(Exception):
+    pass
+
+
+class Studio:
+    def __init__(self, db=None, cfg=None, llm=None):
+        self.cfg = cfg or config.load()
+        self.db = db or DB()
+        self.llm = llm or LLM(self.cfg)
+
+    # ------------------------------------------------------------ jobs
+    def folder(self, jid):
+        p = config.DATA / "jobs" / jid
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+    def create(self, topic_id, priority=0):
+        if not self.db.one("SELECT id FROM topics WHERE id=?", topic_id):
+            raise ValueError("No such topic")
+        jid = time.strftime("%Y%m%d-") + uuid.uuid4().hex[:6]
+        now = time.time()
+        with self.db.tx() as c:
+            c.execute("INSERT INTO jobs(id,topic_id,status,priority,created,updated) VALUES(?,?,?,?,?,?)", (jid, topic_id, "queued", priority, now, now))
+            c.executemany("INSERT INTO stages(job_id,name) VALUES(?,?)", [(jid, s) for s in STAGES])
+            c.execute("UPDATE topics SET status='in production' WHERE id=?", (topic_id,))
+        self.db.log("Job created", jid)
+        return jid
+
+    def recover(self):
+        """Release jobs whose worker died (crash, power cut, closed terminal)."""
+        for j in self.db.q("SELECT id, worker FROM jobs WHERE status='running'"):
+            pid, _, born = (j["worker"] or "0:0").partition(":")
+            try:
+                alive = abs(psutil.Process(int(pid)).create_time() - float(born)) < 2
+            except (psutil.Error, ValueError):
+                alive = False
+            if not alive:
+                self.db.run("UPDATE stages SET status='pending', attempts=max(0,attempts-1) WHERE job_id=? AND status='running'", j["id"])
+                self.set(j["id"], "queued")
+                self.db.log("Recovered after an interruption; finished work kept", j["id"], level="warn")
+
+    def set(self, jid, status):
+        self.db.run("UPDATE jobs SET status=?, updated=? WHERE id=?", status, time.time(), jid)
+
+    def claim(self, jid=None):
+        me = f"{os.getpid()}:{psutil.Process().create_time()}"
+        with self.db.tx() as c:
+            c.execute("BEGIN IMMEDIATE")
+            r = c.execute("SELECT id FROM jobs WHERE status='queued' AND (? IS NULL OR id=?) ORDER BY priority DESC, created LIMIT 1", (jid, jid)).fetchone()
+            if not r:
+                return None
+            c.execute("UPDATE jobs SET status='running', worker=?, updated=? WHERE id=?", (me, time.time(), r["id"]))
+            return r["id"]
+
+    def check_pause(self, jid):
+        if self.db.get("paused") or self.db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] in ("paused", "cancelled"):
+            raise Paused
+
+    def out(self, jid, stage):
+        r = self.db.one("SELECT output FROM stages WHERE job_id=? AND name=? AND status='done'", jid, stage)
+        return json.loads(r["output"]) if r and r["output"] else None
+
+    def progress(self, jid, stage, done, total, note=""):
+        self.db.run("UPDATE stages SET progress=? WHERE job_id=? AND name=?", json.dumps({"done": done, "total": total, "note": note}), jid, stage)
+
+    def rewind(self, jid, stage):
+        """Redo from a stage onward."""
+        for s in STAGES[STAGES.index(stage):]:
+            self.db.run("UPDATE stages SET status='pending', attempts=0, error=NULL, progress=NULL WHERE job_id=? AND name=?", jid, s)
+
+    # ------------------------------------------------------------ run
+    def run(self, jid=None):
+        self.recover()
+        if self.db.get("paused"):
+            return None
+        jid = self.claim(jid)
+        if not jid:
+            return None
+        try:
+            while True:
+                nxt = next((s for s in STAGES if self.db.one("SELECT status FROM stages WHERE job_id=? AND name=?", jid, s)["status"] != "done"), None)
+                if nxt is None:
+                    break
+                self.check_pause(jid)
+                if not self.stage(jid, nxt):
+                    return jid
+            q = self.out(jid, "quality")
+            self.set(jid, "awaiting approval" if q["passed"] else "failed")
+            self.db.log(f"Finished: quality {q['score']}/100, " + ("waiting for your approval" if q["passed"] else "did not pass"), jid)
+        except Paused:
+            self.db.run("UPDATE stages SET status='pending', attempts=max(0,attempts-1) WHERE job_id=? AND status='running'", jid)
+            if self.db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] == "running":
+                self.set(jid, "queued")
+            self.db.log("Paused; finished work kept", jid)
+        return jid
+
+    def stage(self, jid, name):
+        a = self.db.one("SELECT attempts FROM stages WHERE job_id=? AND name=?", jid, name)["attempts"]
+        self.db.run("UPDATE stages SET status='running', attempts=?, started=?, error=NULL WHERE job_id=? AND name=?", a + 1, time.time(), jid, name)
+        t, cpu = time.time(), _cpu()
+        try:
+            res = getattr(self, "do_" + name)(jid)
+        except Paused:
+            raise
+        except Exception as e:
+            self.db.log(traceback.format_exc(), jid, name, "error")
+            final = a + 1 > self.cfg["stage_retries"]
+            self.db.run("UPDATE stages SET status=?, error=?, wall=wall+? WHERE job_id=? AND name=?", "failed" if final else "pending", f"{type(e).__name__}: {e}", time.time() - t, jid, name)
+            if final:
+                self.set(jid, "failed")
+                self.db.log("Stopped after repeated failures. Earlier stages are saved; use Retry when fixed.", jid, name, "error")
+                return False
+            return True
+        self.db.run("UPDATE stages SET status='done', finished=?, wall=wall+?, cpu=cpu+?, output=? WHERE job_id=? AND name=?",
+                    time.time(), time.time() - t, _cpu() - cpu, json.dumps(res), jid, name)
+        self.db.log(f"Done in {time.time() - t:.0f}s", jid, name)
+        if name == "quality" and not res["passed"]:
+            return self.repair(jid, res)
+        return True
+
+    def repair(self, jid, res):
+        n = self.db.one("SELECT repairs FROM jobs WHERE id=?", jid)["repairs"]
+        why = "; ".join(f"{c['name']} ({c['detail']})" for c in res["checks"] if not c["ok"] and c["critical"])
+        if n >= self.cfg["repair_limit"] or not res["repair_from"]:
+            self.db.log(f"Quality failed and the repair limit is reached: {why}", jid, "quality", "error")
+            return True
+        self.db.run("UPDATE jobs SET repairs=repairs+1 WHERE id=?", jid)
+        self.db.log(f"Quality failed: {why}. Repairing from '{res['repair_from']}' ({n + 1} of {self.cfg['repair_limit']})", jid, "quality", "warn")
+        if res["repair_from"] in ("script", "storyboard", "animation"):
+            shutil.rmtree(self.folder(jid) / "frames", ignore_errors=True)  # generated by this job; rendered again
+        self.rewind(jid, res["repair_from"])
+        return True
+
+    # ------------------------------------------------------------ stages
+    def topic(self, jid):
+        return self.db.one("SELECT t.* FROM topics t JOIN jobs j ON j.topic_id=t.id WHERE j.id=?", jid)
+
+    def do_research(self, jid):
+        t = self.topic(jid)
+        have = research.usable(self.db, t["id"])
+        if len(have) >= 6:
+            return {"claims": len(have), "reused": True}
+        return research.research(self.db, self.llm, t, jid)
+
+    def do_script(self, jid):
+        t = self.topic(jid)
+        styles = list(writer.HOOKS)  # rotate openings so results can be compared later
+        hook = styles[self.db.one("SELECT count(*) n FROM jobs WHERE id<>?", jid)["n"] % 3]
+        return writer.write(self.db, self.llm, t, research.usable(self.db, t["id"]), hook, jid)
+
+    def do_storyboard(self, jid):
+        t = self.topic(jid)
+        b = writer.storyboard(self.db, self.llm, t, self.out(jid, "script"), research.usable(self.db, t["id"]), jid)
+        self.llm.unload()
+        return b
+
+    def do_narration(self, jid):
+        from . import voice
+        board, wav = self.out(jid, "storyboard"), self.folder(jid) / "narration.wav"
+        sec = voice.narrate(board["shots"], self.cfg, wav)
+        words, matched = voice.align(board["shots"], voice.listen(wav))
+        (self.folder(jid) / "storyboard.json").write_text(json.dumps(board, indent=1))
+        return {"seconds": sec, "shots": board["shots"], "words": words, "matched": matched}
+
+    def spec(self, jid, s, **kw):
+        c = self.cfg
+        w = c["render_width"]
+        from .edit import OVERLAP
+        n = round((s["start"] + s["duration"]) * c["fps"]) - round(s["start"] * c["fps"]) + OVERLAP + 2 * c["frame_step"]
+        host = None
+        if c["host"] and s.get("host", {}).get("on"):
+            from .voice import lipsync
+            nar = self.out(jid, "narration")
+            host = {**s["host"], "speech": lipsync(self.folder(jid) / "narration.wav", nar["words"], c["fps"], n, s["start"]) if s["host"]["talk"] else None}
+        return {"host": host, "template": s["template"], "params": s["params"], "move": s["camera_move"], "amount": s["camera_amount"], "seed": s["seed"], "frames": n, "fps": c["fps"], "step": c["frame_step"],
+                "width": w, "height": w * 16 // 9, "samples": c["samples"], "engine": c["engine"], **kw}
+
+    def blender(self, jid, spec, tag, on_frame=lambda *_: None):
+        f = self.folder(jid) / "specs" / f"{tag}.json"
+        f.parent.mkdir(exist_ok=True)
+        f.write_text(json.dumps(spec))
+        p = subprocess.Popen([config.blender_python(), str(config.ROOT / "blender" / "render.py"), str(f)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=config.ROOT)
+        tail = []
+        try:
+            for line in p.stdout:
+                if line.startswith('{"frame"'):
+                    on_frame(json.loads(line))
+                else:
+                    tail = (tail + [line])[-25:]
+            if p.wait():
+                raise RuntimeError("Blender stopped: " + "".join(tail)[-1500:])
+        finally:
+            if p.poll() is None:
+                p.terminate()
+                p.wait()
+
+    def do_previews(self, jid):
+        """One finished-look still per shot, checked before hours of rendering are spent."""
+        shots, d = self.out(jid, "narration")["shots"], self.folder(jid) / "previews"
+        shutil.rmtree(d, ignore_errors=True)
+        res = []
+        for i, s in enumerate(shots):
+            self.check_pause(jid)
+            sp = self.spec(jid, s)
+            at = int(sp["frames"] * .62)
+            self.blender(jid, {**sp, "only": [at], "out": str(d / s["id"])}, "preview-" + s["id"])
+            ok, m = qc.frame_ok(d / s["id"] / f"{at:05d}.png")
+            if not ok:
+                raise RuntimeError(f"{s['id']} ({s['template']}) preview is too dark or empty: {m}")
+            shutil.copy(d / s["id"] / f"{at:05d}.png", d / f"{s['id']}.png")
+            shutil.rmtree(d / s["id"])
+            res.append({"shot": s["id"], "image": f"previews/{s['id']}.png", **m})
+            self.progress(jid, "previews", i + 1, len(shots), s["template"])
+        return {"previews": res}
+
+    def do_animation(self, jid):
+        shots, d = self.out(jid, "narration")["shots"], self.folder(jid) / "frames"
+        specs = [(s, self.spec(jid, s, out=str(d / s["id"]))) for s in shots]
+        want = {s["id"]: len(range(0, sp["frames"], sp["step"])) for s, sp in specs}
+        for s, sp in specs:  # frames from an older version of the shot must not leak in
+            mark, sig = d / s["id"] / "spec.json", json.dumps(sp, sort_keys=True)
+            if mark.exists() and mark.read_text() != sig:
+                shutil.rmtree(d / s["id"])
+            mark.parent.mkdir(parents=True, exist_ok=True)
+            mark.write_text(sig)
+        count = lambda: sum(len(list((d / k).glob("[0-9]*.png"))) for k in want)
+        need, state = sum(want.values()), {"n": count(), "sec": 0.0, "k": 0}
+        for s, sp in specs:
+            def tick(e, s=s):
+                state["n"] += 1
+                state["sec"] += e["sec"]
+                state["k"] += 1
+                left = (need - state["n"]) * state["sec"] / state["k"]
+                self.progress(jid, "animation", state["n"], need, f"{s['id']} {s['template']}, about {left / 60:.0f} min left")
+                if state["k"] % 5 == 0:
+                    self.check_pause(jid)
+            self.blender(jid, sp, s["id"], tick)
+        if count() < need:
+            raise RuntimeError(f"Only {count()} of {need} frames were rendered")
+        return {"frames": need, "seconds_per_frame": round(state["sec"] / max(1, state["k"]), 2)}
+
+    def do_edit(self, jid):
+        import soundfile as sf
+        from . import edit, sound
+        n, d, t = self.out(jid, "narration"), self.folder(jid), self.topic(jid)
+        script = self.out(jid, "script")
+        v, sr = sf.read(d / "narration.wav", dtype="float32")
+        x, ratio = sound.mix(v, n["shots"], sum(map(ord, jid)))
+        edit.master(x, sr, d / "mix.wav")
+        num = self.db.one("SELECT count(*) n FROM jobs WHERE created<=(SELECT created FROM jobs WHERE id=?)", jid)["n"]
+        r = edit.assemble(n["shots"], n["words"], d / "frames", d / "mix.wav", d / "final.mp4", self.cfg, num, t["title"], lambda a, b: (self.progress(jid, "edit", a, b), self.check_pause(jid)))
+        best = max(n["shots"], key=lambda s: qc.frame_ok(d / "previews" / f"{s['id']}.png")[1]["std"])
+        edit.cover(d / "previews" / f"{best['id']}.png", script["title"], self.cfg, d / "cover.jpg")
+        srcs = {c["source_url"]: c["source_title"] for c in research.usable(self.db, t["id"]) if any(c["id"] in s["fact_ids"] for s in n["shots"])}
+        tags = " ".join("#" + "".join(ch for ch in h if ch.isalnum()) for h in script["hashtags"])
+        (d / "description.txt").write_text(f"{script['title']}\n\n{script['description']}\n\nSources:\n" + "\n".join(f"- {b}\n  {a}" for a, b in srcs.items()) + f"\n\nAnimated reconstruction. Narration is a synthetic voice.\n\n{tags}\n")
+        return {**r, "voice_over_bed_db": round(ratio, 1), "video": "final.mp4", "cover": "cover.jpg"}
+
+    def do_quality(self, jid):
+        n = self.out(jid, "narration")
+        r = qc.inspect(self.db, self.topic(jid)["id"], self.folder(jid) / "final.mp4", {"shots": n["shots"]}, n, self.out(jid, "edit"), self.cfg)
+        self.db.run("UPDATE jobs SET quality=? WHERE id=?", json.dumps(r), jid)
+        return r
+
+    # ------------------------------------------------------------ decisions
+    def review(self, jid, decision, note=""):
+        j = self.db.one("SELECT status FROM jobs WHERE id=?", jid)
+        if not j or j["status"] not in ("awaiting approval", "approved", "rejected"):
+            raise ValueError("Only finished videos can be reviewed")
+        if decision == "revise":
+            stage = note if note in STAGES else None
+            if not stage:
+                raise ValueError("Choose which stage to redo")
+            if stage in ("research", "script", "storyboard", "animation"):
+                shutil.rmtree(self.folder(jid) / "frames", ignore_errors=True)
+            self.rewind(jid, stage)
+            self.db.run("UPDATE jobs SET repairs=0 WHERE id=?", jid)
+            self.set(jid, "queued")
+        elif decision in ("approved", "rejected"):
+            self.set(jid, decision)
+            self.db.run("UPDATE topics SET status=? WHERE id=(SELECT topic_id FROM jobs WHERE id=?)", "covered" if decision == "approved" else "rejected", jid)
+        else:
+            raise ValueError("Unknown decision")
+        self.db.run("INSERT INTO reviews(ts,job_id,decision,note) VALUES(?,?,?,?)", time.time(), jid, decision, note)
+
+    def retry(self, jid):
+        if self.db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] in ("failed", "paused"):
+            self.db.run("UPDATE stages SET status='pending', attempts=0, error=NULL WHERE job_id=? AND status IN ('failed','running')", jid)
+            q = self.out(jid, "quality")
+            if q and not q["passed"]:
+                self.rewind(jid, q["repair_from"] or "edit")
+            self.set(jid, "queued")
+
+    def next_topic(self):
+        """Best topic, with a push away from categories used in the last few videos."""
+        recent = [r["category"] for r in self.db.q("SELECT t.category FROM jobs j JOIN topics t ON t.id=j.topic_id ORDER BY j.created DESC LIMIT 3")]
+        ts = self.db.q("SELECT * FROM topics WHERE status IN ('candidate','researched')")
+        return max(ts, key=lambda t: t["total"] - 12 * recent.count(t["category"]), default=None)
+
+
+def _cpu():
+    a, b = resource.getrusage(resource.RUSAGE_SELF), resource.getrusage(resource.RUSAGE_CHILDREN)
+    return a.ru_utime + a.ru_stime + b.ru_utime + b.ru_stime

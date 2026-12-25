@@ -1,0 +1,63 @@
+"""Render one shot: python render.py spec.json   (resumable: finished frames are never redone)
+
+Prints one JSON line per frame so the production manager reports real progress.
+"""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bpy  # noqa: E402
+import scenes  # noqa: E402
+import staging  # noqa: E402
+import studio  # noqa: E402
+
+
+def main(spec):
+    scn = studio.reset(spec.get("seed", 1))
+    frames = spec["frames"]
+    ctx = SimpleNamespace(frames=frames, fps=spec["fps"], p=spec.get("params", {}), move=spec.get("move", "push_in"),
+                          amount=spec.get("amount", 1.0), seed=spec.get("seed", 1))
+    staging.frame(spec["template"], spec.get("host"))
+    scenes.SCENES[spec["template"]](ctx)
+    if spec.get("host"):
+        staging.enter(spec["template"], ctx, spec["host"])
+    r = scn.render
+    r.resolution_x, r.resolution_y, r.resolution_percentage = spec["width"], spec["height"], 100
+    r.fps = spec["fps"]
+    r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.compression = "PNG", "RGB", 15
+    r.use_persistent_data = True
+    if spec.get("engine") == "eevee":
+        r.engine = "BLENDER_EEVEE_NEXT"
+        scn.eevee.taa_render_samples = spec["samples"]
+        scn.eevee.use_raytracing = True
+    else:
+        r.engine = "CYCLES"
+        c = scn.cycles
+        c.device, c.samples, c.use_adaptive_sampling = "CPU", spec["samples"], True
+        c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
+        c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces = 4, 2, 3, 16
+        c.caustics_reflective = c.caustics_refractive = False
+        c.sample_clamp_indirect = 4
+        c.use_animated_seed = False  # steady grain denoises without shimmer
+    out = Path(spec["out"])
+    out.mkdir(parents=True, exist_ok=True)
+    todo = spec.get("only") or list(range(0, frames, spec.get("step", 1)))
+    for f in todo:
+        dst = out / f"{f:05d}.png"
+        if dst.exists():
+            continue
+        t = time.time()
+        scn.frame_set(f)
+        tmp = out / f"tmp_{f:05d}.png"
+        r.filepath = str(tmp)
+        bpy.ops.render.render(write_still=True)
+        os.replace(tmp, dst)  # a frame only gets its real name once it is complete
+        print(json.dumps({"frame": f, "sec": round(time.time() - t, 2)}), flush=True)
+
+
+if __name__ == "__main__":
+    main(json.loads(Path(sys.argv[-1]).read_text()))
