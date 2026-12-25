@@ -208,3 +208,14 @@ def test_strays_catches_what_the_facts_do_not_say():
     assert strays("Look inside. More than 30 gears.", proof, proof)
     assert strays("It was solved in 2005.", proof, proof) == ["number 2005"]
     assert not strays("Look! This Mechanism hides at least 30 bronze gears.", proof, proof)
+
+
+def test_only_reusable_pictures_are_used(tmp_path, monkeypatch):
+    from ufiles import pictures
+    monkeypatch.setattr(config, "DATA", tmp_path)
+    xml = '<journal-title>J</journal-title><pub-date><year>2020</year></pub-date><license>{}</license><fig id="1"><graphic xlink:href="a.jpg"/></fig>'
+    for name, text, ok in (("A", "Creative Commons Attribution License", True), ("B", "Creative Commons Attribution-NonCommercial License", False), ("C", "All rights reserved", False)):
+        monkeypatch.setattr(pictures, "_get", lambda url, t=text: xml.format(t).encode())
+        assert pictures.paper(name)["reusable"] is ok
+    with pytest.raises(RuntimeError):
+        pictures.figure("B", 1)

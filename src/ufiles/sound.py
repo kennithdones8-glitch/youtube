@@ -145,19 +145,35 @@ def ambience(kind, sec, rng):
     return np.stack([_fade(b[0], .12, .25), _fade(b[1], .12, .25)])
 
 
-def meow(rng):
-    """A tiny, soft kitten mew: high, short and rounded, almost a whistle, with a small lift and fall."""
-    sec = rng.uniform(.34, .42)
+def _mew(sec, lift):
+    """One tiny mew. Its melody follows the owner's cat: a quick slide up, a held peak, a soft drop, nearly a pure whistle."""
     t = _t(sec)
     q = t / sec
-    f0 = rng.uniform(.96, 1.07) * np.interp(q, np.linspace(0, 1, 9), [760, 900, 1010, 1060, 1050, 1000, 920, 830, 760])
-    f0 = np.convolve(np.pad(f0, 600, "edge"), np.hanning(1201) / np.hanning(1201).sum(), "same")[600:-600] * (1 + .006 * np.sin(2 * np.pi * 9 * t) * q)
+    f0 = lift * np.interp(q, [0, .10, .22, .34, .46, .58, .70, .82, .92, 1], [905, 940, 1010, 1095, 1130, 1152, 1145, 1080, 950, 850])
+    f0 = np.convolve(np.pad(f0, 500, "edge"), np.hanning(1001) / np.hanning(1001).sum(), "same")[500:-500]
     ph = 2 * np.pi * np.cumsum(f0) / SR
-    open_ = np.sin(np.pi * np.clip(q * 1.05, 0, 1)) ** .8  # "m" with lips closed, opening to "ew"
-    x = np.sin(ph) + (.10 + .26 * open_) * np.sin(2 * ph + .4) + .10 * open_ ** 2 * np.sin(3 * ph) + .025 * open_ ** 2 * np.sin(4 * ph)
-    env = np.sin(np.pi / 2 * np.minimum(1, q / .28)) ** 2 * np.cos(np.pi / 2 * np.clip((q - .45) / .55, 0, 1)) ** 1.6
-    x = x * env + .012 * _noise(sec, rng, 2500, 6000)[: len(t)] * env
-    return x / np.abs(x).max()
+    o = np.sin(np.pi * q) ** 1.2
+    x = np.sin(ph) + (.03 + .06 * o) * np.sin(2 * ph + .5) + .03 * o * np.sin(3 * ph)
+    env = np.interp(q, [0, .10, .30, .55, .72, .88, 1], [0, .45, .62, 1, .92, .40, 0])
+    env = np.convolve(np.pad(env, 400), np.hanning(801) / np.hanning(801).sum(), "same")[400:-400]
+    return x * env
+
+
+def meow(rng):
+    """Mew-mew: a small one, then a brighter one, in a little room."""
+    k = rng.uniform(.98, 1.05)
+    a, b = _mew(.21, k), _mew(.27, k * 1.06)
+    x = np.zeros(int(.95 * SR))
+    x[: len(a)] += .62 * a
+    p = int(.33 * SR)
+    x[p:p + len(b)] += b
+    wet = x.copy()
+    for d, g in ((.019, .16), (.031, .12), (.047, .09), (.071, .06), (.103, .035)):
+        n = int(d * SR)
+        wet[n:] += g * x[:-n]
+    f = int(.05 * SR)
+    wet[-f:] *= np.linspace(1, 0, f)
+    return wet / np.abs(wet).max()
 
 
 def mix(voice, shots, seed):

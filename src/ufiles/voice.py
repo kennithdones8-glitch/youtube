@@ -43,35 +43,84 @@ def phonemes(text):
     return out
 
 
-def say(text, cfg, speed=None):
-    a, sr = engine().create(phonemes(text), voice=cfg["voice"], speed=speed or cfg["voice_speed"], is_phonemes=True)
+def _raw(ph, cfg):
+    a, sr = engine().create(ph, voice=cfg["voice"], speed=cfg["voice_speed"], is_phonemes=True)
     a = np.asarray(a, dtype=np.float32).squeeze()
-    loud = np.flatnonzero(np.abs(a) > 0.012)
-    if not len(loud):
-        raise RuntimeError(f"The narrator produced silence for: {text}")
-    a = a[max(0, loud[0] - int(.03 * sr)): loud[-1] + int(.09 * sr)]
+    if not (np.abs(a) > .012).any():
+        raise RuntimeError("The narrator produced silence")
     n = int(len(a) * SR / sr)
-    a = np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a)
-    f = int(.008 * SR)
+    return np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a).astype(np.float32)
+
+
+def _trim(a):
+    loud = np.flatnonzero(np.abs(a) > .010)
+    if not len(loud):
+        raise RuntimeError("A sentence came out silent")
+    a = a[max(0, loud[0] - int(.03 * SR)): loud[-1] + int(.11 * SR)].copy()
+    f = int(.012 * SR)
     a[:f] *= np.linspace(0, 1, f)
     a[-f:] *= np.linspace(1, 0, f)
-    return a.astype(np.float32)
+    return a
 
 
-def narrate(shots, cfg, out, lead=0.12, gap=0.22, tail=1.5, meow=0.65):
-    """Speak each shot; its length sets the shot's length, so pictures always follow the voice. Milo meows only in a pause of his own."""
+def sentences(text):
+    return re.split(r"(?<=[.?!])\s+", text.strip())
+
+
+def perform(lines, cfg, limit=430):
+    """Read many sentences in one breathless take per passage, so the melody carries across them, then cut between sentences.
+
+    Reading each line alone gives every line the same tune and sounds like a list.
+    """
+    ph, groups_ = [phonemes(x) for x in lines], [[]]
+    for i, p in enumerate(ph):
+        if groups_[-1] and sum(len(ph[k]) + 1 for k in groups_[-1]) + len(p) > limit:
+            groups_.append([])
+        groups_[-1].append(i)
+    out = []
+    for g in groups_:
+        a = _raw(" ".join(ph[i].strip() for i in g), cfg)
+        if len(g) == 1:
+            out.append(_trim(a))
+            continue
+        shots = [{"id": str(i), "narration": lines[i], "voice_start": 0, "duration": len(a) / SR} for i in g]
+        words, matched = align(shots, listen(a))
+        if matched < .9:  # never cut on timings that are not trusted
+            out += [_trim(_raw(ph[i], cfg)) for i in g]
+            continue
+        cuts, w = [0], int(.03 * SR)
+        env = np.convolve(np.abs(a), np.ones(w) / w, "same")
+        for x, y in zip(g, g[1:]):
+            e = [q for q in words if q["shot"] == str(x)][-1]
+            b = [q for q in words if q["shot"] == str(y)][0]
+            p0, p1 = int((e["s"] + .6 * (e["e"] - e["s"])) * SR), int((b["s"] + .12) * SR)
+            cuts.append(p0 + int(np.argmin(env[p0:max(p1, p0 + w)])))
+        out += [_trim(a[p:q]) for p, q in zip(cuts, cuts[1:] + [len(a)])]
+    return out
+
+
+def narrate(shots, cfg, out, lead=0.15, tail=1.7, meow=0.95):
+    """Speak the story; each shot lasts as long as its words, so pictures always follow the voice. Milo meows only in a pause of his own."""
     parts, t = [np.zeros(int(lead * SR), np.float32)], lead
-    for i, s in enumerate(shots):
-        a = say(s["narration"], cfg)
-        a = a * (0.11 / max(1e-4, float(np.sqrt(np.mean(a[np.abs(a) > .01] ** 2)))))  # even level from line to line
-        g = tail if i == len(shots) - 1 else gap
+    split = [sentences(s["narration"]) for s in shots]
+    takes = iter(perform([x for p in split for x in p], cfg))
+    for i, (s, p) in enumerate(zip(shots, split)):
         s["voice_start"] = round(t, 3)
-        s["start"] = 0.0 if i == 0 else round(t - .08, 3)
-        if s.get("host", {}).get("meow"):
-            g = max(g, gap + meow)
-            s["meow_at"] = round(t + len(a) / SR + .12 - s["start"], 3)
-        parts += [a, np.zeros(int(g * SR), np.float32)]
-        t += len(a) / SR + g
+        s["start"] = 0.0 if i == 0 else round(t - .12, 3)
+        for k, line in enumerate(p):
+            a = next(takes)
+            a = a * (0.11 / max(1e-4, float(np.sqrt(np.mean(a[np.abs(a) > .01] ** 2)))))  # even level from line to line
+            last = k == len(p) - 1
+            g = cfg["breath"] * (1.0 if not last else 1.45)  # a breath between sentences, a longer one as the picture changes
+            if line.endswith("?"):
+                g += .15  # let a question hang
+            if last and i == len(shots) - 1:
+                g = tail
+            if last and s.get("host", {}).get("meow"):
+                s["meow_at"] = round(t + len(a) / SR + .20 - s["start"], 3)
+                g = max(g, .3 + meow)
+            parts += [a, np.zeros(int(g * SR), np.float32)]
+            t += len(a) / SR + g
     for a, b in zip(shots, shots[1:]):
         a["duration"] = round(b["start"] - a["start"], 3)
     shots[-1]["duration"] = round(t - shots[-1]["start"], 3)
@@ -81,7 +130,7 @@ def narrate(shots, cfg, out, lead=0.12, gap=0.22, tail=1.5, meow=0.65):
 
 
 def _for_listener(path):
-    x, sr = sf.read(path, dtype="float32")
+    x, sr = (path, SR) if isinstance(path, np.ndarray) else sf.read(path, dtype="float32")
     k = sr // 16000
     return np.convolve(x, np.hanning(2 * k + 1) / np.hanning(2 * k + 1).sum(), "same")[::k].astype(np.float32)
 

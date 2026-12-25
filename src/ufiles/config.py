@@ -18,7 +18,8 @@ DEFAULTS = {
     "model": "qwen2.5:7b-instruct",          # research and checking
     "writer_model": "qwen2.5:14b-instruct",  # story lines; slower, writes better
     "voice": "am_michael",
-    "voice_speed": 1.05,
+    "voice_speed": 0.95,
+    "breath": 0.42,  # seconds between sentences
     "host_name": "Milo",
     "host": True,               # Milo the black cat, who acts out each story while a narrator tells it
     "engine": "cycles",         # cycles (CPU, reference look) or eevee (GPU; try it on the Mac)

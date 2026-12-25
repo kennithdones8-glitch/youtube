@@ -23,7 +23,11 @@ EYE = (.2166, -.124)            # eye position on the face
 MOUTH = -.414
 SHOULDER = (.31, .0, .535)      # arms go out from here, then bend up at the elbow
 CUTOUT = [False]                # on plain white he is pure flat black, like the drawing
-FACE = Path(__file__).parents[1] / "assets" / "milo_face.png"  # drawn by scripts/draw_face.py
+ASSETS = Path(__file__).parents[1] / "assets"
+ART = ASSETS / "private"        # made from the owner's artwork by scripts/milo_from_art.py; not in git
+REAL = (ART / "milo_face.png").exists()
+TONE = 1.22 if REAL else 1.0     # the film look lifts dark greys; this puts them back where the drawing has them
+FACE = (ART if REAL else ASSETS) / "milo_face.png"  # otherwise the stand-in from scripts/draw_face.py
 
 
 def _px(x, y):
@@ -50,8 +54,8 @@ def _painted():
     t = n.add("ShaderNodeTexImage", {"Vector": n.add("ShaderNodeUVMap", uv_map="face").outputs[0]}, extension="CLIP")
     t.image = bpy.data.images.load(str(FACE), check_existing=True)
     front = n.add("ShaderNodeAttribute", attribute_name="front").outputs["Fac"]
-    n.link(n.add("ShaderNodeMix", {0: front, 6: (0, 0, 0, 1), 7: t.outputs[0]}, data_type="RGBA").outputs[2], b.inputs["Emission Color"])
-    b.inputs["Emission Strength"].default_value = 1.35
+    n.link(n.add("ShaderNodeMix", {0: front, 6: (0, 0, 0, 1), 7: n.add("ShaderNodeGamma", {0: t.outputs[0], 1: TONE}).outputs[0]}, data_type="RGBA").outputs[2], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 1.2 if REAL else 1.35
     return m
 
 
@@ -184,7 +188,7 @@ class Host:
         self.tail = st.empty("tail", (0, .27, -.06), self.chest)  # kept for the acting code; the drawing shows no tail
         self.head = st.empty("head", (0, 0, HEAD_Z - HIP - .52), self.neck)
         self.skull = _head(_painted(), self.head)
-        self._eyes()
+        self._art_eyes() if REAL else self._eyes()
         self._mouth()
         if outfit == "helmet":
             brass = _plain("brass", (.80, .50, .18), .25)
@@ -204,6 +208,38 @@ class Host:
             setattr(self, "foot" + k, foot)
 
     # ---------------------------------------------------------------- parts
+    def _art_eyes(self):
+        """The owner's painted eyes, open and closed, on patches just in front of the face."""
+        self.eyes, self.lids = [], []
+        for s, side, (cx, cy) in ((-1, "L", (702, 405)), (1, "R", (1626, 397))):
+            for kind, dy, home in (("open", 0, self.eyes), ("shut", 40, self.lids)):
+                m = bpy.data.materials.new(f"eye_{kind}_{side}")
+                m.use_nodes = True
+                n = st.Nodes(m.node_tree)
+                out = next(q for q in m.node_tree.nodes if q.type == "OUTPUT_MATERIAL")
+                t = n.add("ShaderNodeTexImage", {"Vector": n.add("ShaderNodeUVMap", uv_map="eye").outputs[0]}, extension="CLIP")
+                t.image = bpy.data.images.load(str(ART / f"milo_{kind}_{side}.png"), check_existing=True)
+                e = n.add("ShaderNodeEmission", {"Color": n.add("ShaderNodeGamma", {0: t.outputs[0], 1: TONE}).outputs[0], "Strength": 1.2})
+                n.link(n.add("ShaderNodeMixShader", {0: t.outputs[1], 1: n.add("ShaderNodeBsdfTransparent").outputs[0], 2: e.outputs[0]}).outputs[0], out.inputs["Surface"])
+                x, z = _px(cx - 250, cy + dy - 100)
+                eye = st.empty("eye", (x, _face_y(x, z) - .006, z), self.head)
+                # the patch bends with the face, so it never floats off at the cheek
+                w, h, N = 310 * U / 4, 230 * U / 4, 16
+                v, uv = [], []
+                for j in range(N + 1):
+                    for i in range(N + 1):
+                        a, b = -w + 2 * w * i / N, -h + 2 * h * j / N
+                        v.append((a, _face_y(x + a, z + b) - _face_y(x, z) - .012, b))
+                        uv.append((i / N, j / N))
+                f = [(j * (N + 1) + i, j * (N + 1) + i + 1, (j + 1) * (N + 1) + i + 1, (j + 1) * (N + 1) + i) for j in range(N) for i in range(N)]
+                o = st.mesh_obj("eye", v, f, m, parent=eye)
+                o.visible_shadow = False
+                lay = o.data.uv_layers.new(name="eye")
+                for lp in o.data.loops:
+                    lay.data[lp.index].uv = uv[lp.vertex_index]
+                home.append((eye, s) if kind == "open" else eye)
+        self.eye_at = {s: tuple(e.location) for e, s in self.eyes}
+
     def _eyes(self):
         """Painted eyes: a white crescent open at the top, black round, grey below, one big highlight, a glint in the corner."""
         white, black, grey = _flat("eyewhite", .95), _flat("eyeblack", 0.0, 0), _flat("eyegrey", .055, 1)
@@ -283,6 +319,7 @@ class Host:
             p = on_face(pts, .016)
             return p + [tuple(sum(q[i] for q in p) / 24 for i in range(3))]
         tg = st.mesh_obj("tongue", tong("Basis"), [(i, (i + 1) % 24, 24) for i in range(24)], tongue, parent=self.head)
+        self.mouth = (cav, lips, tg)
         self.keys = []
         for o, fn in ((cav, lambda k: cavity[k]), (lips, lip_v), (tg, tong)):
             o.shape_key_add(name="Basis")
@@ -365,12 +402,13 @@ class Host:
             size = {"curious": 1.0, "amazed": 1.16, "worried": 1.06, "happy": .92}[mood] + .05 * emph
             shut = P.get("shut", shut)
             for (e, s), lid in zip(self.eyes, self.lids):
-                ex = s * EYE[0] + max(-.026, min(.026, yaw * .034 + (0 if at_cam else dart * .12)))
-                ez = EYE[1] + max(-.016, min(.016, pitch * .03))
+                x0, z0 = (self.eye_at[s][0], self.eye_at[s][2]) if REAL else (s * EYE[0], EYE[1])
+                ex = x0 + max(-.026, min(.026, yaw * .034 + (0 if at_cam else dart * .12)))
+                ez = z0 + max(-.016, min(.016, pitch * .03))
                 k(e, "location", Vector((ex, _face_y(ex, ez), ez)))
-                k(e, "rotation_euler", Euler((0, -s * .10, 0)))
+                k(e, "rotation_euler", Euler((0, 0 if REAL else -s * .10, 0)))
                 closed = shut > .5
-                k(e, "scale", Vector((.001, .001, .001)) if closed else Vector((1.13, 1, 1.24 * size * (1 - .5 * shut))))
+                k(e, "scale", Vector((.001, .001, .001)) if closed else Vector((.5 + .5 * size, 1, size * (1 - .5 * shut))) if REAL else Vector((1.13, 1, 1.24 * size * (1 - .5 * shut))))
                 k(lid, "scale", Vector((1, 1, 1)) if closed else Vector((.001, .001, .001)))
             w = dict.fromkeys(("A", "E", "O", "Smile", "Wow", "Worry"), 0.0)
             w["Wow" if mood == "amazed" else "Worry" if mood == "worried" else "Smile"] = .75 if mood != "worried" else .9
@@ -378,6 +416,9 @@ class Host:
                 w = {**dict.fromkeys(w, 0.0), "A": min(1, 1.1 * op)}
             w.update(P.get("mouth", {}) if not op else {})
             self._m = getattr(self, "_m", w)
+            if REAL:  # closed, the painted mouth shows; the modelled one is there only while he meows
+                for o in self.mouth:
+                    k(o, "scale", Vector((1, 1, 1)) if op > .12 else Vector((.001, .001, .001)))
             for q in w:  # lips ease between shapes instead of snapping
                 self._m[q] += (w[q] - self._m[q]) * .55
                 for kb in self.keys:
@@ -401,6 +442,8 @@ class Host:
             limb, sh, s = self.L["arm" + side]
             if "arms" in P:
                 u, v, fwd = P["arms"][side]
+            elif P.get("flap") is not None:  # his own move: elbows out, paws up, swinging from the elbow
+                u, v, fwd = -4 + 5 * P["flap"], 52 + 26 * P["flap"] * (1 if side == "R" else .8), 0
             else:  # poses describe hanging hands: read them as raising, stretching or folding his bent arm
                 h = P["hand" + side][0]
                 dx, dz = max(0, h[0] - .28), h[2] - .04
@@ -425,6 +468,9 @@ class Host:
             foot.keyframe_insert("rotation_euler", frame=f)
 
 
+BEAT = .46
+
+
 def _ease(t, a, b):
     return st.smooth((t - a) / max(.01, b - a))
 
@@ -433,10 +479,16 @@ REST = lambda b1: ((.30, -.06, .02 + .006 * b1), (.5, .6, 0), .2, .45)
 FEET = {"footR": ((.12, .02, 0), 0), "footL": ((.13, -.04, 0), 0)}
 
 
+def _bounce(t, slow=1.0):
+    """The happy flap of the owner's animation: a dip on every beat, paws swinging up."""
+    n = t / (BEAT * slow)
+    return {"flap": math.cos(TAU * n), "bob": -.014 + .028 * abs(math.sin(math.pi * n)), "tilt": .03 * math.sin(math.pi * n)}
+
+
 def explain(t, dur, b1, b2, e, front):
-    """Talking to the viewer: open hands that beat with the voice."""
+    """Facing the viewer, bouncing and flapping gently."""
     a, w = _ease(t, .1, .7), math.sin(t * 3.4)
-    return {**FEET, "chest": (.05 + .04 * e, .03 * b2, .05 * b1), "bob": .008 * b1, "shift": (.018 * b2, 0, 0),
+    return {**FEET, **_bounce(t, 1.5), "chest": (.05 + .04 * e, .03 * b2, .05 * b1), "shift": (.018 * b2, 0, 0),
             "handR": ((.27 + .05 * w * e, -.10 - .20 * a, .02 + (.17 + .10 * e + .04 * w) * a), (.7, .7, -.4), -.5, (.15, .2, .35)),
             "handL": ((.28 - .04 * w * e, -.08 - .16 * a * (e > .25 or a), .0 + (.10 + .13 * e - .04 * w) * a), (.7, .7, -.4), -.5, (.15, .2, .35))}
 
@@ -461,7 +513,7 @@ def amazed(t, dur, b1, b2, e, front):
     """A step back, both hands up: he cannot believe it."""
     a = _ease(t, .15, .5)
     j = .05 * math.exp(-((t - .38) / .12) ** 2)
-    return {**FEET, "footR": ((.15, .06 * a, 0), 0), "chest": (-.12 * a, 0, .03 * b2), "bob": j + .006 * b1, "shift": (0, .035 * a, 0), "nod": -.05 * a,
+    return {**FEET, "footR": ((.15, .06 * a, 0), 0), "chest": (-.12 * a, 0, .03 * b2), **_bounce(t), "shift": (0, .035 * a, 0), "nod": -.05 * a,
             "handR": ((.33, -.13 - .06 * a, .05 + .42 * a + .02 * b1), (1, .3, -.7), .5, .05), "handL": ((.33, -.13 - .06 * a, .05 + .40 * a - .02 * b1), (1, .3, -.7), .5, .05)}
 
 
@@ -504,6 +556,7 @@ def swim(t, dur, b1, b2, e, front):
 def float_(t, dur, b1, b2, e, front):
     """Weightless in space: slower, looser than swimming."""
     P = swim(t * .55, dur, b1, b2, e, front)
+    P["flap"] = math.sin(t * 2.6)
     P["body"] = (.08, .16 * math.sin(t * .5), .10 * math.sin(t * .4))
     P["footR"], P["footL"] = ((.13, .05, .09), .4), ((.12, .14, .05), .6)
     return P
@@ -516,7 +569,6 @@ def brace(t, dur, b1, b2, e, front):
             "handR": ((.27, -.10, .66), (1, .1, .1), .4, .55), "handL": ((.42, -.06 + .05 * r, .14 + .05 * r), (.6, .6, -.4), .2, .2)}
 
 
-BEAT = .46
 MOVES = [((0, 78), (0, 78)), ((-6, 30), (-6, 30)), ((-4, -6), (0, 62)), ((4, 60), (-14, -12)), ((6, 84), (-10, 14)), ((-10, -48), (-8, 0)), ((-4, -8), (4, 66)), ((-10, 12), (4, -4)),
          ((-14, -14), (0, 58)), ((0, 48), (-4, -10)), ((4, 84), (-10, 16)), ((8, -52), (-10, 6)), ((0, 56), (-6, -14)), ((-6, 6), (-8, 0))]
 

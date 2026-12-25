@@ -276,7 +276,9 @@ class Studio:
         edit.cover(d / "previews" / f"{best['id']}.png", script["title"], self.cfg, d / "cover.jpg")
         srcs = {c["source_url"]: c["source_title"] for c in research.usable(self.db, t["id"]) if any(c["id"] in s["fact_ids"] for s in n["shots"])}
         tags = " ".join("#" + "".join(ch for ch in h if ch.isalnum()) for h in script["hashtags"])
-        (d / "description.txt").write_text(f"{script['title']}\n\n{script['description']}\n\nSources:\n" + "\n".join(f"- {b}\n  {a}" for a, b in srcs.items()) + f"\n\nAnimated reconstruction. Narration is a synthetic voice.\n\n{tags}\n")
+        pics = sorted({f"- {s['picture']['credit']} 4.0, https://doi.org/{s['picture']['doi']}, cropped" for s in n["shots"] if s.get("picture")})
+        pics = "\n\nReal pictures (https://creativecommons.org/licenses/by/4.0/):\n" + "\n".join(pics) if pics else ""
+        (d / "description.txt").write_text(f"{script['title']}\n\n{script['description']}\n\nSources:\n" + "\n".join(f"- {b}\n  {a}" for a, b in srcs.items()) + pics + f"\n\nAnimated reconstruction. Narration is a synthetic voice.\n\n{tags}\n")
         return {**r, "voice_over_bed_db": round(ratio, 1), "video": "final.mp4", "cover": "cover.jpg"}
 
     def do_quality(self, jid):
