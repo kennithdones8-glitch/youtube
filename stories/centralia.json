@@ -1,0 +1,168 @@
+{
+ "topic": "Centralia, the town on fire underground",
+ "music": "mystery",
+ "category": "Unexplained historical events",
+ "angle": "A trash fire in 1962 lit the coal under a town, and it is still burning",
+ "title": "This Town Has Been on Fire Since 1962",
+ "description": "In May 1962 a trash fire near Centralia, Pennsylvania, got into the old coal mines below. Tomatoes ripened at Christmas, a hole opened under a boy, and the town emptied. The fire is still burning.",
+ "hashtags": [
+  "Centralia",
+  "Pennsylvania",
+  "GhostTown",
+  "History",
+  "Shorts"
+ ],
+ "sources": {
+  "smithsonian": {
+   "kind": "magazine",
+   "title": "Fire in the Hole",
+   "url": "https://www.smithsonianmag.com/travel/fire-in-the-hole-77895126/",
+   "authors": "Kevin Krajick, Smithsonian Magazine",
+   "year": "2005"
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "Centralia mine fire",
+   "url": "https://en.wikipedia.org/wiki/Centralia_mine_fire",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "since": {
+   "text": "A coal fire has been burning in the old mines underneath the town of Centralia, Pennsylvania, since at least May 1962.",
+   "quotes": {
+    "wiki": "burning in the labyrinth of abandoned coal mines underneath the borough of Centralia, Pennsylvania , since at least May 27, 1962"
+   }
+  },
+  "start": {
+   "text": "It probably began when workers burned trash at a dump over an old mine entrance, which lit the coal below.",
+   "quotes": {
+    "smithsonian": "The Centralia fire probably got going in May 1962, when local sanitation workers began burning trash at a site over an old mine entrance just outside town, igniting the underlying coal"
+   }
+  },
+  "heat": {
+   "text": "Coal fires like this can be hotter than 1,000 degrees Fahrenheit.",
+   "quotes": {
+    "smithsonian": "coal fires can exceed 1,000 degrees F"
+   }
+  },
+  "tomato": {
+   "text": "One resident recalls harvesting tomatoes at Christmas from her naturally heated garden. Some people no longer had to shovel snow.",
+   "quotes": {
+    "smithsonian": "recalls harvesting tomatoes at Christmas from her naturally heated garden. Some folks no longer had to shovel snow"
+   }
+  },
+  "boy": {
+   "text": "In 1981 a hole opened under Todd Domboski, 12 years old, in a back yard. He clung to a tree root until a cousin pulled him out.",
+   "quotes": {
+    "smithsonian": "in 1981, 12-year-old Todd Domboski was crossing through a resident’s backyard when a hole opened ... The boy saved himself by clinging to a tree root until a cousin pulled him out"
+   }
+  },
+  "road": {
+   "text": "Route 61, the main road, dropped eight feet and steam came out of cracks in the pavement.",
+   "quotes": {
+    "smithsonian": "Route 61, the main road into town, dropped eight feet, and steam spurted out of cracks in the pavement"
+   }
+  },
+  "leave": {
+   "text": "Nearly all of the 1,100 residents left after they were offered government money for their homes. More than 600 buildings were taken down.",
+   "quotes": {
+    "smithsonian": "Nearly all 1,100 residents left after they were offered federally funded compensation for their properties ... more than 600 buildings were demolished"
+   }
+  },
+  "cost": {
+   "text": "Firefighters tried 8 times over some 20 years to put it out. A final solution would have cost 660 million dollars.",
+   "quotes": {
+    "smithsonian": "Over some 20 years, firefighters tried eight times to put it out ... would have cost $660 million"
+   }
+  },
+  "long": {
+   "text": "The fire may burn for another 250 years before it runs out of coal.",
+   "quotes": {
+    "smithsonian": "The conflagration may burn for another 250 years"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "This town in Pennsylvania has been on fire since 1962.",
+   "facts": [
+    "since"
+   ],
+   "scene": "cen_street",
+   "emphasis": "on fire",
+   "purpose": "the busy street",
+   "params": {
+    "show": "then"
+   },
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "It probably started when workers burned some trash, right on top of an old coal mine.",
+   "facts": [
+    "start"
+   ],
+   "scene": "cen_dump",
+   "emphasis": "an old coal mine",
+   "purpose": "the dump burns"
+  },
+  {
+   "line": "The coal under the town caught fire. Down there, it can pass 1,000 degrees.",
+   "facts": [
+    "start",
+    "heat"
+   ],
+   "scene": "cen_seam",
+   "emphasis": "1,000 degrees",
+   "purpose": "the burning tunnel"
+  },
+  {
+   "line": "At first, it was almost handy. One woman picked fresh tomatoes at Christmas, because her garden was so warm.",
+   "facts": [
+    "tomato"
+   ],
+   "scene": "cen_garden",
+   "emphasis": "tomatoes at Christmas",
+   "purpose": "the steaming garden in the snow"
+  },
+  {
+   "line": "Then, in 1981, a hole opened under a 12-year-old boy. He grabbed a tree root, and his cousin pulled him out.",
+   "facts": [
+    "boy"
+   ],
+   "scene": "cen_hole",
+   "emphasis": "a hole opened",
+   "purpose": "the rescue"
+  },
+  {
+   "line": "The main road cracked and steamed. And nearly everyone was paid to move away.",
+   "facts": [
+    "road",
+    "leave"
+   ],
+   "scene": "cen_road",
+   "emphasis": "nearly everyone",
+   "purpose": "the broken highway"
+  },
+  {
+   "line": "Putting it out would have cost 660 million dollars. So it's still burning. And it could burn for 250 more years.",
+   "facts": [
+    "cost",
+    "long",
+    "since"
+   ],
+   "scene": "cen_street",
+   "emphasis": "250 more years",
+   "purpose": "the empty street",
+   "params": {
+    "show": "now"
+   },
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
