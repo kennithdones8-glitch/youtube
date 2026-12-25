@@ -1,7 +1,7 @@
 """Builds Milo's face from the owner's own artwork: python scripts/milo_from_art.py open.png closed.png
 
 Keeps the original soft shading, and repaints cleanly only what video compression broke (whiskers, eye edges).
-Writes to assets/private/, which git ignores: the owner's art is not published without their say-so.
+Writes to assets/milo/. The owner agreed to publish these files with the project; the photo and video themselves stay out.
 """
 import sys
 from pathlib import Path
@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 W, H = 2316, 1236               # same window on the drawing as scripts/draw_face.py
 K = 1.12                        # points below were traced on a view reduced by this much
-OUT = Path(__file__).parents[1] / "assets" / "private"
+OUT = Path(__file__).parents[1] / "assets" / "milo"
 EYES = {"L": (702, 405), "R": (1626, 397)}  # patch centres on the canvas
 PW, PH = 620, 460
 
