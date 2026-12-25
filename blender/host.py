@@ -349,7 +349,7 @@ class Host:
             gaze = gaze.lerp(d, .16).normalized()
             yaw, pitch = math.atan2(gaze.x, -gaze.y), math.asin(max(-1, min(1, gaze.z)))
             P = POSES[action](t, dur, b1, b2, emph, front)
-            yaw = 0 if P.get("ahead") else max(-.80, min(.80, yaw))
+            yaw = 0 if P.get("ahead") else max(-.42, min(.42, yaw))  # his face is his charm: never turn it away
             self.root_offset(P, f)
             k = lambda o, p, v: (setattr(o, p, v), o.keyframe_insert(p, frame=f))
             cr = P.get("chest", (0, 0, 0))

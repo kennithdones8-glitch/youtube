@@ -18,6 +18,8 @@ import studio  # noqa: E402
 
 def main(spec):
     scn = studio.reset(spec.get("seed", 1))
+    r = scn.render
+    r.resolution_x, r.resolution_y, r.resolution_percentage = spec["width"], spec["height"], 100  # framing depends on it
     frames = spec["frames"]
     ctx = SimpleNamespace(frames=frames, fps=spec["fps"], p=spec.get("params", {}), move=spec.get("move", "push_in"),
                           amount=spec.get("amount", 1.0), seed=spec.get("seed", 1))
@@ -25,8 +27,6 @@ def main(spec):
     scenes.SCENES[spec["template"]](ctx)
     if spec.get("host"):
         staging.enter(spec["template"], ctx, spec["host"])
-    r = scn.render
-    r.resolution_x, r.resolution_y, r.resolution_percentage = spec["width"], spec["height"], 100
     r.fps = spec["fps"]
     r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.compression = "PNG", "RGB", 15
     r.use_persistent_data = True

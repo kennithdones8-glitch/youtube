@@ -100,6 +100,15 @@ ROLES = [
 ]
 
 
+EXAMPLE = """Match the style of this finished script about another subject. Short sentences. Plain words. One picture per line. Every detail came from its sources:
+What if the ancient Greeks built a computer?
+It came from a shipwreck, more than a century ago. Just 82 broken, corroded pieces.
+But look inside, and you find gears. At least 30 of them, all made of bronze.
+Turning together, they could predict eclipses, many years ahead.
+Then X-rays found something hidden in the broken pieces: tiny writing, unread for more than 2,000 years.
+The sea kept this secret for 2,000 years. So what else is still down there?"""
+
+
 def outline(llm, topic, claims):
     """Which verified fact carries each moment of the story."""
     facts = "\n".join(f"[{c['id']}] {c['text']}" for c in claims)
@@ -138,7 +147,7 @@ def write(db, llm, topic, claims, hook, job=None, attempts=4, seed=11):
                         f"Each version is {lo + 4} to {hi - 5} words, in one or two complete sentences with a subject and a verb. It must follow on naturally from what was said so far without repeating it.\n"
                         "The narrator is a warm, exciting storyteller, like the voice of an adventure film, speaking to one viewer. Words a ten-year-old uses, plain and vivid. No lists of adjectives, no filler such as 'you know' or 'I bet', no 'I'. Name things instead of saying 'this thing'. Do not mention the cat.\n"
                         "Say only what the fact says. No other names, dates, places or numbers.\n"
-                        "Good, about other subjects: 'Look at this shell. The animal inside has three hearts, and its blood is blue.' / 'Divers thought it was a rock. Then it opened one eye.'" + note,
+                        + EXAMPLE + note,
                         obj(versions=arr(STR, 3, 3)), "You write short, clear, truthful lines for an animated adventure film.", .6 + .1 * n, seed=seed + 10 * k + n, max_tokens=260)
             why = []
             for v in sorted((norm(v) for v in r["versions"]), key=lambda v: abs(len(v.split()) - (lo + hi) / 2) - 2 * bool(re.search(r"\b(you|look|this)\b", v.lower()))):

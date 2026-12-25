@@ -19,12 +19,12 @@ SETS = {
                         front=dict(at=(-.25, -3.0, -.57), yaw=4, cam=((.25, -6.0, .85), (-.08, -2.4, .28), 44)), light=(WARM, COOL, 1)),
     "shipwreck": dict(at=(-.95, -1.1, 1.0), scale=.80, yaw=34, look=(1.4, .6, .5), outfit="helmet", act="swim", cam=((-.7, -6.0, 1.7), (-.15, 1.0, 1.35), 30),
                       front=dict(at=(-.55, -2.0, .85), yaw=-6, cam=((-.55, -5.7, 1.65), (-.35, 0, 1.5), 34)), light=(SEA, SEA, 1.1)),
-    "museum_artifact": dict(at=(-1.72, -1.0, -.78), scale=1.12, yaw=36, look=(-.1, -.2, 1.7), outfit="none", act="lean_in", cam=((-.2, -7.4, 1.75), (-.55, 0, 1.12), 42),
+    "museum_artifact": dict(at=(-1.72, -1.0, -.78), scale=0.95, yaw=36, look=(-.1, -.2, 1.7), outfit="none", act="lean_in", cam=((-.2, -7.4, 1.75), (-.55, 0, 1.12), 42),
                             front=dict(at=(-1.15, -1.75, -.78), yaw=-4, cam=((-.35, -6.4, 1.45), (-.62, 0, 1.18), 44)), light=(WARM, COOL, .8)),
-    "mechanism_assembly": dict(at=(-1.62, -1.5, -.30), scale=1.1, yaw=32, look=(0, 0, 1.6), outfit="none", act="point", cam=((-.1, -8.6, 2.1), (-.42, 0, 1.38), 40),
+    "mechanism_assembly": dict(at=(-1.62, -1.5, -.30), scale=0.88, yaw=32, look=(0, 0, 1.6), outfit="none", act="point", cam=((-.1, -8.6, 2.1), (-.42, 0, 1.38), 40),
                                front=dict(at=(-1.05, -2.6, -.30), yaw=2, cam=((-.25, -7.7, 1.75), (-.45, 0, 1.45), 42)), light=(WARM, COOL, .8)),
-    "eclipse": dict(at=(-.26, -7.35, -1.02), scale=.50, yaw=26, look=(.6, -2, .9), outfit="helmet", act="float", cam=None, front=dict(at=(-.14, -7.55, -.98), yaw=0), light=((1, .86, .70), (.45, .62, 1), 2.6)),
-    "temple": dict(at=(-2.45, -5.1, None), scale=.80, yaw=38, look=(2.5, -2.5, 4.2), outfit="none", act="point", cam=((-3.0, -10.4, 1.9), (-.9, 4, 2.7), 33),
+    "eclipse": dict(at=(-.26, -7.35, -1.02), scale=.40, yaw=26, look=(.6, -2, .9), outfit="helmet", act="float", cam=None, front=dict(at=(-.14, -7.55, -.98), yaw=0), light=((1, .86, .70), (.45, .62, 1), 2.6)),
+    "temple": dict(at=(-2.45, -5.1, None), scale=.80, yaw=4, look=(2.5, -2.5, 4.2), outfit="none", act="point", cam=((-3.0, -10.4, 1.9), (-.9, 4, 2.7), 33),
                    front=dict(at=(-2.55, -6.3, None), yaw=-8, cam=((-2.7, -10.4, 2.0), (-1.2, 4, 2.7), 31)), light=((1, .74, .50), (.65, .75, 1), .9)),
     "ancient_ship": dict(at=(0, -2.2, 1.12), scale=.92, yaw=-22, look=(9, -12, 3.0), outfit="none", act="brace", ship=True, cam=((-2.2, -9.2, 3.6), (.75, -1.7, 2.45), 35),
                          front=dict(yaw=-52, cam=((-1.6, -7.8, 3.2), (.80, -1.8, 2.45), 38)), light=((.95, .90, .85), COOL, 1.6)),
@@ -88,7 +88,7 @@ def enter(name, ctx, h):
     hero = Host(s["outfit"])
     k = s["scale"]
     hero.root.scale = (k, k, k)
-    hero.root.location, hero.root.rotation_euler = (x, y, z), (0, 0, math.radians(s["yaw"]))
+    hero.root.location, hero.root.rotation_euler = (x, y, z), (0, 0, math.radians(s["yaw"] * (1 if s.get("ship") else .5)))
     if s.get("ship"):
         hero.root.parent = ctx.ship
     keep_in_frame(hero, k, ctx.frames)
