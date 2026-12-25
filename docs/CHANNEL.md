@@ -26,6 +26,7 @@ This shows your numbers in the studio and prepares it to post for you.
 1. Go to console.cloud.google.com with the channel's Google account and make a project called "Unknown Kitty Files". No billing or card is needed; skip any offer of a trial.
 2. Under **APIs & Services > Library**, enable **YouTube Data API v3** and **YouTube Analytics API**.
 3. Open **Google Auth Platform**, choose **Get started**, type **External**, and fill in your email.
+   If it asks for the **Branding** page: home page `https://github.com/kennithdones8-glitch/youtube`, privacy policy `https://github.com/kennithdones8-glitch/youtube/blob/main/PRIVACY.md`, authorised domain `github.com`. Leave the logo and terms of service empty.
 4. Under **Audience**, choose **Publish app**. In "Testing" mode Google ends the sign-in every 7 days.
 5. Under **Clients**, create a client of type **Desktop app** and download its JSON file. Leave it in Downloads.
 6. In the studio, open **Analytics** and press **Connect YouTube**. The studio takes the key file from Downloads.
