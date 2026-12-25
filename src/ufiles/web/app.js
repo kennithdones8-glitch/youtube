@@ -1,7 +1,9 @@
 "use strict";
-let S = null, J = null, W = [], open = null, sig = "", pick = null;
-const TABS = { overview: "Now", plan: "Planner", approval: "Your OK", library: "Videos", analytics: "Analytics", content: "Find topics", animation: "Worlds", health: "Settings" };
-const MORE = ["content", "animation", "health"];
+let S = null, J = null, W = [], open = null, sig = "", P = "/c/" + (localStorage.channel || "main");  // P: the channel on screen
+const TABS = { overview: "Home", plan: "Plan", approval: "Approve", library: "Videos", analytics: "Analytics", money: "Money", health: "Settings" };
+const ALIAS = { calendar: "plan", content: "plan", channels: "channels" };
+const ICONS = { overview: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", plan: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", approval: "M4 12l5 5L20 6", library: "M4 5h16v14H4zM10 9l5 3-5 3z", analytics: "M5 20v-7M12 20V5M19 20v-11", money: "M12 3v18M17 7c-1-2-9-3-9 1s9 3 9 7-8 4-10 1", health: "M4 7h9M19 7h1M4 17h1M11 17h9M16 5v4M8 15v4", more: "M5 12h.01M12 12h.01M19 12h.01" };
+const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 const NAMES = { research: "Research", script: "Script", storyboard: "Storyboard", narration: "Narration", previews: "Scene previews", animation: "Animation", edit: "Editing", quality: "Quality check" };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const link = u => /^https:\/\//.test(u || "") ? esc(u) : "#";
@@ -9,7 +11,10 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : "";
 const gb = n => (n / 1e9).toFixed(0) + " GB";
 const dur = s => s < 90 ? Math.round(s) + " sec" : s < 5400 ? Math.round(s / 60) + " min" : (s / 3600).toFixed(1) + " hr";
 const when = t => new Date(t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-const media = (j, f) => `/media/${j}/${f}`;
+const media = (j, f) => `${P}/media/${j}/${f}`;
+const named = n => n === n.toUpperCase() ? cap(n.toLowerCase()).replace(/ \w/g, x => x.toUpperCase()) : n;
+const cash = c => (c / 100).toLocaleString([], { style: "currency", currency: S.money.currency, minimumFractionDigits: c % 100 ? 2 : 0 });
+const count = n => n == null ? "-" : n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + " million" : Math.round(n).toLocaleString();
 
 // ---------------------------------------------------------------- the worlds: every video is shown by the set it is staged in
 const flat = t => " " + String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
@@ -25,15 +30,14 @@ const lead = p => { const a = (p.art || []).filter(x => x.still || world(x.world
 const worldOf = p => world(lead(p)?.world) || match(`${p.title} ${p.angle || ""}`, p.category);
 const still = (job, a) => a.still ? media(job, "previews/" + a.still) : `/worlds/${a.world}.jpg`;
 const face = p => { const a = lead(p); return a ? still(p.job || p.id, a) : `/worlds/${worldOf(p)?.name}.jpg`; };
-const glow = w => document.body.style.setProperty("--world", w?.tint || "#3a2a16");
 
 function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.className = "on"; setTimeout(() => t.className = "", 3500); }
 async function post(name, body = {}, said = "Done", form = null) {
   let d;
-  try { d = await (await fetch("/api/" + name, { method: "POST", headers: { "X-Studio": "1", "Content-Type": "application/json" }, body: JSON.stringify(body) })).json(); }
+  try { d = await (await fetch(`${P}/api/${name}`, { method: "POST", headers: { "X-Studio": "1", "Content-Type": "application/json" }, body: JSON.stringify(body) })).json(); }
   catch { d = { error: "The studio did not answer, so nothing was changed. Try again in a moment." }; toast(d.error); return d; }  // what was typed stays
   if (!d.error && form) { dirty.delete(form); document.activeElement?.blur(); }
-  toast(d.error || said); sig = ""; await tick();
+  toast(d.error || said); if (!d.error && form) sig = ""; await tick();  // a saved form is drawn anew; everything else is patched
   if (!d.error && ["script", "review"].includes(name) && location.hash.startsWith("#approval")) scrollTo({ top: 0, behavior: "smooth" });  // the next one is up
   return d;
 }
@@ -56,7 +60,7 @@ function stageLine(j) {
   const t = bad ? why(bad.error) + (S.aside.includes(j.id) ? "" : " The studio tries again by itself.") : j.status === "queued" ? "Waiting its turn" : [n.text, n.left].filter(Boolean).join(", ");
   return `<div class="line">${bars}</div><span class="${bad && S.aside.includes(j.id) ? "bad" : "dim"}">${esc(t)}</span>`;
 }
-const toggle = (what, on, name, text) => `<div class="set"><button role="switch" aria-checked="${!!on}" data-do="${what}" data-on="${on ? "" : "1"}" aria-label="${name}"></button><div><b>${name}</b><p class="dim">${text}</p></div></div>`;
+const toggle = (what, on, name, text) => `<div class="set"><button role="switch" aria-checked="${!!on}" data-do="${what}" data-on="${on ? "" : "1"}" aria-label="${name}"></button><div><b>${name}</b>${text ? `<p class="dim">${text}</p>` : ""}</div></div>`;
 const tell = () => S.notes.map(n => `<p class="note${n.help ? " help" : ""}">${esc(n.text)}${n.link ? ` <a href="${link(n.link)}" target="_blank" rel="noopener noreferrer">${esc(n.do)}</a>` : ""}</p>`).join("");
 const poster = (j, sub) => `<a class="pc" href="#job/${j.id}"><img alt="" loading="lazy" src="${j.cover ? media(j.id, "cover.jpg") : face(j)}"><b>${esc(j.title || j.topic)}</b>${sub ? `<span>${sub}</span>` : ""}</a>`;
 const jobRow = j => `<div class="item"><div><h3><a href="#job/${j.id}">${esc(j.title || j.topic)}</a></h3>${stageLine(j)}</div>${j.status === "failed" ? `<button data-do="retry" data-job="${j.id}">Retry</button>` : j.quality ? `<b>${j.quality.score}/100</b>` : ""}</div>`;
@@ -102,11 +106,6 @@ const coming = () => [...sent(), ...S.plan.filter(p => p.at), ...S.calendar.upco
 function until(t) {
   const a = new Date(), b = new Date(t * 1000), days = Math.round((new Date(b).setHours(0, 0, 0, 0) - a.setHours(0, 0, 0, 0)) / 864e5);
   return days < 0 ? `${-days} ${days === -1 ? "day" : "days"} ago` : days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
-}
-function reel() {  // what goes out next, in order, with the empty posting days left visible
-  const list = coming().map(p => ({ ...p, key: p.job || "i" + p.id })), have = new Set([...list, ...S.calendar.posted].map(p => dayKey(new Date(p.at * 1000)))), d = new Date();
-  for (let i = 0; i < 14; i++, d.setDate(d.getDate() + 1)) { const k = dayKey(d); if (S.rhythm.days.includes(DAYS[weekday(d)]) && !have.has(k)) { const at = stamp(k + "T" + S.rhythm.time); if (at * 1000 > Date.now()) list.push({ key: k, gap: k, at }); } }
-  return list.sort((a, b) => a.at - b.at).slice(0, 12);
 }
 const short = t => new Date(t * 1000).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
 const strip = (job, art) => `<div class="strip">${art.filter(a => a.still || world(a.world)).map(a => `<img alt="" loading="lazy" src="${still(job, a)}">`).join("")}</div>`;
@@ -158,8 +157,8 @@ function busiest() {
 function ideaPage(id) {
   const fresh = id.startsWith("new"), p = fresh ? { title: "", category: localStorage.category || S.categories[0], angle: "", draft: "", notes: "", at: id.length > 3 ? stamp(id.slice(4) + "T" + S.rhythm.time) : null } : S.plan.find(x => x.id === +id);
   if (!p) return `<div class="empty"><h3>This idea is not here any more</h3><p>It was deleted, or it is already being made.</p><a class="btn" href="#plan">Back to the planner</a></div>`;
-  const w = match(`${p.title} ${p.angle} ${p.draft}`, p.category); glow(w);
-  return `<div class="stage"><section class="preview"><img id="pv" alt="" src="/worlds/${w.name}.jpg"><div><b id="pt">${esc(p.title) || "Your title"}</b></div><p id="pw">Milo would go here: ${label(w.name).toLowerCase()}</p></section>
+  const w = match(`${p.title} ${p.angle} ${p.draft}`, p.category);
+  return `<div class="stage"><section class="preview"><img id="pv" alt="" src="/worlds/${w.name}.jpg"><div><b id="pt">${esc(p.title) || "Your title"}</b></div><p id="pw">${S.host ? "Milo would go here" : "It would play here"}: ${label(w.name).toLowerCase()}</p></section>
     <form class="sheet" data-form="idea" data-id="${p.id || ""}"><h1>${fresh ? "Plan a video" : "Change this idea"}</h1>
     <label>Title<input class="huge" name="title" maxlength="120" value="${esc(p.title)}" placeholder="The Jellyfish That Starts Over"></label>
     <label>What is the surprise?<textarea name="angle" rows="2" maxlength="600" placeholder="It can grow young again instead of dying">${esc(p.angle)}</textarea><small>Research and the writer look for this. The picture changes as you type, to the world that fits best.</small></label>
@@ -202,87 +201,138 @@ const posting = () => {
 
 const sceneNow = j => { const n = +(j.stages.find(s => s.name === "animation")?.progress?.note || "").match(/^S(\d+)/)?.[1], a = n && j.art[n - 1]; return a && (a.still || world(a.world)) ? still(j.id, a) : face(j); };  // the scene being rendered
 
+function needs() {  // everything that waits for the owner, the most useful first
+  const out = [], v = by("awaiting approval"), s = by("script review"), help = by("failed").filter(j => S.aside.includes(j.id)), y = S.youtube, late = S.calendar.upcoming.filter(u => u.late || (!y.posting && u.at * 1000 < Date.now() + 864e5));
+  const many = (n, a, b) => n === 1 ? a : `${n} ${b}`;
+  if (v.length) out.push({ h: many(v.length, "A video is ready to watch", "videos are ready to watch"), p: "Approve it and it takes its place in the calendar.", go: "Watch it", to: "#approval/" + v[0].id, story: v[0], n: v.length });
+  if (late.length) out.push({ h: many(late.length, `Post “${late[0].title}”`, "videos are due to go out"), p: y.posting ? "Its day has passed. Choose a new one." : "Download it, add it in YouTube Studio, then paste the link back.", go: y.posting ? "Choose a day" : "Show me how", to: y.posting ? "#job/" + late[0].job : "#library" });
+  if (s.length) out.push({ h: many(s.length, "A script is ready to read", "scripts are ready to read"), p: "It takes about a minute each. Rendering starts after you approve.", go: "Read the first", to: "#approval/" + s[0].id, story: s[0], n: s.length });
+  if (help.length) out.push({ h: many(help.length, "A video needs your help", "videos need your help"), p: "The studio tried three times and stopped.", go: "See what happened", to: "#job/" + help[0].id });
+  if (!y.connected) out.push({ h: "Connect YouTube", p: "It takes about 10 minutes, once. Then your numbers and your progress towards being paid show up here.", go: "Connect YouTube", to: "#analytics" });
+  return out;
+}
+function week() {
+  const d = new Date(), all = [...coming(), ...S.calendar.posted.filter(p => p.at * 1000 <= Date.now()).map(p => ({ ...p, stage: "posted" }))];
+  return `<div class="week">${[...Array(7)].map((_, i) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), k = dayKey(x), a = all.filter(p => dayKey(new Date(p.at * 1000)) === k), p = a[0], slot = S.rhythm.days.includes(DAYS[weekday(x)]);
+    const name = i === 0 ? "Today" : i === 1 ? "Tomorrow" : x.toLocaleDateString([], { weekday: "long" });
+    return p ? `<a class="wd has" href="${href(p)}" ${p.job || p.id ? "" : 'target="_blank" rel="noopener noreferrer"'}><span>${name}</span><img alt="" src="${face(p)}"><b>${esc(p.title)}</b><small class="${["script", "review", "failed"].includes(p.stage) ? "ask" : ""}">${p.stage === "sent" ? "On YouTube, waiting" : STAGES[p.stage]}${a.length > 1 ? `, and ${a.length - 1} more` : ""}</small></a>` : `<a class="wd${slot ? " slot" : ""}" href="#plan/new-${k}"><span>${name}</span><b>${slot ? "Plan a video" : ""}</b>${slot ? "<small>Posting day, still free</small>" : `<small class="hide">Plan a video on ${name}</small>`}</a>`; }).join("")}</div>`;
+}
+const gauge = n => `<div class="gauge"><div><b>${n.what}</b><span>${n.have == null ? "Not known yet" : `${count(n.have)} of ${count(n.need)}`}</span></div><div class="meter" role="img" aria-label="${Math.floor(Math.min(100, 100 * (n.have || 0) / n.need))}% there"><i style="width:${Math.min(100, 100 * (n.have || 0) / n.need)}%"></i></div>${n.done ? `<p class="good">Reached</p>` : n.days ? `<p class="dim">At the pace of the last four weeks: ${n.days > 1825 ? "more than five years" : `around ${new Date(Date.now() + n.days * 864e5).toLocaleDateString([], { month: "long", year: "numeric" })}`}.</p>` : n.aim ? `<p class="dim">That is about ${n.aim.toLocaleString()} views a day. You get about ${n.daily.toLocaleString()} now. ${n.or ? `Or ${n.or.need.toLocaleString()} ${n.or.what}${n.or.have ? ` (${n.or.have.toLocaleString()} so far)` : ""}.` : ""}</p>` : ""}</div>`;
+const tier = t => `<section class="panel"><div class="bar"><h2>${t.name}</h2>${t.open ? `<b class="good">You can apply</b>` : ""}</div><p class="dim">${t.unlocks}</p>${t.needs.map(gauge).join("") || `<p>${t.subs.toLocaleString()} subscribers and ${count(t.shorts)} Shorts views in 90 days${t.uploads ? `, with ${t.uploads} new public videos` : ""}.</p>`}${t.open ? `<a class="btn go" href="https://studio.youtube.com" target="_blank" rel="noopener noreferrer">Apply in YouTube Studio</a>` : ""}</section>`;
+function nearest() {
+  const r = S.money.road, t = r.tiers.find(t => !t.open);
+  if (!r.known) return `<p>The first step is ${r.tiers[0].subs} subscribers and ${count(r.tiers[0].shorts)} Shorts views in 90 days. Ad money starts at 1,000 and 10 million.</p>`;
+  return t ? `<p class="dim">Next step: ${t.name.toLowerCase()}</p>${t.needs.filter(n => n.what !== "Public videos in 90 days" || !n.done).map(gauge).join("")}` : `<p>Both of YouTube's thresholds are reached. Apply in YouTube Studio if you have not yet.</p>`;
+}
+const channelForm = (c, fresh) => `<form class="sheet chanform" data-form="channel"><label>Name<input name="channel" maxlength="40" value="${esc(c.channel)}" placeholder="Tiny Machines"></label><label>Line under the name at the end of each video<input name="tagline" maxlength="48" value="${esc(c.tagline)}"></label>
+  <label>What it is about, one subject on each line<textarea name="topics" rows="${fresh ? 5 : 8}" placeholder="How machines work\nInventions that failed">${esc((c.categories || []).join("\n"))}</textarea><small>The studio looks for topics in these. The ${W.length} scenes suit history, nature, science, space and mysteries best. A subject far from those, such as cooking, needs new scenes first.</small></label>
+  <div class="two"><label>Narrator<select name="voice">${Object.entries(S.voices).map(([k, v]) => `<option value="${k}" ${k === c.voice ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></label><fieldset class="swatches"><legend>Colour</legend>${S.colors.map((x, i) => `<label style="--c:${x}"><input type="radio" name="color" value="${x}" aria-label="Colour ${i + 1}" ${x === c.color ? "checked" : ""}></label>`).join("")}</fieldset></div>
+  <label class="pick"><input type="checkbox" name="host" ${c.host ? "checked" : ""}>Milo the cat appears in the videos</label><div class="row"><button type="button" data-main class="go" data-do="${fresh ? "channel-new" : "channel-save"}">${fresh ? "Create channel" : "Save channel"}</button></div></form>`;
+
 const V = {
-  overview() {
-    const need = [...by("script review"), ...by("awaiting approval")], act = by("running", "queued", "paused"), bad = by("failed"), y = S.youtube, R = reel(), real = R.filter(p => !p.gap);
-    const p = R.find(x => x.key === pick) || real.find(x => x.at * 1000 > Date.now() - 36e5) || real[0] || R[0], now = act.filter(j => j.status === "running"), line = act.filter(j => j.status === "queued").sort((a, b) => b.priority - a.priority || a.created - b.created), help = bad.filter(j => S.aside.includes(j.id));
-    glow(!p || p.gap ? null : worldOf(p));
-    const btn = !p || p.gap ? `<a class="btn go" href="#plan/new${p ? "-" + p.gap : ""}">Plan a video</a><button data-do="make">Let the studio choose</button>` : p.stage === "idea" ? `<button class="go" data-do="plan-start" data-id="${p.id}">Start making it</button><a class="btn" href="${href(p)}">Open the idea</a>` : p.stage === "sent" || (p.stage === "ready" && S.youtube.posting) ? `<a class="btn go" href="${href(p)}">Watch it</a>` : p.stage === "ready" ? `<a class="btn go" href="#plan/post">Post it</a><a class="btn" href="${href(p)}">Watch it</a>` : `<a class="btn go" href="${href(p)}">${{ script: "Read the script", review: "Watch and decide", failed: "See what stopped it" }[p.stage] || "See progress"}</a>`;
-    return `<section class="show"><div class="bill"><p>${p ? `${cap(until(p.at))}, ${when(p.at)}` : "Nothing is planned"}</p><h1>${!p || p.gap ? "Nothing goes out this day" : esc(p.title)}</h1><p>${!p || p.gap ? "Milo is free. Where should he go?" : p.stage === "ready" && S.youtube.posting ? (p.at * 1000 < Date.now() ? "Its day has passed. Choose a new one to send it" : "Ready, and posts itself") : STAGES[p.stage]}</p><div class="row">${btn}</div></div>
-      <div class="reel">${R.map(x => `<button data-do="feature" data-key="${x.key}" ${x === p ? 'aria-current="true"' : ""} class="${x.gap ? "gap" : ""}" style="view-transition-name:p${x.key}" aria-label="${esc(x.gap ? "Empty day" : x.title)}, ${short(x.at)}">${x.gap ? `<img alt="" src="/milo.png">` : `<img alt="" src="${face(x)}">`}<span>${short(x.at)}</span></button>`).join("")}</div></section>
-      <div class="floor">${tell()}${now.map(j => { const n = doing(j); return `<section class="making"><a href="#job/${j.id}"><img alt="" src="${sceneNow(j)}"></a><div><p>Making now</p><h2><a href="#job/${j.id}">${esc(j.title || j.topic)}</a></h2>${n.part == null ? "" : `<b class="pct">${Math.floor(100 * n.part)}%</b><div class="meter"><i style="width:${100 * n.part}%"></i></div>`}<p>${esc([n.text, n.left].filter(Boolean).join(", "))}</p></div></section>`; }).join("") || `<p class="lede">${S.paused ? "Everything is paused." : line.length ? "Starting the next video." : S.autopilot ? "All caught up." : "The studio is resting. Turn autopilot on and it works by itself."}</p>`}
-      ${need.length ? `<div class="top"><h2>${need.length === 1 ? "One thing needs" : need.length + " things need"} your OK</h2><a class="btn go" href="#approval">Start with the first</a></div><div class="row4">${need.slice(0, 12).map(j => poster(j, j.lines ? "Script to read" : "Video to watch")).join("")}</div>` : `<h2>Nothing needs you right now</h2><p class="dim">${S.notifies ? "Your Mac tells you when something does." : "Scripts and finished videos appear here when they do."}</p>`}
-      ${line.length ? `<div class="top"><h2>Up next</h2><span class="dim">${line.length === 1 ? "1 video in line" : line.length + " videos in line"}</span></div><div class="row4 small">${line.slice(0, 14).map(j => poster(j)).join("")}</div>` : ""}
-      ${help.length ? `<h2>Needs your help</h2><div class="list">${help.map(jobRow).join("")}</div>` : ""}${bad.length > help.length ? `<p class="dim">${bad.length - help.length === 1 ? "One video hit a problem. The studio tries it" : `${bad.length - help.length} videos hit a problem. The studio tries them`} again by itself.</p>` : ""}
-      <div class="run">${toggle("autopilot", S.autopilot, "Autopilot", `Makes your dated ideas first, then finds its own, up to ${S.rhythm.stock} at a time. ${S.youtube.posting ? "Videos you approve are posted at their time." : "Nothing is posted for you."}`)}<button data-do="make">Make one more video</button></div>
-      ${y.synced ? `<section class="tally"><div><b>${(y.subs ?? 0).toLocaleString()}</b><span>subscribers</span></div><div><b>${y.views28.toLocaleString()}</b><span>views in 28 days</span></div><div class="aim">${goal()}</div></section>${y.days.length > 1 ? `<h2>Views a day</h2>` + trend(y.days, "views") : ""}` : `<section class="tally"><div class="aim"><h2>Your channel</h2><p>Connect YouTube to see subscribers and views here.</p><a class="btn" href="#analytics">${y.connected ? "Open analytics" : "Connect YouTube"}</a></div><div class="aim">${goal()}</div></section>`}</div>`;
-  },
-  content() {
-    return `<h2>Topics</h2><div class="row"><label for="cat">Category</label><select id="cat">${S.categories.map(c => `<option>${c}</option>`).join("")}</select><button data-do="discover">Find topics</button></div>
-      ${S.topics.length ? `<div class="scroll"><table><tr><th>Topic</th><th class="n">Score</th><th class="n">Curiosity</th><th class="n">Can we show it</th><th class="n">Evidence</th><th>Status</th><th></th></tr>${S.topics.map(t => `<tr><td><b>${esc(t.title)}</b><br><span class="dim">${esc(t.category)}</span></td><td class="n">${t.total}</td><td class="n">${t.scores.curiosity ?? "-"}</td><td class="n">${t.scores.visual ?? "-"}</td><td class="n">${t.scores.confidence ?? "not read yet"}</td><td>${esc(cap(t.status))}</td><td><div class="row tight"><button data-do="plan-topic" data-topic="${t.id}">Plan it</button><button data-do="make" data-topic="${t.id}">Make now</button></div></td></tr>`).join("")}</table></div><p class="dim">Curiosity is the writing model's opinion. Evidence counts the facts actually verified.</p>` : `<div class="empty">No topics yet. Pick a category and choose Find topics.</div>`}
-      <p><a class="btn" href="#plan/new">Plan your own idea</a></p><h2>Scripts and storyboards</h2>${list(S.jobs.filter(j => j.title), "Scripts appear here once one is written.")}`;
+  overview() {  // what needs you, what is being made, what goes out this week, how close the money is
+    const act = by("running"), line = by("queued").sort((a, b) => b.priority - a.priority || a.created - b.created), bad = by("failed"), y = S.youtube, [one, ...more] = needs();
+    const cell = (j, s) => { const p = s.status === "running" && s.progress ? 100 * s.progress.done / s.progress.total : 0; return `<i class="${s.status}" title="${NAMES[s.name]}">${s.status === "running" ? `<u style="width:${p || 100}%"></u>` : ""}</i>`; };
+    const row = j => { const n = doing(j), on = j.status === "running"; return `<a class="reelrow${on ? " on" : ""}" data-key="${j.id}" href="#job/${j.id}"><img alt="" loading="lazy" src="${on ? sceneNow(j) : face(j)}"><div><b>${esc(j.title || j.topic)}</b><span>${on ? esc([n.text, n.part == null ? "" : Math.floor(100 * n.part) + "%", n.left].filter(Boolean).join(", ")) : j.status === "failed" ? "Hit a problem, tries again by itself" : "Waiting its turn"}</span></div><p>${j.stages.map(s => cell(j, s)).join("")}</p></a>`; };
+    const rows = [...act, ...line.slice(0, act.length ? 5 : 6), ...bad.filter(j => !S.aside.includes(j.id)).slice(0, 2)], rest = line.length - (act.length ? 5 : 6);
+    const shown = one?.story || act[0] || line[0] || S.plan[0];
+    return `${tell()}<section class="lead">${shown ? `<img alt="" src="${face(shown)}">` : ""}<div><h1>${esc(one ? one.h : "Nothing needs you")}</h1>${one?.story ? `<h3>${esc(one.story.title || one.story.topic)}</h3>` : ""}<p>${esc(one ? one.p : `${S.autopilot ? "The studio carries on by itself." : "Autopilot is off, so the studio makes only what you start."} ${S.notifies ? "Your Mac tells you when something comes up." : ""}`)}</p><a class="btn go" href="${one ? one.to : "#plan/new"}">${one ? one.go : "Plan a video"}</a></div></section>
+      ${more.length ? `<ul class="also">${more.map(t => `<li><a href="${t.to}">${esc(t.h)}</a></li>`).join("")}</ul>` : ""}
+      <div class="bar"><h2>In production</h2><button data-do="make">Make one more</button>${toggle("autopilot", S.autopilot, "Autopilot", "")}</div>
+      ${rows.length ? `<div class="sheetboard panel"><div class="heads" aria-hidden="true">${S.stages.map(k => `<span>${{ research: "Facts", previews: "Test", storyboard: "Scenes", narration: "Voice", animation: "Render", edit: "Edit", quality: "Check" }[k] || NAMES[k]}</span>`).join("")}</div>${rows.map(row).join("")}</div>${rest > 0 ? `<p><a href="#library">${rest} more in line</a></p>` : ""}` : `<p>${S.paused ? "Everything on this channel is paused." : "No video is being made. Start one, or turn autopilot on and the studio finds its own."}</p>`}
+      ${!act.length && line.length ? `<p class="dim">${S.paused ? "Paused. Resume to carry on." : S.channels.some(c => c.slug !== S.slug && c.now) ? "Another channel has the computer now. This one is next in turn." : "The first one is about to start."}</p>` : ""}
+      <div class="bar"><h2>This week</h2><a href="#plan">Calendar</a></div>${week()}
+      <section class="field"><div class="panel"><div class="bar"><h2>${S.money.road.tiers.every(t => t.open) ? "Ready to be paid" : "Until YouTube pays you"}</h2><a href="#money">Money</a></div>${nearest()}</div>
+      <div class="panel"><div class="bar"><h2>Your channel</h2>${y.synced ? `<a href="#analytics">Analytics</a>` : ""}</div>${y.synced ? `<div class="figs"><div><b>${(y.subs ?? 0).toLocaleString()}</b><span>subscribers</span></div><div><b>${y.views28.toLocaleString()}</b><span>views in 28 days</span></div><div><b>${cash(S.money.books.month)}</b><span>this month</span></div></div>${y.days.length > 1 ? trend(y.days, "views") : ""}` : `<p>Connect YouTube and your subscribers, views and progress show up here.</p><a class="btn" href="#analytics">${y.connected ? "Open Analytics" : "Connect YouTube"}</a>`}</div></section>`;
   },
   animation() {
     const h = S.health, used = {};
     S.jobs.forEach(j => new Set(j.art.map(a => a.world)).forEach(w => (used[w] ||= []).push(j)));
-    return `<p class="lede">Milo has ${W.length} places to go. The studio picks the ones that fit each line of a script.</p><div class="row"><label for="wq">Find a world</label><input id="wq" type="search" placeholder="ocean, ghost, winter"></div>
-      <div class="wall">${W.map(w => `<figure data-find="${esc([label(w.name), w.shows, ...w.words].join(" ").toLowerCase())}" style="--world:${w.tint}"><img alt="${esc(w.shows)}" loading="lazy" src="/worlds/${w.name}.jpg"><figcaption><b>${label(w.name)}</b><span>${used[w.name] ? `In ${used[w.name].length === 1 ? "1 video" : used[w.name].length + " videos"}` : "Not used yet"}</span><small>Words that call for it: ${w.words.slice(0, 6).map(esc).join(", ")}</small></figcaption></figure>`).join("")}</div>
-      <h2>Rendering</h2>${list(S.jobs.filter(j => j.stages.some(s => s.name === "animation" && s.status !== "pending")), "No renders yet.")}
+    return `<div class="head"><h1>Scenes</h1><label class="hide" for="wq">Find a scene</label><input id="wq" type="search" placeholder="Find: ocean, ghost, winter"></div><p>${W.length} places a video can be set in. The studio picks the ones that fit each line of a script.</p>
+      <div class="wall">${W.map(w => `<figure data-find="${esc([label(w.name), w.shows, ...w.words].join(" ").toLowerCase())}"><img alt="${esc(w.shows)}" loading="lazy" src="/worlds/${w.name}.jpg"><figcaption><b>${label(w.name)}</b><span>${used[w.name] ? `In ${used[w.name].length === 1 ? "1 video" : used[w.name].length + " videos"}` : "Not used yet"}</span></figcaption></figure>`).join("")}</div>
       <h2>Render settings</h2><p>${cap(h.engine)} renderer, ${h.render_width}x${h.render_width * 16 / 9} at ${h.samples} samples, ${30 / h.frame_step} rendered frames a second${h.frame_step > 1 ? ", smoothed to 30" : ""}. Finished files are always 1080x1920. Change these in config.json.</p>
       <details><summary>Asset licences</summary><div class="scroll"><table><tr><th>Asset</th><th>Source</th><th>Licence</th><th>Attribution</th><th>Restrictions</th></tr>${S.assets.map(a => `<tr><td>${esc(a.kind)}</td><td>${esc(a.source)}</td><td>${esc(a.licence)}</td><td>${esc(a.attribution)}</td><td>${esc(a.restrictions)}</td></tr>`).join("")}</table></div></details>`;
   },
   library() {
-    const v = S.jobs.filter(j => j.video), rest = S.jobs.filter(j => !j.video && !["rejected", "approved"].includes(j.status)), order = ["running", "script review", "queued", "failed", "paused"];
+    const c = S.calendar, v = S.jobs.filter(j => j.video), rest = S.jobs.filter(j => !j.video && !["rejected", "approved"].includes(j.status)), order = ["running", "script review", "queued", "failed", "paused"];
     const says = { running: "Being made", "script review": "Script to read", queued: "In line", failed: "Hit a problem", paused: "Paused" };
-    return (v.length ? `<div class="wall">${v.map(j => `<a href="#job/${j.id}" style="--world:${worldOf(j)?.tint}"><img loading="lazy" alt="" src="${j.cover ? media(j.id, "cover.jpg") : face(j)}"><div><b>${esc(j.title || j.topic)}</b><span>${{ approved: "Approved", rejected: "Rejected", "awaiting approval": "Needs your OK" }[j.status] || esc(cap(j.status))}</span></div></a>`).join("")}</div>` : `<p class="lede">No finished videos yet.${rest.length ? " These are on their way." : " The first one appears once you approve a script and it renders."}</p>`)
-      + (rest.length ? `<h2>On the way</h2><div class="shelf">${rest.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status)).map(j => poster(j, says[j.status])).join("")}</div>` : "");
+    const known = new Set(c.posted.map(p => p.video)), links = (S.youtube.videos || []).filter(x => !known.has(x.id));
+    return `<h1>Videos</h1><h2>Ready to post</h2>${posting()}${c.upcoming.length ? `<div class="list">${c.upcoming.map(v => `<div class="post"><img alt="" loading="lazy" src="${v.cover ? media(v.job, "cover.jpg") : face(v)}"><div><h3><a href="#job/${v.job}">${esc(v.title)}</a></h3><span class="${v.late ? "bad" : "dim"}">${v.late && S.youtube.posting ? "Not sent, its day has passed. Open it and choose a new one. Was due " : v.late ? "Was due " : v.chosen ? "Goes out " : "Suggested slot "}${when(v.at)}</span>
+        ${S.youtube.posting ? "" : `<ol class="do3"><li><a class="btn" download="${v.job}.mp4" href="${media(v.job, "final.mp4")}">Download video</a></li><li><button data-do="copy" data-job="${v.job}" data-what="title">Copy title</button>${v.description ? `<button data-do="copy" data-job="${v.job}" data-what="description">Copy description</button>` : ""}</li><li><a class="btn" href="https://studio.youtube.com" target="_blank" rel="noopener noreferrer">Open YouTube Studio</a></li><li><label class="hide" for="pl-${v.job}">Link after posting</label><input id="pl-${v.job}" list="mine" placeholder="Paste the link here"><button data-do="posted" data-job="${v.job}">Mark as posted</button></li></ol>`}</div></div>`).join("")}</div><datalist id="mine">${links.map(v => `<option value="https://youtube.com/shorts/${esc(v.id)}">${esc(v.title)}</option>`).join("")}</datalist>` : `<p class="dim">Videos you approve wait here until they go out. The next free slot is ${when(c.next_slot)}.</p>`}
+      ${rest.length ? `<h2>On the way</h2><div class="shelf">${rest.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status)).map(j => poster(j, says[j.status])).join("")}</div>` : ""}
+      <h2>Finished</h2>${v.length ? `<div class="shelf">${v.map(j => poster(j, { approved: known.size && c.posted.some(p => p.job === j.id) ? "Posted" : "Approved", rejected: "Rejected", "awaiting approval": "Needs your OK" }[j.status] || cap(j.status))).join("")}</div>` : `<p class="dim">The first one appears once a script is approved and rendered.</p>`}`;
   },
   approval(id) {  // one thing at a time; the next one comes up by itself
     const all = [...by("awaiting approval"), ...by("script review")], j = all.find(x => x.id === id) || all[0];
-    if (!j) return `<p class="lede">You are all caught up. Scripts and finished videos come here for your OK.</p>`;
-    glow(worldOf(j));
-    const n = all.indexOf(j), pic = a => a && (a.still || world(a.world)) ? `<img alt="${label(a.world)}" loading="lazy" src="${still(j.id, a)}">` : "";
-    const queue = all.length > 1 ? `<div class="top"><span class="dim">${n + 1} of ${all.length}</span><a href="#approval/${all[(n + 1) % all.length].id}">Decide later, show the next</a></div>` : "";
+    if (!j) return `<h1>Nothing to approve</h1><p>Scripts and finished videos come here for your OK. You get one at a time, and the next comes up by itself.</p><a class="btn" href="#overview">Back to Home</a>`;
+      const n = all.indexOf(j), pic = a => a && (a.still || world(a.world)) ? `<img alt="${label(a.world)}" loading="lazy" src="${still(j.id, a)}">` : "";
+    const queue = all.length > 1 ? `<div class="top"><span class="dim">${n + 1} of ${all.length}</span><a href="#approval/${all[(n + 1) % all.length].id}">Skip for now</a></div>` : "";
     const rest = all.length > 1 ? `<h2>Also waiting</h2><div class="row4 small">${all.filter(x => x !== j).map(x => `<a class="pc" href="#approval/${x.id}"><img alt="" loading="lazy" src="${x.cover ? media(x.id, "cover.jpg") : face(x)}"><b>${esc(x.title || x.topic)}</b><span>${x.lines ? "Script" : "Video"}</span></a>`).join("")}</div>` : "";
     if (j.status === "awaiting approval") return queue + `<section class="big"><video controls playsinline preload="metadata" poster="${media(j.id, "cover.jpg")}" src="${media(j.id, "final.mp4")}"></video><div><h2>${esc(j.title)}</h2>${decide(j)}${quality(j.quality)}<a href="#job/${j.id}">See sources, script and storyboard</a></div></section>` + rest;
     return queue + `<section class="tale"><h2><a href="#job/${j.id}">${esc(j.title || j.topic)}</a></h2>${j.issues.length ? `<p class="bad">${esc(j.issues[0])}</p>` : ""}<ol class="frames">${(j.lines || []).map((l, i) => `<li>${pic(j.art[i])}<p>${esc(l)}</p></li>`).join("")}</ol><div class="row decide"><button class="go" data-do="script" data-job="${j.id}" data-decision="approved">Approve script</button><a class="btn" href="#job/${j.id}">Edit script</a><button data-do="script" data-job="${j.id}" data-decision="rewrite">Write it again</button><button data-do="script" data-job="${j.id}" data-decision="rejected">Skip this story</button></div></section>` + rest;
   },
   plan(id) {
-    if (id && id !== "post") return ideaPage(id);
-    const c = S.calendar, ideas = S.plan.filter(p => p.stage === "idea"), board = localStorage.view === "board";
+    if (id && !["post", "board", "ideas"].includes(id)) return ideaPage(id);
+    const ideas = S.plan.filter(p => p.stage === "idea"), view = id === "board" || id === "ideas" ? id : "calendar", tab = (k, t) => `<a href="#plan${k === "calendar" ? "" : "/" + k}" ${k === view ? 'aria-current="page"' : ""}>${t}</a>`;
     const row = p => `<div class="item pic"><img alt="" loading="lazy" src="${face(p)}"><div><h3><a href="${href(p)}">${esc(p.title)}</a></h3><span class="dim">${esc(p.category)}. ${p.at ? "Goes out " + when(p.at) : "No date yet"}${p.draft ? ". Has your own script" : ""}</span></div><button data-do="plan-start" data-id="${p.id}">Start making it</button></div>`;
-    const known = new Set(c.posted.map(p => p.video)), links = (S.youtube.videos || []).filter(v => !known.has(v.id));
-    return `<div class="head"><h1>${board ? "Every video" : month().toLocaleDateString([], { month: "long", year: "numeric" })}</h1>${board ? "" : `<button data-do="month" data-by="-1" aria-label="Previous month">Earlier</button><button data-do="month" data-by="0">This month</button><button data-do="month" data-by="1" aria-label="Next month">Later</button>`}<div class="switch" role="group" aria-label="View"><button data-do="view" data-view="calendar" aria-pressed="${!board}">Calendar</button><button data-do="view" data-view="board" aria-pressed="${board}">Board</button></div><a class="btn go" href="#plan/new">Plan a video</a></div>
-      ${board ? boardView() : grid()}
-      <form class="quick" data-form="quick"><label class="hide" for="qi">Quick idea</label><input id="qi" name="title" maxlength="120" placeholder="Had an idea? Write it here and press Enter"><label class="hide" for="qc">Category</label><select id="qc" name="category">${S.categories.map(x => `<option ${x === localStorage.category ? "selected" : ""}>${x}</option>`).join("")}</select><button type="button" data-do="quick">Save idea</button></form>
-      ${board ? "" : `<p class="dim">Choose a day to plan a video on it, or drag a video to another day. ${busiest()}</p>`}
-      <h2 id="post">Ready to post</h2>${posting()}${c.upcoming.length ? `${S.youtube.posting ? "" : `<p class="dim">Copy the title and description into YouTube Studio with the video. Then paste the link back here so its numbers can be followed.</p>`}<div class="list">${c.upcoming.map(v => `<div class="post"><img alt="" loading="lazy" src="${v.cover ? media(v.job, "cover.jpg") : face(v)}"><div><h3><a href="#job/${v.job}">${esc(v.title)}</a></h3><span class="${v.late ? "bad" : "dim"}">${v.late && S.youtube.posting ? "Not sent, its day has passed. Open it and choose a new one. Was due " : v.late ? "Was due " : v.chosen ? "Goes out " : "Suggested slot "}${when(v.at)}</span><div class="row"><a class="btn" download="${v.job}.mp4" href="${media(v.job, "final.mp4")}">Download video</a><button data-do="copy" data-job="${v.job}" data-what="title">Copy title</button>${v.description ? `<button data-do="copy" data-job="${v.job}" data-what="description">Copy description</button>` : ""}<a class="btn" href="https://studio.youtube.com" target="_blank" rel="noopener noreferrer">Open YouTube Studio</a></div><div class="row"><label for="pl-${v.job}">Link after posting</label><input id="pl-${v.job}" list="mine" placeholder="youtube.com/shorts/…"><button data-do="posted" data-job="${v.job}">Mark as posted</button></div></div></div>`).join("")}</div><datalist id="mine">${links.map(v => `<option value="https://youtube.com/shorts/${esc(v.id)}">${esc(v.title)}</option>`).join("")}</datalist>` : `<p class="dim">No approved videos are ready. The next free slot is ${when(c.next_slot)}.</p>`}
-      ${board ? "" : `<h2>Ideas</h2>${ideas.length ? `<div class="list">${ideas.map(row).join("")}</div><p class="dim">Autopilot makes ideas with a date first, earliest first. The rest wait until you give them a date or start them.</p>` : `<p class="dim">No ideas saved yet.</p>`}`}
+    const quick = `<form class="quick" data-form="quick"><label class="hide" for="qi">Quick idea</label><input id="qi" name="title" maxlength="120" placeholder="Had an idea? Write it here and press Enter"><label class="hide" for="qc">Subject</label><select id="qc" name="category">${S.categories.map(x => `<option ${x === localStorage.category ? "selected" : ""}>${esc(x)}</option>`).join("")}</select><button type="button" data-do="quick">Save idea</button></form>`;
+    const head = `<div class="head"><h1>${view === "calendar" ? month().toLocaleDateString([], { month: "long", year: "numeric" }) : view === "board" ? "Every video" : "Ideas"}</h1>${view === "calendar" ? `<div class="pair"><button data-do="month" data-by="-1" aria-label="Previous month">Earlier</button><button data-do="month" data-by="0">Today</button><button data-do="month" data-by="1" aria-label="Next month">Later</button></div>` : ""}<nav class="switch" aria-label="View">${tab("calendar", "Calendar")}${tab("board", "Board")}${tab("ideas", "Ideas")}</nav><a class="btn go" href="#plan/new">Plan a video</a></div>`;
+    if (view === "board") return head + boardView();
+    if (view === "calendar") return `${head}${grid()}<p class="dim">Choose a day to plan a video on it, or drag a video to another day. ${busiest()}</p>${quick}
       <h2>Posting days</h2><p class="dim">Videos without a date of their own go out on these days.</p><form class="row" data-form="rhythm"><fieldset class="days"><legend class="hide">Days</legend>${DAYS.map(d => `<label><input type="checkbox" name="day" value="${d}" ${S.rhythm.days.includes(d) ? "checked" : ""}>${d}</label>`).join("")}</fieldset><label for="rt">at</label><input id="rt" type="time" name="time" value="${esc(S.rhythm.time)}"><button type="button" data-do="rhythm">Save posting days</button></form>`;
+    const topics = S.topics.filter(t => ["candidate", "researched"].includes(t.status));
+    return `${head}${quick}${ideas.length ? `<div class="list">${ideas.map(row).join("")}</div><p class="dim">Autopilot makes ideas with a date first. The rest wait until you give them a date or start them.</p>` : `<p class="dim">No ideas saved yet.</p>`}
+      <div class="bar"><h2>Found by the studio</h2><div class="row"><label class="hide" for="cat">Subject</label><select id="cat">${S.categories.map(c => `<option>${esc(c)}</option>`).join("")}</select><button data-do="discover">Find topics</button></div></div>
+      ${topics.length ? `<div class="scroll"><table><tr><th>Topic</th><th class="n">Score</th><th class="n">Curiosity</th><th class="n">Can we show it</th><th></th></tr>${topics.slice(0, 60).map(t => `<tr><td><b>${esc(t.title)}</b><br><span class="dim">${esc(t.category)}</span></td><td class="n">${t.total}</td><td class="n">${t.scores.curiosity ?? "-"}</td><td class="n">${t.scores.visual ?? "-"}</td><td><div class="row tight"><button data-do="plan-topic" data-topic="${t.id}">Plan it</button><button data-do="make" data-topic="${t.id}">Make now</button></div></td></tr>`).join("")}</table></div>` : `<p class="dim">Pick a subject and choose Find topics. Autopilot also does this by itself.</p>`}
+      <p><a href="#animation">See the ${W.length} scenes a video can be set in</a></p>`;
+  },
+  money() {
+    const m = S.money, b = m.books, o = m.original, today = dayKey(new Date()), hi = Math.max(1, ...b.months.flatMap(x => x.slice(1))), left = m.checks.filter(c => !c.on).length;
+    const names = { talking: "Talking", agreed: "Agreed", delivered: "Delivered", paid: "Paid" };
+    const dealForm = (d = {}) => `<form class="deal" data-form="deal${d.id || ""}" data-id="${d.id || ""}"><label>Who<input name="brand" maxlength="80" value="${esc(d.brand)}" placeholder="Brand or company"></label><label>Amount<input name="amount" inputmode="decimal" value="${d.cents ? d.cents / 100 : ""}" placeholder="0.00"></label><label>Due<input type="date" name="due" value="${esc(d.due)}"></label><label>Step<select name="status">${Object.entries(names).map(([k, v]) => `<option value="${k}" ${k === d.status ? "selected" : ""}>${v}</option>`).join("")}</select></label><label class="grow">Note<input name="note" maxlength="200" value="${esc(d.note)}"></label><button type="button" data-main data-do="deal">${d.id ? "Save" : "Add deal"}</button>${d.id ? `<button type="button" class="quiet" data-do="deal-remove" data-id="${d.id}">Remove</button>` : ""}</form>`;
+    return `<h1>Money</h1>${m.road.known ? "" : `<p class="note">Connect YouTube to see how far along you are. <a href="#analytics">Connect YouTube</a></p>`}
+      <div class="cols">${m.road.tiers.map(tier).join("")}</div>
+      <details><summary>What the rules say</summary><p>YouTube reviews every channel that applies, usually within about a month. It counts only public views that it accepts, so its own Earn page can show less than this.</p><p><b>From 1 February 2027</b>, Shorts earn ad and Premium money for a month only if the channel had at least 10 million qualified Shorts views in 90 days. Below that, Shorts pay nothing from ads, even for a channel already in the program. Members must also accept the new terms in YouTube Studio by 31 January 2027.</p><p>Read on 25 December 2026: <a href="https://support.google.com/youtube/answer/72851" target="_blank" rel="noopener noreferrer">ad money</a>, <a href="https://support.google.com/youtube/answer/13429240" target="_blank" rel="noopener noreferrer">fan funding</a>, <a href="https://support.google.com/youtube/answer/12504220" target="_blank" rel="noopener noreferrer">Shorts</a>.</p></details>
+      <div class="cols"><section class="panel"><h2>Would it pass the review?</h2><p class="dim">YouTube does not pay channels that look mass-produced, and it judges the whole channel. These are signs the studio can count, not YouTube's verdict.</p>${o.signs.length ? `<ul class="signs">${o.signs.map(s => `<li class="${s.ok ? "yes" : "no"}">${esc(s.text)}</li>`).join("")}</ul>` : `<p>This starts once three scripts are written. ${o.videos} so far.</p>`}<p><a href="https://support.google.com/youtube/answer/1311392" target="_blank" rel="noopener noreferrer">Read YouTube's rule</a></p></section>
+      <section class="panel"><div class="bar"><h2>Before you apply</h2><span class="dim">${left ? `${left} left` : "All done"}</span></div>${m.checks.map(c => `<label class="pick"><input type="checkbox" data-check="${c.id}" ${c.on ? "checked" : ""}>${esc(c.text)}</label>`).join("")}</section></div>
+      <div class="bar"><h2>Income and costs</h2><div class="row"><button data-do="pitch">Copy my numbers for a sponsor</button>${b.entries.length ? `<a class="btn" download="${S.slug}-money.csv" href="${P}/api/money.csv">Download for a spreadsheet</a>` : ""}</div></div>
+      <div class="figs"><div><b>${cash(b.month)}</b><span>this month</span></div><div><b>${cash(b.in)}</b><span>earned in all</span></div><div><b>${cash(b.out)}</b><span>spent in all</span></div><div><b>${cash(b.total)}</b><span>left over</span></div>${b.per1000 == null ? "" : `<div><b>${cash(b.per1000)}</b><span>earned per 1,000 views</span></div>`}</div>
+      <form class="deal" data-form="money"><label>Type<select name="kind">${Object.entries(b.names).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select></label><label>Amount<input name="amount" inputmode="decimal" placeholder="0.00"></label><label>Date<input type="date" name="day" value="${today}"></label><label class="grow">Note<input name="note" maxlength="200"></label><button type="button" data-main data-do="money-add">Add</button></form>
+      ${b.entries.length ? `<div class="months" role="img" aria-label="Income and costs by month">${b.months.map(([k, i, c]) => `<div title="${k}: ${cash(i)} in, ${cash(c)} out"><p><i style="height:${100 * i / hi}%"></i><u style="height:${100 * c / hi}%"></u></p><span>${new Date(k + "-15").toLocaleDateString([], { month: "short" })}</span></div>`).join("")}</div><p class="key"><i></i>Income <u></u>Costs</p>
+      <div class="scroll"><table><tr><th>Date</th><th>Type</th><th>Note</th><th class="n">Amount</th><th></th></tr>${b.entries.map(e => `<tr><td>${nice(e.day)}</td><td>${esc(b.names[e.kind])}</td><td>${esc(e.note)}</td><td class="n">${e.kind === "cost" ? "-" : ""}${cash(e.cents)}</td><td>${e.deal ? `<span class="dim">From a deal</span>` : `<button class="quiet" data-do="money-remove" data-id="${e.id}">Remove</button>`}</td></tr>`).join("")}</table></div>` : `<p class="dim">Nothing written down yet. YouTube's payments are not read automatically, so add them when they arrive.</p>`}
+      <h2>Sponsor deals</h2><p class="dim">A paid deal goes into your income by itself. Remember to switch on YouTube's paid promotion label for a sponsored video.</p>${b.deals.map(d => `<details class="dealrow" data-key="d${d.id}"><summary><b>${esc(d.brand)}</b><span>${names[d.status]}</span><span>${d.cents ? cash(d.cents) : "No amount yet"}</span><span class="${d.due && d.due < today && !["delivered", "paid"].includes(d.status) ? "bad" : "dim"}">${d.due ? "Due " + nice(d.due) : ""}</span></summary>${dealForm(d)}</details>`).join("")}${dealForm()}`;
+  },
+  channels(id) {
+    if (id === "new") return `<h1>New channel</h1><p>It works the way ${esc(named(S.channel))} does, with its own videos, calendar, money and YouTube account. The computer makes one video at a time and the channels take turns.</p>${channelForm({ colors: S.colors, color: S.colors.find(c => !S.channels.some(x => x.color === c)) || S.colors[1], voice: S.voice, host: false }, true)}`;
+    const on = S.channels.filter(c => !c.archived), away = S.channels.filter(c => c.archived), sum = k => on.reduce((a, c) => a + (c[k] || 0), 0);
+    const waits = c => c.stock.review + c.stock.scripts;
+    return `<div class="head"><h1>Channels</h1><a class="btn go" href="#channels/new">New channel</a></div>${on.length > 1 ? `<div class="figs"><div><b>${sum("subs").toLocaleString()}</b><span>subscribers</span></div><div><b>${sum("views28").toLocaleString()}</b><span>views in 28 days</span></div><div><b>${cash(sum("month"))}</b><span>this month</span></div><div><b>${cash(sum("total"))}</b><span>left over in all</span></div></div>` : ""}
+      <div class="chans">${on.map(c => `<button class="chan" data-do="channel-open" data-slug="${c.slug}" style="--c:${c.color}"><b>${esc(named(c.name))}</b><span>${c.paused ? "Paused" : c.now ? `Making “${esc(c.now.title)}”` : c.stock.making ? `${c.stock.making} waiting for a turn` : c.autopilot ? "Autopilot on" : "Resting"}</span><span class="${waits(c) ? "ask" : ""}">${waits(c) ? `${waits(c)} to approve` : "Nothing to approve"}</span><span>${c.next ? "Next out " + when(c.next.at) : "Nothing ready to go out"}</span><span>${c.synced ? `${(c.subs ?? 0).toLocaleString()} subscribers, ${(c.views28 || 0).toLocaleString()} views in 28 days` : "YouTube not connected"}</span><span>${cash(c.month)} this month</span></button>`).join("")}</div>
+      ${away.length ? `<h2>Put away</h2><div class="list">${away.map(c => `<div class="item"><h3>${esc(named(c.name))}</h3><button data-do="channel-back" data-slug="${c.slug}">Bring back</button></div>`).join("")}</div>` : ""}`;
   },
   analytics() {
     const y = S.youtube, num = n => n == null ? "-" : Number(n).toLocaleString();
-    const err = y.error ? `<p class="bad">${esc(y.error)}</p>` : "";
+    const head = "<h1>Analytics</h1>", err = y.error ? `<p class="bad">${esc(y.error)}</p>` : "";
     if (y.synced) {
       const D = y.days, week = byWeekday(), grown = S.history.subs;
       const chart = D.length ? columns(D, nice, false, posters(D, y.videos)) : `<p class="dim">YouTube has no daily numbers yet. They usually lag by a day or two.</p>`;
       const weekly = week ? `<h2>Average views by weekday</h2>${columns(week, d => d, true)}<p class="dim">From the last four weeks. A day you posted on gets a lift, so treat this as a hint.</p>` : "";
-      return `${y.connected ? err : connectForm(y, err)}<p class="lede say"><em>${num(y.subs)}</em> people subscribe. The channel got <em>${num(y.views28)}</em> views in the last 28 days, and <em>${num(y.views)}</em> since it began.</p>
-        <div class="row">${y.connected ? `<button data-do="sync">Refresh now</button><button data-do="disconnect">Disconnect</button>` : ""}<span class="dim">From YouTube, ${when(y.synced)}</span></div>${skyline(y.videos)}<h2>Views a day</h2>${chart}<div class="cols"><div><h2>Subscribers over time</h2>${grown.length > 1 ? trend(grown, "subscribers") : `<p class="dim">The line starts once there are two days of numbers. One is saved each day the studio is open.</p>`}</div><div>${weekly}</div></div><h2>What is working</h2>${whatWorks()}
-        <h2>Every video in numbers</h2>${y.videos.length ? `<div class="scroll"><table><tr><th>Video</th><th>Growth</th><th class="n">Views</th><th class="n">Watched</th><th class="n">Likes</th><th class="n">New subscribers</th></tr>${y.videos.map(v => `<tr><td><a href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener noreferrer">${esc(v.title)}</a></td><td>${spark(S.history.videos[v.id]) || `<span class="dim">Needs two days</span>`}</td><td class="n">${num(v.views)}</td><td class="n">${v.watched_pct == null ? "-" : Math.round(v.watched_pct) + "%"}</td><td class="n">${num(v.likes)}</td><td class="n">${num(v.subs)}</td></tr>`).join("")}</table></div><p class="dim">Watched is the average share of the video people see. Over 100% means people replay it.</p>` : `<p class="dim">No videos on the channel yet.</p>`}`;
+      return `${head}${y.connected ? err : connectForm(y, err)}<div class="figs"><div><b>${num(y.subs)}</b><span>subscribers</span></div><div><b>${num(y.views28)}</b><span>views in 28 days</span></div><div><b>${num(y.views)}</b><span>views in all</span></div></div>
+        <div class="row">${y.connected ? `<button data-do="sync">Refresh now</button><button data-do="disconnect">Disconnect</button>` : ""}<span class="dim">From YouTube, ${when(y.synced)}</span></div>${skyline(y.videos)}<div class="cols"><section class="panel"><h2>Your goal</h2>${goal()}</section><section class="panel"><h2>What is working</h2>${whatWorks()}</section></div><h2>Views a day</h2>${chart}<div class="cols"><div><h2>Subscribers over time</h2>${grown.length > 1 ? trend(grown, "subscribers") : `<p class="dim">The line starts once there are two days of numbers. One is saved each day the studio is open.</p>`}</div><div>${weekly}</div></div><h2>Every video in numbers</h2>${y.videos.length ? `<div class="scroll"><table><tr><th>Video</th><th>Growth</th><th class="n">Views</th><th class="n">Watched</th><th class="n">Likes</th><th class="n">New subscribers</th></tr>${y.videos.map(v => `<tr><td><a href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener noreferrer">${esc(v.title)}</a></td><td>${spark(S.history.videos[v.id]) || `<span class="dim">Needs two days</span>`}</td><td class="n">${num(v.views)}</td><td class="n">${v.watched_pct == null ? "-" : Math.round(v.watched_pct) + "%"}</td><td class="n">${num(v.likes)}</td><td class="n">${num(v.subs)}</td></tr>`).join("")}</table></div><p class="dim">Watched is the average share of the video people see. Over 100% means people replay it.</p>` : `<p class="dim">No videos on the channel yet.</p>`}`;
     }
-    if (y.connected) return `<h2>Channel performance</h2>${err}<div class="empty"><h3>Connected, no numbers yet</h3><p>They arrive after the first refresh.</p><button data-do="sync">Refresh now</button></div>`;
-    return connectForm(y, err);
+    if (y.connected) return `${head}${err}<div class="empty"><h3>Connected, no numbers yet</h3><p>They arrive after the first refresh.</p><button data-do="sync">Refresh now</button></div>`;
+    return head + connectForm(y, err);
   },
   health() {
     const h = S.health, ok = (b, y, n) => `<span class="${b ? "good" : "bad"}">${b ? y : n}</span>`;
-    return `${tell()}<div class="sets">${toggle("autopilot", S.autopilot, "Autopilot", "Finds stories, writes scripts and renders the ones you approve, without being asked.")}
+    return `<h1>Settings</h1>${tell()}<h2>How it works</h2><div class="sets">${toggle("autopilot", S.autopilot, "Autopilot", "Finds stories, writes scripts and renders the ones you approve, without being asked.")}
       ${toggle("script-check", S.approve_scripts, "Ask me about every script", "Off: scripts that pass the fact check go straight to rendering, including the ones waiting now. Scripts you wrote or changed always wait for you, and so does every finished video.")}
-      ${toggle("crisp", S.crisp, "Sharper opening and close-ups", "The first seconds of each video are smoother and full size, and Milo's close-ups are sharper. Off renders a little faster.")}
-      ${toggle("edge", S.edge, "Light along Milo's edge", "A thin line of light that shows his ears, arms and legs. Off keeps him completely flat black.")}
+      ${toggle("crisp", S.crisp, "Sharper opening and close-ups", "The first seconds of each video are smoother and full size, and close-ups are sharper. Off renders a little faster.")}
+      ${S.host ? "" : "<!--"}${toggle("edge", S.edge, "Light along Milo's edge", "A thin line of light that shows his ears, arms and legs. Off keeps him completely flat black.")}${S.host ? "" : "-->"}
       ${S.managed ? toggle("auto-update", S.auto_update, "Update by itself", `Between two videos, and only to a version that starts properly. ${S.update ? "A new version is ready." : ""}`) : ""}</div>
       ${S.managed ? `<div class="row"><button data-do="update">${S.update ? "Update now" : "Look for an update"}</button></div>` : ""}
-      ${posting()}
+      <h2>This channel</h2>${channelForm(S)}${S.slug === "main" ? "" : `<button class="quiet" data-do="channel-away">Put this channel away</button>`}
+      <h2>Posting</h2>${posting()}<p><a href="#analytics">YouTube connection</a></p>
       <h2>This computer</h2><table><tr><td>Writing program</td><td>${ok(h.model, "Ready", "Not ready")}</td></tr><tr><td>Narration voice</td><td>${ok(h.voice, "Ready", "Missing")}</td></tr><tr><td>Renderer</td><td>${ok(h.blender, "Ready", "Missing")}</td></tr><tr><td>Free disk</td><td>${gb(h.disk_free)} of ${gb(h.disk)}</td></tr><tr><td>Memory in use</td><td>${gb(h.ram_used)} of ${gb(h.ram)}</td></tr><tr><td>Processor</td><td>${h.cpu.toFixed(0)}% busy, ${h.cores} cores</td></tr></table>
       <h2>Internet use</h2>${S.network.length ? `<div class="scroll"><table><tr><th>Site</th><th>Why</th><th class="n">Requests</th><th class="n">Refused</th><th class="n">Received</th><th>Last</th></tr>${S.network.map(n => `<tr><td>${esc(n.host)}</td><td>${esc(n.purpose)}</td><td class="n">${n.n}</td><td class="n">${n.failed}</td><td class="n">${(n.bytes / 1e6).toFixed(1)} MB</td><td>${when(n.last)}</td></tr>`).join("")}</table></div>` : `<p class="dim">None yet.</p>`}<p class="dim">These are the only sites the studio can contact while it works. It uploads nothing unless you turn posting on, and then only videos that you approved.</p>`;
   },
@@ -293,14 +343,13 @@ const decide = j => `${S.youtube.posting && j.status === "awaiting approval" ? `
 
 function jobPage(j) {
   if (!j) return "<p>Loading</p>";
-  glow(worldOf(j));
   const st = j.storyboard || [];
   return `<div class="big">${j.video ? `<video controls playsinline preload="metadata" poster="${media(j.id, "cover.jpg")}" src="${media(j.id, "final.mp4")}"></video>` : `<img class="poster" alt="" src="${face(j)}">`}
     <div><h1>${esc(j.title || j.topic)}</h1><p class="dim">${esc(j.category)}, ${esc(j.status)}, started ${when(j.created)}</p>${stageLine(j)}${scheduler(j)}
     ${j.video ? `<div class="row"><a class="btn" download="${j.id}.mp4" href="${media(j.id, "final.mp4")}">Download video</a><a class="btn" download="${j.id}.jpg" href="${media(j.id, "cover.jpg")}">Download cover</a></div>` : ""}${["awaiting approval", "approved", "rejected"].includes(j.status) ? decide(j) : ""}${quality(j.quality)}</div></div>
     ${j.status === "script review" && j.script?.beats && j.facts ? scriptEditor(j) : ""}
     ${j.notes ? `<h2>Your notes</h2><pre>${esc(j.notes)}</pre>` : ""}
-    ${st.length && j.status !== "script review" ? `<h2>Storyboard</h2><div class="shots">${st.map(s => `<div>${j.previews.includes(s.id + ".png") ? `<img loading="lazy" alt="${esc(s.visual)}" src="${media(j.id, "previews/" + s.id + ".png")}">` : world(s.template) ? `<img loading="lazy" alt="${esc(s.visual)}" src="/worlds/${s.template}.jpg">` : ""}<p>${esc(s.narration)}</p><dl><dt>Scene</dt><dd>${esc(s.visual)}</dd><dt>Milo</dt><dd>${s.host?.on ? (s.host.talk ? "speaks to camera" : "acts it out") + ", " + esc(s.host.mood) : "off screen"}</dd><dt>Camera</dt><dd>${esc(s.camera_move.replace("_", " "))}</dd><dt>Light</dt><dd>${esc(s.lighting)}</dd><dt>Sound</dt><dd>${esc(s.sfx)}</dd><dt>Length</dt><dd>${s.duration ? s.duration.toFixed(1) + " sec" : "set by narration"}</dd><dt>Facts</dt><dd>${s.fact_ids.join(", ")}</dd></dl></div>`).join("")}</div>` : ""}
+    ${st.length && j.status !== "script review" ? `<h2>Storyboard</h2><div class="shots">${st.map(s => `<div>${j.previews.includes(s.id + ".png") ? `<img loading="lazy" alt="${esc(s.visual)}" src="${media(j.id, "previews/" + s.id + ".png")}">` : world(s.template) ? `<img loading="lazy" alt="${esc(s.visual)}" src="/worlds/${s.template}.jpg">` : ""}<p>${esc(s.narration)}</p><dl><dt>Scene</dt><dd>${esc(s.visual)}</dd>${S.host ? "<dt>Milo</dt><dd>" : "<!--"}${s.host?.on ? (s.host.talk ? "speaks to camera" : "acts it out") + ", " + esc(s.host.mood) : "off screen"}</dd>${S.host ? "" : "-->"}<dt>Camera</dt><dd>${esc(s.camera_move.replace("_", " "))}</dd><dt>Light</dt><dd>${esc(s.lighting)}</dd><dt>Sound</dt><dd>${esc(s.sfx)}</dd><dt>Length</dt><dd>${s.duration ? s.duration.toFixed(1) + " sec" : "set by narration"}</dd><dt>Facts</dt><dd>${s.fact_ids.join(", ")}</dd></dl></div>`).join("")}</div>` : ""}
     <h2>Evidence</h2><div class="list">${j.claims.map(c => `<div><h3>${c.id}. ${esc(c.text)}</h3><span class="${c.status === "corroborated" ? "good" : c.status === "single" ? "" : "bad"}">${esc(c.note || cap(c.status))}</span><blockquote>${esc(c.quote)}</blockquote><a href="${link(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.source)} (${esc(c.year)})</a></div>`).join("") || "<div>No facts yet.</div>"}</div>
     ${j.description ? `<h2>YouTube description</h2><button data-do="copy" data-what="page">Copy description</button><pre>${esc(j.description)}</pre>` : ""}
     <details><summary>Time spent and log</summary><table>${j.stages.map(s => `<tr><td>${NAMES[s.name]}</td><td>${s.status}</td><td class="n">${dur(s.wall)}</td><td class="n">${s.attempts} tries</td></tr>`).join("")}</table><pre>${j.logs.map(l => `${when(l.ts)}  ${l.stage || ""}  ${esc(l.message)}`).join("\n")}</pre></details>`;
@@ -310,51 +359,100 @@ function find() {  // narrows the Worlds page to what is typed there
   const q = document.getElementById("wq"); if (!q) return;
   const t = q.value.toLowerCase().trim(); document.querySelectorAll("[data-find]").forEach(x => { x.hidden = !x.dataset.find.includes(t); });
 }
+function patch(a, b) {  // makes a look like b, touching only what differs, so nothing flickers, scrolls back or loses its place
+  const A = [...a.childNodes], B = [...b.childNodes];
+  B.forEach((n, i) => {
+    const o = A[i];
+    if (!o) return a.append(n);
+    if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName || (o.dataset?.key || "") !== (n.dataset?.key || "")) return o.replaceWith(n);
+    if (o.nodeType !== 1) { if (o.data !== n.data) o.data = n.data; return; }
+    for (const { name, value } of [...n.attributes]) if (o.getAttribute(name) !== value) o.setAttribute(name, value);
+    for (const { name } of [...o.attributes]) if (!n.hasAttribute(name) && !["open", "disabled", "hidden"].includes(name)) o.removeAttribute(name);
+    if (o.nodeName !== "TEXTAREA") patch(o, n);
+  });
+  A.slice(B.length).forEach(x => x.remove());
+}
+let set_ = "";
+function masthead() {  // the channel's name set like a poster: every word as wide as the column
+  const el = document.getElementById("brand"), wide = matchMedia("(min-width:821px)").matches, ready = document.fonts.check("40px Anton"), key = S.channel + wide + ready;
+  if (key === set_) return; set_ = key;
+  const words = S.channel.toUpperCase().split(/\s+/).reduce((a, w) => a.length && (w.length < 3 || a.at(-1).length < 3) ? [...a.slice(0, -1), a.at(-1) + " " + w] : [...a, w], []), c = document.createElement("canvas").getContext("2d");
+  c.font = "100px Anton";
+  el.innerHTML = wide ? words.map(w => `<span style="font-size:${Math.min(104, 17600 / c.measureText(w).width).toFixed(1)}px">${esc(w)}</span>`).join(" ") : esc(named(S.channel));
+}
+document.fonts.load("40px Anton").then(() => S && masthead());
+addEventListener("resize", () => S && masthead());
 function draw() {
-  const [tab, id] = (location.hash.slice(1) || "overview").split("/");
-  const wait = by("awaiting approval").length + S.stock.scripts;
-  const go = (k, x = "") => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""}>${TABS[k]}${x}</a>`, menu = document.getElementById("more");
-  document.getElementById("tabs").innerHTML = Object.keys(TABS).filter(k => !MORE.includes(k)).map(k => go(k, k === "approval" && wait ? `<i>${wait}</i>` : "")).join("");
-  menu.querySelector("div").innerHTML = MORE.map(k => go(k)).join(""); menu.classList.toggle("here", MORE.includes(tab));
-  document.getElementById("brand").textContent = cap(S.channel.toLowerCase()).replace(/ \w/g, x => x.toUpperCase());
-  document.body.dataset.page = tab === "plan" && id && id !== "post" ? "idea" : tab in TABS || tab === "job" ? tab : "overview";
-  document.getElementById("livetext").textContent = S.paused ? "Paused" : S.working ? (n => n ? "Rendering " + n : "Working")(by("running").map(j => doing(j)).filter(n => n.part != null).map(n => Math.floor(100 * n.part) + "%")[0]) : S.autopilot ? "Autopilot on" : "Resting";
+  let [tab, id] = (location.hash.slice(1) || "overview").split("/");
+  if (tab === "content") [tab, id] = ["plan", "ideas"];
+  if (tab === "plan" && id === "post") [tab, id] = ["library"];
+  const wait = by("awaiting approval").length + S.stock.scripts, page = tab === "job" ? "library" : tab === "animation" ? "plan" : tab, menu = document.getElementById("more"), side = document.getElementById("tabs");
+  const go = k => `<a href="#${k}" ${k === page ? 'aria-current="page"' : ""}>${icon(k)}<span>${TABS[k]}</span>${k === "approval" && wait ? `<i>${wait}</i>` : ""}</a>`, set = (el, html) => { const t = document.createElement(el.tagName); t.innerHTML = html; patch(el, t); };
+  set(side, Object.keys(TABS).map(go).join(""));
+  set(menu.querySelector("div"), ["analytics", "money", "health"].map(go).join("") + `<a href="#channels">${icon("overview")}<span>Channels</span></a>`); menu.classList.toggle("here", ["analytics", "money", "health", "channels"].includes(page));
+  const others = S.channels.filter(c => !c.archived);
+  set(document.getElementById("chans"), others.map(c => `<button data-do="channel-open" data-slug="${c.slug}" style="--c:${c.color}" ${c.slug === S.slug ? 'aria-current="true"' : ""}><b></b><span>${esc(named(c.name))}</span>${c.stock.review + c.stock.scripts ? `<i>${c.stock.review + c.stock.scripts}</i>` : ""}</button>`).join("") + `<a href="#channels">All channels</a><a href="#channels/new">New channel</a>`);
+  masthead(); document.title = named(S.channel);
+  document.documentElement.style.setProperty("--c", S.color);
+  document.getElementById("livetext").textContent = S.paused ? "Paused" : (n => n ? "Rendering " + n : by("running").length ? "Working" : S.autopilot ? "Autopilot on" : "Resting")(by("running").map(j => doing(j)).filter(n => n.part != null).map(n => Math.floor(100 * n.part) + "%")[0]);
   const p = document.getElementById("pause"); p.textContent = S.paused ? "Resume" : "Pause"; p.dataset.do = S.paused ? "resume" : "pause";
-  const plain = { content: 1, animation: 1, library: 1, approval: 1, health: 1, analytics: 1 };
-  const html = (plain[tab] ? `<div class="head"><h1>${TABS[tab]}</h1></div>` : "") + (tab === "job" ? jobPage(J?.id === id ? J : null) : (V[tab === "calendar" ? "plan" : tab] || V.overview)(id));
-  const m = document.getElementById("main"), playing = [...m.querySelectorAll("video")].some(v => !v.paused || v.currentTime > 0), busy = m.contains(document.activeElement) && document.activeElement.matches("select,input,textarea");
-  const key = tab + id + html;
-  if (dirty.size && open === location.hash) return;
-  if (key !== sig && !(((playing && sig) || busy) && open === location.hash)) {
-    const same = open === location.hash, shown = same ? [...m.querySelectorAll("details[open]>summary")].map(x => x.textContent) : [];  // a refresh keeps open sections, and typing outside the forms
-    const typed = same ? [...m.querySelectorAll("input[id]:not([type=file],form *),select[id]:not(form *)")].map(x => [x.id, x.value]) : [];
-    m.innerHTML = html; sig = key;
+  const same = open === P + location.hash;
+  if (dirty.size && same) return;
+  const html = tab === "job" ? jobPage(J?.id === id ? J : null) : (V[tab] || V.overview)(id), m = document.getElementById("main"), key = P + tab + id + html;
+  if (key === sig && same) return;
+  const next = document.createElement("main"); next.innerHTML = html;
+  if (same && sig) patch(m, next);
+  else {
+    const shown = same ? [...m.querySelectorAll("details[open]>summary")].map(x => x.textContent) : [], typed = same ? [...m.querySelectorAll("input[id]:not([type=file],form *),select[id]:not(form *)")].map(x => [x.id, x.value]) : [];
+    m.replaceChildren(...next.childNodes);
     for (const x of m.querySelectorAll("details>summary")) if (shown.includes(x.textContent)) x.parentNode.open = true;
     for (const [i, v] of typed) { const x = document.getElementById(i); if (x) x.value = v; }
-    find();
   }
-  open = location.hash;
+  sig = key; find();
+  open = P + location.hash;
 }
 let ver, missed = 0;
 async function tick() {
+  const at = P, get = async u => { const r = await fetch(u); if (!r.ok) throw Object.assign(new TypeError(u), { status: r.status }); return r.json(); };
   try {
-    if (!W.length) W = await (await fetch("/api/worlds")).json();
-    S = await (await fetch("/api/state")).json();
-    const [tab, id] = location.hash.slice(1).split("/");
-    if (tab === "job") J = await (await fetch("/api/job/" + id)).json();
+    if (!W.length) W = await get("/api/worlds");
+    const [tab, id] = location.hash.slice(1).split("/"), [s, j] = await Promise.all([get(at + "/api/state"), tab === "job" ? get(`${at}/api/job/${id}`).catch(e => { if (e.status === 404) location.hash = "library"; else throw e; }) : J]);
+    if (at !== P) return;  // another channel was opened meanwhile
+    S = s; J = j;
     if (ver !== undefined && ver !== S.version && !dirty.size) return location.reload();  // a new studio is running
     ver = S.version; missed = 0; document.body.classList.remove("away");
     draw();
-  } catch (e) { if (e instanceof TypeError || e instanceof SyntaxError) { if (++missed > 1) document.body.classList.add("away"); } else throw e; }
+  } catch (e) {
+    if (e.status === 404 && at !== "/c/main") { P = "/c/main"; delete localStorage.channel; return tick(); }
+    if (e instanceof TypeError || e instanceof SyntaxError) { if (++missed > 1) document.body.classList.add("away"); } else throw e;
+  }
+}
+async function openChannel(slug, to = "overview") {
+  P = "/c/" + slug; localStorage.channel = slug; sig = ""; shift = 0; dirty.clear(); document.getElementById("switch").open = false;
+  if (location.hash === "#" + to) { await tick(); scrollTo(0, 0); } else location.hash = to;
 }
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-do]"); if (!b) return;
   const d = b.dataset, f = b.closest("form"); b.disabled = true;
   if (d.do === "make") { const r = await post("make", d.topic ? { topic: +d.topic } : {}); if (r.job) location.hash = "job/" + r.job; }
   else if (d.do === "month") { shift = +d.by ? shift + +d.by : 0; sig = ""; draw(); }
-  else if (d.do === "feature") { const go = () => { pick = d.key; sig = ""; const at = document.querySelector(".reel").scrollLeft; draw(); document.querySelector(".reel").scrollLeft = at; }; document.startViewTransition && !matchMedia("(prefers-reduced-motion:reduce)").matches ? document.startViewTransition(go) : go(); }
-  else if (d.do === "view") { localStorage.view = d.view; sig = ""; draw(); }
   else if (d.do === "quick") { const v = f.elements; localStorage.category = v.category.value; if (!(await post("plan", { title: v.title.value, category: v.category.value }, "Idea saved", "quick")).error) document.getElementById("qi")?.focus(); }
+  else if (d.do === "channel-open") { if (!dirty.size || confirm("Leave without saving your changes?")) await openChannel(d.slug); }
+  else if (["channel-new", "channel-save"].includes(d.do)) {
+    const v = f.elements, r = await post(d.do === "channel-new" ? "channel-new" : "channel", { channel: v.channel.value, tagline: v.tagline.value, topics: v.topics.value, voice: v.voice.value, color: v.color.value, host: v.host.checked, like: S.slug === "main" ? "" : S.slug }, d.do === "channel-new" ? "Channel created" : "Channel saved", "channel");
+    if (r.channel) await openChannel(r.channel);
+  }
+  else if (d.do === "channel-away") { if (confirm("Put this channel away? Nothing is deleted, and you can bring it back from All channels.") && !(await post("channel-away", { on: true }, "Put away")).error) await openChannel("main", "channels"); }
+  else if (d.do === "channel-back") { const was = P; P = "/c/" + d.slug; const r = await post("channel-away", { on: false }, "It is back"); P = was; sig = ""; await tick(); if (!r.error) await openChannel(d.slug); }
+  else if (d.do === "money-add") { const v = f.elements; await post("money-add", { kind: v.kind.value, amount: v.amount.value, day: v.day.value, note: v.note.value }, "Added", "money"); }
+  else if (d.do === "money-remove") { if (confirm("Remove this line from your books?")) await post("money-remove", { id: +d.id }, "Removed"); }
+  else if (d.do === "deal") { const v = f.elements; await post("deal", { id: +f.dataset.id || null, brand: v.brand.value, amount: v.amount.value, due: v.due.value, status: v.status.value, note: v.note.value }, "Deal saved", f.dataset.form); }
+  else if (d.do === "deal-remove") { if (confirm("Remove this deal?")) await post("deal-remove", { id: +d.id }, "Removed", f.dataset.form); }
+  else if (d.do === "pitch") {
+    const y = S.youtube, w = (y.videos || []).filter(v => v.privacy !== "private"), seen = w.filter(v => v.watched_pct != null), top = [...w].sort((a, b) => b.views - a.views)[0];
+    if (!y.synced) toast("Connect YouTube first, so the numbers are real");
+    else { const t = [named(S.channel), S.tagline, "", `Subscribers: ${(y.subs ?? 0).toLocaleString()}`, `Views in the last 28 days: ${y.views28.toLocaleString()}`, w.length ? `Average views per video: ${Math.round(w.reduce((a, v) => a + v.views, 0) / w.length).toLocaleString()}` : "", seen.length ? `Average share of a video watched: ${Math.round(seen.reduce((a, v) => a + v.watched_pct, 0) / seen.length)}%` : "", top ? `Most watched: ${top.title}, ${top.views.toLocaleString()} views, https://youtube.com/shorts/${top.id}` : "", `Subjects: ${S.categories.join(", ")}`, `From YouTube on ${new Date(y.synced * 1000).toLocaleDateString()}`].filter((x, i) => x || i === 2).join("\n"); try { await navigator.clipboard.writeText(t); toast("Copied. Paste it into an email"); } catch { toast("The browser did not allow copying"); } }
+  }
   else if (d.do === "goal") { const v = f.elements; if (!+v.target.value) toast("Write a number to aim for"); else await post("goal", { target: +v.target.value, metric: v.metric.value, by: v.by.value }, "Goal saved", "goal"); }
   else if (d.do === "goal-clear") await post("goal", {}, "Goal removed", "goal");
   else if (d.do === "rhythm") await post("rhythm", { days: [...f.querySelectorAll(":checked")].map(x => x.value), time: f.elements.time.value }, "Posting days saved", "rhythm");
@@ -387,10 +485,14 @@ document.addEventListener("input", e => {
   if (e.target.id === "wq") return find();
   const f = e.target.closest("[data-form]"); if (!f) return;
   dirty.add(f.dataset.form);
-  if (f.dataset.form === "idea") { const v = f.elements, w = match(`${v.title.value} ${v.angle.value} ${v.draft.value}`, v.category.value), im = document.getElementById("pv"), src = `/worlds/${w.name}.jpg`; if (!im.src.endsWith(src)) im.src = src; glow(w); document.getElementById("pt").textContent = v.title.value || "Your title"; document.getElementById("pw").textContent = `Milo would go here: ${label(w.name).toLowerCase()}`; }
+  if (f.dataset.form === "idea") { const v = f.elements, w = match(`${v.title.value} ${v.angle.value} ${v.draft.value}`, v.category.value), im = document.getElementById("pv"), src = `/worlds/${w.name}.jpg`; if (!im.src.endsWith(src)) im.src = src; document.getElementById("pt").textContent = v.title.value || "Your title"; document.getElementById("pw").textContent = `${S.host ? "Milo would go here" : "It would play here"}: ${label(w.name).toLowerCase()}`; }
   const n = document.getElementById("count"); if (n && e.target.matches("textarea")) n.textContent = tally(f.dataset.form === "idea" ? f.elements.draft.value : [...f.querySelectorAll("[name=line]")].map(x => x.value).join("\n"));
 });
-document.addEventListener("submit", e => { e.preventDefault(); e.target.querySelector("[data-do=plan-save],[data-do=quick],[data-do=goal],[data-do=rhythm],[data-do=schedule],[data-do=edit-script],[data-do=connect]")?.click(); });
+document.addEventListener("submit", e => e.preventDefault());
+document.addEventListener("keydown", e => {  // Enter in any field does what the form's main button does
+  if (e.key !== "Enter" || e.isComposing || !e.target.matches("form[data-form] input:not([type=checkbox],[type=radio],[type=file])")) return;
+  e.preventDefault(); e.target.form.querySelector("[data-do=plan-save],[data-do=quick],[data-do=goal],[data-do=rhythm],[data-do=schedule],[data-do=edit-script],[data-do=connect],[data-main]")?.click(); });
+document.addEventListener("change", e => { const c = e.target.dataset?.check; if (c) post("pay-check", { key: c, on: e.target.checked }, "Saved"); });
 document.addEventListener("click", e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || !dirty.size) return;
   if (confirm("Leave without saving your changes?")) dirty.clear(); else e.preventDefault();
@@ -406,7 +508,8 @@ document.addEventListener("drop", async e => {
   const h = held, at = stamp(c.dataset.day + "T" + field(+h.at).slice(11)); held = null;
   await post("schedule", { ...(h.id ? { id: +h.id } : { job: h.job }), at }, "Moved to " + when(at));
 });
-addEventListener("hashchange", () => { dirty.clear(); sig = ""; tick().then(() => { document.getElementById("main").focus({ preventScroll: true }); const p = location.hash === "#plan/post" && document.getElementById("post"); p ? p.scrollIntoView() : scrollTo(0, 0); }); });
+addEventListener("hashchange", () => { dirty.clear(); if (S) draw(); scrollTo(0, 0); document.getElementById("main").focus({ preventScroll: true }); tick(); });
 (async function beat() { try { await tick(); } finally { setTimeout(beat, document.hidden ? 15000 : 3000); } })();
 document.addEventListener("visibilitychange", () => document.hidden || tick());
-document.addEventListener("click", e => { const m = document.getElementById("more"); if (!e.target.closest("#more summary")) m.open = false; });
+document.addEventListener("click", e => { for (const i of ["more", "switch"]) if (!e.target.closest(`#${i} summary`)) document.getElementById(i).open = false; });
+addEventListener("keydown", e => { if (e.key === "Escape") for (const i of ["more", "switch"]) document.getElementById(i).open = false; });

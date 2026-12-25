@@ -17,6 +17,7 @@ from ufiles.pipeline import Studio, _placeless
 @pytest.fixture
 def st(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA", tmp_path)
+    monkeypatch.setattr(config, "BASE", tmp_path)
     monkeypatch.setattr(keeper, "_woke", {"at": 0.0, "last": 0.0})
     s = Studio(DB(tmp_path / "s.db"), dict(config.DEFAULTS), SimpleNamespace(available=lambda: False, url="http://127.0.0.1:1"))
     s.db.set("approved_stories", [line.split()[0] for line in (config.ROOT / "stories" / "approved.txt").read_text().splitlines()])
@@ -188,3 +189,23 @@ def test_approved_stories_are_queued_once_with_the_first_one_first(st):
     assert n == 9 and top == json.loads((config.ROOT / "stories" / "deinocheirus.json").read_text())["topic"]
     keeper.approved_stories(st)
     assert st.db.one("SELECT count(*) n FROM jobs")["n"] == n
+
+
+def test_a_hanging_graphics_card_does_not_stop_the_install(st, tmp_path, monkeypatch):
+    import json
+    import time
+
+    from ufiles import cli
+    fake = tmp_path / "blender"
+    fake.write_text("""#!/bin/bash
+grep -q '"engine": "cycles"' "$2" || exec sleep 60
+d=$(sed 's/.*"out": "\\([^"]*\\)".*/\\1/' "$2"); mkdir -p "$d"; touch "$d/00015.png"
+echo '{"frame": 15, "sec": 30}'
+""")
+    fake.chmod(0o755)
+    monkeypatch.setenv("UFILES_BLENDER_PYTHON", str(fake))
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    t = time.time()
+    assert cli.bench(st, pick=True, limit=1) == {"cycles": 30}
+    assert time.time() - t < 10
+    assert json.loads((tmp_path / "config.json").read_text())["engine"] == "cycles"

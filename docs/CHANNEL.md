@@ -17,13 +17,13 @@ Everything here is free. Steps 1 and 2 work from a phone or computer; step 3 nee
 
 ## 2. Post a video yourself
 
-Approve it on the **Your OK** page. It then appears in the **Planner** under **Ready to post**. Download it, upload it in YouTube Studio, use the copy buttons for the title and description, and paste the link back there.
+Approve it on the **Approve** page. It then appears on **Videos** under **Ready to post**. Download it, upload it in YouTube Studio, use the copy buttons for the title and description, and paste the link back there.
 
 ## Plan what comes next
 
-The **Planner** is a month calendar. Choose a day, or **Plan a video**, and give the idea a title, a category and the surprise that makes it worth watching. Drag a video to move it to another day. Autopilot and **Make the next video** make your dated ideas first, earliest date first. Approved videos without a date take the next free posting slot. Switch to **Board** to see every video by stage, and change your posting days and time at the bottom of the page.
+**Plan** has a month calendar, a board and your ideas. Choose a day, or **Plan a video**, and give the idea a title, a category and the surprise that makes it worth watching. Drag a video to move it to another day. Autopilot and **Make the next video** make your dated ideas first, earliest date first. Approved videos without a date take the next free posting slot. Switch to **Board** to see every video by stage, and change your posting days and time at the bottom of the page.
 
-**Ready to post** has the video, title and description to copy into YouTube Studio. The **Now** page shows what goes out next as a reel of posters, with empty posting days left visible, and a goal you set. Each video is shown by the 3D world it is staged in; **Worlds** has them all. Once three posted videos have their links added, Analytics compares your categories and opening styles.
+**Ready to post** has the video, title and description to copy into YouTube Studio. **Home** shows what needs you, what is being made, the coming week and how far the channel is from being paid. The goal you set is on **Analytics**.
 
 You can write the script yourself in the idea: one line for each scene, 6 to 9 lines, 76 to 135 words. Your words are used exactly. Every script, yours or the studio's, can be edited while it waits for your OK. It cannot be approved until each line is linked to a verified fact.
 
@@ -44,7 +44,7 @@ The studio can then see your numbers and add videos. It cannot edit or delete an
 
 ## 4. Let the studio post for you
 
-Open the **Planner**, and under **Ready to post** open **Let the studio post approved videos for you**, answer the "made for kids" question, and turn posting on. Google does not have to review your app for this: YouTube dropped that rule on 2 November 2026.
+Open **Videos**, and under **Ready to post** open **Let the studio post approved videos for you**, answer the "made for kids" question, and turn posting on. Google does not have to review your app for this: YouTube dropped that rule on 2 November 2026.
 
 From then on, your **Approve** on a finished video is what posts it: it is sent up to two days early and goes public at the day you gave it, or at the next free posting time. If the day you chose has already passed, it waits until you choose a new one. Nothing else is ever sent. Posting stops by itself when a video fails three times or when YouTube keeps one private, and **Pause** stops it too.
 
@@ -54,4 +54,14 @@ The Homebase extension has a **Channel** panel. When the studio is open on the s
 
 ## Autopilot
 
-Turn it on in the dashboard's **Now** page. It makes your dated ideas, then finds its own stories, writes up to 5 scripts for you to read, and renders the ones you approve, until 10 videos are in the works. Scripts are written while videos render. If three videos in a row fail, it switches itself off.
+Turn it on on the dashboard's **Home** page. It makes your dated ideas, then finds its own stories, writes up to 5 scripts for you to read, and renders the ones you approve, until 10 videos are in the works. Scripts are written while videos render. If three videos in a row fail, it switches itself off.
+
+## Money
+
+**Money** shows how far the channel is from YouTube's two thresholds (fan funding, then ad money), a checklist for applying, signs that a channel looks mass-produced, your income and costs, and sponsor deals. Views and subscribers come from YouTube. Payments are typed in by you: reading them from YouTube needs a further permission and a channel that is already in the partner program. The thresholds are written in `src/ufiles/money.py` with the date they were read; check them when YouTube changes its rules.
+
+## More channels
+
+Choose the channel's name at the top left, then **New channel**. Each channel has its own name, colour, subjects, narrator, calendar, videos, money and YouTube sign-in. The Google key file is shared, so connecting a second channel is only a sign-in. The computer makes one video at a time and the channels take turns. **Put this channel away** in its Settings stops it without deleting anything.
+
+New channels use the same library of 3D scenes. Subjects far from history, nature, science, space and mysteries need new scenes first.

@@ -131,13 +131,24 @@ def write(st):
 
     import psutil
 
-    from . import autopilot, keeper
+    from . import autopilot, channels, keeper
     from .server import _live
     if _live(st.db.get("writer")):
         return print("The writer is already working.")
     st.db.set("writer", f"{os.getpid()}:{psutil.Process().create_time()}")
-    while not st.db.get("paused") and not keeper.waiting(st.db) and (st.run(part="write") or (st.db.get("autopilot") and autopilot.top_up(st))):
+    hub, last = channels.Hub(st), {}
+    while not keeper.waiting(st.db) and _turn(hub, last, lambda s: s.run(part="write") or (s.db.get("autopilot") and not s.db.get("paused") and autopilot.top_up(s))):
         pass
+
+
+def _turn(hub, last, job):
+    """Give the channel that has waited longest a turn. True when one of them had something to do."""
+    for slug, s in sorted(hub.all(), key=lambda x: last.get(x[0], 0)):
+        with config.use(slug):
+            if job(s):
+                last[slug] = time.time()
+                return True
+    return False
 
 
 def work(st, forever):
@@ -146,25 +157,25 @@ def work(st, forever):
 
     import psutil
 
-    from . import autopilot, keeper
+    from . import autopilot, channels, keeper
     from .server import _live
     other = st.db.get("worker")
     if _live(other):
         return print("The studio is already working.")
     st.db.set("worker", f"{os.getpid()}:{psutil.Process().create_time()}")
-    st.recover()
+    hub, last = channels.Hub(st), {}
     while not keeper.waiting(st.db):  # an update goes in between two videos
         busy = _live(st.db.get("writer"))  # then the scripts are the writer's job
-        if st.run(part="make" if busy else None):
+        if _turn(hub, last, lambda s: s.run(part="make" if busy else None)):
             continue
-        if not (forever or st.db.get("autopilot")):
+        if not (forever or any(s.db.get("autopilot") for _, s in hub.all())):
             return
-        if not busy and not st.db.get("paused") and autopilot.top_up(st):
+        if not busy and _turn(hub, last, lambda s: s.db.get("autopilot") and not s.db.get("paused") and autopilot.top_up(s)):
             continue
         time.sleep(30)
 
 
-def bench(st, pick=False):
+def bench(st, pick=False, limit=300):
     """Times real frames in each renderer. pick: use the fastest from now on."""
     import shutil
 
@@ -178,7 +189,7 @@ def bench(st, pick=False):
         sp = dict(template="dance_canal", params={"dancers": "few", "time": "day"}, move="push_in", amount=1, seed=7, frames=30, fps=30, step=1, width=720, height=1280, samples=24 if e == "eevee" else cfg["samples"], engine=e,
                   only=[14, 15], out=str(d / e), look=cfg["look"], host=dict(front=False, action=None, mood="curious", meow=None), cuts=[[0, "main"]])
         try:
-            st.blender("bench", sp, e, lambda x: t.update({x["frame"]: x["sec"]}))
+            st.blender("bench", sp, e, lambda x: t.update({x["frame"]: x["sec"]}), limit=limit if took else 3 * limit)
             took[e] = t[15]  # the first frame also pays for loading
             shutil.copy(d / e / "00015.png", d / f"{e}.png")
             print(f"  {name:<30} {t[15]:6.1f}s a frame  ->  about {45 * cfg['fps'] / (1 if e == 'eevee' else 2) * t[15] / 3600:.1f} hours for a 45-second video", flush=True)

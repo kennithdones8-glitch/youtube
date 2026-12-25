@@ -176,7 +176,7 @@ def tell(st):
     st.db.set("told", now)
     says = [t for k, t in (("review", "A finished video is ready for you to watch."), ("scripts", "A new script is ready for you to read."), ("aside", "A video needs your help.")) if now[k] > old.get(k, 0)]
     if says and MAC:
-        quiet(["osascript", "-e", "on run a", "-e", "display notification (item 1 of a) with title (item 2 of a)", "-e", "end run", says[0], "Unknown Kitty Files"])
+        quiet(["osascript", "-e", "on run a", "-e", "display notification (item 1 of a) with title (item 2 of a)", "-e", "end run", says[0], st.cfg["channel"].title() if st.cfg["channel"].isupper() else st.cfg["channel"]])
 
 
 def notes(st, up):
@@ -205,13 +205,13 @@ def notes(st, up):
 
 # ---------------------------------------------------------------- updates
 def here():
-    f = config.DATA / "version"
+    f = config.BASE / "version"
     return f.read_text().strip() if f.exists() else None
 
 
 def managed():
     """True when scripts/run.sh started this copy, which is what puts an update in place."""
-    return (config.DATA / "update" / "managed").exists() and not (config.ROOT / ".git").exists()
+    return (config.BASE / "update" / "managed").exists() and not (config.ROOT / ".git").exists()
 
 
 def look(db):
@@ -225,7 +225,7 @@ def look(db):
         return None
     finally:
         db.run("INSERT INTO network(ts,host,purpose,status,bytes) VALUES(?,?,?,?,?)", time.time(), host, "Looking for a newer studio", status, 40)
-    bad = config.DATA / "update" / "bad"
+    bad = config.BASE / "update" / "bad"
     if len(new) != 40 or not set(new) <= set("0123456789abcdef") or new == here() or (bad.exists() and new in bad.read_text().split()):
         return None
     return new
@@ -236,7 +236,7 @@ def update(st, now=None, force=False):
     db, now = st.db, now or time.time()
     if not managed():
         return False
-    want = config.DATA / "update" / "want"
+    want = config.BASE / "update" / "want"
     if force or now - (db.get("looked") or 0) > 3600:
         db.set("looked", now)
         new = look(db)
@@ -256,19 +256,29 @@ def update(st, now=None, force=False):
 
 def waiting(db):
     """An update is ready: finish the job in hand, then make room."""
-    return managed() and (config.DATA / "update" / "want").exists() and db.get("auto_update", True)
+    return managed() and (config.BASE / "update" / "want").exists() and db.get("auto_update", True)
 
 
 # ---------------------------------------------------------------- the round
 _woke = {"at": 0.0, "last": 0.0}
 
 
-def round(st, start_worker, start_writer):  # noqa: A001
-    """Everything that is looked after once a minute. One part failing never stops the others. Returns True to close for an update."""
+def round(st, start_worker, start_writer, hub=None):  # noqa: A001
+    """Everything that is looked after once a minute, for every channel. One part failing never stops the others. Returns True to close for an update."""
     now = time.time()
     if _woke["last"] and now - _woke["last"] > 600:
         _woke["at"] = now  # the computer slept: that time does not count as being stuck
     _woke["last"] = now
+    if _look_after(st, now, start_worker, start_writer, True):
+        return True
+    for slug, s in (hub.all() if hub else [])[1:]:
+        with config.use(slug):
+            _look_after(s, now, start_worker, start_writer, False)
+    return False
+
+
+def _look_after(st, now, start_worker, start_writer, first):
+    """One channel's share of the round; the first channel's also covers the computer."""
     paused, seen = bool(st.db.get("paused")), st.db.get("keeper_errors") or {}
     errors = {}
 
@@ -283,15 +293,17 @@ def round(st, start_worker, start_writer):  # noqa: A001
                 except Exception:  # noqa: BLE001  a busy database is tried again next minute
                     pass
 
-    if part("update", update, st):
+    if first and part("update", update, st):
         return True
     part("settings", st.refresh)
     part("clean up", st.recover)
     part("disk", tidy, st)
     if not paused:
-        part("writing model", model, st)
+        if first or st.db.get("autopilot"):
+            part("writing model", model, st)
         part("stuck renderer", unstick, st)
-        part("approved stories", approved_stories, st)
+        if first:
+            part("approved stories", approved_stories, st)
         part("second try", again, st)
         if not waiting(st.db):
             part("writer", start_writer, st)

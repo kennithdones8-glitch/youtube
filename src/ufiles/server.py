@@ -1,6 +1,7 @@
 """Local dashboard. Listens only on this computer; every number shown is read from the studio database or the machine."""
 import json
 import mimetypes
+import os
 import re
 import shutil
 import subprocess
@@ -13,7 +14,7 @@ from urllib.parse import unquote, urlsplit
 
 import psutil
 
-from . import autopilot, config, insights, keeper, planner, youtube
+from . import autopilot, channels, config, insights, keeper, money, planner, youtube
 from .pipeline import STAGES
 
 WEB = Path(__file__).parent / "web"
@@ -23,10 +24,16 @@ _now = threading.Event()  # set to have the caretaker look at once
 _model = {"at": 0.0, "up": False}
 
 
+def _dbs(db):
+    """The databases of all channels, the first one first: there is one renderer and one writer for all of them."""
+    return [s.db for _, s in Handler.hub.all(True)] if Handler.hub else [db]
+
+
 def worker_alive(db):
     if _worker["p"] and _worker["p"].poll() is None:
         return True
-    return _live(db.get("worker")) or any(_live(j["worker"]) for j in db.q("SELECT worker FROM jobs WHERE status='running'"))
+    dbs = _dbs(db)
+    return _live(dbs[0].get("worker")) or any(_live(j["worker"]) for d in dbs for j in d.q("SELECT worker FROM jobs WHERE status='running'"))
 
 
 def _live(w):
@@ -40,23 +47,24 @@ def _live(w):
 def renderer_alive(db):
     if _worker["p"] and _worker["p"].poll() is None:
         return True
-    w = db.get("writer")
-    return _live(db.get("worker")) or any(j["worker"] != w and _live(j["worker"]) for j in db.q("SELECT worker FROM jobs WHERE status='running'"))
+    dbs = _dbs(db)
+    w = dbs[0].get("writer")
+    return _live(dbs[0].get("worker")) or any(j["worker"] != w and _live(j["worker"]) for d in dbs for j in d.q("SELECT worker FROM jobs WHERE status='running'"))
 
 
 def start_writer(st):
     """Scripts are written beside the rendering, so neither waits for the other."""
     db = st.db
-    if (_worker["w"] and _worker["w"].poll() is None) or _live(db.get("writer")) or db.get("paused") or not st.llm.available():
+    if (_worker["w"] and _worker["w"].poll() is None) or _live(_dbs(db)[0].get("writer")) or db.get("paused") or not st.llm.available():
         return
     todo = keeper.ready(db, " AND id NOT IN (SELECT job_id FROM stages WHERE name='storyboard' AND status='done')")
     if todo or (db.get("autopilot") and autopilot.wants_more(st)):
-        _worker["w"] = subprocess.Popen([sys.executable, "-m", "ufiles.cli", "write"], cwd=config.ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        _worker["w"] = subprocess.Popen([sys.executable, "-m", "ufiles.cli", "write"], cwd=config.ROOT, env={**os.environ, "UFILES_CHANNEL": ""}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
 def start_worker(db, *cmd):
     if cmd or not renderer_alive(db):
-        p = subprocess.Popen([sys.executable, "-m", "ufiles.cli", *(cmd or ("work",))], cwd=config.ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        p = subprocess.Popen([sys.executable, "-m", "ufiles.cli", *(cmd or ("work",))], cwd=config.ROOT, env={**os.environ, "UFILES_CHANNEL": config.here() if cmd else ""}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         if not cmd:
             _worker["p"] = p
             if keeper.MAC:  # the Mac stays awake while there is work, and only then
@@ -113,8 +121,9 @@ def state(st):
     for t in topics:
         t["scores"] = json.loads(t["scores"] or "{}")
     vm, du = psutil.virtual_memory(), shutil.disk_usage(config.ROOT)
-    return {"version": keeper.here(), "notes": keeper.notes(st, model_up(st)), "aside": keeper.set_aside(db), "auto_update": bool(db.get("auto_update", True)), "managed": keeper.managed(), "notifies": keeper.MAC, "update": keeper.managed() and (config.DATA / "update" / "want").exists(), "approve_scripts": st.cfg["approve_scripts"], "crisp": st.cfg["crisp"], "edge": bool(st.cfg["edge_light"]),
-            "channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
+    return {"version": keeper.here(), "notes": keeper.notes(st, model_up(st)), "aside": keeper.set_aside(db), "auto_update": bool(db.get("auto_update", True)), "managed": keeper.managed(), "notifies": keeper.MAC, "update": keeper.managed() and (config.BASE / "update" / "want").exists(), "approve_scripts": st.cfg["approve_scripts"], "crisp": st.cfg["crisp"], "edge": bool(st.cfg["edge_light"]),
+            "slug": config.here() or "main", "channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "color": st.cfg["color"], "host": st.cfg["host"], "voice": st.cfg["voice"], "voices": channels.VOICES, "colors": channels.COLORS, "archived": st.cfg["archived"],
+            "channels": [channels.brief(k, s) for k, s in Handler.hub.all(True)] if Handler.hub else [], "money": money.page(st), "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
             "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
             "youtube": yt(db), "plan": planner.items(st), "goal": db.get("goal"), "history": insights.history(db), "working_well": insights.working(st), "categories": config.CATEGORIES,
@@ -126,16 +135,21 @@ def yt(db):
     return {"connected": youtube.connected(), "connecting": youtube.connecting(), "can_post": youtube.can_post(), "posting": bool((db.get("posting") or {}).get("on")), "posting_error": db.get("posting_error"), "error": db.get("youtube_error"), **(db.get("youtube") or {})}
 
 
+def doing_now(st):
+    """The video in hand and how far it is."""
+    db = st.db
+    j = db.one("SELECT j.id, t.title FROM jobs j JOIN topics t ON t.id=j.topic_id WHERE j.status='running' ORDER BY j.worker=? LIMIT 1", _dbs(db)[0].get("writer") or "")
+    if not j:
+        return None
+    s = db.one("SELECT name, progress FROM stages WHERE job_id=? AND status='running'", j["id"])
+    return {"title": (st.out(j["id"], "script") or {}).get("title") or j["title"], "stage": s and s["name"], "progress": json.loads(s["progress"]) if s and s["progress"] else None}
+
+
 def summary(st):
     """The short version other dashboards on this computer (Homebase) show. No sign-in details, no file paths."""
     db = st.db
     c, cal, y = autopilot.counts(db), autopilot.calendar(st), yt(db)
-    j = db.one("SELECT j.id, t.title FROM jobs j JOIN topics t ON t.id=j.topic_id WHERE j.status='running' ORDER BY j.worker=? LIMIT 1", db.get("writer") or "")
-    now = None
-    if j:
-        s = db.one("SELECT name, progress FROM stages WHERE job_id=? AND status='running'", j["id"])
-        now = {"title": (st.out(j["id"], "script") or {}).get("title") or j["title"], "stage": s and s["name"], "progress": json.loads(s["progress"]) if s and s["progress"] else None}
-    return {"version": 1, "channel": st.cfg["channel"], "autopilot": bool(db.get("autopilot")), "paused": bool(db.get("paused")), "working": worker_alive(db), "now": now, "stock": c,
+    return {"version": 1, "channel": st.cfg["channel"], "autopilot": bool(db.get("autopilot")), "paused": bool(db.get("paused")), "working": worker_alive(db), "now": doing_now(st), "stock": c,
             "next": (cal["upcoming"] or [None])[0], "youtube": {k: y.get(k) for k in ("connected", "error", "subs", "views", "views28", "count", "days", "synced")} | {"top": sorted(y.get("videos") or [], key=lambda v: -v["views"])[:3]}}
 
 
@@ -192,6 +206,28 @@ def act(st, name, b):
             threading.Timer(.5, Handler.server_ref.shutdown).start()
             return {"closing": True}
         raise ValueError("This is the newest version")
+    if name == "channel-new":
+        return {"channel": channels.create(Handler.hub, b)}
+    if name == "channel":
+        channels.change(st, b)
+        return {}
+    if name == "channel-away":
+        channels.put_away(Handler.hub, st, b.get("on"))
+        return {}
+    if name == "money-add":
+        money.add(db, b)
+        return {}
+    if name == "money-remove":
+        money.remove(db, b["id"])
+        return {}
+    if name == "deal":
+        return {"deal": money.deal(db, b)}
+    if name == "deal-remove":
+        money.deal_remove(db, b["id"])
+        return {}
+    if name == "pay-check":
+        money.tick(db, b.get("key"), b.get("on"))
+        return {}
     if name == "rhythm":
         insights.set_rhythm(st, b)
         return {}
@@ -253,7 +289,7 @@ def act(st, name, b):
 
 
 class Handler(BaseHTTPRequestHandler):
-    st = server_ref = None
+    st = server_ref = hub = None
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *_):
@@ -271,10 +307,24 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def enter(self, path):
+        """/c/NAME/... is about that channel, anything else about the first one. Returns (channel, rest of the path)."""
+        m = re.fullmatch(r"/c/([a-z0-9-]+)(/.*)", path)
+        slug = m[1] if m and m[1] != "main" else ""
+        self.st = self.hub.get(slug) if slug else type(self).st  # set every time: one connection carries requests for several channels
+        return slug, m[2] if m else path
+
     def do_GET(self):
         if not self.local():
             return self.reply({"error": "Local access only"}, 403)
-        path = unquote(urlsplit(self.path).path)
+        try:
+            slug, path = self.enter(unquote(urlsplit(self.path).path))
+        except (ValueError, AttributeError):
+            return self.reply({"error": "There is no such channel"}, 404)
+        with config.use(slug):
+            self.show(path)
+
+    def show(self, path):
         if path == "/api/state":
             return self.reply(state(self.st))
         if path == "/api/worlds":
@@ -282,6 +332,8 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/worlds/(\w+)\.jpg", path)
         if m:
             return self.file(WORLDS / f"{m[1]}.jpg")
+        if path == "/api/money.csv":
+            return self.reply(money.as_csv(self.st.db).encode(), kind="text/csv; charset=utf-8")
         if path == "/api/summary":
             return self.reply(summary(self.st))
         m = re.fullmatch(r"/api/job/([\w-]+)", path)
@@ -294,7 +346,7 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/media/([\w-]+)/(final\.mp4|cover\.jpg|previews/S\d+\.png)", path)
         if m:
             return self.file(config.DATA / "jobs" / m[1] / m[2])
-        m = re.fullmatch(r"/fonts/([\w-]+\.ttf)", path)
+        m = re.fullmatch(r"/fonts/([\w-]+\.(?:ttf|woff2))", path)
         if m:
             return self.file(config.FONTS / m[1])
         if path in ("/milo.png", "/favicon.ico"):
@@ -339,7 +391,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({"error": "Refused"}, 403)
         raw = self.rfile.read(n)
         try:
-            self.reply({"ok": True, **act(self.st, self.path.removeprefix("/api/"), json.loads(raw or b"{}"))})
+            slug, path = self.enter(urlsplit(self.path).path)
+            with config.use(slug):
+                done = act(self.st, path.removeprefix("/api/"), json.loads(raw or b"{}"))
+            self.reply({"ok": True, **done})
         except KeyError as e:
             self.reply({"error": f"Missing: {e.args[0]}"}, 400)
         except (ValueError, TypeError) as e:
@@ -352,7 +407,7 @@ class Handler(BaseHTTPRequestHandler):
 def caretaker(st, server):
     """Looks after the studio once a minute, see keeper.py. Closes the page's server only to let an update in."""
     while True:
-        if keeper.round(st, start_worker, start_writer):
+        if keeper.round(st, start_worker, start_writer, Handler.hub):
             st.db.log("Closing for a moment to update")
             return server.shutdown()
         _now.wait(60)
@@ -361,13 +416,13 @@ def caretaker(st, server):
 
 def serve(st, port=8765):
     st.recover()
-    Handler.st = st
+    Handler.st, Handler.hub = st, channels.Hub(st)
     psutil.cpu_percent(None)
     s = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     s.daemon_threads = True
     Handler.server_ref = s
     threading.Thread(target=caretaker, args=(st, s), daemon=True).start()
-    print(f"The Unknown Files studio: http://127.0.0.1:{port}  (Ctrl+C to close)", flush=True)
+    print(f"The studio: http://127.0.0.1:{port}  (Ctrl+C to close)", flush=True)
     try:
         s.serve_forever()
     except KeyboardInterrupt:

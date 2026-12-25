@@ -11,6 +11,8 @@ if ! ours; then
   fi
 fi
 url="http://127.0.0.1:$p"
+[ -z "${UFILES_APP:-}" ] || { echo "$url"; exit 0; }  # the app shows it in its own window
+[ ! -x "/Applications/Unknown Kitty Files.app/Contents/MacOS/Studio" ] || exec open -a "/Applications/Unknown Kitty Files.app"
 for b in "Google Chrome" "Microsoft Edge" "Brave Browser"; do  # these can show it in a window of its own
   if [ -d "/Applications/$b.app" ]; then open -na "$b" --args --app="$url" --window-size=1440,940 && exit 0; fi
 done

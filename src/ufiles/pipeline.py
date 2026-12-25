@@ -5,6 +5,7 @@ import re
 import resource
 import shutil
 import subprocess
+import threading
 import time
 import traceback
 import uuid
@@ -312,6 +313,9 @@ class Studio:
     def do_narration(self, jid):
         from . import voice
         board, wav = self.out(jid, "storyboard"), self.folder(jid) / "narration.wav"
+        if not self.cfg["host"]:  # a channel without Milo: nobody on screen, nobody meowing
+            for s in board["shots"]:
+                s["host"] = {**(s.get("host") or {}), "on": False, "meow": False}
         sec = voice.narrate(board["shots"], self.cfg, wav)
         words, matched = voice.align(board["shots"], voice.listen(wav))
         (self.folder(jid) / "storyboard.json").write_text(json.dumps(board, indent=1))
@@ -344,12 +348,16 @@ class Studio:
         fps = self.cfg["fps"]
         return {"file": str(f), "label": pictures.KINDS[s["picture"]["kind"]], "font": str(config.FONTS / "Anton-Regular.ttf"), "from": max(0, round((a - s["start"]) * fps)), "to": min(n - 1, round((b - s["start"]) * fps))}
 
-    def blender(self, jid, spec, tag, on_frame=lambda *_: None):
+    def blender(self, jid, spec, tag, on_frame=lambda *_: None, limit=None):
+        """limit: seconds until it is given up; a graphics card that hangs never answers by itself."""
         f = self.folder(jid) / "specs" / f"{tag}.json"
         f.parent.mkdir(exist_ok=True)
         f.write_text(json.dumps(spec))
         p = subprocess.Popen([config.blender_python(), str(config.ROOT / "blender" / "render.py"), str(f)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=config.ROOT)
-        tail = []
+        tail, late = [], threading.Event()
+        clock = threading.Timer(limit or 0, lambda: (late.set(), p.kill()))
+        if limit:
+            clock.start()
         try:
             for line in p.stdout:
                 if line.startswith('{"frame"'):
@@ -357,8 +365,11 @@ class Studio:
                 else:
                     tail = (tail + [line])[-25:]
             if p.wait():
+                if late.is_set():
+                    raise RuntimeError(f"no answer after {limit} seconds")
                 raise RuntimeError("Blender stopped: " + "".join(tail)[-1500:])
         finally:
+            clock.cancel()
             if p.poll() is None:
                 p.terminate()
                 p.wait()

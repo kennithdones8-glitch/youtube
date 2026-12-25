@@ -299,7 +299,7 @@ def ambience(kind, sec, rng):
 
 def meow(n):
     """Milo's cartoon meow, shaped on a real cat (assets/sounds/CREDITS.md), a different call each time."""
-    own = config.DATA / "meow" / "milo.flac"  # the owner's own meow, kept on this computer, comes first
+    own = config.BASE / "meow" / "milo.flac"  # the owner's own meow, kept on this computer, comes first
     x, sr = sf.read(own if own.exists() else config.ROOT / "assets" / "sounds" / f"meow_{n % 2 + 1}.flac", dtype="float32")
     assert sr == SR
     wet = np.concatenate([x, np.zeros(int(.25 * SR), np.float32)])

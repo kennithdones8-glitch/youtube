@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Unknown Kitty Files studio</title>
+<title>Studio</title>
 <link rel="icon" href="/milo.png">
 <link rel="stylesheet" href="/app.css">
 <header>
-  <a class="mark" href="#overview" aria-label="Now"><img src="/milo.png" alt=""><span id="brand">Unknown Kitty Files</span></a>
+  <details id="switch"><summary><span id="brand">Studio</span><small>Change channel</small></summary><div id="chans"></div></details>
   <nav aria-label="Sections" id="tabs"></nav>
-  <details id="more"><summary>More</summary><div></div></details>
+  <details id="more"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span></summary><div></div></details>
   <div class="live"><span id="livetext" role="status"></span><button id="pause"></button></div>
 </header>
-<main id="main" tabindex="-1"></main>
 <p id="away" role="alert">The studio is restarting. This page comes back by itself.</p>
+<main id="main" tabindex="-1"></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="/app.js"></script>
 </html>

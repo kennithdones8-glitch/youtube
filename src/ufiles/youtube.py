@@ -5,6 +5,7 @@ Posting is off until the owner turns it on, and only approved videos are ever se
 The sign-in lives in data/private/ (readable only by this computer user, never in git) and is never written to a log.
 """
 import base64
+import contextvars
 import hashlib
 import json
 import os
@@ -38,11 +39,13 @@ def _save(name, value):
 
 def _load(name):
     p = _file(name)
+    if name == "youtube_client.json" and config.here() and not p.exists():
+        p = config.BASE / "private" / name  # one Google key file serves every channel; each still signs in to its own account
     return json.loads(p.read_text()) if p.exists() else None
 
 
 def has_client():
-    return _file("youtube_client.json").exists()
+    return bool(_load("youtube_client.json"))
 
 
 def connected():
@@ -177,7 +180,7 @@ def connect_soon(db):
             db.set("youtube_error", str(e) or type(e).__name__)
         finally:
             _signing_in.release()
-    threading.Thread(target=go, daemon=True).start()
+    threading.Thread(target=contextvars.copy_context().run, args=(go,), daemon=True).start()
 
 
 def disconnect(db):
@@ -206,13 +209,21 @@ def sync(db):
         first = (today - timedelta(days=27)).isoformat()
         days = {r[0]: r[1] for r in ask(STATS, "YouTube statistics", **base, startDate=first, dimensions="day", metrics="views", sort="day").get("rows") or []}
         deep = {r[0]: r[1:] for r in ask(STATS, "YouTube statistics", **base, startDate="2020-01-01", dimensions="video", metrics="averageViewPercentage,averageViewDuration,subscribersGained,engagedViews", sort="-engagedViews", maxResults=200).get("rows") or []} if ids else {}
+        kinds = {}
+        try:  # Shorts and longer videos are counted apart towards being paid
+            for days_, name in ((89, "engagedViews"), (364, "estimatedMinutesWatched")):
+                kinds[name] = {str(r[0]).lower().replace("_", ""): r[1] for r in ask(STATS, "YouTube statistics", ids="channel==MINE", startDate=(today - timedelta(days=days_)).isoformat(), endDate=today.isoformat(), dimensions="creatorContentType", metrics=name).get("rows") or []}
+        except (ValueError, KeyError, IndexError, net.Offline) as e:
+            kinds = None
+            db.log(f"YouTube did not split the numbers by kind of video: {e}", level="warn")
         videos = []
         for v in items:
             d = deep.get(v["id"], [None] * 4)
             videos.append({"id": v["id"], "title": v["snippet"]["title"], "published": v["snippet"]["publishedAt"], "privacy": v.get("status", {}).get("privacyStatus"), "views": int(v["statistics"].get("viewCount", 0)), "likes": int(v["statistics"]["likeCount"]) if "likeCount" in v["statistics"] else None,
                            "watched_pct": d[0], "watched_sec": d[1], "subs": d[2], "engaged": d[3]})
         snap = {"channel": ch["snippet"]["title"], "subs": None if n.get("hiddenSubscriberCount") else int(n.get("subscriberCount", 0)), "views": int(n.get("viewCount", 0)), "count": int(n.get("videoCount", 0)),
-                "days": sorted(days.items()), "views28": sum(days.values()), "videos": videos, "synced": time.time()}
+                "days": sorted(days.items()), "views28": sum(days.values()), "videos": videos, "synced": time.time(),
+                "shorts90": int(kinds["engagedViews"].get("shorts", 0)) if kinds else None, "hours365": round(kinds["estimatedMinutesWatched"].get("videoondemand", 0) / 60) if kinds else None}
         for k in ("subs", "views"):
             if snap[k] is not None:
                 db.run("INSERT OR REPLACE INTO analytics VALUES('channel',?,?,?)", today.isoformat(), k, snap[k])

@@ -5,7 +5,9 @@ cd "$(dirname "$0")/.."
 dir=$PWD; id=com.unknownkittyfiles.studio
 apps=/Applications; [ -w "$apps" ] || { apps="$HOME/Applications"; mkdir -p "$apps"; }
 app="$apps/Unknown Kitty Files.app"
+for a in /Applications "$HOME/Applications"; do [ ! -x "$a/Unknown Kitty Files.app/Contents/MacOS/Studio" ] || app="$a/Unknown Kitty Files.app"; done
 q=${dir//\\/\\\\}; q=${q//\"/\\\"}
+if [ ! -x "$app/Contents/MacOS/Studio" ]; then  # the real app (mac/) stays; without it, make a simple one that opens the page
 rm -rf "$app"
 osacompile -o "$app" -e "try" -e "do shell script \"/bin/bash \" & quoted form of \"$q/scripts/open.sh\"" -e "on error m number n" \
   -e "display dialog \"The studio could not start. Restart your Mac and try once more.\" buttons {\"OK\"} default button 1 with title \"Unknown Kitty Files\"" -e "end try"
@@ -19,6 +21,7 @@ if t=$(mktemp -d) && mkdir "$t/i.iconset"; then
 fi
 codesign --force --deep -s - "$app" 2>/dev/null || true
 touch "$app"
+fi
 x() { printf '%s' "$1" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
 plist="$HOME/Library/LaunchAgents/$id.plist"
 mkdir -p "$HOME/Library/LaunchAgents"
