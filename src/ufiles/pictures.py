@@ -65,7 +65,10 @@ def paper(pmc):
     if re.fullmatch(r"pensoft:\d+", pmc):
         t = _get(f"https://zookeys.pensoft.net/article/{pmc[8:]}/download/xml/").decode("utf8", "ignore")
     else:
-        t = _get(f"https://www.ebi.ac.uk/europepmc/webservices/rest/{pmc}/fullTextXML").decode("utf8", "ignore")
+        try:
+            t = _get(f"https://www.ebi.ac.uk/europepmc/webservices/rest/{pmc}/fullTextXML").decode("utf8", "ignore")
+        except OSError:                                                              # the other official library holds the same papers
+            t = _get(f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id={pmc.removeprefix('PMC')}").decode("utf8", "ignore")
     lic = _plain(" ".join(re.findall(r"<license.*?</license>", t, re.S)))
     bad = re.search(r"non-?commercial|no-?deriv|by-nc|by-nd", lic, re.I)
     ok = bool(re.search(r"Creative Commons Attribution|licenses/by/|publicdomain/zero", lic, re.I)) and not bad
@@ -100,6 +103,9 @@ def figure(pmc, number):
         elif p["doi"].startswith("10.1371/"):
             url = f"https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.{name.rsplit('.', 1)[0].removeprefix('journal.')}"
         elif p["doi"].startswith("10.1038/"):
+            old = re.fullmatch(r"(ncomms|srep)(\d+)-f(\d+)\.\w+", name)          # older papers were renamed on the journal's picture server
+            if old:
+                name = f"{dict(ncomms=41467, srep=41598)[old[1]]}_{p['year']}_Article_BF{old[1]}{old[2]}_Fig{old[3]}_HTML.jpg"
             url = f"https://media.springernature.com/full/springer-static/image/art%3A10.1038%2F{p['doi'].split('/')[1]}/MediaObjects/{name}"
         else:
             raise RuntimeError(f"No known picture address for {p['doi']}")

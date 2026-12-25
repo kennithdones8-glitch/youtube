@@ -5,42 +5,188 @@
  "angle": "A glacier that seems to bleed is leaking from a lake sealed for up to two million years, and the lake is alive",
  "title": "The Glacier That Bleeds",
  "description": "In Antarctica a five-story red waterfall pours out of a glacier. The colour is rust, the water comes from a lake sealed under the ice for up to 2 million years, and something lives in it.",
- "hashtags": ["Antarctica", "BloodFalls", "Science", "Nature", "Shorts"],
+ "hashtags": [
+  "Antarctica",
+  "BloodFalls",
+  "Science",
+  "Nature",
+  "Shorts"
+ ],
  "sources": {
-  "paper": {"kind": "peer-reviewed", "title": "Deep groundwater and potential subsurface habitats beneath an Antarctic dry valley", "url": "https://doi.org/10.1038/ncomms7831", "authors": "Mikucki et al., Nature Communications", "year": "2015"},
-  "wiki": {"kind": "encyclopedia", "title": "Blood Falls", "url": "https://en.wikipedia.org/wiki/Blood_Falls", "authors": "Wikipedia", "year": "2026"},
-  "atlas": {"kind": "news", "title": "Blood Falls", "url": "https://www.atlasobscura.com/places/blood-falls", "authors": "Atlas Obscura", "year": "2011"}
+  "paper": {
+   "kind": "peer-reviewed",
+   "title": "Deep groundwater and potential subsurface habitats beneath an Antarctic dry valley",
+   "url": "https://doi.org/10.1038/ncomms7831",
+   "authors": "Mikucki et al., Nature Communications",
+   "year": "2015"
+  },
+  "wiki": {
+   "kind": "encyclopedia",
+   "title": "Blood Falls",
+   "url": "https://en.wikipedia.org/wiki/Blood_Falls",
+   "authors": "Wikipedia",
+   "year": "2026"
+  },
+  "atlas": {
+   "kind": "news",
+   "title": "Blood Falls",
+   "url": "https://www.atlasobscura.com/places/blood-falls",
+   "authors": "Atlas Obscura",
+   "year": "2011"
+  }
  },
  "facts": {
-  "falls": {"text": "A five-story blood-red waterfall pours out of Taylor Glacier in Antarctica.", "quotes": {
+  "falls": {
+   "text": "A five-story blood-red waterfall pours out of Taylor Glacier in Antarctica.",
+   "quotes": {
     "atlas": "This five-story, blood-red waterfall pours very slowly out of the Taylor Glacier in Antarctica's McMurdo Dry Valleys",
-    "paper": "A unique feature, known as Blood Falls appears at the snout of the Taylor Glacier"}},
-  "algae": {"text": "Explorers found it in 1911 and thought the red was algae.", "quotes": {
+    "paper": "A unique feature, known as Blood Falls appears at the snout of the Taylor Glacier"
+   }
+  },
+  "algae": {
+   "text": "Explorers found it in 1911 and thought the red was algae.",
+   "quotes": {
     "atlas": "When geologists first discovered the frozen waterfall in 1911, they thought the red color came from algae",
-    "wiki": "The Antarctica pioneers first attributed the red color to red algae , but later it was proven to be due to iron oxides"}},
-  "rust": {"text": "The weight of the glacier squeezes out salty water full of iron. When it meets the air it turns red: rust.", "quotes": {
+    "wiki": "The Antarctica pioneers first attributed the red color to red algae , but later it was proven to be due to iron oxides"
+   }
+  },
+  "rust": {
+   "text": "The weight of the glacier squeezes out salty water full of iron. When it meets the air it turns red: rust.",
+   "quotes": {
     "paper": "the weight of the glacier pressurizes subglacial materials leading to the expulsion of a cryoconcentrated brine ... The brine that emanates is ferrous and stains the glacier a deep crimson colour as it oxidizes at the surface",
-    "wiki": "after the ferrous ions present in the unfrozen saltwater are oxidized in contact with atmospheric oxygen"}},
-  "lake": {"text": "The water comes from a hidden pool under about 400 metres of ice, sealed off up to 2 million years ago.", "quotes": {
+    "wiki": "after the ferrous ions present in the unfrozen saltwater are oxidized in contact with atmospheric oxygen"
+   }
+  },
+  "lake": {
+   "text": "The water comes from a hidden pool under about 400 metres of ice, sealed off up to 2 million years ago.",
+   "quotes": {
     "wiki": "The saltwater source is a subglacial pool of unknown size overlain by about 400 metres ... was sealed off 1.5 to 2 million years ago",
-    "atlas": "Roughly 2 million years ago, the Taylor Glacier sealed beneath it a small body of water"}},
-  "alive": {"text": "There is no light and almost no oxygen down there, but the water holds at least 17 types of microbes, which get energy from iron and sulfur.", "quotes": {
+    "atlas": "Roughly 2 million years ago, the Taylor Glacier sealed beneath it a small body of water"
+   }
+  },
+  "alive": {
+   "text": "There is no light and almost no oxygen down there, but the water holds at least 17 types of microbes, which get energy from iron and sulfur.",
+   "quotes": {
     "wiki": "contained at least 17 different types of microbes , and almost no oxygen",
     "atlas": "these microbes exist in a place with no light or free oxygen and little heat",
-    "paper": "The brine has been shown to contain a diverse microbial community that is metabolically active ... oxidation–reduction reactions that involve iron and sulfur"}},
-  "probe": {"text": "In 2014 scientists melted a probe into the glacier to sample the water directly.", "quotes": {
-    "wiki": "used a probe called IceMole , designed by a German collaboration, to melt into the glacier and directly sample the salty water"}},
-  "europa": {"text": "Scientists study it to judge whether life could exist on worlds like Europa, an ice-covered moon of Jupiter.", "quotes": {
-    "wiki": "to advance assessment of the possibility of life elsewhere in the Solar System , in places such as Mars or Europa , an ice-covered moon of Jupiter"}}
+    "paper": "The brine has been shown to contain a diverse microbial community that is metabolically active ... oxidation–reduction reactions that involve iron and sulfur"
+   }
+  },
+  "probe": {
+   "text": "In 2014 scientists melted a probe into the glacier to sample the water directly.",
+   "quotes": {
+    "wiki": "used a probe called IceMole , designed by a German collaboration, to melt into the glacier and directly sample the salty water"
+   }
+  },
+  "europa": {
+   "text": "Scientists study it to judge whether life could exist on worlds like Europa, an ice-covered moon of Jupiter.",
+   "quotes": {
+    "wiki": "to advance assessment of the possibility of life elsewhere in the Solar System , in places such as Mars or Europa , an ice-covered moon of Jupiter"
+   }
+  }
  },
  "beats": [
-  {"line": "There's a glacier in Antarctica that bleeds.", "facts": ["falls"], "scene": "blood_falls", "params": {"year": "now"}, "emphasis": "bleeds", "purpose": "the red cascade on the blue wall"},
-  {"line": "When explorers found it in 1911, they blamed red algae. They were wrong.", "facts": ["algae"], "scene": "blood_falls", "params": {"year": "1911"}, "emphasis": "wrong", "purpose": "explorers with a sledge stare at it"},
-  {"line": "The glacier is squeezing out salty water, full of iron. And when it touches the air, it rusts.", "facts": ["rust"], "scene": "ice_vein", "emphasis": "it rusts", "purpose": "water climbs a crack and turns red"},
-  {"line": "It leaks from a hidden lake, buried under 400 metres of ice, and sealed up to 2 million years ago.", "facts": ["lake"], "scene": "buried_lake", "params": {"show": "dark"}, "emphasis": "2 million years", "purpose": "the dark sealed lake"},
-  {"line": "No light. Almost no oxygen. And yet, something is alive down there.", "facts": ["alive"], "scene": "buried_lake", "params": {"show": "life"}, "emphasis": "alive", "purpose": "tiny lights rise from the water", "milo": {"meow": true}},
-  {"line": "Scientists found at least 17 types of microbes, living off iron and sulfur in the dark.", "facts": ["alive"], "scene": "microbes", "emphasis": "17 types", "purpose": "inside a drop of the brine"},
-  {"line": "In 2014, they even melted a probe down into the glacier, to meet them.", "facts": ["probe"], "scene": "ice_probe", "emphasis": "to meet them", "purpose": "the probe sinks into the ice"},
-  {"line": "Because if life can hide there, maybe it can hide here too, under the ice of Europa, a moon of Jupiter.", "facts": ["europa"], "scene": "europa", "emphasis": "here too", "purpose": "Jupiter over cracked ice", "milo": {"meow": true}}
+  {
+   "line": "There's a glacier in Antarctica that bleeds.",
+   "facts": [
+    "falls"
+   ],
+   "scene": "blood_falls",
+   "params": {
+    "year": "now"
+   },
+   "emphasis": "bleeds",
+   "purpose": "the red cascade on the blue wall"
+  },
+  {
+   "line": "When explorers found it in 1911, they blamed red algae. They were wrong.",
+   "facts": [
+    "algae"
+   ],
+   "scene": "blood_falls",
+   "params": {
+    "year": "1911"
+   },
+   "emphasis": "wrong",
+   "purpose": "explorers with a sledge stare at it",
+   "picture": {
+    "paper": "PMC4423215",
+    "figure": 4,
+    "crop": [
+     0.4,
+     0.105,
+     1,
+     0.283
+    ],
+    "kind": "photo",
+    "word": "found"
+   }
+  },
+  {
+   "line": "The glacier is squeezing out salty water, full of iron. And when it touches the air, it rusts.",
+   "facts": [
+    "rust"
+   ],
+   "scene": "ice_vein",
+   "emphasis": "it rusts",
+   "purpose": "water climbs a crack and turns red"
+  },
+  {
+   "line": "It leaks from a hidden lake, buried under 400 metres of ice, and sealed up to 2 million years ago.",
+   "facts": [
+    "lake"
+   ],
+   "scene": "buried_lake",
+   "params": {
+    "show": "dark"
+   },
+   "emphasis": "2 million years",
+   "purpose": "the dark sealed lake"
+  },
+  {
+   "line": "No light. Almost no oxygen. And yet, something is alive down there.",
+   "facts": [
+    "alive"
+   ],
+   "scene": "buried_lake",
+   "params": {
+    "show": "life"
+   },
+   "emphasis": "alive",
+   "purpose": "tiny lights rise from the water",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "Scientists found at least 17 types of microbes, living off iron and sulfur in the dark.",
+   "facts": [
+    "alive"
+   ],
+   "scene": "microbes",
+   "emphasis": "17 types",
+   "purpose": "inside a drop of the brine"
+  },
+  {
+   "line": "In 2014, they even melted a probe down into the glacier, to meet them.",
+   "facts": [
+    "probe"
+   ],
+   "scene": "ice_probe",
+   "emphasis": "to meet them",
+   "purpose": "the probe sinks into the ice"
+  },
+  {
+   "line": "Because if life can hide there, maybe it can hide here too, under the ice of Europa, a moon of Jupiter.",
+   "facts": [
+    "europa"
+   ],
+   "scene": "europa",
+   "emphasis": "here too",
+   "purpose": "Jupiter over cracked ice",
+   "milo": {
+    "meow": true
+   }
+  }
  ]
 }
