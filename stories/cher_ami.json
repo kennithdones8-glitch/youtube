@@ -1,0 +1,159 @@
+{
+ "topic": "Cher Ami, the pigeon of the Lost Battalion",
+ "music": "adventure",
+ "category": "Unexplained historical events",
+ "angle": "The most famous pigeon in the world is said to have saved a battalion, but no record proves it was that bird",
+ "title": "The Pigeon That Saved 194 Men (Maybe)",
+ "description": "In October 1918, American soldiers were trapped in a French forest and hit by their own artillery. Their last pigeon carried a note home. The legend says the bird was Cher Ami. The army's own records can't prove it.",
+ "hashtags": [
+  "CherAmi",
+  "WW1",
+  "History",
+  "Animals",
+  "Shorts"
+ ],
+ "sources": {
+  "wiki": {
+   "kind": "reference",
+   "title": "Cher Ami",
+   "url": "https://en.wikipedia.org/wiki/Cher_Ami",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "trapped": {
+   "text": "In October 1918 about 550 American soldiers (554 by one count) were trapped in a forest in France. They became known as the Lost Battalion.",
+   "quotes": {
+    "wiki": "All together, they totaled 554 men ... they became known as the Lost Battalion"
+   }
+  },
+  "own": {
+   "text": "Their own artillery hit them by mistake.",
+   "quotes": {
+    "wiki": "resulting in a barrage inadvertently targeting the battalion"
+   }
+  },
+  "note": {
+   "text": "They had 2 pigeons left. One escaped. The note said: Our artillery is dropping a barrage directly on us. For heavens sake stop it.",
+   "quotes": {
+    "wiki": "one of two remaining pigeons ... the pigeon escaped ... Our artillery is dropping a barrage directly on us ... For heavens sake stop it"
+   }
+  },
+  "fly": {
+   "text": "The last pigeon, said to be Cher Ami, flew as the Germans opened fire, and reached its loft 25 miles away in 25 minutes.",
+   "quotes": {
+    "wiki": "took the last pigeon, purportedly Cher Ami ... the Germans saw him rising out of the brush and opened fire ... 25 miles (40 km) to the rear in just 25 minutes"
+   }
+  },
+  "out": {
+   "text": "194 men were able to walk out of the forest.",
+   "quotes": {
+    "wiki": "Only 194 men were able to walk out of the forest by the time they were rescued"
+   }
+  },
+  "hurt": {
+   "text": "Cher Ami had been shot in the breast and lost a leg.",
+   "quotes": {
+    "wiki": "had been shot in the breast, with a leg amputated"
+   }
+  },
+  "doubt": {
+   "text": "A Smithsonian curator says nothing conclusive links Cher Ami to the Lost Battalion. By one count the shelling had already stopped 5 minutes before the bird arrived.",
+   "quotes": {
+    "wiki": "There is nothing conclusive linking the pigeon to the actions of the Lost Battalion ... about 5 minutes after the shelling had ceased"
+   }
+  },
+  "museum": {
+   "text": "Cher Ami has been on display at the Smithsonian since 1921.",
+   "quotes": {
+    "wiki": "Since 1921, Cher Ami has been on display at the Smithsonian Institution"
+   }
+  },
+  "round": {
+   "text": "They were surrounded by German forces.",
+   "quotes": {
+    "wiki": "the Germans began harassing them with mortars and gunfire"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 1918, the lives of about 550 trapped soldiers came down to a pigeon.",
+   "facts": [
+    "trapped"
+   ],
+   "scene": "last_pigeon",
+   "emphasis": "a pigeon",
+   "purpose": "one bird left in the dugout",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "They were Americans, stuck in a forest in France, with Germans all around. Then their own artillery hit them by mistake.",
+   "facts": [
+    "trapped",
+    "own",
+    "round"
+   ],
+   "scene": "argonne",
+   "emphasis": "by mistake",
+   "purpose": "shells land in the ravine",
+   "params": {
+    "show": "barrage"
+   }
+  },
+  {
+   "line": "They had 2 birds left. One got away. So the last one took the note. For heaven's sake, stop it.",
+   "facts": [
+    "note"
+   ],
+   "scene": "last_pigeon",
+   "emphasis": "stop it",
+   "purpose": "the note and the last bird"
+  },
+  {
+   "line": "It flew up through gunfire, and made it home. 25 miles, in 25 minutes.",
+   "facts": [
+    "fly"
+   ],
+   "scene": "pigeon_flight",
+   "emphasis": "25 miles",
+   "purpose": "climbing out of the smoke"
+  },
+  {
+   "line": "In the end, 194 men walked out. And one pigeon was famous. Cher Ami, shot in the chest, with one leg gone.",
+   "facts": [
+    "out",
+    "hurt"
+   ],
+   "scene": "pigeon_loft",
+   "emphasis": "194 men",
+   "purpose": "home at the loft"
+  },
+  {
+   "line": "But was it really him? A museum expert says nothing proves it. By one count, the shelling had already stopped.",
+   "facts": [
+    "doubt"
+   ],
+   "scene": "pigeon_case",
+   "emphasis": "nothing proves it",
+   "purpose": "the bird in the glass case"
+  },
+  {
+   "line": "He's still at the Smithsonian, on one leg. Whoever flew that day, some pigeon did it.",
+   "facts": [
+    "museum",
+    "hurt",
+    "fly"
+   ],
+   "scene": "pigeon_flight",
+   "emphasis": "some pigeon",
+   "purpose": "out over the forest",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}

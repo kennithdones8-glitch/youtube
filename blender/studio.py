@@ -410,7 +410,9 @@ def grade(fog=None, start=5, depth=40, density=0.8, bloom=0.5, threshold=1.2, ex
         s.view_layers[0].use_pass_mist = True
         ms = s.world.mist_settings
         ms.start, ms.depth, ms.falloff = start, depth, "LINEAR"
-        fac = n.add("CompositorNodeMath", {0: rl.outputs["Mist"], 1: density}, operation="MULTIPLY").outputs[0]
+        # the haze layer comes out speckled wherever there is smoke, so it is cleaned like the picture itself
+        mist = n.add("CompositorNodeDenoise", {"Image": rl.outputs["Mist"]}, use_hdr=False).outputs[0]
+        fac = n.add("CompositorNodeMath", {0: mist, 1: density}, operation="MULTIPLY").outputs[0]
         img = n.add("CompositorNodeMixRGB", {0: fac, 1: img, 2: (*fog, 1)}).outputs[0]
     if bloom:
         g = n.add("CompositorNodeGlare", glare_type="BLOOM", quality="MEDIUM")
