@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 import psutil
 
-from . import autopilot, config, planner, youtube
+from . import autopilot, config, insights, planner, youtube
 from .pipeline import STAGES
 
 WEB = Path(__file__).parent / "web"
@@ -57,7 +57,7 @@ def job_view(st, j, full=False):
         if full and script:
             v["facts"] = [c["id"] for c in planner.allowed(st, j["id"], script)]
     if full:
-        v.update(at=planner.dates(db).get(j["id"]), posted=bool(db.one("SELECT 1 FROM posts WHERE job_id=?", j["id"])), script=script, storyboard=(st.out(j["id"], "narration") or st.out(j["id"], "storyboard") or {}).get("shots"), claims=claims(db, j["topic_id"]),
+        v.update(notes=(db.one("SELECT notes FROM plans WHERE job_id=?", j["id"]) or {}).get("notes"), at=planner.dates(db).get(j["id"]), posted=bool(db.one("SELECT 1 FROM posts WHERE job_id=?", j["id"])), script=script, storyboard=(st.out(j["id"], "narration") or st.out(j["id"], "storyboard") or {}).get("shots"), claims=claims(db, j["topic_id"]),
                  description=(d / "description.txt").read_text() if (d / "description.txt").exists() else None,
                  logs=db.q("SELECT ts,stage,level,message FROM logs WHERE job_id=? ORDER BY id DESC LIMIT 60", j["id"]), reviews=db.q("SELECT * FROM reviews WHERE job_id=? ORDER BY id DESC", j["id"]))
     return v
@@ -80,7 +80,7 @@ def state(st):
     return {"channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
             "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
-            "youtube": yt(db), "plan": planner.items(st), "categories": config.CATEGORIES,
+            "youtube": yt(db), "plan": planner.items(st), "goal": db.get("goal"), "history": insights.history(db), "working_well": insights.working(st), "categories": config.CATEGORIES,
             "health": {"cpu": psutil.cpu_percent(None), "cores": psutil.cpu_count(), "ram_used": vm.used, "ram": vm.total, "disk_free": du.free, "disk": du.total, "model": st.llm.available(), "model_name": st.cfg["model"],
                        "voice": (config.MODELS / "kokoro-v1.0.onnx").exists(), "blender": Path(config.blender_python()).exists(), "engine": st.cfg["engine"], "render_width": st.cfg["render_width"], "samples": st.cfg["samples"], "frame_step": st.cfg["frame_step"]}}
 
@@ -131,6 +131,12 @@ def act(st, name, b):
         return {"job": jid}
     if name == "schedule":
         planner.schedule(db, b)
+        return {}
+    if name == "goal":
+        insights.set_goal(db, b)
+        return {}
+    if name == "rhythm":
+        insights.set_rhythm(st, b)
         return {}
     if name == "edit-script":
         return {"issues": planner.edit_script(st, b["job"], b)}
@@ -221,7 +227,9 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/fonts/([\w-]+\.ttf)", path)
         if m:
             return self.file(config.FONTS / m[1])
-        if path in ("/", "/app.js", "/app.css"):
+        if path in ("/milo.png", "/favicon.ico"):
+            return self.file(config.ROOT / "assets" / "channel" / "logo.png")
+        if path in ("/", "/app.js", "/theme.js", "/app.css"):
             return self.file(WEB / (path[1:] or "index.html"))
         self.reply({"error": "Not found"}, 404)
 

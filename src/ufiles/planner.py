@@ -39,12 +39,12 @@ def save(db, b):
         raise ValueError("Give the idea a title first")
     if cat not in config.CATEGORIES:
         raise ValueError("Choose a category")
-    row, now = (title, cat, _text(b.get("angle"), 600), _text(b.get("draft"), 4000), _when(b.get("at"))), time.time()
+    row, now = (title, cat, _text(b.get("angle"), 600), _text(b.get("draft"), 4000), _text(b.get("notes"), 3000), _when(b.get("at"))), time.time()
     if not b.get("id"):
-        return db.run("INSERT INTO plans(title,category,angle,draft,at,created,updated) VALUES(?,?,?,?,?,?,?)", *row, now, now)
+        return db.run("INSERT INTO plans(title,category,angle,draft,notes,at,created,updated) VALUES(?,?,?,?,?,?,?,?)", *row, now, now)
     if get(db, b["id"])["job_id"]:
         raise ValueError("This idea is already being made. Open the video to change its script or date.")
-    db.run("UPDATE plans SET title=?, category=?, angle=?, draft=?, at=?, updated=? WHERE id=?", *row, now, int(b["id"]))
+    db.run("UPDATE plans SET title=?, category=?, angle=?, draft=?, notes=?, at=?, updated=? WHERE id=?", *row, now, int(b["id"]))
     return int(b["id"])
 
 
@@ -93,11 +93,11 @@ def taken(db):
 def items(st):
     """Everything not posted yet: ideas first, then videos in the works."""
     db = st.db
-    out = [{"id": p["id"], "job": None, "title": p["title"], "category": p["category"], "angle": p["angle"], "draft": p["draft"], "at": p["at"], "stage": "idea"}
+    out = [{"id": p["id"], "job": None, "title": p["title"], "category": p["category"], "angle": p["angle"], "draft": p["draft"], "notes": p["notes"], "at": p["at"], "stage": "idea"}
            for p in db.q("SELECT * FROM plans WHERE job_id IS NULL ORDER BY at IS NULL, at, created")]
     when = dates(db)
     for j in db.q("SELECT j.id, j.status, t.title, t.category FROM jobs j JOIN topics t ON t.id=j.topic_id WHERE j.status NOT IN ('rejected','cancelled') AND j.id NOT IN (SELECT job_id FROM posts) ORDER BY j.created"):
-        out.append({"id": None, "job": j["id"], "title": (st.out(j["id"], "script") or {}).get("title") or j["title"], "category": j["category"], "at": when.get(j["id"]), "stage": STAGE.get(j["status"], "making")})
+        out.append({"id": None, "job": j["id"], "title": (st.out(j["id"], "script") or {}).get("title") or j["title"], "category": j["category"], "at": when.get(j["id"]), "cover": (config.DATA / "jobs" / j["id"] / "cover.jpg").exists(), "stage": STAGE.get(j["status"], "making")})
     return out
 
 

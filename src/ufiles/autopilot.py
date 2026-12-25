@@ -72,6 +72,10 @@ def calendar(st, now=None):
     times = [t.timestamp() for t in slots(st.cfg, now, busy, len(loose) + 1)]  # days the owner did not choose
     up = [{"job": j["id"], "title": j["title"], "at": chosen[j["id"]], "chosen": True, "late": chosen[j["id"]] < now.timestamp()} for j in ready if j["id"] in chosen]
     up += [{"job": j["id"], "title": j["title"], "at": t, "chosen": False, "late": False} for j, t in zip(loose, times)]
+    for u in up:  # what the owner pastes into YouTube
+        f = config.DATA / "jobs" / u["job"] / "description.txt"
+        u["description"] = f.read_text() if f.exists() else None
+        u["cover"] = f.with_name("cover.jpg").exists()
     return {"upcoming": sorted(up, key=lambda x: x["at"]), "next_slot": times[-1],
             "posted": [{"job": p["job_id"], "title": p["title"], "at": p["posted"], "video": p["video_id"]} for p in posted]}
 

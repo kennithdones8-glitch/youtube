@@ -135,3 +135,38 @@ def test_connecting_from_the_dashboard(st, monkeypatch):
     y = server.yt(st.db)
     assert y["error"] == "Google sign-in was not finished" and y["client"] and not y["connected"] and not y["connecting"]
     assert "HUSH" not in json.dumps(y) + json.dumps(st.db.q("SELECT * FROM logs"))
+
+
+def test_posting_days_are_changed_on_the_page_and_keep_other_settings(st, monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    (tmp_path / "config.json").write_text('{"engine": "eevee"}')
+    server.act(st, "rhythm", {"days": ["Sun", "Tue"], "time": "09:15"})
+    assert config.load()["engine"] == "eevee" and config.load()["post_days"] == ["Tue", "Sun"]
+    assert datetime.fromtimestamp(autopilot.calendar(st, datetime(2026, 12, 25))["next_slot"]) == datetime(2026, 12, 27, 9, 15)
+    for bad in ({"days": [], "time": "09:15"}, {"days": ["Someday"], "time": "09:15"}, {"days": ["Sun"], "time": "25:00"}, {}):
+        with pytest.raises(ValueError):
+            server.act(st, "rhythm", bad)
+
+
+def test_goal(st):
+    server.act(st, "goal", {"metric": "subs", "target": 1000, "by": "2027-06-01"})
+    assert st.db.get("goal")["target"] == 1000
+    for bad in ({"target": -1, "metric": "subs"}, {"target": 5, "metric": "likes"}, {"target": 5, "metric": "subs", "by": "June"}, {"target": "5", "metric": "subs"}):
+        with pytest.raises(ValueError):
+            server.act(st, "goal", bad)
+    server.act(st, "goal", {"target": None})
+    assert st.db.get("goal") is None
+
+
+def test_what_works_uses_only_posted_videos_with_real_numbers(st):
+    from ufiles import insights
+    assert insights.working(st) == {"category": [], "opening": [], "videos": 0}
+    seen = []
+    for i, (cat, views, pct) in enumerate([(CAT, 100, 50), (CAT, 300, None), ("Animals and wildlife", 900, 80), (CAT, 0, 0)]):
+        j = st.create(st.db.run("INSERT INTO topics(title,category) VALUES('x',?)", cat))
+        st.db.run("INSERT INTO posts VALUES(?,?,?)", j, time.time(), f"v{i}")
+        if i < 3:  # the last one is not in YouTube's numbers yet
+            seen.append({"id": f"v{i}", "views": views, "watched_pct": pct})
+    st.db.set("youtube", {"videos": seen})
+    w = insights.working(st)
+    assert w["videos"] == 3 and w["category"] == [{"name": "Animals and wildlife", "videos": 1, "views": 900, "watched": 80}, {"name": CAT, "videos": 2, "views": 200, "watched": 50}]

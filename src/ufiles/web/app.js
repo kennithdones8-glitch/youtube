@@ -1,6 +1,7 @@
 "use strict";
 let S = null, J = null, open = null, sig = "";
 const TABS = { overview: "Overview", plan: "Planner", content: "Content studio", animation: "Animation studio", library: "Video library", approval: "Approval center", analytics: "Analytics", health: "System health" };
+const ICONS = { overview: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", plan: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", content: "M5 20l1-5L16 5l4 4L10 19zM14 7l4 4", animation: "M4 6h11v12H4zM15 11l5-3v8l-5-3", library: "M4 5h16v14H4zM10 9l5 3-5 3z", approval: "M4 12l5 5L20 6", analytics: "M5 20v-6M12 20V5M19 20v-9", health: "M3 12h4l3-7 4 14 3-7h4" };
 const NAMES = { research: "Research", script: "Script", storyboard: "Storyboard", narration: "Narration", previews: "Scene previews", animation: "Animation", edit: "Editing", quality: "Quality check" };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const link = u => /^https:\/\//.test(u || "") ? esc(u) : "#";
@@ -14,7 +15,7 @@ function toast(m) { const t = document.getElementById("toast"); t.textContent = 
 async function post(name, body = {}, said = "Done", form = null) {
   const r = await fetch("/api/" + name, { method: "POST", headers: { "X-Studio": "1", "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const d = await r.json();
-  if (!d.error && form) dirty.delete(form);
+  if (!d.error && form) { dirty.delete(form); document.activeElement?.blur(); }
   toast(d.error || said); sig = ""; await tick(); return d;
 }
 
@@ -61,22 +62,67 @@ function byWeekday() {  // average views on each weekday; null until there is en
   if (D.length < 21 || D.reduce((a, d) => a + d[1], 0) < 100) return null;
   return DAYS.map((n, i) => { const v = D.filter(d => weekday(new Date(d[0] + "T12:00")) === i).map(d => d[1]); return [n, v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0]; });
 }
+const coming = () => [...S.plan.filter(p => p.at), ...S.calendar.upcoming.filter(v => !v.chosen).map(v => ({ ...v, stage: "ready" }))].sort((a, b) => a.at - b.at);
+function until(t) {
+  const a = new Date(), b = new Date(t * 1000), days = Math.round((new Date(b).setHours(0, 0, 0, 0) - a.setHours(0, 0, 0, 0)) / 864e5);
+  return days < 0 ? `${-days} ${days === -1 ? "day" : "days"} ago` : days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+}
+function fortnight() {  // what goes out on each of the next 14 days, and which posting days are still empty
+  const all = coming(), out = [], d = new Date();
+  const posted = new Set(S.calendar.posted.map(p => dayKey(new Date(p.at * 1000))));
+  for (let i = 0; i < 14; i++, d.setDate(d.getDate() + 1)) {
+    const k = dayKey(d), e = all.filter(p => dayKey(new Date(p.at * 1000)) === k), n = DAYS[weekday(d)], head = `<span class="on"><b>${d.getDate()}</b><small>${i ? n : "Today"}</small></span>`;
+    out.push(e.length ? `<a class="slot ${e[0].stage}" href="${href(e[0])}">${head}<span class="what">${esc(e[0].title)}</span><small>${e.length > 1 ? `and ${e.length - 1} more` : STAGES[e[0].stage]}</small></a>`
+      : S.rhythm.days.includes(n) && !posted.has(k) ? `<a class="slot gap" href="#plan/new-${k}">${head}<span class="what">Empty. Plan a video</span></a>` : `<div class="slot free">${head}<small>${posted.has(k) ? "Posted" : ""}</small></div>`);
+  }
+  return `<div class="fort">${out.join("")}</div>`;
+}
+function boardView() {
+  const cols = [["Ideas", ["idea"]], ["Script to read", ["script"]], ["Being made", ["making", "failed"]], ["Video to watch", ["review"]], ["Ready to post", ["ready"]]];
+  const slot = Object.fromEntries(S.calendar.upcoming.map(v => [v.job, v]));
+  const card = p => `<a class="chip ${p.stage}" href="${href(p)}" ${p.video ? 'target="_blank" rel="noopener noreferrer"' : ""}>${p.cover ? `<img alt="" loading="lazy" src="${media(p.job, "cover.jpg")}">` : ""}<b>${esc(p.title)}</b><span>${p.stage === "failed" ? "Stopped" : p.at || slot[p.job] ? when(p.at || slot[p.job].at) : "No date yet"}</span></a>`;
+  const col = (n, a, total = a.length) => `<section><h2>${n}<span>${total}</span></h2>${a.map(card).join("")}</section>`;
+  const done = S.calendar.posted;
+  return `<div class="board">${cols.map(([n, st]) => col(n, S.plan.filter(p => st.includes(p.stage)))).join("")}${col("Posted", done.slice(0, 6).map(p => ({ title: p.title, at: p.at, video: p.video, stage: "posted" })), done.length)}</div>`;
+}
+function goal() {
+  const g = S.goal, y = S.youtube, name = m => m === "subs" ? "subscribers" : "views in total";
+  const form = `<form class="row" data-form="goal"><label for="gt">Reach</label><input id="gt" type="number" name="target" min="1" step="1" value="${g?.target ?? ""}" placeholder="1000" style="width:8rem"><label class="hide" for="gm">Of</label><select id="gm" name="metric"><option value="subs">subscribers</option><option value="views" ${g?.metric === "views" ? "selected" : ""}>views in total</option></select><label for="gb">by</label><input id="gb" type="date" name="by" value="${g?.by ?? ""}"><button type="button" data-do="goal">Save goal</button></form>`;
+  if (!g) return `<p class="dim">Set a number to aim for and see how close you are.</p>${form}`;
+  const now = y.synced ? y[g.metric] : null, pct = now == null ? 0 : Math.min(100, 100 * now / g.target);
+  const left = g.by ? Math.ceil((new Date(g.by + "T23:59") - Date.now()) / 6048e5) : 0, short = now == null ? 0 : g.target - now;
+  return `<h3>${g.target.toLocaleString()} ${name(g.metric)}${g.by ? " by " + new Date(g.by + "T12:00").toLocaleDateString([], { month: "long", day: "numeric", year: "numeric" }) : ""}</h3>${now == null ? `<p class="dim">Progress shows once YouTube is connected.</p>` : `<div class="meter" role="img" aria-label="${Math.floor(pct)}% there"><i style="width:${pct}%"></i></div><p>${short <= 0 ? "You made it." : `${now.toLocaleString()} so far, ${short.toLocaleString()} to go.${left > 0 ? ` That is about ${Math.ceil(short / left).toLocaleString()} a week.` : g.by ? " The date has passed." : ""}`}</p>`}<details><summary>Change goal</summary>${form}<button class="quiet" data-do="goal-clear">Remove goal</button></details>`;
+}
+const nice = d => new Date(d + "T12:00").toLocaleDateString([], { month: "short", day: "numeric" });
+function trend(D, unit) {  // one line over time, with the last value named
+  const W = 840, H = 170, vals = D.map(d => d[1]), hi = Math.max(1, ...vals), lo = unit === "views" ? 0 : Math.min(...vals), span = hi - lo || 1, t0 = Date.parse(D[0][0]), t1 = Date.parse(D.at(-1)[0]) || 1;
+  const x = d => (Date.parse(d) - t0) / (t1 - t0 || 1) * (W - 12) + 4, yy = v => H - 8 - (v - lo) / span * (H - 24), p = D.map(d => `${x(d[0]).toFixed(1)} ${yy(d[1]).toFixed(1)}`), e = D.at(-1), num = n => Math.round(n).toLocaleString();
+  return `<figure class="trend"><p class="tip dim" aria-live="polite">${nice(e[0])}: ${num(e[1])} ${unit}</p><svg viewBox="0 0 ${W} 172" role="group" aria-label="${unit} over time"><line x1="0" x2="${W}" y1="${H}" y2="${H}"/>${lo ? "" : `<path class="wash" d="M${x(D[0][0])} ${H}L${p.join("L")}L${x(e[0])} ${H}z"/>`}<path d="M${p.join("L")}"/><circle cx="${x(e[0])}" cy="${yy(e[1])}" r="5"/>${D.map(d => `<g tabindex="0" class="t" role="img" aria-label="${nice(d[0])}: ${num(d[1])} ${unit}" data-tip="${nice(d[0])}: ${num(d[1])} ${unit}"><rect fill="transparent" x="${x(d[0]) - W / D.length / 2}" y="0" width="${W / D.length}" height="${H}"/><circle class="h" cx="${x(d[0])}" cy="${yy(d[1])}" r="5"/></g>`).join("")}</svg><div class="ends"><span>${nice(D[0][0])}: ${num(D[0][1])}</span><span>${nice(e[0])}: ${num(e[1])}</span></div></figure>`;
+}
+const spark = D => { if (!D || D.length < 2) return ""; const hi = Math.max(...D.map(d => d[1])), lo = Math.min(...D.map(d => d[1])); return `<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="Views went from ${lo.toLocaleString()} to ${hi.toLocaleString()}"><path d="M${D.map((d, i) => `${100 * i / (D.length - 1)} ${28 - 26 * (d[1] - lo) / (hi - lo || 1)}`).join("L")}"/></svg>`; };
+const bars = a => { const top = Math.max(1, ...a.map(r => r.views)); return a.map(r => `<div class="hbar"><span>${esc(r.name)}<br><small>${r.videos} ${r.videos === 1 ? "video" : "videos"}${r.watched == null ? "" : `, ${r.watched}% watched`}</small></span><div><i style="width:${80 * r.views / top}%"></i><b>${r.views.toLocaleString()}</b></div></div>`).join(""); };
+function whatWorks() {
+  const w = S.working_well;
+  if (w.videos < 3) return `<p class="dim">After three posted videos with their links added in the Planner, this compares your categories and opening styles. ${w.videos} so far.</p>`;
+  return `<div class="cols"><section style="margin-top:0"><h3>Average views by category</h3>${bars(w.category)}</section><section style="margin-top:0"><h3>Average views by opening</h3>${bars(w.opening)}</section></div><p class="dim">${w.videos < 10 ? `Based on only ${w.videos} videos, so one hit can swing it. ` : ""}Older videos have had longer to collect views.</p>`;
+}
 function busiest() {
   const w = byWeekday(); if (!w) return "";
   const b = w.reduce((a, x) => x[1] > a[1] ? x : a);
   return `Over the last four weeks your channel got the most views on ${new Date(2024, 0, 1 + DAYS.indexOf(b[0])).toLocaleDateString([], { weekday: "long" })}s, about ${b[1].toLocaleString()} a day.`;
 }
 function ideaPage(id) {
-  const fresh = id.startsWith("new"), p = fresh ? { title: "", category: S.categories[0], angle: "", draft: "", at: id.length > 3 ? stamp(id.slice(4) + "T" + S.rhythm.time) : null } : S.plan.find(x => x.id === +id);
+  const fresh = id.startsWith("new"), p = fresh ? { title: "", category: localStorage.category || S.categories[0], angle: "", draft: "", notes: "", at: id.length > 3 ? stamp(id.slice(4) + "T" + S.rhythm.time) : null } : S.plan.find(x => x.id === +id);
   if (!p) return `<div class="empty"><h3>This idea is not here any more</h3><p>It was deleted, or it is already being made.</p><a class="btn" href="#plan">Back to the planner</a></div>`;
-  return `<form class="sheet" data-form="idea" data-id="${p.id || ""}"><h1>${fresh ? "Plan a video" : esc(p.title)}</h1>
+  return `<div class="head"><h1>${fresh ? "Plan a video" : esc(p.title)}</h1></div><div class="desk"><form class="sheet" data-form="idea" data-id="${p.id || ""}">
     <label>Title<input name="title" maxlength="120" value="${esc(p.title)}" placeholder="The Jellyfish That Starts Over"></label>
-    <label>Category<select name="category">${S.categories.map(c => `<option ${c === p.category ? "selected" : ""}>${c}</option>`).join("")}</select></label>
-    <label>What is the surprise?<textarea name="angle" rows="3" maxlength="600" placeholder="It can grow young again instead of dying">${esc(p.angle)}</textarea><small>Research and the writer look for this.</small></label>
-    <div><label>Goes out<input type="datetime-local" name="at" value="${field(p.at)}"></label><button type="button" data-do="slot">Use next free slot, ${when(S.calendar.next_slot)}</button></div>
-    <label>Your script, if you want to write it yourself<textarea name="draft" rows="11" maxlength="4000" placeholder="One line for each scene, 6 to 9 lines">${esc(p.draft)}</textarea><small id="count">${tally(p.draft)}</small></label>
-    <p class="dim">Leave the script empty and the studio writes one from its research. If you write it, your words are used exactly, and you link each line to a verified fact before it is recorded.</p>
-    <div class="row"><button class="go" type="button" data-do="plan-save">Save idea</button>${fresh ? "" : `<button type="button" data-do="plan-start" data-id="${p.id}">Start making it</button><button type="button" data-do="plan-remove" data-id="${p.id}">Delete idea</button>`}<a href="#plan">Back to the planner</a></div></form>`;
+    <label>What is the surprise?<textarea name="angle" rows="2" maxlength="600" placeholder="It can grow young again instead of dying">${esc(p.angle)}</textarea><small>Research and the writer look for this.</small></label>
+    <div class="two"><label>Category<select name="category">${S.categories.map(c => `<option ${c === p.category ? "selected" : ""}>${c}</option>`).join("")}</select></label><label>Goes out<input type="datetime-local" name="at" value="${field(p.at)}"></label></div>
+    <div class="row"><button type="button" data-do="slot">Use next free slot, ${when(S.calendar.next_slot)}</button></div>
+    <label>Your script, if you want to write it yourself<textarea name="draft" rows="12" maxlength="4000" placeholder="One line for each scene, 6 to 9 lines">${esc(p.draft)}</textarea><small id="count">${tally(p.draft)}</small></label>
+    <label>Notes, links and sources<textarea name="notes" rows="4" maxlength="3000">${esc(p.notes)}</textarea><small>Only for you. The studio does not read these.</small></label>
+    <div class="row"><button class="go" type="button" data-do="plan-save">Save idea</button>${fresh ? "" : `<button type="button" data-do="plan-start" data-id="${p.id}">Start making it</button><button class="quiet" type="button" data-do="plan-remove" data-id="${p.id}">Delete idea</button>`}<a href="#plan">Back to the planner</a></div></form>
+    <section class="guide"><h3>A shape that works</h3><ol><li>Hook: one short, surprising question or fact, 14 words at most.</li><li>Where or when it was found, told like an adventure.</li><li>What it really is, once you look closely.</li><li>The most amazing thing it could do.</li><li>The clue that helped people understand it.</li><li>The detail nobody would expect.</li><li>A last thought that stays with the viewer.</li></ol><p class="dim">This is the outline the studio follows. Leave the script empty and it writes one from its research. If you write it, your words are used exactly, and you link each line to a verified fact before it is recorded.</p></section></div>`;
 }
 const tally = t => { const n = words(t), l = (t || "").split("\n").filter(x => x.trim()).length; return n ? `${l} ${l === 1 ? "line" : "lines"}, ${n} words, about ${Math.round(n * 58 / 135)} seconds. Aim for 6 to 9 lines and 76 to 135 words.` : "Aim for 6 to 9 lines and 76 to 135 words, which is 33 to 58 seconds."; };
 const scriptEditor = j => `<h2>Script</h2>${j.issues.length ? `<div class="fix"><h3>Fix before you can approve</h3><ul>${j.issues.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
@@ -90,8 +136,8 @@ const scheduler = j => j.posted || j.status === "rejected" ? "" : `<form class="
 function columns(D, tick, every) {
   const num = n => Number(n).toLocaleString(), top = Math.max(1, ...D.map(d => d[1])), w = 840 / D.length;
   const bar = ([d, v], i) => { const h = v ? Math.max(2, 150 * v / top) : 0, bw = Math.min(24, w - 2), x = i * w + (w - bw) / 2, r = Math.min(4, h, bw / 2), t = `${tick(d)}: ${num(v)} views`; return `<g class="b" tabindex="0" role="img" aria-label="${t}" data-tip="${t}"><rect x="${i * w}" y="0" width="${w}" height="170" fill="transparent"/>${h ? `<path d="M${x} 170v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"/>` : ""}</g>`; };
-  const ends = every ? D.map((d, i) => `<text x="${i * w + w / 2}" y="190" text-anchor="middle">${tick(d[0])}</text>`).join("") : `<text x="0" y="190">${tick(D[0][0])}</text><text x="840" y="190" text-anchor="end">${tick(D[D.length - 1][0])}</text>`;
-  return `<figure><p class="tip dim" aria-live="polite">Highest: ${num(top)} views</p><svg viewBox="0 0 840 196" role="group" aria-label="Views"><line x1="0" x2="840" y1="170" y2="170"/>${D.map(bar).join("")}${ends}</svg></figure>
+  const ends = every ? `<div class="ends each">${D.map(d => `<span>${tick(d[0])}</span>`).join("")}</div>` : `<div class="ends"><span>${tick(D[0][0])}</span><span>${tick(D[D.length - 1][0])}</span></div>`;
+  return `<figure><p class="tip dim" aria-live="polite">Highest: ${num(top)} views</p><svg viewBox="0 0 840 172" role="group" aria-label="Views"><line x1="0" x2="840" y1="170" y2="170"/>${D.map(bar).join("")}</svg>${ends}</figure>
     <details><summary>As a table</summary><table><tr><th>Day</th><th class="n">Views</th></tr>${D.map(d => `<tr><td>${tick(d[0])}</td><td class="n">${num(d[1])}</td></tr>`).join("")}</table></details>`;
 }
 const connectForm = (y, err) => `<h2>Connect your channel</h2>${err}${y.connecting ? `<div class="empty"><h3>Finish signing in with Google</h3><p>A Google tab has opened on this computer. Allow both view permissions there; your numbers appear here afterwards.</p></div>` : `
@@ -104,11 +150,18 @@ const connectForm = (y, err) => `<h2>Connect your channel</h2>${err}${y.connecti
 
 const V = {
   overview() {
-    const wait = by("awaiting approval"), act = by("running", "queued", "paused"), bad = by("failed"), next = [...S.plan.filter(p => p.at), ...S.calendar.upcoming.filter(v => !v.chosen).map(v => ({ ...v, stage: "ready" }))].sort((a, b) => a.at - b.at).slice(0, 4);
-    return `<div class="facts"><div><b>${S.stock.ready}</b><span>approved, ready to post</span></div><div><b>${wait.length + S.stock.scripts}</b><span>waiting for you</span></div><div><b>${S.topics.filter(t => ["candidate", "researched"].includes(t.status)).length}</b><span>topics ready</span></div><div><b>$0</b><span>spent, everything runs on this computer</span></div></div>
-      <div class="row"><button class="go" data-do="make">Make the next video</button><button data-do="autopilot" data-on="${S.autopilot ? "" : "1"}" aria-pressed="${S.autopilot}">Autopilot is ${S.autopilot ? "on" : "off"}</button>${wait.length + S.stock.scripts ? `<a class="btn" href="#approval">Review ${wait.length + S.stock.scripts}</a>` : ""}</div>
-      <p class="dim">${S.autopilot ? `Autopilot keeps up to ${S.rhythm.stock} videos in the works while the studio is open. You approve each script and each video, and nothing is posted for you.` : "Turn autopilot on and it makes your dated ideas first, then finds stories of its own, writes scripts for your OK, and renders the ones you approve."}</p>
-      <h2>Next to go out</h2>${next.length ? `<div class="list">${next.map(p => `<div class="item"><div><h3><a href="${href(p)}">${esc(p.title)}</a></h3><span class="dim">${when(p.at)}</span></div><span class="tag ${p.stage}">${STAGES[p.stage]}</span></div>`).join("")}</div>` : `<p class="dim">Nothing has a date yet. <a href="#plan">Open the planner</a> to choose what comes next.</p>`}<h2>In production</h2>${list(act, "Nothing is being made right now.")}${bad.length ? `<h2>Needs attention</h2>${list(bad)}` : ""}`;
+    const wait = by("awaiting approval"), act = by("running", "queued", "paused"), bad = by("failed"), y = S.youtube, need = wait.length + S.stock.scripts;
+    const next = coming().find(p => p.at * 1000 > Date.now() - 36e5) || coming()[0], late = S.calendar.upcoming.filter(v => v.late).length;
+    const btn = !next ? `<a class="btn go" href="#plan/new">Plan a video</a><button data-do="make">Let the studio choose</button>` : next.stage === "idea" ? `<button class="go" data-do="plan-start" data-id="${next.id}">Start making it</button><a class="btn" href="${href(next)}">Open the idea</a>` : next.stage === "ready" ? `<a class="btn go" href="#plan/post">Get it ready to post</a><a class="btn" href="${href(next)}">Watch it</a>` : `<a class="btn go" href="${href(next)}">${{ script: "Read the script", review: "Watch and decide", failed: "See what stopped it" }[next.stage] || "See progress"}</a>`;
+    const last = S.calendar.upcoming.at(-1);
+    return `<section class="hero"><div><p>${next ? `Next out, ${when(next.at)}, ${until(next.at)}` : "Nothing has a date yet"}</p><h1>${next ? esc(next.title) : "What should Milo look into next?"}</h1><p>${next ? STAGES[next.stage] : "Plan your own idea, or let the studio find one."}</p><div class="row">${btn}</div></div><img src="/milo.png" alt="Milo, a small black cat, with his arms out"></section>
+      <h2>The next two weeks</h2>${fortnight()}<p class="dim">${last ? `Finished videos cover you until ${new Date(last.at * 1000).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}.` : "No finished videos are waiting to go out."}${late ? ` ${late === 1 ? "One video is" : late + " videos are"} past the planned date.` : ""}</p>
+      <div class="cols"><section><h2>${need ? "Waiting for you" : "Nothing is waiting for you"}</h2>${need ? `<div class="list">${[...by("script review"), ...wait].map(j => `<div class="item"><div><h3><a href="#job/${j.id}">${esc(j.title || j.topic)}</a></h3><span class="tag ${j.lines ? "script" : "review"}">${j.lines ? "Read the script" : "Watch the finished video"}</span></div><a class="btn" href="#job/${j.id}">${j.lines ? "Read" : "Watch"}</a></div>`).join("")}</div>` : `<p class="dim">Scripts and finished videos appear here for your OK.</p>`}
+        <h2>Being made</h2>${list(act, "Nothing is being made right now.")}${bad.length ? `<h2>Stopped</h2>${list(bad)}` : ""}
+        <div class="row"><button class="go" data-do="make">Make the next video</button><button data-do="autopilot" data-on="${S.autopilot ? "" : "1"}" aria-pressed="${S.autopilot}">${S.autopilot ? "Turn autopilot off" : "Turn autopilot on"}</button></div>
+        <p class="dim">${S.autopilot ? `Autopilot is on. It keeps up to ${S.rhythm.stock} videos in the works while the studio is open.` : "Autopilot is off. Turned on, it makes your dated ideas first, then finds stories of its own."} You approve every script and video, and nothing is posted for you.</p></section>
+      <section><h2>Your channel</h2>${y.synced ? `<div class="facts"><div><b>${(y.subs ?? 0).toLocaleString()}</b><span>subscribers</span></div><div><b>${y.views28.toLocaleString()}</b><span>views, last 28 days</span></div></div>${y.days.length > 1 ? trend(y.days, "views") : ""}<p><a href="#analytics">Open analytics</a></p>` : `<p class="dim">Connect YouTube to see your subscribers and views here.</p><a class="btn" href="#analytics">${y.connected ? "Open analytics" : "Connect YouTube"}</a>`}
+        <h2>Your goal</h2>${goal()}</section></div>`;
   },
   content() {
     return `<h2>Topics</h2><div class="row"><label for="cat">Category</label><select id="cat">${S.categories.map(c => `<option>${c}</option>`).join("")}</select><button data-do="discover">Find topics</button></div>
@@ -133,28 +186,28 @@ const V = {
     return scripts + (w.length ? `<h2>Finished videos to decide on</h2>${w.map(j => `<div class="big" style="margin-bottom:3rem"><video controls playsinline preload="metadata" poster="${media(j.id, "cover.jpg")}" src="${media(j.id, "final.mp4")}"></video><div><h2>${esc(j.title)}</h2>${quality(j.quality)}${decide(j)}<a href="#job/${j.id}">See sources, script and storyboard</a></div></div>`).join("")}` : scripts ? "" : `<div class="empty">Nothing is waiting for you. Scripts and finished videos appear here for your OK.</div>`);
   },
   plan(id) {
-    if (id) return ideaPage(id);
-    const c = S.calendar, ideas = S.plan.filter(p => p.stage === "idea"), loose = ideas.filter(p => !p.at), works = S.plan.filter(p => !["idea", "ready"].includes(p.stage));
-    const row = p => `<div class="item"><div><h3><a href="${href(p)}">${esc(p.title)}</a></h3><span class="dim">${esc(p.category)}. ${p.at ? "Goes out " + when(p.at) : "No date yet"}${p.draft ? ". Has your own script" : ""}</span></div>${p.id ? `<button data-do="plan-start" data-id="${p.id}">Start making it</button>` : `<span class="tag ${p.stage}">${STAGES[p.stage]}</span>`}</div>`;
+    if (id && id !== "post") return ideaPage(id);
+    const c = S.calendar, ideas = S.plan.filter(p => p.stage === "idea"), board = localStorage.view === "board";
+    const row = p => `<div class="item"><div><h3><a href="${href(p)}">${esc(p.title)}</a></h3><span class="dim">${esc(p.category)}. ${p.at ? "Goes out " + when(p.at) : "No date yet"}${p.draft ? ". Has your own script" : ""}</span></div><button data-do="plan-start" data-id="${p.id}">Start making it</button></div>`;
     const known = new Set(c.posted.map(p => p.video)), links = (S.youtube.videos || []).filter(v => !known.has(v.id));
-    return `<div class="bar"><h2>${month().toLocaleDateString([], { month: "long", year: "numeric" })}</h2><button data-do="month" data-by="-1" aria-label="Previous month">Earlier</button><button data-do="month" data-by="0">This month</button><button data-do="month" data-by="1" aria-label="Next month">Later</button><a class="btn go" href="#plan/new">Plan a video</a></div>
-      ${grid()}
-      <p class="dim">Amber days are your usual posting days (${S.rhythm.days.join(", ")} at ${esc(S.rhythm.time)}). Choose a day to plan a video on it, or drag a video to another day. ${busiest()}</p>
-      <h2>Ready to post</h2>${c.upcoming.length ? `<p class="dim">You post each video yourself. Then paste its link here so its numbers can be followed.</p><div class="list">${c.upcoming.map(v => `<div><h3><a href="#job/${v.job}">${esc(v.title)}</a></h3><span class="${v.late ? "bad" : "dim"}">${v.late ? "Was due " : v.chosen ? "Goes out " : "Suggested slot "}${when(v.at)}</span><div class="row"><a class="btn" download="${v.job}.mp4" href="${media(v.job, "final.mp4")}">Download video</a><a class="btn" href="https://studio.youtube.com" target="_blank" rel="noopener noreferrer">Open YouTube Studio</a><label for="pl-${v.job}">Link after posting</label><input id="pl-${v.job}" list="mine" placeholder="youtube.com/shorts/…"><button data-do="posted" data-job="${v.job}">Mark as posted</button></div></div>`).join("")}</div><datalist id="mine">${links.map(v => `<option value="https://youtube.com/shorts/${esc(v.id)}">${esc(v.title)}</option>`).join("")}</datalist>` : `<p class="dim">No approved videos are ready. The next free slot is ${when(c.next_slot)}.</p>`}
-      <h2>Ideas with a date</h2>${ideas.length > loose.length ? `<div class="list">${ideas.filter(p => p.at).map(row).join("")}</div><p class="dim">Autopilot makes these first, earliest date first.</p>` : `<p class="dim">None yet.</p>`}
-      <h2>Ideas without a date</h2>${loose.length ? `<div class="list">${loose.map(row).join("")}</div>` : `<p class="dim">None. Save anything you might want to make later; it stays here until you give it a date or start it.</p>`}
-      <h2>Being made</h2>${works.length ? `<div class="list">${works.map(row).join("")}</div>` : `<p class="dim">Nothing is being made right now.</p>`}`;
+    return `<div class="head"><h1>${board ? "Every video" : month().toLocaleDateString([], { month: "long", year: "numeric" })}</h1>${board ? "" : `<button data-do="month" data-by="-1" aria-label="Previous month">Earlier</button><button data-do="month" data-by="0">This month</button><button data-do="month" data-by="1" aria-label="Next month">Later</button>`}<div class="switch" role="group" aria-label="View"><button data-do="view" data-view="calendar" aria-pressed="${!board}">Calendar</button><button data-do="view" data-view="board" aria-pressed="${board}">Board</button></div><a class="btn go" href="#plan/new">Plan a video</a></div>
+      ${board ? boardView() : grid()}
+      <form class="quick" data-form="quick"><label class="hide" for="qi">Quick idea</label><input id="qi" name="title" maxlength="120" placeholder="Had an idea? Write it here and press Enter"><label class="hide" for="qc">Category</label><select id="qc" name="category">${S.categories.map(x => `<option ${x === localStorage.category ? "selected" : ""}>${x}</option>`).join("")}</select><button type="button" data-do="quick">Save idea</button></form>
+      ${board ? "" : `<p class="dim">Choose a day to plan a video on it, or drag a video to another day. ${busiest()}</p>`}
+      <h2 id="post">Ready to post</h2>${c.upcoming.length ? `<p class="dim">Copy the title and description into YouTube Studio with the video. Then paste the link back here so its numbers can be followed.</p><div class="list">${c.upcoming.map(v => `<div class="post">${v.cover ? `<img alt="" loading="lazy" src="${media(v.job, "cover.jpg")}">` : ""}<div><h3><a href="#job/${v.job}">${esc(v.title)}</a></h3><span class="${v.late ? "bad" : "dim"}">${v.late ? "Was due " : v.chosen ? "Goes out " : "Suggested slot "}${when(v.at)}</span><div class="row"><a class="btn" download="${v.job}.mp4" href="${media(v.job, "final.mp4")}">Download video</a><button data-do="copy" data-job="${v.job}" data-what="title">Copy title</button>${v.description ? `<button data-do="copy" data-job="${v.job}" data-what="description">Copy description</button>` : ""}<a class="btn" href="https://studio.youtube.com" target="_blank" rel="noopener noreferrer">Open YouTube Studio</a></div><div class="row"><label for="pl-${v.job}">Link after posting</label><input id="pl-${v.job}" list="mine" placeholder="youtube.com/shorts/…"><button data-do="posted" data-job="${v.job}">Mark as posted</button></div></div></div>`).join("")}</div><datalist id="mine">${links.map(v => `<option value="https://youtube.com/shorts/${esc(v.id)}">${esc(v.title)}</option>`).join("")}</datalist>` : `<p class="dim">No approved videos are ready. The next free slot is ${when(c.next_slot)}.</p>`}
+      ${board ? "" : `<h2>Ideas</h2>${ideas.length ? `<div class="list">${ideas.map(row).join("")}</div><p class="dim">Autopilot makes ideas with a date first, earliest first. The rest wait until you give them a date or start them.</p>` : `<p class="dim">No ideas saved yet.</p>`}`}
+      <h2>Posting days</h2><p class="dim">Videos without a date of their own go out on these days.</p><form class="row" data-form="rhythm"><fieldset class="days"><legend class="hide">Days</legend>${DAYS.map(d => `<label><input type="checkbox" name="day" value="${d}" ${S.rhythm.days.includes(d) ? "checked" : ""}>${d}</label>`).join("")}</fieldset><label for="rt">at</label><input id="rt" type="time" name="time" value="${esc(S.rhythm.time)}"><button type="button" data-do="rhythm">Save posting days</button></form>`;
   },
   analytics() {
     const y = S.youtube, num = n => n == null ? "-" : Number(n).toLocaleString();
     const err = y.error ? `<p class="bad">${esc(y.error)}</p>` : "";
     if (y.synced) {
-      const D = y.days, week = byWeekday(), nice = d => new Date(d + "T12:00").toLocaleDateString([], { month: "short", day: "numeric" });
+      const D = y.days, week = byWeekday(), grown = S.history.subs;
       const chart = D.length ? columns(D, nice) : `<p class="dim">YouTube has no daily numbers yet. They usually lag by a day or two.</p>`;
       const weekly = week ? `<h2>Average views by weekday</h2>${columns(week, d => d, true)}<p class="dim">From the last four weeks. A day you posted on gets a lift, so treat this as a hint.</p>` : "";
-      return `${y.connected ? err : connectForm(y, err)}<div class="facts"><div><b>${num(y.subs)}</b><span>subscribers</span></div><div><b>${num(y.views28)}</b><span>views, last 28 days</span></div><div><b>${num(y.views)}</b><span>views in total</span></div><div><b>${num(y.count)}</b><span>videos</span></div></div>
-        <div class="row">${y.connected ? `<button data-do="sync">Refresh now</button><button data-do="disconnect">Disconnect</button>` : ""}<span class="dim">From YouTube, ${when(y.synced)}</span></div><h2>Views a day</h2>${chart}${weekly}
-        <h2>Videos</h2>${y.videos.length ? `<div class="scroll"><table><tr><th>Video</th><th class="n">Views</th><th class="n">Watched</th><th class="n">Likes</th><th class="n">New subscribers</th></tr>${y.videos.map(v => `<tr><td><a href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener noreferrer">${esc(v.title)}</a></td><td class="n">${num(v.views)}</td><td class="n">${v.watched_pct == null ? "-" : Math.round(v.watched_pct) + "%"}</td><td class="n">${num(v.likes)}</td><td class="n">${num(v.subs)}</td></tr>`).join("")}</table></div><p class="dim">Watched is the average share of the video people see. Over 100% means people replay it.</p>` : `<p class="dim">No videos on the channel yet.</p>`}`;
+      return `${y.connected ? `<div class="head"><h1>Analytics</h1></div>${err}` : connectForm(y, err)}<div class="facts"><div><b>${num(y.subs)}</b><span>subscribers</span></div><div><b>${num(y.views28)}</b><span>views, last 28 days</span></div><div><b>${num(y.views)}</b><span>views in total</span></div><div><b>${num(y.count)}</b><span>videos</span></div></div>
+        <div class="row">${y.connected ? `<button data-do="sync">Refresh now</button><button data-do="disconnect">Disconnect</button>` : ""}<span class="dim">From YouTube, ${when(y.synced)}</span></div><h2>Views a day</h2>${chart}<h2>Subscribers over time</h2>${grown.length > 1 ? trend(grown, "subscribers") : `<p class="dim">The line starts once there are two days of numbers. One is saved each day the studio is open.</p>`}<h2>What is working</h2>${whatWorks()}${weekly}
+        <h2>Videos</h2>${y.videos.length ? `<div class="scroll"><table><tr><th>Video</th><th>Growth</th><th class="n">Views</th><th class="n">Watched</th><th class="n">Likes</th><th class="n">New subscribers</th></tr>${y.videos.map(v => `<tr><td><a href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener noreferrer">${esc(v.title)}</a></td><td>${spark(S.history.videos[v.id]) || `<span class="dim">Needs two days</span>`}</td><td class="n">${num(v.views)}</td><td class="n">${v.watched_pct == null ? "-" : Math.round(v.watched_pct) + "%"}</td><td class="n">${num(v.likes)}</td><td class="n">${num(v.subs)}</td></tr>`).join("")}</table></div><p class="dim">Watched is the average share of the video people see. Over 100% means people replay it.</p>` : `<p class="dim">No videos on the channel yet.</p>`}`;
     }
     if (y.connected) return `<h2>Channel performance</h2>${err}<div class="empty"><h3>Connected, no numbers yet</h3><p>They arrive after the first refresh.</p><button data-do="sync">Refresh now</button></div>`;
     return connectForm(y, err);
@@ -177,21 +230,23 @@ function jobPage(j) {
     <div><h1>${esc(j.title || j.topic)}</h1><p class="dim">${esc(j.category)}, ${esc(j.status)}, started ${when(j.created)}</p>${stageLine(j)}${scheduler(j)}
     ${j.video ? `<div class="row"><a class="btn" download="${j.id}.mp4" href="${media(j.id, "final.mp4")}">Download video</a><a class="btn" download="${j.id}.jpg" href="${media(j.id, "cover.jpg")}">Download cover</a></div>` : ""}${["awaiting approval", "approved", "rejected"].includes(j.status) ? decide(j) : ""}${quality(j.quality)}</div></div>
     ${j.status === "script review" && j.script?.beats && j.facts ? scriptEditor(j) : ""}
+    ${j.notes ? `<h2>Your notes</h2><pre>${esc(j.notes)}</pre>` : ""}
     ${st.length ? `<h2>Storyboard</h2><div class="shots">${st.map(s => `<div>${j.previews.includes(s.id + ".png") ? `<img loading="lazy" alt="${esc(s.visual)}" src="${media(j.id, "previews/" + s.id + ".png")}">` : ""}<p>${esc(s.narration)}</p><dl><dt>Scene</dt><dd>${esc(s.visual)}</dd><dt>Milo</dt><dd>${s.host?.on ? (s.host.talk ? "speaks to camera" : "acts it out") + ", " + esc(s.host.mood) : "off screen"}</dd><dt>Camera</dt><dd>${esc(s.camera_move.replace("_", " "))}</dd><dt>Light</dt><dd>${esc(s.lighting)}</dd><dt>Sound</dt><dd>${esc(s.sfx)}</dd><dt>Length</dt><dd>${s.duration ? s.duration.toFixed(1) + " sec" : "set by narration"}</dd><dt>Facts</dt><dd>${s.fact_ids.join(", ")}</dd></dl></div>`).join("")}</div>` : ""}
     <h2>Evidence</h2><div class="list">${j.claims.map(c => `<div><h3>${c.id}. ${esc(c.text)}</h3><span class="${c.status === "corroborated" ? "good" : c.status === "single" ? "" : "bad"}">${esc(c.note || cap(c.status))}</span><blockquote>${esc(c.quote)}</blockquote><a href="${link(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.source)} (${esc(c.year)})</a></div>`).join("") || "<div>No facts yet.</div>"}</div>
-    ${j.description ? `<h2>YouTube description</h2><pre>${esc(j.description)}</pre>` : ""}
+    ${j.description ? `<h2>YouTube description</h2><button data-do="copy" data-what="page">Copy description</button><pre>${esc(j.description)}</pre>` : ""}
     <details><summary>Time spent and log</summary><table>${j.stages.map(s => `<tr><td>${NAMES[s.name]}</td><td>${s.status}</td><td class="n">${dur(s.wall)}</td><td class="n">${s.attempts} tries</td></tr>`).join("")}</table><pre>${j.logs.map(l => `${when(l.ts)}  ${l.stage || ""}  ${esc(l.message)}`).join("\n")}</pre></details>`;
 }
 
 function draw() {
   const [tab, id] = (location.hash.slice(1) || "overview").split("/");
   const wait = by("awaiting approval").length + S.stock.scripts;
-  document.getElementById("tabs").innerHTML = Object.entries(TABS).map(([k, n]) => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""}>${n}${k === "approval" && wait ? `<i>${wait}</i>` : ""}</a>`).join("");
-  const [a, ...b] = S.channel.split(" ");
-  document.getElementById("ch1").textContent = b.length ? a : ""; document.getElementById("ch2").textContent = b.join(" ") || a;
-  document.getElementById("livetext").textContent = S.paused ? "Paused" : S.working ? "Working" : "Idle";
+  document.getElementById("tabs").innerHTML = Object.entries(TABS).map(([k, n]) => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>${n}${k === "approval" && wait ? `<i>${wait}</i>` : ""}</a>`).join("");
+  document.getElementById("brand").textContent = cap(S.channel.toLowerCase()).replace(/ \w/g, x => x.toUpperCase());
+  document.getElementById("theme").textContent = document.documentElement.dataset.theme === "dark" ? "Use light theme" : "Use dark theme";
+  document.getElementById("livetext").textContent = S.paused ? "Paused" : S.working ? "Working" : S.autopilot ? "Autopilot is on" : "Nothing running";
   const p = document.getElementById("pause"); p.textContent = S.paused ? "Resume" : "Pause everything"; p.dataset.do = S.paused ? "resume" : "pause";
-  const html = tab === "job" ? jobPage(J?.id === id ? J : null) : (V[tab === "calendar" ? "plan" : tab] || V.overview)(id);
+  const plain = { content: 1, animation: 1, library: 1, approval: 1, health: 1 };
+  const html = (plain[tab] ? `<div class="head"><h1>${TABS[tab]}</h1></div>` : "") + (tab === "job" ? jobPage(J?.id === id ? J : null) : (V[tab === "calendar" ? "plan" : tab] || V.overview)(id));
   const m = document.getElementById("main"), playing = [...m.querySelectorAll("video")].some(v => !v.paused || v.currentTime > 0), busy = m.contains(document.activeElement) && document.activeElement.matches("select,input,textarea");
   const key = tab + id + html;
   if (dirty.size && open === location.hash) return;
@@ -211,8 +266,15 @@ document.addEventListener("click", async e => {
   const d = b.dataset, f = b.closest("form"); b.disabled = true;
   if (d.do === "make") { const r = await post("make", d.topic ? { topic: +d.topic } : {}); if (r.job) location.hash = "job/" + r.job; }
   else if (d.do === "month") { shift = +d.by ? shift + +d.by : 0; sig = ""; draw(); }
+  else if (d.do === "theme") { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; localStorage.theme = document.documentElement.dataset.theme = t; b.textContent = t === "dark" ? "Use light theme" : "Use dark theme"; }
+  else if (d.do === "view") { localStorage.view = d.view; sig = ""; draw(); }
+  else if (d.do === "quick") { const v = f.elements; localStorage.category = v.category.value; if (!(await post("plan", { title: v.title.value, category: v.category.value }, "Idea saved", "quick")).error) document.getElementById("qi")?.focus(); }
+  else if (d.do === "goal") { const v = f.elements; if (!+v.target.value) toast("Write a number to aim for"); else await post("goal", { target: +v.target.value, metric: v.metric.value, by: v.by.value }, "Goal saved", "goal"); }
+  else if (d.do === "goal-clear") await post("goal", {}, "Goal removed", "goal");
+  else if (d.do === "rhythm") await post("rhythm", { days: [...f.querySelectorAll(":checked")].map(x => x.value), time: f.elements.time.value }, "Posting days saved", "rhythm");
+  else if (d.do === "copy") { const v = S.calendar.upcoming.find(x => x.job === d.job); try { await navigator.clipboard.writeText(d.what === "page" ? J.description : v[d.what]); toast(d.what === "title" ? "Title copied" : "Description copied"); } catch { toast("The browser did not allow copying. Open the video's page and select the text."); } }
   else if (d.do === "slot") { f.elements.at.value = field(S.calendar.next_slot); dirty.add("idea"); }
-  else if (d.do === "plan-save") { const v = f.elements, r = await post("plan", { id: +f.dataset.id || null, title: v.title.value, category: v.category.value, angle: v.angle.value, at: stamp(v.at.value), draft: v.draft.value }, "Idea saved", "idea"); if (r.plan) location.hash = "plan"; }
+  else if (d.do === "plan-save") { const v = f.elements, r = await post("plan", { id: +f.dataset.id || null, title: v.title.value, category: v.category.value, angle: v.angle.value, at: stamp(v.at.value), draft: v.draft.value, notes: v.notes.value }, "Idea saved", "idea"); if (r.plan) location.hash = "plan"; }
   else if (d.do === "plan-start") { if (dirty.has("idea")) toast("Save your changes first"); else { const r = await post("plan-start", { id: +d.id }, "Started"); if (r.job) location.hash = "job/" + r.job; } }
   else if (d.do === "plan-remove") { if (confirm("Delete this idea and its script?")) { dirty.delete("idea"); const r = await post("plan-remove", { id: +d.id }, "Idea deleted"); if (!r.error) location.hash = "plan"; } }
   else if (d.do === "plan-topic") { const r = await post("plan-topic", { topic: +d.topic }, "Added to the planner"); if (r.plan) location.hash = "plan/" + r.plan; }
@@ -233,7 +295,7 @@ document.addEventListener("input", e => {
   dirty.add(f.dataset.form);
   const n = document.getElementById("count"); if (n && e.target.matches("textarea")) n.textContent = tally(f.dataset.form === "idea" ? f.elements.draft.value : [...f.querySelectorAll("[name=line]")].map(x => x.value).join("\n"));
 });
-document.addEventListener("submit", e => { e.preventDefault(); e.target.querySelector("[data-do=plan-save],[data-do=schedule],[data-do=edit-script],[data-do=connect]")?.click(); });
+document.addEventListener("submit", e => { e.preventDefault(); e.target.querySelector("[data-do=plan-save],[data-do=quick],[data-do=goal],[data-do=rhythm],[data-do=schedule],[data-do=edit-script],[data-do=connect]")?.click(); });
 document.addEventListener("click", e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || !dirty.size) return;
   if (confirm("Leave without saving your changes?")) dirty.clear(); else e.preventDefault();
@@ -249,5 +311,5 @@ document.addEventListener("drop", async e => {
   const h = held, at = stamp(c.dataset.day + "T" + field(+h.at).slice(11)); held = null;
   await post("schedule", { ...(h.id ? { id: +h.id } : { job: h.job }), at }, "Moved to " + when(at));
 });
-addEventListener("hashchange", () => { dirty.clear(); sig = ""; tick().then(() => { document.getElementById("main").focus(); scrollTo(0, 0); }); });
+addEventListener("hashchange", () => { dirty.clear(); sig = ""; tick().then(() => { document.getElementById("main").focus({ preventScroll: true }); const p = location.hash === "#plan/post" && document.getElementById("post"); p ? p.scrollIntoView() : scrollTo(0, 0); }); });
 tick(); setInterval(tick, 3000);

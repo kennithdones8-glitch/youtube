@@ -167,6 +167,9 @@ def sync(db):
                            "watched_pct": d[0], "watched_sec": d[1], "subs": d[2], "engaged": d[3]})
         snap = {"channel": ch["snippet"]["title"], "subs": None if n.get("hiddenSubscriberCount") else int(n.get("subscriberCount", 0)), "views": int(n.get("viewCount", 0)), "count": int(n.get("videoCount", 0)),
                 "days": sorted(days.items()), "views28": sum(days.values()), "videos": videos, "synced": time.time()}
+        for k in ("subs", "views"):
+            if snap[k] is not None:
+                db.run("INSERT OR REPLACE INTO analytics VALUES('channel',?,?,?)", today.isoformat(), k, snap[k])
         for v in videos:
             for k in ("views", "likes", "watched_pct", "subs", "engaged"):
                 if v[k] is not None:

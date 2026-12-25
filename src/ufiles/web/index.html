@@ -2,12 +2,14 @@
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Unknown Kitty Files studio</title>
+<link rel="icon" href="/milo.png">
+<script src="/theme.js"></script>
 <link rel="stylesheet" href="/app.css">
-<header>
-  <a class="mark" href="#overview" aria-label="Overview"><small id="ch1">UNKNOWN</small><b id="ch2">KITTY FILES</b></a>
-  <div class="live"><span id="livetext" role="status"></span><button id="pause"></button></div>
-</header>
-<nav aria-label="Sections"><div id="tabs"></div></nav>
+<aside>
+  <a class="mark" href="#overview" aria-label="Overview"><img src="/milo.png" alt=""><span id="brand">Unknown Kitty Files</span></a>
+  <nav aria-label="Sections" id="tabs"></nav>
+  <div class="live"><span id="livetext" role="status"></span><button id="pause"></button><button id="theme" data-do="theme"></button></div>
+</aside>
 <main id="main" tabindex="-1"></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="/app.js"></script>

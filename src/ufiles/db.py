@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS reviews(id INTEGER PRIMARY KEY, ts REAL, job_id TEXT,
 CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY, kind TEXT, source TEXT, licence TEXT, attribution TEXT, restrictions TEXT);
 CREATE TABLE IF NOT EXISTS analytics(video_id TEXT, day TEXT, metric TEXT, value REAL, PRIMARY KEY(video_id, day, metric));
 CREATE TABLE IF NOT EXISTS posts(job_id TEXT PRIMARY KEY, posted REAL, video_id TEXT);
-CREATE TABLE IF NOT EXISTS plans(id INTEGER PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, angle TEXT, draft TEXT, own INTEGER DEFAULT 0,
+CREATE TABLE IF NOT EXISTS plans(id INTEGER PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, angle TEXT, draft TEXT, notes TEXT, own INTEGER DEFAULT 0,
   at REAL, topic_id INTEGER, job_id TEXT, created REAL, updated REAL);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
 """
