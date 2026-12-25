@@ -23,6 +23,17 @@ main() {
   curl -fsSL https://github.com/kennithdones8-glitch/youtube/archive/refs/heads/main.tar.gz | tar xz --strip-components 1
   chmod +x "Start Studio.command" scripts/*.sh
   SKIP_MODELS=1 bash scripts/setup.sh
+  if [ ! -f data/meow/milo.flac ]; then  # bring the owner's meow over from the zip or an unzipped copy
+    mkdir -p data/meow
+    while IFS= read -r f; do
+      case "$f" in
+        *.zip) unzip -p "$f" "UnknownKittyFiles/data/meow/milo.flac" > data/meow/milo.part 2>/dev/null || true ;;
+        *) cp "$f" data/meow/milo.part ;;
+      esac
+      if [ -s data/meow/milo.part ]; then mv data/meow/milo.part data/meow/milo.flac; echo "Your meow: found"; break; fi
+    done < <(find "$HOME/Downloads" "$HOME/Desktop" "$HOME/Documents" -maxdepth 5 \( -name "UnknownKittyFiles*.zip" -o -path "*/data/meow/milo.flac" \) 2>/dev/null || true)
+    rm -f data/meow/milo.part
+  fi
   [ -f data/meow/milo.flac ] || echo "Note: your own meow is not in this folder, so a stand-in is used. Copy data/meow from the zip."
 
   say "Writing model (downloads in the background)"
@@ -46,13 +57,25 @@ main() {
     .venv/bin/ufiles story "stories/$s.json" --go 2>&1 | tail -1 || true  # "already running" or "already made" is fine
   done
   .venv/bin/ufiles autopilot on
-  say "Working. Keep the Mac plugged in and this window open; closing the lid stops it."
-  if curl -fs -o /dev/null http://127.0.0.1:8765; then
-    open http://127.0.0.1:8765
-    exec caffeinate -is -w "$(lsof -tiTCP:8765 -sTCP:LISTEN | head -1)"
-  fi
-  (sleep 3; open http://127.0.0.1:8765) &
-  exec caffeinate -is .venv/bin/ufiles dashboard
+  say "Opening the studio"
+  local port=8765 n=0
+  ours() { curl -fs -m 4 "http://127.0.0.1:$1/api/summary" 2>/dev/null | grep -q '"autopilot"'; }
+  # an older copy may still be open, or another program may own the usual address
+  pkill -f "ufiles dashboard" 2>/dev/null && sleep 2 || true
+  while [ $port -lt 8775 ] && nc -z 127.0.0.1 $port >/dev/null 2>&1; do port=$((port + 1)); done
+  .venv/bin/ufiles dashboard --port $port > data/dashboard.log 2>&1 &
+  pid=$!
+  trap '[ -z "${pid:-}" ] || kill $pid 2>/dev/null || true' EXIT
+  until ours $port; do
+    n=$((n + 1))
+    if [ $n -gt 60 ] || ! kill -0 $pid 2>/dev/null; then echo "The studio page did not start:"; tail -15 data/dashboard.log; exit 1; fi
+    sleep 1
+  done
+  open "http://127.0.0.1:$port" || true
+  if [ -f data/bench/eevee.png ] && [ -f data/bench/cycles.png ] && [ ! -f data/bench/shown ]; then open data/bench/cycles.png data/bench/eevee.png && touch data/bench/shown; fi
+  say "The studio is open: http://127.0.0.1:$port"
+  echo "Keep the Mac plugged in, and the lid and this window open. Your videos are rendering now."
+  caffeinate -is -w $pid
 }
 
 log="${TMPDIR:-/tmp}/kitty-setup.log"

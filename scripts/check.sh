@@ -22,12 +22,12 @@ main() {
     [ -x .venv/bin/ufiles ] && [ -f data/studio.db ] && .venv/bin/ufiles status 2>&1 | head -5
   done < <(find "$HOME/UnknownKittyFiles" "$HOME/Documents" "$HOME/Desktop" "$HOME/Downloads" "$HOME/Movies" -maxdepth 4 -name "Start Studio.command" 2>/dev/null)
   echo; [ $found = 1 ] || echo "NO   studio folder found"
-  yes "studio page is up" "curl -fs -m 5 -o /dev/null http://127.0.0.1:8765"
+  up=""; for p in 8765 8766 8767 8768 8769; do curl -fs -m 4 "http://127.0.0.1:$p/api/summary" 2>/dev/null | grep -q autopilot && { up=$p; break; }; done
+  [ -n "$up" ] && { echo "yes  studio page is up on $up"; open "http://127.0.0.1:$up"; } || echo "NO   studio page is up"
   yes "still installing" "pgrep -f 'scripts/setup.sh|uv (sync|pip)|ollama pull'"
   yes "Ollama app" "[ -d /Applications/Ollama.app ] || command -v ollama"
   if [ -f "${TMPDIR:-/tmp}/kitty-setup.log" ]; then echo; echo "last lines of setup:"; tail -15 "${TMPDIR:-/tmp}/kitty-setup.log" | cut -c1-220; fi
 }
 main </dev/null | tee "${TMPDIR:-/tmp}/kitty-check.txt"
 pbcopy < "${TMPDIR:-/tmp}/kitty-check.txt" 2>/dev/null && printf '\nCopied. Go to the chat and press Command + V.\n'
-curl -fs -m 5 -o /dev/null http://127.0.0.1:8765 && open http://127.0.0.1:8765
 true
