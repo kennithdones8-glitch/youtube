@@ -1,0 +1,162 @@
+{
+ "topic": "The Kentucky meat shower of 1876",
+ "music": "folk",
+ "category": "Unsolved mysteries",
+ "angle": "Meat fell from a clear sky onto a farm, two men ate it, and nobody has ever proved why",
+ "title": "The Day It Rained Meat",
+ "description": "In 1876, meat fell from a clear sky over a farm in Kentucky. Two men tasted it. Scientists tested it. The best guess is very gross, and one piece still sits in a jar.",
+ "hashtags": [
+  "History",
+  "Mystery",
+  "Kentucky",
+  "TrueStory",
+  "Shorts"
+ ],
+ "sources": {
+  "sciam": {
+   "kind": "news",
+   "title": "The Great Kentucky Meat Shower mystery unwound by projectile vulture vomit",
+   "url": "https://www.scientificamerican.com/blog/running-ponies/the-great-kentucky-meat-shower-mystery-unwound-by-projectile-vulture-vomit/",
+   "authors": "Bec Crew, Scientific American",
+   "year": "2014"
+  },
+  "cj": {
+   "kind": "news",
+   "title": "Vulture vomit? Kentucky Meat Shower to mark 150th anniversary",
+   "url": "https://www.yahoo.com/news/articles/vulture-vomit-kentucky-meat-shower-101042383.html",
+   "authors": "Josh Wood, Louisville Courier Journal",
+   "year": "2026"
+  },
+  "focus": {
+   "kind": "news",
+   "title": "Here's the (very strange) reason Kentucky was once showered in meat",
+   "url": "https://www.sciencefocus.com/nature/kentucky-meat-shower",
+   "authors": "Emma Davies, BBC Science Focus",
+   "year": "2024"
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "Kentucky meat shower",
+   "url": "https://en.wikipedia.org/wiki/Kentucky_meat_shower",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "fall": {
+   "text": "On 3 March 1876 a farmer's wife in Kentucky was making soap outside when meat began to fall from the sky, all around her.",
+   "quotes": {
+    "sciam": "On 3 March 1876, large hunks of flesh fell from the sky ... whose wife was outside making soap when it happened ... fell all around her",
+    "wiki": "a farmer's wife"
+   }
+  },
+  "snow": {
+   "text": "The sky was perfectly clear, and she said the meat fell like large snowflakes.",
+   "quotes": {
+    "sciam": "The sky was perfectly clear at the time, and she said it fell like large snowflakes"
+   }
+  },
+  "taste": {
+   "text": "Two (2) men tasted it and said it was either venison, which is deer, or mutton, which is sheep.",
+   "quotes": {
+    "cj": "tasted it and pronounced the opinion that it was either venison or mutton",
+    "focus": "two local men said they had tasted it"
+   }
+  },
+  "jelly": {
+   "text": "One expert said it was only nostoc, which swells into a jelly when it rains. But the sky had been clear.",
+   "quotes": {
+    "sciam": "nostoc is known to swell up into a translucent jelly-like mass whenever it rains ... But wait a minute, what rain?"
+   }
+  },
+  "lab": {
+   "text": "Scientists examined 7 samples: lung tissue, muscle and cartilage.",
+   "quotes": {
+    "sciam": "seven samples were examined by several scientists, who confirmed two to be lung tissue, three to be muscular tissue"
+   }
+  },
+  "vult": {
+   "text": "The most popular idea is that a flock of vultures threw up in flight. Vultures do it to scare off predators and to get lighter, and when one starts, others join in.",
+   "quotes": {
+    "focus": "regurgitating half-digested meat to scare off predators and lighten their load ... When one vulture vomits, others in the flock tend to join in",
+    "cj": "the most popular theory today"
+   }
+  },
+  "jar": {
+   "text": "A piece of the meat is kept in a jar at Transylvania University in Kentucky. Tests could not settle which animal it came from.",
+   "quotes": {
+    "cj": "A piece of meat that fell from the sky in 1876 is kept in a jar at Transylvania University ... came back with different guesses of what animal it was",
+    "wiki": "could not identify a specific species"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 1876, meat fell from the sky over Kentucky. A farmer's wife was outside, making soap, and it landed all around her.",
+   "facts": [
+    "fall"
+   ],
+   "scene": "farm_shower",
+   "emphasis": "meat fell from the sky",
+   "purpose": "red scraps drift down over the yard",
+   "params": {
+    "show": "fall"
+   },
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "The sky was clear. She said it fell like big snowflakes. And 2 men actually tasted it! They said it was deer, or sheep.",
+   "facts": [
+    "snow",
+    "taste"
+   ],
+   "scene": "farm_shower",
+   "emphasis": "actually tasted it",
+   "purpose": "two gentlemen chewing",
+   "params": {
+    "show": "taste"
+   }
+  },
+  {
+   "line": "One expert said it wasn't meat at all. Just a jelly that swells up when it rains. But there was no rain.",
+   "facts": [
+    "jelly"
+   ],
+   "scene": "jelly_meadow",
+   "emphasis": "no rain",
+   "purpose": "green jelly swelling in a wet meadow"
+  },
+  {
+   "line": "So scientists put it under the microscope. It was real animal. Muscle, and lung.",
+   "facts": [
+    "lab"
+   ],
+   "scene": "meat_lab",
+   "emphasis": "real animal",
+   "purpose": "the doctor at the microscope"
+  },
+  {
+   "line": "The best guess? Vultures. They throw up to get lighter, and when one starts, the others join in.",
+   "facts": [
+    "vult"
+   ],
+   "scene": "vulture_sky",
+   "emphasis": "Vultures",
+   "purpose": "the flock wheels overhead"
+  },
+  {
+   "line": "But nobody ever proved it. One piece still sits in a jar in Kentucky. And even modern tests can't agree what animal it was.",
+   "facts": [
+    "jar"
+   ],
+   "scene": "meat_jar",
+   "emphasis": "in a jar",
+   "purpose": "the last piece under glass",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}

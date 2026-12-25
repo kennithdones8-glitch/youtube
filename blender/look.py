@@ -102,7 +102,8 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"race_start": (.0, .10, 3.2), "stuck_car": (-.05, .10, 3.2), "alaska_dogs": (-.05, .10, 3.2), "train_ride": (.0, .10, 3.2), "paris_night": (.0, .10, 2.4),
+NEW = {"farm_shower": (-.05, .10, 3.2), "jelly_meadow": (.05, .10, 2.8), "meat_lab": (.05, .10, 2.4), "vulture_sky": (.0, .10, 3.5), "meat_jar": (.05, .10, 2.4),
+       "race_start": (.0, .10, 3.2), "stuck_car": (-.05, .10, 3.2), "alaska_dogs": (-.05, .10, 3.2), "train_ride": (.0, .10, 3.2), "paris_night": (.0, .10, 2.4),
        "stilt_village": (.0, .10, 2.2), "river_storm": (.0, .10, 2.2), "storm_orbit": (.0, .08, 2.8), "night_winds": (.0, .10, 2.4), "lightning_boat": (.0, .10, 2.2),
        "spy_office": (.0, .10, 2.2), "cat_gadget": (.0, .10, 2.4), "park_bench": (.0, .08, 2.4), "spy_van": (.0, .12, 2.4), "cat_street": (.0, .08, 2.6), "cat_nap": (.0, .12, 2.2),
        "mine_break": (.0, .06, 2.2), "crystal_cave": (.0, .12, 2.4), "under_mountain": (.0, .10, 2.8), "ice_age": (.0, .08, 2.6), "crystal_sleepers": (.0, .12, 2.4),
