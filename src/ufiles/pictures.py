@@ -79,3 +79,12 @@ def load(pic):
     im = Image.open(figure(pic["paper"], pic["figure"])).convert("RGB")
     x0, y0, x1, y1 = pic["crop"]
     return im.crop((round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height)))
+
+
+def window(shot, words):
+    """When a shot's picture is on show: from the word that names it, never over a meow, gone before the cut."""
+    a = next((w["s"] for w in words if w["shot"] == shot["id"] and w["w"] == shot["picture"]["word"]), shot["start"]) - .15
+    b = min(shot["start"] + shot["duration"] - .15, a + 4.8)
+    if shot.get("meow_at") is not None:
+        b = min(b, shot["start"] + shot["meow_at"])
+    return max(shot["start"], a), b

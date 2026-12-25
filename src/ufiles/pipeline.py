@@ -195,8 +195,21 @@ class Studio:
         host = None
         if c["host"] and s.get("host", {}).get("on"):
             host = {k: s["host"][k] for k in ("front", "action", "mood")} | {"meow": s.get("meow_at")}
-        return {"host": host, "template": s["template"], "params": s["params"], "move": s["camera_move"], "amount": s["camera_amount"], "seed": s["seed"], "frames": n, "fps": c["fps"], "step": c["frame_step"],
+        pic = self.picture(jid, s, n) if s.get("picture") else None
+        return {"host": host, "picture": pic, "template": s["template"], "params": s["params"], "move": s["camera_move"], "amount": s["camera_amount"], "seed": s["seed"], "frames": n, "fps": c["fps"], "step": c["frame_step"],
                 "width": w, "height": w * 16 // 9, "samples": c["samples"], "engine": c["engine"], **kw}
+
+    def picture(self, jid, s, n):
+        """The real photograph for a shot, cut out and timed to the word that names it."""
+        from . import pictures
+        a, b = pictures.window(s, self.out(jid, "narration")["words"])
+        f = self.folder(jid) / "pictures" / f"{s['id']}.png"
+        f.parent.mkdir(exist_ok=True)
+        im = pictures.load(s["picture"])
+        im.thumbnail((1400, 1400))
+        im.save(f)
+        fps = self.cfg["fps"]
+        return {"file": str(f), "label": pictures.KINDS[s["picture"]["kind"]], "font": str(config.FONTS / "Anton-Regular.ttf"), "from": max(0, round((a - s["start"]) * fps)), "to": min(n - 1, round((b - s["start"]) * fps))}
 
     def blender(self, jid, spec, tag, on_frame=lambda *_: None):
         f = self.folder(jid) / "specs" / f"{tag}.json"

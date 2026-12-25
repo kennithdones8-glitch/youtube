@@ -366,7 +366,7 @@ class Host:
         emph = 0.0
         for f in range(0, frames, 1):
             t = f / fps
-            op = math.sin(math.pi * min(1, max(0, (t - meow) / .45))) ** .7 if meow is not None else 0
+            op = math.sin(math.pi * min(1, max(0, (t - meow) / .72))) ** .7 if meow is not None else 0
             emph += (.35 * (1 + math.sin(t * 2.6 + ph)) - emph) * .10
             b1, b2 = math.sin(t * 2.1 + ph), math.sin(t * 1.3 + ph * 2)
             # where is he looking?  facing the viewer he holds the lens but glances at the subject now and then
@@ -394,7 +394,7 @@ class Host:
             k(self.hip, "rotation_euler", Euler(P.get("hip", (0, 0, 0))))
             k(self.chest, "rotation_euler", Euler((cr[0], cr[1], cr[2] + yaw * .22)))
             nod = .02 * emph - .16 * op  # chin up for a meow
-            k(self.head, "rotation_euler", Euler((-pitch * .62 - cr[0] * .8 - P.get("hip", (0, 0, 0))[0] * .8 + nod + P.get("nod", 0), .045 * b2 + P.get("tilt", 0) + .05 * emph * b1, yaw * .60)))
+            k(self.head, "rotation_euler", Euler((min(.05 - cr[0] - P.get("hip", (0, 0, 0))[0] - P.get("body", (0, 0, 0))[0], -pitch * .62 - cr[0] * .8 - P.get("hip", (0, 0, 0))[0] * .8 + nod + P.get("nod", 0)), .045 * b2 + P.get("tilt", 0) + .05 * emph * b1, yaw * .60)))
             k(self.neck, "scale", Vector((1, 1, 1 + .008 * b1)))
             k(self.tail, "rotation_euler", Euler((.10 + .10 * b1 + P.get("flow", 0), .10 * b2, 0)))
             dart = .05 * math.sin(math.floor(t * 1.7 + ph) * 12.9)
@@ -547,7 +547,7 @@ def swim(t, dur, b1, b2, e, front):
     """Weightless: drifting, sculling hands, slow flutter kick."""
     k, s = math.sin(t * 3.1), math.sin(t * 2.0)
     a = _ease(t, .8, 1.5) * (0 if front else 1)
-    return {"move": (.05 * b2, 0, .10 * math.sin(t * 1.1)), "body": (.26, .06 * b2, 0), "chest": (.05, .04 * b1, 0), "flow": .7 + .25 * k,
+    return {"move": (.05 * b2, 0, .10 * math.sin(t * 1.1)), "body": (.12, .06 * b2, 0), "chest": (.05, .04 * b1, 0), "flow": .7 + .25 * k,
             "handR": ((.40 + .05 * s, -.10 + .09 * s, .14 + .08 * k), (.4, .8, -.3), .5, .12),
             "handL": ((.40 - .05 * s + .16 * a, -.10 - .09 * s, .14 - .08 * k * (1 - a) + .24 * a), (.3, .7, -.6), .4, (1.3 * a + .1, .1, 1.3 * a + .1)),
             "footR": ((.11, .10 + .13 * k, .06 + .03 * k), .75), "footL": ((.11, .10 - .13 * k, .06 - .03 * k), .75)}

@@ -14,7 +14,7 @@ from .research import flat
 W, H = 1080, 1920
 AMBER, BONE, INK = (255, 176, 46), (244, 238, 226), (8, 14, 18)
 CAP_Y = 1430  # above the Shorts title and buttons
-PHOTO_Y = 560  # centre of a real picture
+CREDIT_Y = 1590  # who took a real picture, under the captions
 OVERLAP = 8  # frames shared by neighbouring shots for transitions
 
 
@@ -99,41 +99,12 @@ def label(number, title):
     return im
 
 
-@lru_cache(maxsize=16)
-def photo_card(key, wmax=860, hmax=560):
-    """A print from the case file: the real picture, what it is, and whose it is."""
-    from . import pictures
-    pic = json.loads(key)
-    a = pictures.load(pic)
-    k = min(wmax / a.width, hmax / a.height)
-    a = a.resize((round(a.width * k), round(a.height * k)), Image.LANCZOS)
-    f, g, b, foot = font("archivo", 34), font("archivo", 23), 16, 84
-    wide = max(a.width, int(max(f.getlength(pictures.KINDS[pic["kind"]]), g.getlength(pic["credit"]))) + 16)  # room for the credit
-    im = Image.new("RGBA", (wide + 2 * b, a.height + b + foot), (*BONE, 255))
-    im.paste((0, 0, 0), (b, b, b + wide, b + a.height))
-    im.paste(a, (b + (wide - a.width) // 2, b))
-    d = ImageDraw.Draw(im)
-    d.text((b + 4, a.height + b + 7), pictures.KINDS[pic["kind"]], font=f, fill=(*INK, 255))
-    d.text((b + 4, a.height + b + 47), pic["credit"], font=g, fill=(70, 74, 78, 255))
-    sh = Image.new("RGBA", (im.width + 90, im.height + 90), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rectangle((45, 57, 45 + im.width, 57 + im.height), fill=(0, 0, 0, 190))
-    sh = sh.filter(ImageFilter.GaussianBlur(18))
-    sh.paste(im, (45, 45), im)
-    return sh
-
-
-def lay_photo(im, pic, t, a, b):
-    """Drops the print in with a small tilt, lets it drift closer, takes it away before the shot ends."""
-    if not a <= t < b:
-        return
-    q = min(1, (t - a) / .32)
-    q = 1 - (1 - q) ** 3
-    z = min(1, (b - t) / .22)
-    k = (.86 + .14 * q) * (.97 + .03 * (t - a) / max(.1, b - a))
-    c = photo_card(json.dumps(pic, sort_keys=True))
-    c = c.resize((round(c.width * k), round(c.height * k)), Image.BICUBIC).rotate(-1.6 + 5 * (1 - q), Image.BICUBIC, expand=True)
-    c = alpha(c, q * z)
-    im.paste(c, ((W - c.width) // 2, PHOTO_Y - c.height // 2 - int(90 * (1 - q))), c)
+@lru_cache(maxsize=32)
+def credit_line(text):
+    f = font("archivo", 25)
+    im = Image.new("RGBA", (int(f.getlength(text)) + 36, 44), (*INK, 150))
+    ImageDraw.Draw(im).text((18, 7), text, font=f, fill=(*BONE, 235))
+    return im
 
 
 class Clip:
@@ -218,12 +189,12 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
                     x = int(60 - 60 * (1 - min(1, t / .22)) ** 3)
                     g = alpha(tag, a)
                     im.paste(g, (x, 230), g)
-                if s.get("picture"):
-                    w0 = next((w["s"] for w in words if w["shot"] == s["id"] and w["w"] == s["picture"]["word"]), s["start"])
-                    end_ = min(s["start"] + s["duration"] - .15, w0 + 4.5)
-                    if s.get("meow_at") is not None:  # all eyes on Milo when he meows
-                        end_ = min(end_, s["start"] + s["meow_at"] - .02)
-                    lay_photo(im, s["picture"], t, w0 - .1, end_)
+                if s.get("picture"):  # the picture itself hangs in the 3D set; its owner is always named
+                    from . import pictures
+                    a, b = pictures.window(s, words)
+                    if a <= t < b:
+                        g = alpha(credit_line("Picture: " + s["picture"]["credit"]), min(1, (t - a) / .3, (b - t) / .2))
+                        im.paste(g, ((W - g.width) // 2, CREDIT_Y), g)
                 while ci < len(cards) - 1 and t >= cards[ci + 1]["s"]:
                     ci += 1
                 c = cards[ci]

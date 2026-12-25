@@ -27,7 +27,7 @@ SETS = {
     "temple": dict(at=(-2.45, -5.1, None), scale=.80, yaw=4, look=(2.5, -2.5, 4.2), outfit="none", act="point", cam=((-3.0, -10.4, 1.9), (-.9, 4, 2.7), 33),
                    front=dict(at=(-2.55, -6.3, None), yaw=-8, cam=((-2.7, -10.4, 2.0), (-1.2, 4, 2.7), 31)), light=((1, .74, .50), (.65, .75, 1), .9)),
     "ancient_ship": dict(at=(0.05, -2.6, 1.12), scale=.80, yaw=-22, look=(9, -12, 3.0), outfit="none", act="brace", ship=True, cam=((-2.2, -9.2, 3.6), (.75, -1.7, 2.45), 35),
-                         front=dict(yaw=-44, cam=((-1.5, -8.4, 3.1), (.12, -1.8, 2.30), 38)), light=((.95, .90, .85), COOL, 1.6)),
+                         front=dict(scale=1.0, yaw=-36, cam=((-2.3, -9.0, 2.9), (.95, -1.7, 2.45), 31)), light=((.95, .90, .85), COOL, 1.6)),
     "orrery": dict(at=(-.95, -4.9, -.1), scale=.80, yaw=34, look=(1.6, -2.5, .2), outfit="helmet", act="float", cam=((.2, -9.4, 3.3), (-.1, 0, .15), 33),
                    front=dict(at=(-.35, -5.3, .25), yaw=-3, cam=((.1, -9.0, 2.4), (-.1, 0, .55), 36)), light=(WARM, (.45, .65, 1), 1)),
     "dinosaur_valley": dict(at=(-1.15, -2.2, None), scale=.80, yaw=30, look=(3, -1.5, 2.6), outfit="none", act="point", cam=((-.7, -7.7, 1.75), (.25, 5, 2.55), 31),
@@ -108,4 +108,6 @@ def enter(name, ctx, h):
         for o in bpy.context.scene.objects:
             if o.type == "LIGHT" and o.data.type == "AREA":
                 o.visible_glossy = False
+    c = c.copy()
     hero.perform(ctx.frames, ctx.fps, action, h["front"], s["look"], h.get("mood", "curious"), h.get("meow"), ctx.seed)
+    return c

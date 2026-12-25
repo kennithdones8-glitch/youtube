@@ -501,12 +501,12 @@ def ancient_ship(ctx):
         st.key(ro, "location", F, (-1.0, 0, -min(16, 9 * T)))
         fog, exp = (.10, .145, .155), .55
     else:
-        st.world_sky(8, 200, .17, .5)
+        st.world_sky(5, 14, .20, .62)
         st.light("SUN", (-9, 7, 4), (0, 0, 1.5), 4.2, (1, .66, .38), .02)
         st.light("AREA", (-6, -9, 5), (0, 0, 2), 300, (.55, .75, 1), 5)
-        fog, exp = (.46, .34, .27), .35
+        fog, exp = (.50, .30, .21), .35
     st.camera((-6.2, -15.6, 2.3), (.55, -.8, 3.0), ctx.move, ctx.amount * .8, F, 28, (0, 0, 2), 8)
-    st.grade(fog, 14, 65, .85 if storm else .7, .35, 1.4, exp, .3 if storm else 1)
+    st.grade(fog, 14 if storm else 25, 65 if storm else 190, .85 if storm else .75, .35, 1.4, exp, .3 if storm else 1)
 
 
 def orrery(ctx):

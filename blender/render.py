@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402
+import dressing  # noqa: E402
 import scenes  # noqa: E402
 import staging  # noqa: E402
 import studio  # noqa: E402
@@ -25,8 +26,12 @@ def main(spec):
                           amount=spec.get("amount", 1.0), seed=spec.get("seed", 1))
     staging.frame(spec["template"], spec.get("host"))
     scenes.SCENES[spec["template"]](ctx)
+    if spec.get("detail", True):
+        dressing.dress(spec["template"], ctx)
     if spec.get("host"):
-        staging.enter(spec["template"], ctx, spec["host"])
+        ctx.hero = staging.enter(spec["template"], ctx, spec["host"])
+    if spec.get("picture"):
+        dressing.exhibit(ctx, spec["picture"], getattr(ctx, "hero", None))
     r.fps = spec["fps"]
     r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.compression = "PNG", "RGB", 15
     r.use_persistent_data = True

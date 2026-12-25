@@ -1,5 +1,8 @@
 """Original score and sound effects, synthesised from scratch: no samples, no licences to track."""
 import numpy as np
+import soundfile as sf
+
+from . import config
 
 SR = 48000
 
@@ -145,34 +148,14 @@ def ambience(kind, sec, rng):
     return np.stack([_fade(b[0], .12, .25), _fade(b[1], .12, .25)])
 
 
-def _mew(sec, lift):
-    """One tiny mew. Its melody follows the owner's cat: a quick slide up, a held peak, a soft drop, nearly a pure whistle."""
-    t = _t(sec)
-    q = t / sec
-    f0 = lift * np.interp(q, [0, .10, .22, .34, .46, .58, .70, .82, .92, 1], [905, 940, 1010, 1095, 1130, 1152, 1145, 1080, 950, 850])
-    f0 = np.convolve(np.pad(f0, 500, "edge"), np.hanning(1001) / np.hanning(1001).sum(), "same")[500:-500]
-    ph = 2 * np.pi * np.cumsum(f0) / SR
-    o = np.sin(np.pi * q) ** 1.2
-    x = np.sin(ph) + (.03 + .06 * o) * np.sin(2 * ph + .5) + .03 * o * np.sin(3 * ph)
-    env = np.interp(q, [0, .10, .30, .55, .72, .88, 1], [0, .45, .62, 1, .92, .40, 0])
-    env = np.convolve(np.pad(env, 400), np.hanning(801) / np.hanning(801).sum(), "same")[400:-400]
-    return x * env
-
-
-def meow(rng):
-    """Mew-mew: a small one, then a brighter one, in a little room."""
-    k = rng.uniform(.98, 1.05)
-    a, b = _mew(.21, k), _mew(.27, k * 1.06)
-    x = np.zeros(int(.95 * SR))
-    x[: len(a)] += .62 * a
-    p = int(.33 * SR)
-    x[p:p + len(b)] += b
-    wet = x.copy()
-    for d, g in ((.019, .16), (.031, .12), (.047, .09), (.071, .06), (.103, .035)):
-        n = int(d * SR)
-        wet[n:] += g * x[:-n]
-    f = int(.05 * SR)
-    wet[-f:] *= np.linspace(1, 0, f)
+def meow(n):
+    """A real cat (assets/sounds/CREDITS.md), a different call each time."""
+    x, sr = sf.read(config.ROOT / "assets" / "sounds" / f"meow_{n % 2 + 1}.flac", dtype="float32")
+    assert sr == SR
+    wet = np.concatenate([x, np.zeros(int(.25 * SR), np.float32)])
+    for d, g in ((.023, .10), (.041, .07), (.067, .045), (.109, .025)):  # the same small room as the narrator
+        k = int(d * SR)
+        wet[k:k + len(x)] += g * x
     return wet / np.abs(wet).max()
 
 
@@ -200,9 +183,9 @@ def mix(voice, shots, seed):
     bed *= min(1, 10 ** ((level(bed) - 13) / 20))  # words always win: at least 13 dB above everything else
     ratio = level(bed)
     out = v + bed
-    for s in shots:
-        if s.get("meow_at") is not None:  # in its own pause, so it never covers a word
-            _add(out, meow(rng), s["start"] + s["meow_at"], 0, .13)
+    for k, s in enumerate(q for q in shots if q.get("meow_at") is not None):
+        if s:  # in its own pause, so it never covers a word
+            _add(out, meow(k), s["start"] + s["meow_at"], 0, .24)
     return np.tanh(out * .95) / np.tanh(1), float(ratio)
 
 
