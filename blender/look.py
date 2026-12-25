@@ -102,7 +102,8 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"hess_valley": (.10, .10, 7.0), "hess_farm": (.10, .10, 6.0), "hess_station": (.10, .10, 6.0), "hess_radar": (.05, .10, 5.0), "hess_battery": (.10, .10, 7.0), "hess_dust": (.05, .10, 4.5),
+NEW = {"hachi_station": (.10, .10, 6.0), "hachi_train": (.10, .10, 6.0), "hachi_news": (.10, .10, 6.0), "hachi_statue": (.05, .10, 6.0), "hachi_reunion": (.05, .10, 6.0),
+       "hess_valley": (.10, .10, 7.0), "hess_farm": (.10, .10, 6.0), "hess_station": (.10, .10, 6.0), "hess_radar": (.05, .10, 5.0), "hess_battery": (.10, .10, 7.0), "hess_dust": (.05, .10, 4.5),
        "sam_plank": (.05, .10, 5.0), "sam_deck": (0, .10, 5.6), "sam_carrier": (.05, .10, 6.0), "sam_radio": (.05, .10, 5.0), "sam_files": (.05, .10, 5.0),
        "der_house": (.05, .10, 5.0), "der_city": (.05, .10, 8.0), "der_life": (.10, .10, 5.0), "der_door": (.10, .10, 5.0), "der_valley": (0, .10, 6.0),
        "frog_autumn": (0, .10, 4.0), "frog_frozen": (.05, .10, 4.5), "frog_cells": (.05, .10, 3.6), "frog_flatline": (.05, .10, 4.5), "frog_pond": (0, .10, 5.0),

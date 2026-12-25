@@ -1,0 +1,221 @@
+{
+ "topic": "Hachiko, the dog who waited at Shibuya station",
+ "music": "folk",
+ "category": "Unexplained historical events",
+ "angle": "A dog met his owner at the station every day, and kept coming back for more than nine years after he died",
+ "title": "This Dog Waited 9 Years for Someone Who Never Came",
+ "description": "Hachiko met his owner, Professor Ueno, at Shibuya Station in Tokyo every day. In 1925 the professor died at work. The dog kept coming back for more than nine years. This is his true story, and the statue that finally brought them back together.",
+ "hashtags": [
+  "Hachiko",
+  "Dogs",
+  "History",
+  "Japan",
+  "Shorts"
+ ],
+ "sources": {
+  "wiki": {
+   "kind": "reference",
+   "title": "Hachiko",
+   "url": "https://en.wikipedia.org/wiki/Hachik%C5%8D",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "statue": {
+   "kind": "reference",
+   "title": "Statue of Hachiko",
+   "url": "https://en.wikipedia.org/wiki/Statue_of_Hachik%C5%8D",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "timeout": {
+   "kind": "news",
+   "title": "10 things you didn't know about Hachiko, Japan's most loyal dog",
+   "url": "https://www.timeout.com/tokyo/news/10-things-you-didnt-know-about-hachiko-japans-most-loyal-dog-030821",
+   "authors": "Time Out Tokyo",
+   "year": "n.d."
+  },
+  "japantravel": {
+   "kind": "news",
+   "title": "Hachiko Statue University of Tokyo",
+   "url": "https://en.jal.japantravel.com/tokyo/hachiko-statue-university-of-tokyo/20013",
+   "authors": "Jessica A Paje, Japan Travel",
+   "year": "2015"
+  }
+ },
+ "facts": {
+  "meet": {
+   "text": "Hachiko met Professor Ueno at Shibuya Station in Tokyo every day after his commute home.",
+   "quotes": {
+    "wiki": "Hachikō met Ueno at Shibuya Station every day after his commute home"
+   }
+  },
+  "died": {
+   "text": "On May 21, 1925, Ueno died while at work.",
+   "quotes": {
+    "wiki": "This continued until May 21, 1925, when Ueno died of a cerebral aneurysm infarction while at work"
+   }
+  },
+  "thatnight": {
+   "text": "That evening Hachiko went to the station as usual, but Ueno never returned.",
+   "quotes": {
+    "wiki": "That evening, Hachikō went to Shibuya Station as usual, but Ueno never returned"
+   }
+  },
+  "years": {
+   "text": "He waited for more than 9 years (nine years), until his own death in 1935.",
+   "quotes": {
+    "wiki": "Faithfully waiting for the return of his deceased owner for more than nine years until Hachikō's death"
+   }
+  },
+  "weather": {
+   "text": "Each day, whatever the weather, he appeared at the ticket gates at the time the train was due.",
+   "quotes": {
+    "wiki": "Each day regardless of the weather conditions, he appeared in front of the station's ticket gates, appearing precisely at the same spot and time when the train was due to arrive"
+   }
+  },
+  "paper": {
+   "text": "In 1932 a newspaper article appeared. It ran all over Japan and made Hachiko famous.",
+   "quotes": {
+    "wiki": "it ran all over Japan and unexpectedly made Hachikō famous"
+   }
+  },
+  "y1932": {
+   "text": "The article appeared in The Asahi Shimbun in 1932.",
+   "quotes": {
+    "wiki": "after a 1932 article on Hachikō appeared in The Asahi Shimbun"
+   }
+  },
+  "bronze": {
+   "text": "In April 1934 a bronze statue was put up at Shibuya Station, and Hachiko himself was at the unveiling.",
+   "quotes": {
+    "statue": "was erected at Shibuya Station , and Hachikō himself was present at its unveiling"
+   }
+  },
+  "melted": {
+   "text": "The statue was recycled for metal in World War II. (World War 2)",
+   "quotes": {
+    "statue": "The statue was recycled for the war effort during World War II"
+   }
+  },
+  "again": {
+   "text": "In 1948 the original artist's son made a new one, which still stands.",
+   "quotes": {
+    "statue": "The new statue, which was erected in August 1948, still stands ... "
+   }
+  },
+  "son": {
+   "text": "Takeshi Ando, son of the original artist, made the second statue.",
+   "quotes": {
+    "statue": "Takeshi Andō, son of the original artist, to make a second statue"
+   }
+  },
+  "reunion": {
+   "text": "In 2015, 80 years after Hachiko died, a second statue at the University of Tokyo showed him reunited with the professor.",
+   "quotes": {
+    "japantravel": "After 80 years, the beloved Hachiko has been reunited with his master at the University of Tokyo"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "Every day, this dog met his owner at the train station. His name was Hachiko.",
+   "facts": [
+    "meet"
+   ],
+   "scene": "hachi_station",
+   "emphasis": "Every day",
+   "purpose": "the greeting",
+   "params": {
+    "show": "meet"
+   },
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "Then one day in 1925, the train pulled in, and Professor Ueno wasn't on it. He had died at work.",
+   "facts": [
+    "died",
+    "thatnight"
+   ],
+   "scene": "hachi_train",
+   "emphasis": "wasn't on it",
+   "purpose": "the train arrives"
+  },
+  {
+   "line": "Hachiko waited anyway. And the next day, he came back.",
+   "facts": [
+    "years",
+    "weather",
+    "thatnight"
+   ],
+   "scene": "hachi_station",
+   "emphasis": "he came back",
+   "purpose": "alone at dusk",
+   "params": {
+    "show": "wait"
+   }
+  },
+  {
+   "line": "In rain, or snow, he kept coming back, for more than nine years.",
+   "facts": [
+    "years",
+    "weather"
+   ],
+   "scene": "hachi_station",
+   "emphasis": "nine years",
+   "purpose": "snow",
+   "params": {
+    "show": "snow"
+   }
+  },
+  {
+   "line": "In 1932, a newspaper told his story, and all of Japan fell in love with him.",
+   "facts": [
+    "paper",
+    "y1932"
+   ],
+   "scene": "hachi_news",
+   "emphasis": "all of Japan",
+   "purpose": "the front page"
+  },
+  {
+   "line": "They built him a statue. And Hachiko was there to see it.",
+   "facts": [
+    "bronze"
+   ],
+   "scene": "hachi_statue",
+   "emphasis": "was there to see it",
+   "purpose": "the unveiling",
+   "params": {
+    "show": "unveil"
+   }
+  },
+  {
+   "line": "In World War Two, it was melted down for metal. So the artist's son made him a new one.",
+   "facts": [
+    "melted",
+    "again",
+    "son"
+   ],
+   "scene": "hachi_statue",
+   "emphasis": "melted down",
+   "purpose": "the bare plinth",
+   "params": {
+    "show": "empty"
+   }
+  },
+  {
+   "line": "And in 2015, 80 years after Hachiko died, another statue finally brought them back together.",
+   "facts": [
+    "reunion"
+   ],
+   "scene": "hachi_reunion",
+   "emphasis": "back together",
+   "purpose": "together again",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
