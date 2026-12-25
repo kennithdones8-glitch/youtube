@@ -1,0 +1,176 @@
+{
+ "topic": "The Mary Celeste, 1872",
+ "music": "mystery",
+ "category": "Unsolved mysteries",
+ "angle": "A ship found sailing with nobody on board, and the calm, sad explanation that beats the monsters",
+ "title": "The Ship With Nobody On Board",
+ "description": "In December 1872 the Mary Celeste was found drifting in the Atlantic. The food was there. The cargo was there. The ten people were not. What happened is still unsolved.",
+ "hashtags": [
+  "MaryCeleste",
+  "GhostShip",
+  "Mystery",
+  "History",
+  "Shorts"
+ ],
+ "sources": {
+  "smith": {
+   "kind": "news",
+   "title": "Abandoned Ship: The Mary Celeste",
+   "url": "https://www.smithsonianmag.com/history/abandoned-ship-the-mary-celeste-174488104/",
+   "authors": "Jess Blumberg, Smithsonian Magazine",
+   "year": "2007"
+  },
+  "rmg": {
+   "kind": "museum",
+   "title": "The mystery of the Mary Celeste",
+   "url": "https://www.rmg.co.uk/stories/maritime-history/mystery-mary-celeste",
+   "authors": "Andrew Choong Han Lin, Royal Museums Greenwich",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "found": {
+   "text": "In December 1872 the crew of another ship saw a ship adrift in the Atlantic. They called to it and got no answer.",
+   "quotes": {
+    "rmg": "On 4 December 1872, the crew of the brigantine Dei Gratia sighted a ship adrift in the Atlantic ... On receiving no answer to his hails"
+   }
+  },
+  "people": {
+   "text": "It was the Mary Celeste, from New York. Ten people had been on board, including the captain, his wife and their two-year-old daughter.",
+   "quotes": {
+    "smith": "What happened to the ten people who had sailed aboard the Mary Celeste",
+    "rmg": "left New York on 7 November 1872 ... his wife Sarah and their two-year-old daughter Sophia"
+   }
+  },
+  "cabin": {
+   "text": "Below, charts had been tossed about and the crew's things were still in their rooms. There was food and water for six months.",
+   "quotes": {
+    "smith": "the ship's charts had been tossed about, and the crewmen's belongings were still in their quarters ... six-month supply of food and water"
+   }
+  },
+  "cargo": {
+   "text": "The cargo was 1,701 barrels of alcohol, still there, with water sloshing in the bottom of the ship.",
+   "quotes": {
+    "smith": "water was sloshing in the ship's bottom, though the cargo of 1,701 barrels of industrial alcohol was largely intact"
+   }
+  },
+  "boat": {
+   "text": "The only lifeboat was missing and one of the two pumps had been taken apart.",
+   "quotes": {
+    "smith": "only lifeboat was missing, and one of its two pumps had been disassembled"
+   }
+  },
+  "tales": {
+   "text": "People have blamed pirates and sea monsters.",
+   "quotes": {
+    "smith": "from mutiny to pirates to sea monsters to killer waterspouts"
+   }
+  },
+  "likely": {
+   "text": "One investigation thinks that with a broken pump and rough weather the captain could not tell whether the ship was sinking, and may have ordered everyone to leave.",
+   "quotes": {
+    "smith": "having no way of determining whether his ship would sink ... might well have issued an order to abandon ship"
+   }
+  },
+  "sailed": {
+   "text": "The ship was not sinking: it was in good shape and sailed itself with no crew.",
+   "quotes": {
+    "smith": "it basically just sailed itself ... The discovery crew sailed it, so it was in really good shape"
+   }
+  },
+  "unsolved": {
+   "text": "The mystery has never been solved.",
+   "quotes": {
+    "rmg": "The mystery of the Mary Celeste has never been solved"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 1872, sailors found a ship drifting alone in the Atlantic. They called out. Nobody answered.",
+   "facts": [
+    "found"
+   ],
+   "scene": "ghost_ship",
+   "params": {
+    "time": "fog"
+   },
+   "emphasis": "Nobody answered",
+   "purpose": "the torn ship in grey morning mist"
+  },
+  {
+   "line": "She was the Mary Celeste, from New York. Ten people had sailed on her, even the captain's two-year-old daughter.",
+   "facts": [
+    "people"
+   ],
+   "scene": "harbor",
+   "emphasis": "Ten people",
+   "purpose": "the family on the pier beside the ship",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "On board, there was food for six months. The crew's things were still in their rooms.",
+   "facts": [
+    "cabin"
+   ],
+   "scene": "ship_cabin",
+   "emphasis": "food for six months",
+   "purpose": "the empty rocking cabin"
+  },
+  {
+   "line": "And 1,701 barrels of alcohol were still down below.",
+   "facts": [
+    "cargo"
+   ],
+   "scene": "ship_hold",
+   "emphasis": "1,701 barrels",
+   "purpose": "the hold with water sloshing"
+  },
+  {
+   "line": "Only the lifeboat was gone.",
+   "facts": [
+    "boat"
+   ],
+   "scene": "ship_deck",
+   "emphasis": "lifeboat was gone",
+   "purpose": "the empty cradle and the pump in pieces"
+  },
+  {
+   "line": "People blamed pirates. Even sea monsters!",
+   "facts": [
+    "tales"
+   ],
+   "scene": "sea_monster",
+   "emphasis": "sea monsters",
+   "purpose": "the tall tale: giant arms around the ship"
+  },
+  {
+   "line": "But one of her pumps was broken. Maybe the captain thought she was sinking, and got everyone into the little boat.",
+   "facts": [
+    "boat",
+    "likely"
+   ],
+   "scene": "lifeboat",
+   "emphasis": "thought she was sinking",
+   "purpose": "the little boat, the parted rope, the ship leaving"
+  },
+  {
+   "line": "But she wasn't sinking. She just sailed on, all by herself. And the mystery has never been solved.",
+   "facts": [
+    "sailed",
+    "unsolved"
+   ],
+   "scene": "ghost_ship",
+   "params": {
+    "time": "dawn"
+   },
+   "emphasis": "never been solved",
+   "purpose": "the ship sailing into the dawn",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
