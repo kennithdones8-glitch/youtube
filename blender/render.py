@@ -62,6 +62,10 @@ def main(spec):
         r.engine = "BLENDER_EEVEE_NEXT"
         scn.eevee.taa_render_samples = spec["samples"]
         scn.eevee.use_raytracing = True
+        for m in bpy.data.materials:  # pure see-through glows are blended; the default speckles them
+            n = m.node_tree.nodes if m.node_tree else []
+            if any(q.type == "BSDF_TRANSPARENT" for q in n) and not any(q.type == "BSDF_PRINCIPLED" and q.outputs[0].links for q in n):
+                m.surface_render_method = "BLENDED"
     else:
         r.engine = "CYCLES"
         c = scn.cycles
