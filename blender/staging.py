@@ -59,8 +59,9 @@ import scenes_bloop  # noqa: E402
 import scenes_astrocat  # noqa: E402
 import scenes_stones  # noqa: E402
 import scenes_ghost  # noqa: E402
+import scenes_hoax  # noqa: E402
 
-SETS.update({**scenes_jelly.SETS, **scenes_wow.SETS, **scenes_dance.SETS, **scenes_sun.SETS, **scenes_sky.SETS, **scenes_ice.SETS, **scenes_emu.SETS, **scenes_boston.SETS, **scenes_bloop.SETS, **scenes_astrocat.SETS, **scenes_stones.SETS, **scenes_ghost.SETS})
+SETS.update({**scenes_jelly.SETS, **scenes_wow.SETS, **scenes_dance.SETS, **scenes_sun.SETS, **scenes_sky.SETS, **scenes_ice.SETS, **scenes_emu.SETS, **scenes_boston.SETS, **scenes_bloop.SETS, **scenes_astrocat.SETS, **scenes_stones.SETS, **scenes_ghost.SETS, **scenes_hoax.SETS})
 
 
 def _set(name, h):

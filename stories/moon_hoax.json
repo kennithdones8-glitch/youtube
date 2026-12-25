@@ -1,0 +1,206 @@
+{
+ "topic": "The Great Moon Hoax, 1835",
+ "music": "wonder",
+ "category": "Unexplained historical events",
+ "angle": "A newspaper told the whole world there were beavers and bat-people on the Moon, and people believed it",
+ "title": "The Newspaper That Put Beavers on the Moon",
+ "description": "In August 1835 the New York Sun reported life on the Moon: blue unicorns, beavers on two legs and people with bat wings. Thousands believed it. None of it was true.",
+ "hashtags": [
+  "MoonHoax",
+  "Moon",
+  "History",
+  "Space",
+  "Shorts"
+ ],
+ "sources": {
+  "smith": {
+   "kind": "news",
+   "title": "The Great Moon Hoax Was Simply a Sign of Its Time",
+   "url": "https://www.smithsonianmag.com/smithsonian-institution/great-moon-hoax-was-simply-sign-its-time-180955761/",
+   "authors": "Sarah Zielinski, Smithsonian Magazine",
+   "year": "2015"
+  },
+  "hist": {
+   "kind": "news",
+   "title": "The Great Moon Hoax is published in the New York Sun",
+   "url": "https://www.history.com/this-day-in-history/august-25/the-great-moon-hoax",
+   "authors": "History.com Editors",
+   "year": "2024"
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "Great Moon Hoax",
+   "url": "https://en.wikipedia.org/wiki/Great_Moon_Hoax",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "nasa": {
+   "kind": "official",
+   "title": "Moon Facts",
+   "url": "https://science.nasa.gov/moon/facts/",
+   "authors": "NASA",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "start": {
+   "text": "On 25 August 1835 the New York Sun newspaper began a series of articles saying life had been found on the Moon.",
+   "quotes": {
+    "smith": "Tuesday, August 25, 1835 ... six-part series",
+    "hist": "Herschel had found evidence of life forms on the moon"
+   }
+  },
+  "lens": {
+   "text": "The articles said the famous astronomer John Herschel had built a telescope with a lens 24 feet across.",
+   "quotes": {
+    "smith": "massive telescope lens 24 feet in diameter",
+    "hist": "Sir John Herschel, a famous astronomer of the day"
+   }
+  },
+  "animals": {
+   "text": "They described white beaches, pyramids, bluish goats with one horn and beavers on two legs that carried their young in their arms.",
+   "quotes": {
+    "smith": "a beach of white sand and a chain of slender pyramids ... single-horned goats the bluish color of lead ... the bipedal beaver ... It carries its young in its arms like a human being",
+    "hist": "two-legged beavers and furry, winged humanoids resembling bats"
+   }
+  },
+  "bats": {
+   "text": "They described furry people with wings like bats, who could fly and who built temples.",
+   "quotes": {
+    "hist": "furry, winged humanoids resembling bats",
+    "smith": "and had wings and could fly",
+    "wiki": "who built temples"
+   }
+  },
+  "fooled": {
+   "text": "Readers were completely taken in. A group of scientists from Yale went to New York looking for the original papers, and were sent back and forth between offices.",
+   "quotes": {
+    "hist": "Readers were completely taken in by the story ... fooled a committee of Yale University scientists, who traveled to New York ... sent them back and forth between the printing and editorial offices"
+   }
+  },
+  "false": {
+   "text": "None of it was true. The articles were most likely written by Richard Adams Locke, a reporter at the paper, and were meant as satire: a joke.",
+   "quotes": {
+    "hist": "none of it was true ... most likely written by Richard Adams Locke, a Sun reporter ... Intended as satire",
+    "smith": "meant as a satire"
+   }
+  },
+  "laugh": {
+   "text": "The real John Herschel was amused at first and said his own observations could never be as exciting.",
+   "quotes": {
+    "wiki": "Herschel was initially amused by the hoax, noting that his own real observations could never be as exciting"
+   }
+  },
+  "moon": {
+   "text": "The real Moon is covered in grey dust and rocks, and no living things have been found there.",
+   "quotes": {
+    "nasa": "covered by a rubble pile of charcoal-gray, powdery dust, and rocky debris ... found no evidence to suggest it has its own living things"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 1835, a New York newspaper had some huge news. There was life on the Moon!",
+   "facts": [
+    "start"
+   ],
+   "scene": "news_street",
+   "emphasis": "life on the Moon",
+   "purpose": "the newsboy and a street full of readers"
+  },
+  {
+   "line": "It said a famous astronomer had built a telescope with a lens 24 feet wide.",
+   "facts": [
+    "lens"
+   ],
+   "scene": "giant_telescope",
+   "emphasis": "24 feet wide",
+   "purpose": "the giant telescope at night",
+   "params": {
+    "time": "night"
+   },
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "And he saw blue goats with one horn. He saw beavers, walking on two legs!",
+   "facts": [
+    "animals"
+   ],
+   "scene": "moon_valley",
+   "emphasis": "walking on two legs",
+   "purpose": "the Moon as the paper told it",
+   "params": {
+    "show": "beavers"
+   }
+  },
+  {
+   "line": "He even saw furry people with wings, who built temples.",
+   "facts": [
+    "bats"
+   ],
+   "scene": "moon_valley",
+   "emphasis": "people with wings",
+   "purpose": "bat-people over a golden temple",
+   "params": {
+    "show": "bats"
+   }
+  },
+  {
+   "line": "Readers were completely fooled. Scientists from Yale even came looking for the proof.",
+   "facts": [
+    "fooled"
+   ],
+   "scene": "news_office",
+   "emphasis": "completely fooled",
+   "purpose": "professors sent from door to door"
+  },
+  {
+   "line": "But none of it was true. A reporter most likely made it all up, as a joke.",
+   "facts": [
+    "false"
+   ],
+   "scene": "joke_desk",
+   "emphasis": "as a joke",
+   "purpose": "the grinning writer and his sketches"
+  },
+  {
+   "line": "The real astronomer laughed at first. He said his own work could never be that exciting.",
+   "facts": [
+    "laugh"
+   ],
+   "scene": "giant_telescope",
+   "emphasis": "laughed",
+   "purpose": "the astronomer enjoying the paper",
+   "params": {
+    "time": "morning"
+   }
+  },
+  {
+   "line": "And the real Moon? Just gray dust and rocks. No beavers. Not even one.",
+   "facts": [
+    "moon",
+    "animals"
+   ],
+   "scene": "real_moon",
+   "emphasis": "No beavers",
+   "purpose": "an astronaut waving on the empty Moon",
+   "milo": {
+    "meow": true
+   },
+   "picture": {
+    "paper": "nasa:as11-40-5903",
+    "figure": 1,
+    "crop": [
+     0.05,
+     0.02,
+     0.95,
+     0.9
+    ],
+    "kind": "nasa",
+    "word": "dust"
+   }
+  }
+ ]
+}
