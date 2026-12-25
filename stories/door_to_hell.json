@@ -1,0 +1,144 @@
+{
+ "topic": "Darvaza gas crater, the Door to Hell",
+ "music": "mystery",
+ "category": "Strange natural phenomena",
+ "angle": "A pit of fire has burned in the desert for decades, and nobody can agree on when it was lit",
+ "title": "The Door to Hell Is Finally Going Out",
+ "description": "In the desert of Turkmenistan there is a pit of fire about 230 feet wide. The famous story says Soviet drillers lit it in 1971. Old satellite photos tell a different story, and now the fire is dying.",
+ "hashtags": [
+  "DoorToHell",
+  "Turkmenistan",
+  "Mystery",
+  "Geology",
+  "Shorts"
+ ],
+ "sources": {
+  "wiki": {
+   "kind": "reference",
+   "title": "Darvaza gas crater",
+   "url": "https://en.wikipedia.org/wiki/Darvaza_gas_crater",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "geo": {
+   "kind": "news",
+   "title": "Phenomena: The Darvaza Gas Crater",
+   "url": "https://geographical.co.uk/news/phenomena-the-darvaza-gas-crater",
+   "authors": "Geographical, Royal Geographical Society",
+   "year": "2025"
+  },
+  "rfe": {
+   "kind": "news",
+   "title": "Closing The 'Gates Of Hell': Turkmenistan's Fiery Gas Crater Is Being Snuffed Out",
+   "url": "https://www.rferl.org/a/turkmenistan-gas-crater-extinguish-darvaza-fire/33637002.html",
+   "authors": "Radio Free Europe/Radio Liberty",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "pit": {
+   "text": "A pit about 230 feet wide in the desert of Turkmenistan has burned for decades, with hundreds of gas fires. It is called the Gates of Hell.",
+   "quotes": {
+    "wiki": "it has a diameter of 60–70 metres (200–230 ft)",
+    "geo": "filled with hundreds of burning fires ... ‘Gates of Hell’"
+   }
+  },
+  "tale": {
+   "text": "The usual story: in 1971 a Soviet drilling rig collapsed into a gas cavern, and the Soviets lit the gas so it would not spread, expecting it to burn out quickly.",
+   "quotes": {
+    "geo": "It’s believed that the crater was formed in 1971 when a Soviet drilling accident led to a rig collapsing into a gas ... set fire to the escaping methane, likely anticipating that the flames would extinguish quickly"
+   }
+  },
+  "photos": {
+   "text": "A 2026 study of old satellite images found the hole in a 1972 picture, but no fire until late 1987 or early 1988.",
+   "quotes": {
+    "wiki": "A 2026 study of historical Landsat imagery found that the crater was already present on an image dated 25 October 1972 ... no signs of combustion appear until ... which places the start of the fire in late 1987 or early 1988"
+   }
+  },
+  "man": {
+   "text": "In 2013 the explorer George Kourounis became the first person to stand on the bottom, collecting soil to look for life. He called it a coliseum of fire.",
+   "quotes": {
+    "wiki": "In 2013, George Kourounis became the first person to set foot at the bottom of the crater ... coliseum of fire",
+    "geo": "collect soil samples to check for microbial life"
+   }
+  },
+  "fade": {
+   "text": "Now the fire is going out. New wells divert the gas away, and photos show only a few flames left.",
+   "quotes": {
+    "rfe": "only a few tongues of flame are now burning where countless gas fires once hissed ... divert gas flows away from the crater"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "This hole in the desert has been on fire for decades. They call it the Gates of Hell.",
+   "facts": [
+    "pit"
+   ],
+   "scene": "fire_pit",
+   "emphasis": "Gates of Hell",
+   "purpose": "the burning pit at night",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "It's in Turkmenistan, and it's about 230 feet wide. Hundreds of flames, all fed by gas from underground.",
+   "facts": [
+    "pit"
+   ],
+   "scene": "crater_floor",
+   "emphasis": "230 feet wide",
+   "purpose": "down among the flames"
+  },
+  {
+   "line": "Here's the story everyone tells. In 1971, a Soviet drilling rig fell into a gas cavern. So they lit it, thinking it would burn out fast.",
+   "facts": [
+    "tale"
+   ],
+   "scene": "rig_collapse",
+   "emphasis": "burn out fast",
+   "purpose": "the rig tips into the ground"
+  },
+  {
+   "line": "But in 2026, a study checked old satellite photos. The hole is there in 1972. The fire isn't. Not until about 1988.",
+   "facts": [
+    "photos"
+   ],
+   "scene": "photo_clue",
+   "emphasis": "The fire isn't",
+   "purpose": "three photos, one spark"
+  },
+  {
+   "line": "In 2013, one man went to the bottom on ropes, looking for life. He called it a coliseum of fire.",
+   "facts": [
+    "man"
+   ],
+   "scene": "crater_floor",
+   "emphasis": "coliseum of fire",
+   "purpose": "the explorer in a silver suit"
+  },
+  {
+   "line": "Now it's going out. New wells are pulling the gas away, and only a few flames are left.",
+   "facts": [
+    "fade"
+   ],
+   "scene": "fire_fading",
+   "emphasis": "a few flames",
+   "purpose": "dawn over a dark pit"
+  },
+  {
+   "line": "So who lit it, and when? Nobody can say for sure.",
+   "facts": [
+    "photos",
+    "tale"
+   ],
+   "scene": "fire_pit",
+   "emphasis": "who lit it",
+   "purpose": "the fire keeps its secret",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
