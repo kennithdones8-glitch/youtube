@@ -6,10 +6,13 @@ your approval. No accounts, no subscriptions, no paid services.
 
 ## Start (Mac)
 
-Double-click **Start Studio.command** once. (If macOS blocks it: right-click, then Open.) It installs everything, about 15 GB
-with the writing models, moves the studio to `UnknownKittyFiles` in your home folder and puts **Unknown Kitty Files** in Applications.
+Open **Unknown Kitty Files.app** once. It puts itself in Applications, puts an icon on your desktop and installs everything in its own
+window, about 20 to 60 minutes and 15 GB with the writing models. The studio lives in `UnknownKittyFiles` in your home folder.
 
-After that, open that app to see the studio. You never need Terminal. The studio:
+The first time, macOS says it cannot check the app, because it is not sold through Apple. Open **System Settings, Privacy & Security**,
+scroll down and choose **Open Anyway**. It asks this only once.
+
+After that, double-click the icon. You never need Terminal. The studio:
 
 - starts when you log in, works in the background and keeps the Mac awake while it has work
 - starts again by itself after a crash, and carries on from the last finished frame

@@ -1,6 +1,6 @@
 # Fixing problems
 
-The studio repairs most things itself. Anything it cannot fix is written in yellow at the top of the **Now** page.
+The studio repairs most things itself. Anything it cannot fix is written at the top of **Home**.
 
 | What you see | What it means |
 |---|---|
