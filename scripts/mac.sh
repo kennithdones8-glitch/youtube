@@ -6,16 +6,20 @@ main() {
   set -euo pipefail
   export PATH="$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:$PATH"
   say() { printf '\n\033[1m%s\033[0m\n' "$1"; }
-  local dir="" f
+  local dir="" f src=""
+  # started from a zip that carries its own version: install these files instead of downloading
+  f=${BASH_SOURCE[0]:-}
+  if [ -n "$f" ] && [ -f "$(dirname "$f")/../zip-version" ]; then src=$(cd "$(dirname "$f")/.." && pwd -P); fi
   # the copy that is already installed wins; then any unzipped copy
   while IFS= read -r f; do
     [ -f "$(dirname "$f")/src/ufiles/cli.py" ] || continue
     [ -n "$dir" ] || dir=$(dirname "$f")
     if [ -d "$(dirname "$f")/.venv" ]; then dir=$(dirname "$f"); break; fi
   done < <(find "$HOME/UnknownKittyFiles" "$HOME/Documents" "$HOME/Desktop" "$HOME/Downloads" "$HOME/Movies" -maxdepth 4 -name "Start Studio.command" -not -path "*/.Trash/*" 2>/dev/null || true)
+  if [ -n "$src" ] && { [ -z "$dir" ] || [ ! -d "$dir/.venv" ]; }; then dir=$src; fi
   [ -n "$dir" ] || dir="$HOME/UnknownKittyFiles"
   mkdir -p "$dir"
-  cd "$dir"
+  cd "$dir"; dir=$(pwd -P)
   say "Studio folder: $dir"
   while pgrep -f "scripts/setup.sh" >/dev/null; do echo "Waiting for the first install to finish..."; sleep 20; done
 
@@ -30,6 +34,7 @@ main() {
   if [ "$dir" != "$home" ] && [ ! -e "$home" ]; then
     cd "$HOME"
     if mv "$dir" "$home"; then
+      [ "$src" != "$dir" ] || src=$home
       ln -s "$home" "$dir" 2>/dev/null || true
       rm -rf "$home/.venv" "$home/.blender-env"  # both remember the old place; they are made again below
       dir="$home"
@@ -40,8 +45,14 @@ main() {
 
   say "Updating the studio"
   local new
-  new=$(curl -fsSL -H "Accept: application/vnd.github.sha" https://api.github.com/repos/kennithdones8-glitch/youtube/commits/main || echo main)
-  curl -fsSL "https://github.com/kennithdones8-glitch/youtube/archive/$new.tar.gz" | tar xz --strip-components 1
+  if [ -n "$src" ]; then
+    new=$(cat "$src/zip-version")
+    [ "$src" = "$dir" ] || cp -R "$src/." .
+    rm -f zip-version
+  else
+    new=$(curl -fsSL -H "Accept: application/vnd.github.sha" https://api.github.com/repos/kennithdones8-glitch/youtube/commits/main || echo main)
+    curl -fsSL "https://github.com/kennithdones8-glitch/youtube/archive/$new.tar.gz" | tar xz --strip-components 1
+  fi
   mkdir -p data; echo "$new" > data/version
   chmod +x "Start Studio.command" scripts/*.sh
   SKIP_MODELS=1 bash scripts/setup.sh
