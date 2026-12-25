@@ -28,6 +28,9 @@ def main(argv=None):
     r.add_argument("job")
     y = s.add_parser("say", help="hear how the narrator says something")
     y.add_argument("text")
+    b = s.add_parser("story", help="load a hand-directed story file; it waits for your OK before anything renders")
+    b.add_argument("file")
+    b.add_argument("--go", action="store_true", help="approve the script and put it in the queue")
     s.add_parser("bench", help="time one frame in each renderer on this computer")
     a = p.parse_args(argv)
     if a.cmd == "doctor":
@@ -61,6 +64,15 @@ def main(argv=None):
     elif a.cmd == "retry":
         st.retry(a.job)
         print("Queued. Run: ufiles work")
+    elif a.cmd == "story":
+        from . import story
+        jid = story.load(st, a.file)
+        print(story.show(st, jid))
+        if a.go:
+            st.set(jid, "queued")
+            print("Approved. Run: ufiles work")
+        else:
+            print(f"Waiting for your OK. To approve: ufiles story {a.file} --go")
     elif a.cmd == "say":
         import soundfile as sf
         from . import voice

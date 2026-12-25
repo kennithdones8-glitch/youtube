@@ -193,18 +193,19 @@ def fit(line, name):
     return sum((2 if " " in k else 1) for k in t["keywords"] if f" {k} " in w)
 
 
-def storyboard(db, llm, topic, script, claims, job=None):
+def storyboard(db, llm, topic, script, claims, job=None, picks=None):
+    """`picks`: scenes already chosen by a person, as [{scene, purpose, place, emphasis, params}]; otherwise the model directs."""
     cat = config.CATALOG["templates"]
     menu = "\n".join(f"- {k}: {v['shows']}" for k, v in cat.items())
     lines = "\n".join(f"{i}. {b['line']}" for i, b in enumerate(script["beats"], 1))
     n = len(script["beats"])
     want = min(6, n)
-    r = llm.ask(f"Narration for a film about {topic['title']}:\n{lines}\n\nAvailable 3D scenes:\n{menu}\n\n"
+    r = {"shots": picks} if picks else llm.ask(f"Narration for a film about {topic['title']}:\n{lines}\n\nAvailable 3D scenes:\n{menu}\n\n"
                 f"Choose the scene that best shows what each line is talking about. {n} choices, in order. Use at least {want} different scenes and never the same scene twice in a row.\n"
                 "purpose: in under 12 words, what the viewer should notice.\nplace: only for map_flyover, the real place name from the line; otherwise empty.\nemphasis: the 1-3 words of the line to highlight in captions.",
                 obj(shots=arr(obj(scene={"type": "string", "enum": list(cat)}, purpose=STR, place=STR, emphasis=STR), n, n)),
                 "You are a documentary film director.", 0.2)
-    picks = [s["scene"] for s in r["shots"]]
+    fixed, picks = bool(picks), [s["scene"] for s in r["shots"]]
     evidence = flat(" ".join(c["text"] + " " + c["quote"] for c in claims))
     coords = {}
     for i, s in enumerate(r["shots"]):
@@ -213,7 +214,7 @@ def storyboard(db, llm, topic, script, claims, job=None):
             at = geocode(db, place) if place and flat(place) in evidence else None  # never mark a place the sources don't mention
             if at:
                 coords[i] = (place, *at)
-    picks = arrange([b["line"] for b in script["beats"]], picks, coords, want)
+    picks = picks if fixed else arrange([b["line"] for b in script["beats"]], picks, coords, want)
     shots, last_move, storm = [], None, False
     for i, (b, s, name) in enumerate(zip(script["beats"], r["shots"], picks)):
         t = cat[name]
@@ -230,6 +231,9 @@ def storyboard(db, llm, topic, script, claims, job=None):
             p = {"animal": "sauropod" if re.search(r"\b(neck|sauropod\w*|plants?|herbivore\w*|giants?|largest|longest|diplodocus|brachiosaurus)\b", line) else "trex"}
         if name == "ancient_ship":
             p = {"mood": "storm" if prior or re.search(r"\b(storm|sank|wreck|shipwreck|lost)\b", line) else "calm"}
+        if name == "desert_dig":
+            p = {"time": "night" if re.search(r"\b(poach\w*|night|stolen|looted|thieves|gone)\b", line) else "day"}
+        p.update(s.get("params") or {})
         trans = "cut" if i == 0 else {"eclipse": "dissolve", "orrery": "dissolve", "shipwreck": "dissolve", "mechanism_assembly": "flash"}.get(name, "whip" if i % 3 == 0 else "cut")
         shots.append({"id": f"S{i + 1:02d}", "narration": b["line"], "fact_ids": b["fact_ids"], "subtitle": b["line"], "emphasis": s["emphasis"],
                       "purpose": s["purpose"] or t["shows"], "visual": t["shows"], "template": name, "params": p, "objects": t["objects"], "environment": t["environment"], "characters": config.DEFAULTS["host_name"], "host": acting(i, n, b["line"]),

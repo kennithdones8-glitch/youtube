@@ -1,0 +1,36 @@
+{
+ "topic": "Deinocheirus: the dinosaur known only by its arms",
+ "category": "Animals and wildlife",
+ "angle": "For almost 50 years one of the strangest dinosaurs was just a pair of giant arms",
+ "title": "The Monster They Only Had the Arms Of",
+ "description": "In 1965 scientists in the Gobi Desert found a pair of dinosaur arms 2.4 metres long, and almost nothing else. It took nearly 50 years, two more skeletons and a skull recovered from a fossil dealer to learn what Deinocheirus really looked like.",
+ "hashtags": ["Dinosaurs", "Deinocheirus", "Paleontology", "Mystery", "Shorts"],
+ "sources": {
+  "natgeo": {"kind": "news", "title": "Deinocheirus Exposed: Meet The Body Behind the Terrible Hand", "url": "https://www.nationalgeographic.com/science/article/deinocheirus-exposed-meet-the-body-behind-the-terrible-hand", "authors": "National Geographic", "year": "2014"},
+  "cbc": {"kind": "news", "title": "Deinocheirus, CBC News", "url": "https://www.cbc.ca/1.2808988", "authors": "CBC News", "year": "2014"},
+  "sciam": {"kind": "news", "title": "Fossils Reveal Beer-Bellied Dinosaur", "url": "https://www.scientificamerican.com/article/fossils-reveal-beer-bellied-dinosaur-video/", "authors": "Nature / Scientific American", "year": "2014"}
+ },
+ "facts": {
+  "arms": {"text": "In 1965 scientists in the Gobi Desert dug up two dinosaur arms, each eight feet (2.4 metres) long.", "quotes": {"natgeo": "Each was eight feet (2.4 metres) long, and ended in three eight-inch (20-centimetre) claws ... The arms, hands, and shoulder girdle were discovered in 1965 in Mongolia's Gobi desert", "cbc": "In 1965, paleontologists dug up a gargantuan pair of dinosaur arms in Mongolia.", "sciam": "the remains included a remarkable set of shoulder girdles and 2.4-meter-long forelimbs"}},
+  "missing": {"text": "The rest of the skeleton was missing, except for a few fragments.", "quotes": {"natgeo": "But the rest of the skeleton was missing, save for a few uninformative fragments.", "sciam": "Along with a few rib and vertebra fragments"}},
+  "name": {"text": "Its name, Deinocheirus, means terrible hand.", "quotes": {"natgeo": "called it Deinocheirus mirificus, from the Greek for \"terrible hand, which is unusual\"", "sciam": "meaning 'unusual horrible hand'"}},
+  "years": {"text": "For nearly 50 years nobody knew what kind of animal the arms belonged to.", "quotes": {"cbc": "the name that scientists gave to the mysterious dinosaur nearly 50 years ago", "natgeo": "What kind of dinosaur was it? ... No one could say ... being known from only two gigantic arms for the past 50 years"}},
+  "guess": {"text": "The arms suggested a fearsome predator like Tyrannosaurus rex, but much bigger.", "quotes": {"cbc": "suggested they belonged to a fearsome predator like the two-storey-tall Tyrannosaurus rex — but much, much bigger ... People started speculating"}},
+  "poachers": {"text": "Later skeletons had been damaged by poachers, who removed key parts such as the skull.", "quotes": {"cbc": "two dinosaur skeletons that had been damaged by fossil poachers ... The poachers had removed key parts such as the skull", "natgeo": "Poachers had already been to work at the site", "sciam": "some bones stolen by poachers before Lee and his team found the fossils"}},
+  "shop": {"text": "The skull was found in a fossil dealer's shop in France, and the dealer donated it back when he learned it was illegally excavated.", "quotes": {"cbc": "thought he had found the skull and feet of Deinocheirus in a fossil dealer's shop in France ... upon learning that the fossil had been illegally excavated, donated it back to the Mongolian government", "sciam": "stolen by poachers ... but since recovered from a private collection"}},
+  "body": {"text": "It was 11 metres long, nearly as long as a bus, with a duck-like bill, a hump or sail on its back, and no teeth.", "quotes": {"cbc": "it was nearly as long as a bus (11 metres) ... a duck-like bill ... extra-long bones in its back that formed a hump or sail", "natgeo": "horse-headed, hump-backed dinosaur ... its long, duck-like snout had no teeth!", "sciam": "Although the creature lacked teeth, it had a keratinous beak"}},
+  "food": {"text": "Its hands were probably just for gathering food, and it ate plants and fish.", "quotes": {"natgeo": "its terrible hands were probably nothing more than extravagant gathering devices, used to dig for food or pull down high branches ... fed on fish, small vertebrates, plants", "cbc": "fish bones and scales, suggesting that Deinocheirus was an omnivore"}},
+  "lesson": {"text": "Scientists say the find is a warning that we know less about dinosaurs than we think.", "quotes": {"cbc": "good warning that even though we think we know a lot about dinosaurs, in fact we don't", "natgeo": "These specimens remind us of the potential problems with reconstructing a particular dinosaur's appearance from a few bones"}}
+ },
+ "beats": [
+  {"line": "What kind of monster had arms like these?", "facts": ["arms"], "scene": "arms_hall", "emphasis": "monster", "purpose": "two giant clawed arms loom over Milo"},
+  {"line": "In 1965, scientists in the Gobi Desert dug up two dinosaur arms, each one eight feet long.", "facts": ["arms"], "scene": "desert_dig", "params": {"time": "day"}, "emphasis": "eight feet", "purpose": "the arms coming out of the red rock"},
+  {"line": "Almost everything else was missing. So they named it, terrible hand.", "facts": ["missing", "name"], "scene": "arms_hall", "emphasis": "terrible hand", "purpose": "an empty case where the skull should be", "milo": {"front": false, "meow": true, "mood": "worried"}},
+  {"line": "For nearly 50 years, nobody knew what it was. Some pictured a hunter much bigger than T. rex.", "facts": ["years", "guess"], "scene": "dinosaur_valley", "params": {"animal": "trex"}, "emphasis": "T. rex", "purpose": "the monster people imagined"},
+  {"line": "Then, more bones turned up. But poachers had been there first, and the skull was gone.", "facts": ["poachers"], "scene": "desert_dig", "params": {"time": "night"}, "emphasis": "poachers", "purpose": "a looted pit, lanterns still burning"},
+  {"line": "It was found in a fossil dealer's shop in France. When he learned it was stolen, he gave it back.", "facts": ["shop", "poachers"], "scene": "fossil_shop", "emphasis": "stolen", "purpose": "the missing skull under a desk lamp", "milo": {"meow": true}},
+  {"line": "And the monster? As long as a bus, with a duck's bill, a humped back, and no teeth at all.", "facts": ["body"], "scene": "skeleton_assembly", "emphasis": "no teeth", "purpose": "all the bones finally come together"},
+  {"line": "Those terrible hands were probably just for gathering food. It ate plants, and fish.", "facts": ["food"], "scene": "giant_river", "emphasis": "gathering food", "purpose": "the living animal, gentle after all"},
+  {"line": "So, what else have we got completely wrong about dinosaurs?", "facts": ["lesson"], "scene": "dinosaur_valley", "params": {"animal": "sauropod"}, "emphasis": "completely wrong", "purpose": "giants wander off into the haze"}
+ ]
+}

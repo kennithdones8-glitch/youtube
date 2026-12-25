@@ -177,6 +177,55 @@ def sauropod(mat):
     return cr
 
 
+def deinocheirus(mat, plume=None):
+    """Faces -Y. The real owner of the giant arms: duck bill, tall ridge of a back, pot belly, huge hands, tail fan."""
+    c = {"spine": dict(squash=.92, pts=[((0, .70, 2.42), .78), ((0, -.10, 2.36), .92), ((0, -1.05, 2.52), .62), ((0, -1.62, 2.98), .33), ((0, -1.98, 3.62), .24), ((0, -2.22, 4.02), .22)]),
+         "hump": dict(on=("spine", 0), squash=.34, pts=[((0, 1.15, 3.02), .36), ((0, .55, 3.52), .50), ((0, -.10, 3.60), .50), ((0, -.72, 3.12), .36)]),
+         "skull": dict(on=("spine", 4), squash=.80, pts=[((0, -2.22, 4.14), .235), ((0, -2.55, 4.12), .175), ((0, -2.98, 4.02), .125)]),
+         "bill": dict(on=("skull", 1), squash=2.5, pts=[((0, -2.90, 4.00), .080), ((0, -3.14, 3.95), .072), ((0, -3.26, 3.92), .048)]),
+         "jaw": dict(on=("spine", 4), squash=.95, pts=[((0, -2.24, 3.92), .15), ((0, -2.60, 3.80), .135), ((0, -2.98, 3.84), .075)]),
+         "jawtip": dict(on=("jaw", 1), squash=2.4, pts=[((0, -2.92, 3.85), .055), ((0, -3.18, 3.83), .040)]),
+         "tail": dict(on=("spine", 0), squash=.88, pts=[((0, .95, 2.45), .66), ((0, 1.9, 2.42), .42), ((0, 2.9, 2.42), .27), ((0, 3.9, 2.50), .16), ((0, 4.8, 2.62), .08)])}
+    for k, s in (("L", 1), ("R", -1)):
+        c["leg" + k] = dict(on=("spine", 0), squash=.80, pts=[((s * .44, .35, 2.25), .56), ((s * .60, -.15, 1.42), .33), ((s * .60, .42, .72), .19), ((s * .60, .15, .18), .16)])
+        for i, dx in enumerate((-.20, .0, .20)):
+            c[f"toe{k}{i}"] = dict(on=("leg" + k, 2), pts=[((s * .60, .15, .16), .13), ((s * .60 + dx, -.36, .10), .095)])
+        c["arm" + k] = dict(on=("spine", 1), pts=[((s * .48, -1.10, 2.35), .22), ((s * .74, -.92, 1.62), .145), ((s * .66, -1.50, 1.36), .105), ((s * .64, -1.72, 1.16), .095)])
+        for i, dx in enumerate((-.10, 0, .10)):
+            c[f"finger{k}{i}"] = dict(on=("arm" + k, 2), pts=[((s * .64 + dx * .8, -1.72, 1.14), .058), ((s * .64 + dx * 1.4, -1.86, .84), .042)])
+    cr = Creature("deinocheirus", c, mat, .050, 6)
+    dark = st.surface("claw", (.02, .015, .012), (.10, .075, .055), (.25, .45), 5)
+    for k, s in (("L", 1), ("R", -1)):
+        for i, dx in enumerate((-.10, 0, .10)):
+            x = s * .64 + dx * 1.4
+            q = st.tube("claw", [(x, -1.86, .84), (x, -1.93, .72), (x, -1.90, .60), (x, -1.80, .52)], .040, dark, None, lambda t: 1.1 - 1.0 * t)
+            cr.attach(q, f"finger{k}{i}.0")
+        for i, dx in enumerate((-.20, 0, .20)):
+            q = st.tube("hoof", [(s * .60 + dx, -.38, .10), (s * .60 + dx, -.47, .08), (s * .60 + dx, -.54, .05)], .075, dark, None, lambda t: 1.0 - .55 * t)
+            cr.attach(q, f"toe{k}{i}.0")
+    if plume:
+        import random
+        r = random.Random(3)
+
+        def feather(a, d, ln, w):
+            a, d = Vector(a), Vector(d).normalized()
+            side = d.cross(Vector((0, 0, 1))).normalized()
+            v = [a, a + d * ln * .35 + side * w, a + d * ln * .8 + side * w * .8, a + d * ln, a + d * ln * .8 - side * w * .8, a + d * ln * .35 - side * w]
+            return v
+        def fan(name, fs, bone):
+            v, f = [], []
+            for q in fs:
+                f.append(tuple(range(len(v), len(v) + 6)))
+                v += q
+            cr.attach(st.mesh_obj(name, v, f, plume, False), bone)
+        fan("tailfan", [feather((0, 4.55 + .02 * abs(i), 2.60 + .004 * i), (math.sin(i * .115), math.cos(i * .115), .10 + .05 * math.cos(i * .3)), 1.05 - .010 * i * i * .3, .085) for i in range(-9, 10)], "tail.3")
+        for k, s in (("L", 1), ("R", -1)):
+            fan("cuff", [feather((s * (.76 - .10 * u), -.92 - .58 * u, 1.62 - .26 * u), (s * .35 + r.uniform(-.1, .1), .9, -.75), .46 - .14 * u, .045) for u in [i / 12 for i in range(13)]], f"arm{k}.1")
+        fan("crest", [feather((r.uniform(-.03, .03), -1.70 - .52 * u, 3.28 + .98 * u), (r.uniform(-.25, .25), .8, .75), .26, .026) for u in [i / 22 for i in range(23)]], "spine.3")
+    _eye(cr, (.165, -2.36, 4.24), .042, "skull.0", (.62, .30, .03))
+    return cr
+
+
 X, Z = (1, 0, 0), (0, 0, 1)
 
 
@@ -208,3 +257,29 @@ def graze(cr, frames, fps, phase=0.0):
             cr.turn(f"tail.{i}", Z, .10 * math.sin(t * .7 - i * .6), f)
         cr.turn("neck.1", X, .05 * math.sin(t * .4), f)
         cr.turn("head.0", X, .10 * math.sin(t * .9), f)
+
+
+def forage(cr, frames, fps, phase=0.0, show=False):
+    """Deinocheirus: wades, sweeps those hands through the weeds, dips the bill, lifts it dripping to look around."""
+    for f in range(0, frames + 1, 2):
+        t = f / fps + phase
+        dip = .5 + .5 * math.sin(t * .95 - 1.2)
+        dip = st.smooth(dip) * (.30 if show else 1)
+        b = math.sin(t * 1.7)
+        cr.turn("spine.0", X, .02 * b + .06 * dip, f)
+        cr.turn("spine.1", X, .10 * dip, f)
+        cr.turn("spine.2", X, .28 * dip + .02 * b, f)
+        cr.turn("spine.3", X, .34 * dip, f)
+        cr.turn("spine.4", X, .22 * dip, f)
+        cr.turn("spine.3", Z, .12 * math.sin(t * .6), f) if show else None
+        cr.turn("skull.0", X, -.38 * dip + .05 * b, f)
+        cr.turn("jaw.0", X, -.38 * dip + .05 * b + .10 + .10 * max(0, math.sin(t * 5.2)) * (1 - dip * .5), f)
+        for i in range(4):
+            cr.turn(f"tail.{i}", Z, (.06 + .04 * i) * math.sin(t * 1.1 - i * .6), f)
+        for s, q in (("L", 0), ("R", math.pi * .8)):
+            w = math.sin(t * 1.5 + q)
+            cr.turn(f"arm{s}.0", X, -.22 - .26 * w, f)
+            cr.turn(f"arm{s}.1", X, -.20 + .30 * math.sin(t * 1.5 + q - .7), f)
+            cr.turn(f"arm{s}.2", X, .20 * math.sin(t * 1.5 + q - 1.4), f)
+            for i in range(3):
+                cr.turn(f"finger{s}{i}.0", X, .22 * math.sin(t * 1.5 + q - 1.9 - .15 * i), f)

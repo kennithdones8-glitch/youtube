@@ -740,3 +740,6 @@ def _clip(pts, lim):
 
 
 SCENES = {f.__name__: f for f in (gears_macro, shipwreck, museum_artifact, mechanism_assembly, eclipse, temple, ancient_ship, orrery, map_flyover, dinosaur_valley, white_stage)}
+import scenes_dino  # noqa: E402  (it uses the tools above)
+
+SCENES.update({f.__name__: f for f in scenes_dino.ALL})

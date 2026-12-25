@@ -196,6 +196,7 @@ def test_every_scene_is_described_and_staged():
     import re
     src = (config.ROOT / "blender" / "scenes.py").read_text()
     built = set(re.search(r"for f in \((.*?)\)\}", src)[1].split(", "))
+    built |= set(re.search(r"^ALL = \((.*?)\)", (config.ROOT / "blender" / "scenes_dino.py").read_text(), re.M)[1].split(", "))
     staged = set(re.findall(r'^    "(\w+)": dict\(at=', (config.ROOT / "blender" / "staging.py").read_text(), re.M))
     assert built == set(config.CATALOG["templates"]) == staged
     assert time.time() > 0
@@ -230,3 +231,15 @@ def test_milo_meows_with_his_own_call_or_two_built_in_ones(monkeypatch, tmp_path
     own.parent.mkdir()
     sound.sf.write(own, a[:9600], sound.SR)
     assert len(sound.meow(0)) == len(sound.meow(1)) < len(b)
+
+
+def test_every_story_file_passes_the_fact_rules_and_waits_for_approval(tmp_path):
+    from ufiles import story
+    from ufiles.db import DB
+    st = Studio(db=DB(tmp_path / "s.db"))
+    for f in sorted((config.ROOT / "stories").glob("*.json")):
+        jid = story.load(st, f)
+        assert st.db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] == "script review"
+        assert st.claim() is None  # nothing renders until a person says yes
+        assert story.load(st, f) == jid
+        assert sum(x["host"]["meow"] for x in st.out(jid, "storyboard")["shots"]) == 2
