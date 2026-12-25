@@ -1,0 +1,196 @@
+{
+ "topic": "Félicette, the first cat in space, 1963",
+ "music": "wonder",
+ "category": "Space and astronomy",
+ "angle": "A small tuxedo cat flew almost 100 miles up in 1963, came back alive, and was nearly forgotten",
+ "title": "The Cat Who Went to Space",
+ "description": "In 1963 a small tuxedo cat flew to the edge of space and came back alive. Then the world forgot her, and even got her name wrong. This is Félicette.",
+ "hashtags": [
+  "Felicette",
+  "SpaceCat",
+  "History",
+  "Cats",
+  "Shorts"
+ ],
+ "sources": {
+  "smith": {
+   "kind": "news",
+   "title": "Félicette, the First Cat in Space, Finally Gets a Memorial",
+   "url": "https://www.smithsonianmag.com/smart-news/felicette-first-cat-space-finally-gets-memorial-180974062/",
+   "authors": "Katherine J. Wu, Smithsonian Magazine",
+   "year": "2020"
+  },
+  "atlas": {
+   "kind": "news",
+   "title": "Félicette Space Cat Memorial",
+   "url": "https://www.atlasobscura.com/places/felicette-space-cat-memorial",
+   "authors": "Atlas Obscura",
+   "year": "2020"
+  },
+  "wiki": {
+   "kind": "encyclopedia",
+   "title": "Félicette",
+   "url": "https://en.wikipedia.org/wiki/F%C3%A9licette",
+   "authors": "Wikipedia",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "first": {
+   "text": "In 1963 a cat, Félicette, was sent into space by French researchers. She is the only cat to have survived a trip to space.",
+   "quotes": {
+    "smith": "sent into space by French researchers in 1963 ... the only cat to have ever survived a sojourn into space",
+    "wiki": "the first feline launched into space on 18 October 1963"
+   }
+  },
+  "forgot": {
+   "text": "She was mostly erased from history.",
+   "quotes": {
+    "smith": "this intrepid feline has been mostly erased from history"
+   }
+  },
+  "train": {
+   "text": "French researchers trained 14 cats. Some of the training was like training for human astronauts, with a centrifuge (a spinning machine) and rocket noise.",
+   "quotes": {
+    "smith": "recruited 14 cats into a rigorous training program",
+    "wiki": "spaceflight training was similar to training for humans ... high-G centrifuge ... simulated rocket noise"
+   }
+  },
+  "calm": {
+   "text": "She was a small tuxedo cat, picked for her calm nature.",
+   "quotes": {
+    "wiki": "selected as the best of the six finalists due to her calm demeanor",
+    "smith": "a petite tuxedo kitty"
+   }
+  },
+  "sahara": {
+   "text": "The rocket was launched from a base in the Sahara Desert.",
+   "quotes": {
+    "smith": "launched from a base in the Sahara Desert"
+   }
+  },
+  "high": {
+   "text": "She rose nearly 100 miles up and was weightless for five minutes.",
+   "quotes": {
+    "atlas": "nearly 100 miles up into the sky",
+    "wiki": "the cat was subjected to five minutes of weightlessness"
+   }
+  },
+  "back": {
+   "text": "Her capsule came down by parachute, a helicopter arrived, and she was recovered safely.",
+   "quotes": {
+    "smith": "parachuted safely back to the ground",
+    "wiki": "a helicopter arrived at the payload ... recovered safely"
+   }
+  },
+  "end": {
+   "text": "Her part in it was not voluntary. Two months later she was put to sleep (euthanized) so scientists could examine her brain.",
+   "quotes": {
+    "wiki": "was certainly not voluntary ... euthanized two months after the launch so that scientists could perform a necropsy to examine her brain",
+    "smith": "she was euthanized so that the scientific team could examine her brain"
+   }
+  },
+  "stamps": {
+   "text": "Postage stamps got her name wrong and called her Felix.",
+   "quotes": {
+    "smith": "A series of postage stamps, intended to celebrate the cat’s contributions, actually mislabeled her as a male cat named Felix"
+   }
+  },
+  "statue": {
+   "text": "In December 2019 a bronze statue of her was unveiled. She sits on top of the Earth, looking up at the sky.",
+   "quotes": {
+    "smith": "The piece premiered on December 18, 2019 ... perched atop Earth, gazing up toward the skies",
+    "atlas": "perched on top of the world, with her eyes gazing skyward"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 1963, a cat went to space. And almost everyone forgot her.",
+   "facts": [
+    "first",
+    "forgot"
+   ],
+   "scene": "space_capsule",
+   "emphasis": "a cat went to space",
+   "purpose": "a small tuxedo cat floating by a window full of Earth"
+  },
+  {
+   "line": "In France, scientists trained 14 cats, with spinning machines and rocket noise, just like astronauts.",
+   "facts": [
+    "train"
+   ],
+   "scene": "cat_training",
+   "emphasis": "14 cats",
+   "purpose": "the class of cats beside the centrifuge",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "They picked a small, calm tuxedo cat. Her name became Félicette.",
+   "facts": [
+    "calm",
+    "first"
+   ],
+   "scene": "rocket_launch",
+   "params": {
+    "state": "pad"
+   },
+   "emphasis": "Félicette",
+   "purpose": "she sits in front of her rocket"
+  },
+  {
+   "line": "Her rocket roared out of the Sahara Desert, nearly 100 miles up. For five minutes, she was weightless.",
+   "facts": [
+    "sahara",
+    "high"
+   ],
+   "scene": "rocket_launch",
+   "params": {
+    "state": "fly"
+   },
+   "emphasis": "100 miles up",
+   "purpose": "the launch"
+  },
+  {
+   "line": "Then a parachute opened, a helicopter raced over, and there she was. Alive.",
+   "facts": [
+    "back"
+   ],
+   "scene": "desert_landing",
+   "emphasis": "Alive",
+   "purpose": "her face at the hatch"
+  },
+  {
+   "line": "But she never chose any of this. Two months later, scientists put her to sleep, to study her brain.",
+   "facts": [
+    "end"
+   ],
+   "scene": "quiet_room",
+   "emphasis": "never chose",
+   "purpose": "an empty cushion under the lamp"
+  },
+  {
+   "line": "And when stamps were made of her, they got her name wrong. They called her Felix.",
+   "facts": [
+    "stamps"
+   ],
+   "scene": "cat_stamps",
+   "emphasis": "Felix",
+   "purpose": "wall-sized stamps with the wrong name"
+  },
+  {
+   "line": "In 2019, she finally got a statue. Félicette, on top of the world, looking up at the sky.",
+   "facts": [
+    "statue"
+   ],
+   "scene": "cat_statue",
+   "emphasis": "on top of the world",
+   "purpose": "the bronze cat under the stars",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}

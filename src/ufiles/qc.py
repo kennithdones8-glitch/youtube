@@ -12,6 +12,14 @@ from . import config
 from .research import numbers, quote_in, usable
 
 
+def flickers(m):
+    """Does the brightness flash? A cut to another camera angle is one clean step and is fine; a flash comes straight back, or steps keep coming."""
+    if len(m) < 7:
+        return False
+    k = np.lib.stride_tricks.sliding_window_view(np.pad(m, 2, mode="edge"), 5)
+    return bool(np.abs(m - np.median(k, 1)).max() > 5 or (np.abs(np.diff(m)) > 5).sum() > 4)
+
+
 def _look(path):
     """Decode every frame once; collect what is needed to spot blank, frozen or flickering pictures."""
     luma, thumbs, audio = [], [], 0
@@ -88,7 +96,7 @@ def inspect(db, topic_id, video, board, narration, edit, cfg):
         seg = th[a:max(a + 5, b)]
         m = seg.mean((1, 2))
         means.append(seg.mean(0))
-        if len(m) > 6 and np.abs(np.diff(m, 2)).max() > 7:
+        if flickers(m):
             flick.append(s["id"])
         if np.percentile(seg, 98) < 70:
             dim.append(s["id"])

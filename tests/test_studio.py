@@ -503,3 +503,20 @@ def test_a_real_recording_gets_its_own_pause_and_never_meets_a_meow(tmp_path):
     f.write_text(json.dumps(d))
     with pytest.raises(ValueError, match="cannot meow"):
         story.load(Studio(DB(tmp_path / "b.db")), f)
+
+
+def test_a_camera_cut_is_not_flicker_but_a_flash_is():
+    calm = 90 + np.sin(np.arange(200) / 9)
+    cut = np.where(np.arange(200) < 90, calm, calm - 36)
+    flash = calm.copy()
+    flash[70] += 14
+    strobe = calm + 9 * ((np.arange(200) // 3) % 2)
+    assert not qc.flickers(calm) and not qc.flickers(cut) and qc.flickers(flash) and qc.flickers(strobe)
+
+
+def test_repair_draws_only_the_faulty_shots_again(studio):
+    jid = studio.create(studio.tid)
+    for s in ("S01", "S02"):
+        (studio.folder(jid) / "frames" / s).mkdir(parents=True)
+    studio.repair(jid, {"repair_from": "animation", "checks": [{"name": "x", "detail": "S02", "ok": False, "critical": True}]})
+    assert (studio.folder(jid) / "frames" / "S01").exists() and not (studio.folder(jid) / "frames" / "S02").exists()
