@@ -47,6 +47,11 @@ SETS = {
                         front=dict(at=(-1.0, -2.3, -.06), yaw=2, cam=((.05, -7.2, 3.0), (-.25, -.4, .65), 38)), light=(WARM, COOL, .7)),
 }
 
+import scenes_jelly  # noqa: E402  (newer sets keep their staging next to the scene)
+import scenes_wow  # noqa: E402
+
+SETS.update({**scenes_jelly.SETS, **scenes_wow.SETS})
+
 
 def _set(name, h):
     s = dict(SETS[name])

@@ -743,3 +743,7 @@ SCENES = {f.__name__: f for f in (gears_macro, shipwreck, museum_artifact, mecha
 import scenes_dino  # noqa: E402  (it uses the tools above)
 
 SCENES.update({f.__name__: f for f in scenes_dino.ALL})
+import scenes_jelly  # noqa: E402
+import scenes_wow  # noqa: E402
+
+SCENES.update({f.__name__: f for f in (*scenes_jelly.ALL, *scenes_wow.ALL)})

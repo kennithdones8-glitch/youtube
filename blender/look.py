@@ -102,11 +102,13 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-REALSETS = {"ancient_ship": (-.30, .10, 1.3), "desert_dig": (-.42, .10, 1.4), "giant_river": (.05, .25, 1.4), "dinosaur_valley": (.05, .25, 1.4), "temple": (.15, .6, 1.2),
+NEW = {"big_ear": (.0, .05, 3), "radio_room": (.0, .2, 1.6), "printout": (.0, .15, 1.6), "hydrogen": (.0, .02, 3),
+       "jelly_ocean": (.05, .12, 1.6), "jelly_size": (.0, .1, 1.6), "jelly_change": (.0, .1, 1.6), "jelly_cells": (.1, .1, 1.6), "sea_lab": (.1, .3, 1.6)}
+REALSETS = {**NEW, "ancient_ship": (-.30, .10, 1.3), "desert_dig": (-.42, .10, 1.4), "giant_river": (.05, .25, 1.4), "dinosaur_valley": (.05, .25, 1.4), "temple": (.15, .6, 1.2),
             "gears_macro": (-.25, .15, 1.2), "eclipse": (.10, .3, 40), "orrery": (.25, .4, 40), "shipwreck": (-.12, .35, 1.6), "mechanism_assembly": (.22, .7, 1.0)}
 
 
-DARK = ("eclipse", "orrery", "arms_hall", "skeleton_assembly", "fossil_shop")  # black on black: a thin edge of light finds him
+DARK = ("eclipse", "orrery", "arms_hall", "skeleton_assembly", "fossil_shop", "big_ear", "hydrogen")  # black on black: a thin edge of light finds him
 
 
 def sunny_sea():
