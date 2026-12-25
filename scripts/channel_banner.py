@@ -23,8 +23,8 @@ def fit(text, width):
     return ImageFont.truetype(str(R / "fonts" / "Anton-Regular.ttf"), n)
 
 
-f = fit("THE UNKNOWN FILES", W // 2 + 617 - x)
-d.text((x, 715), "THE UNKNOWN FILES", font=f, fill=ink, anchor="ls")
+f = fit("UNKNOWN KITTY FILES", W // 2 + 617 - x)
+d.text((x, 715), "UNKNOWN KITTY FILES", font=f, fill=ink, anchor="ls")
 t = ImageFont.truetype(str(R / "fonts" / "Archivo-Variable.ttf"), 38)
 t.set_variation_by_axes([600, 100])
 d.text((x + 3, 775), "True stories nobody told you.", font=t, fill=ink, anchor="ls")

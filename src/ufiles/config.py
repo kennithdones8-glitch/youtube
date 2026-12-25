@@ -12,7 +12,7 @@ DB_PATH = DATA / "studio.db"
 CATALOG = json.loads((Path(__file__).parent / "catalog.json").read_text())
 
 DEFAULTS = {
-    "channel": "THE UNKNOWN FILES",
+    "channel": "UNKNOWN KITTY FILES",
     "tagline": "One unbelievable fact at a time.",
     "ollama_url": "http://127.0.0.1:11434",
     "model": "qwen2.5:7b-instruct",          # research and checking

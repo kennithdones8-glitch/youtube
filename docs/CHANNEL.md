@@ -5,7 +5,7 @@ Everything here is free. Steps 1 and 2 work from a phone or computer; step 3 nee
 ## 1. Create the channel
 
 1. Sign in at youtube.com, open your picture, and choose **Create a channel**.
-2. Name: **The Unknown Files**. Handle ideas, in order (YouTube tells you which are free): `@TheUnknownFiles`, `@UnknownFilesMilo`, `@MiloUnknownFiles`.
+2. The channel: **UnknownKittyFiles**, [@UnknownKittyFiles](https://www.youtube.com/@UnknownKittyFiles).
 3. In YouTube Studio, open **Customization**: upload `assets/channel/logo.png` as the picture and `assets/channel/banner.png` as the banner.
 4. Paste this description:
 
@@ -23,7 +23,7 @@ Approve it in the **Approval center**. It then appears in the **Posting calendar
 
 The studio only gets **view** access. It cannot post, change or delete anything.
 
-1. Go to console.cloud.google.com with the channel's Google account and make a project called "Unknown Files". No billing or card is needed; skip any offer of a trial.
+1. Go to console.cloud.google.com with the channel's Google account and make a project called "Unknown Kitty Files". No billing or card is needed; skip any offer of a trial.
 2. Under **APIs & Services > Library**, enable **YouTube Data API v3** and **YouTube Analytics API**.
 3. Open **Google Auth Platform**, choose **Get started**, type **External**, and fill in your email.
 4. Under **Audience**, choose **Publish app**. In "Testing" mode Google ends the sign-in every 7 days.

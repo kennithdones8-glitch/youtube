@@ -64,7 +64,7 @@ def card_image(words, hot, strong):
 
 
 def wordmark(size, name):
-    """THE UNKNOWN FILES set as a case-file label: small line, big line, tab notch."""
+    """The channel name set as a case-file label: small line, big line, tab notch."""
     a, _, b = name.partition(" ")
     if not b:
         a, b = "", name
