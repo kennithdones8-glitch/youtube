@@ -1,0 +1,43 @@
+{
+ "topic": "The Great Emu War of 1932",
+ "music": "folk",
+ "category": "Unexplained historical events",
+ "angle": "Australia sent soldiers with machine guns against 20,000 emus, and a politician said the medals should go to the birds",
+ "title": "The Army That Lost to Birds",
+ "description": "In 1932 Australia's army went to war with 20,000 emus. The gun jammed, the truck was too slow, and in parliament someone said the medals should go to the emus.",
+ "hashtags": ["EmuWar", "Australia", "History", "Funny", "Shorts"],
+ "sources": {
+  "sciam": {"kind": "news", "title": "The Great Emu War: In which some large, flightless birds unwittingly foiled the Australian Army", "url": "https://www.scientificamerican.com/blog/running-ponies/the-great-emu-war-in-which-some-large-flightless-birds-unwittingly-foiled-the-australian-army/", "authors": "Bec Crew, Scientific American", "year": "2014"},
+  "wiki": {"kind": "encyclopedia", "title": "Emu War", "url": "https://en.wikipedia.org/wiki/Emu_War", "authors": "Wikipedia", "year": "2026"}
+ },
+ "facts": {
+  "farms": {"text": "In 1932 about 20,000 emus were eating and spoiling the wheat on farms in Western Australia.", "quotes": {
+    "sciam": "By late 1932, there were 20,000 of them wreaking havoc on the marginal wheat farms",
+    "wiki": "the arrival of approximately 20,000 emus ... The emus consumed and spoiled the crops"}},
+  "army": {"text": "The Australian army was sent with two machine guns to stop the emus.", "quotes": {
+    "wiki": "armed with two Lewis guns ... the troops were deployed with orders to assist the farmers",
+    "sciam": "the army set out on 2 November 1932, determined to gun down a group of 50 birds"}},
+  "dam": {"text": "The soldiers hid near a dam. More than 1,000 emus walked toward them, and then the gun jammed.", "quotes": {
+    "wiki": "Meredith had established an ambush near a local dam , and more than 1,000 emus were spotted heading towards their position ... The gun jammed",
+    "sciam": "Concealed gunners sighted 1,000 emus nearby ... But then the machine-gun jammed"}},
+  "groups": {"text": "The emus split into small groups.", "quotes": {
+    "wiki": "the emus split into small, alert and highly mobile groups"}},
+  "leader": {"text": "Army observers said each group had its own leader, a big bird six feet tall that kept watch while the others ate.", "quotes": {
+    "wiki": "each pack seems to have its own leader now—a big black-plumed bird which stands fully six feet ... keeps watch while his mates carry out their work of destruction",
+    "sciam": "always an enormous black-plumed bird standing fully six-feet high, who keeps watch while his fellows busy themselves with the wheat"}},
+  "truck": {"text": "They put a gun on a truck, but the truck could not catch the birds and the ride was too rough to shoot.", "quotes": {
+    "wiki": "the truck was unable to gain on the birds, and the ride was so rough that the gunner was unable to fire any shots"}},
+  "medal": {"text": "A politician asked if there would be a medal. Another answered that it should go to the emus, who had won every round so far.", "quotes": {
+    "sciam": "a medal was to be struck for those taking part in this war ... they should rightly go to the emus who ‘have won every round so far"}}
+ },
+ "beats": [
+  {"line": "In 1932, the Australian army went to war with birds. And it did not go well.", "facts": ["army"], "scene": "gun_truck", "emphasis": "with birds", "purpose": "a truck full of soldiers among running emus"},
+  {"line": "About 20,000 emus had marched into the wheat farms, and they were eating everything.", "facts": ["farms"], "scene": "emu_field", "params": {"show": "raid"}, "emphasis": "eating everything", "purpose": "emus all over the crop", "milo": {"meow": true}},
+  {"line": "So soldiers with machine guns hid beside a dam. Over 1,000 emus walked right up to them. And the gun jammed.", "facts": ["army", "dam"], "scene": "emu_ambush", "emphasis": "jammed", "purpose": "the ambush falls apart"},
+  {"line": "Then the emus got clever. They split up into small groups.", "facts": ["groups"], "scene": "war_map", "emphasis": "clever", "purpose": "tiny emus scatter across the major's map"},
+  {"line": "The army said each group had its own leader, six feet tall, keeping watch while the others ate.", "facts": ["leader"], "scene": "emu_field", "params": {"show": "leader"}, "emphasis": "keeping watch", "purpose": "the tall black-plumed lookout"},
+  {"line": "They tried chasing them with a gun on a truck. But the emus were faster, and the ride was too bumpy to shoot.", "facts": ["truck"], "scene": "gun_truck", "emphasis": "too bumpy", "purpose": "the truck bounces, the birds pull away"},
+  {"line": "Finally, in parliament, someone asked if the soldiers would get a medal.", "facts": ["medal"], "scene": "parliament", "emphasis": "a medal", "purpose": "the whole chamber laughs"},
+  {"line": "Another politician said, give it to the emus. They've won every round so far.", "facts": ["medal"], "scene": "emu_victory", "emphasis": "give it to the emus", "purpose": "the winners' podium", "milo": {"meow": true}}
+ ]
+}

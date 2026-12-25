@@ -102,7 +102,8 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"blood_falls": (.0, .08, 2.6), "ice_vein": (.0, .08, 2.6), "buried_lake": (.0, .06, 1.8), "microbes": (.0, .06, 1.6), "ice_probe": (.0, .08, 2.2), "europa": (.0, .05, 3),
+NEW = {"emu_field": (.0, .08, 2.4), "emu_ambush": (.0, .08, 2.2), "gun_truck": (.0, .08, 2.6), "war_map": (.0, .12, 1.8), "parliament": (.0, .12, 2.0), "emu_victory": (.0, .08, 2.4),
+       "blood_falls": (.0, .08, 2.6), "ice_vein": (.0, .08, 2.6), "buried_lake": (.0, .06, 1.8), "microbes": (.0, .06, 1.6), "ice_probe": (.0, .08, 2.2), "europa": (.0, .05, 3),
        "taiga_sky": (.0, .08, 2.4), "trading_post": (.0, .08, 2.0), "fallen_forest": (.0, .08, 2.4), "bright_midnight": (.0, .10, 2.0), "air_burst": (.0, .03, 3), "asteroid_strike": (.0, .03, 3),
        "aurora_camp": (.0, .06, 2.2), "observatory": (.0, .12, 1.6), "sun_storm": (.0, .02, 3), "telegraph_office": (.0, .12, 1.6), "aurora_town": (.0, .06, 2.0), "city_blackout": (.0, .05, 3),
        "star_watch": (.1, .3, 2.0), "dance_canal": (.0, .08, 1.8), "dance_street": (.0, .08, 1.6), "dance_stage": (.0, .08, 1.8), "physicians": (.0, .15, 1.6), "mountain_shrine": (.0, .05, 1.8), "rye_bread": (.0, .1, 1.6),
