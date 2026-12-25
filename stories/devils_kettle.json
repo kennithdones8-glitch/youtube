@@ -1,0 +1,151 @@
+{
+ "topic": "Devil's Kettle, the river that vanishes into a hole",
+ "music": "mystery",
+ "category": "Strange natural phenomena",
+ "angle": "Half a river pours into a hole and seems to vanish; two simple measurements finally showed where it goes",
+ "title": "Half This River Vanishes Into a Hole",
+ "description": "At Devil's Kettle in Minnesota, half a river drops into a hole in solid rock and never seems to come out. In 2016 two scientists measured the river above and below. Here's what they found.",
+ "hashtags": [
+  "DevilsKettle",
+  "Minnesota",
+  "Waterfall",
+  "Nature",
+  "Shorts"
+ ],
+ "sources": {
+  "dnr": {
+   "kind": "government",
+   "title": "Devil's Kettle Mystery (Minnesota Conservation Volunteer)",
+   "url": "https://www.dnr.state.mn.us/mcvmagazine/issues/2017/mar-apr/devils-kettle-mystery.html",
+   "authors": "Minnesota Department of Natural Resources",
+   "year": "2017"
+  },
+  "mpr": {
+   "kind": "news",
+   "title": "Solved: The mystery of Devil's Kettle Falls",
+   "url": "https://www.mprnews.org/story/2017/02/28/hydrologists-solve-minnesota-devils-kettle-falls-mystery",
+   "authors": "Dan Kraker, MPR News",
+   "year": "2017"
+  }
+ },
+ "facts": {
+  "split": {
+   "text": "In Minnesota the river splits in two at an outcropping of rock. One side falls 50 feet into a pool. The other side plunges into a hole in the rock and vanishes.",
+   "quotes": {
+    "dnr": "the river splits in two at an outcropping of rhyolite ... plummets 50 feet into a pool ... plunges into a cavernous hole in the rock and vanishes"
+   }
+  },
+  "toss": {
+   "text": "Stories say people threw in GPS trackers, dyes and ping pong balls.",
+   "quotes": {
+    "mpr": "visitors throwing everything from GPS trackers to colored dyes to ping pong balls into the kettle"
+   }
+  },
+  "lake": {
+   "text": "The most common theory was that the water comes out under Lake Superior.",
+   "quotes": {
+    "mpr": "the most common theory is that the water flows underground and then emerges somewhere under Lake Superior"
+   }
+  },
+  "above": {
+   "text": "In late fall 2016, hydrologists measured the river above the kettle at 123 cubic feet per second.",
+   "quotes": {
+    "dnr": "In late fall 2016 ... measured water flow above Devil's Kettle at 123 cubic feet per second"
+   }
+  },
+  "below": {
+   "text": "Several hundred feet below the falls it was 121. That shows no loss of water, so the water comes back up in the stream below.",
+   "quotes": {
+    "dnr": "Several hundred feet below the waterfall, the water was flowing at 121 cubic feet per second ... no loss of water below the kettle ... resurging in the stream below it"
+   }
+  },
+  "grind": {
+   "text": "The plunge pool has powerful recirculating currents that can break material apart and hold it under water.",
+   "quotes": {
+    "dnr": "unbelievably powerful system of recirculating currents, capable of disintegrating material and holding it under water"
+   }
+  },
+  "dye": {
+   "text": "They planned a dye test to show where it comes back up.",
+   "quotes": {
+    "mpr": "plan to conduct a dye trace"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In Minnesota, half a river falls into a hole, and seems to vanish.",
+   "facts": [
+    "split"
+   ],
+   "scene": "kettle_split",
+   "emphasis": "seems to vanish",
+   "purpose": "the river splits on the rock",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "It's called the Devil's Kettle. People say they've tossed in ping pong balls, even GPS trackers, and never saw them again.",
+   "facts": [
+    "split",
+    "toss"
+   ],
+   "scene": "kettle_hole",
+   "emphasis": "never saw them again",
+   "purpose": "things circle down the hole"
+  },
+  {
+   "line": "So where does it go? A popular theory was a secret tunnel, all the way out under Lake Superior.",
+   "facts": [
+    "lake"
+   ],
+   "scene": "kettle_lake",
+   "emphasis": "Lake Superior",
+   "purpose": "the glow under the lake"
+  },
+  {
+   "line": "In 2016, scientists tried something simple. They measured the river above the falls. 123 cubic feet per second.",
+   "facts": [
+    "above"
+   ],
+   "scene": "kettle_meter",
+   "emphasis": "something simple",
+   "purpose": "the meter reads 123"
+  },
+  {
+   "line": "Then they measured it below. 121. Basically the same. The water was coming right back up.",
+   "facts": [
+    "below"
+   ],
+   "scene": "kettle_meter",
+   "emphasis": "right back up",
+   "purpose": "the meter reads 121",
+   "params": {
+    "show": "below"
+   }
+  },
+  {
+   "line": "So what about the ping pong balls? The water down there is so violent, it can trap things and tear them apart.",
+   "facts": [
+    "grind",
+    "toss"
+   ],
+   "scene": "kettle_under",
+   "emphasis": "tear them apart",
+   "purpose": "spinning in the chamber"
+  },
+  {
+   "line": "The river was never lost. It just takes a shortcut nobody can see.",
+   "facts": [
+    "below"
+   ],
+   "scene": "kettle_split",
+   "emphasis": "never lost",
+   "purpose": "back at the falls",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
