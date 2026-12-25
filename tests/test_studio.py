@@ -339,7 +339,7 @@ def test_autopilot_stops_at_its_limits(studio):
     assert autopilot.counts(studio.db)["scripts"] == studio.cfg["scripts_ahead"]
     studio.db.run("UPDATE jobs SET status='failed'")
     studio.db.set("autopilot", True)
-    assert autopilot.top_up(studio) is None and studio.db.get("autopilot") is False
+    assert autopilot.top_up(studio) is None and studio.db.get("autopilot") and studio.db.get("rest_until") > time.time()  # it rests, then goes on by itself
 
 
 def test_calendar_follows_the_posting_days(studio):

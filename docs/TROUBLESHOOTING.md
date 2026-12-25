@@ -1,15 +1,18 @@
 # Fixing problems
 
-Start with `uv run ufiles doctor`. It names what is missing.
+The studio repairs most things itself. Anything it cannot fix is written in yellow at the top of the **Now** page.
 
-| Problem | Fix |
+| What you see | What it means |
 |---|---|
-| "Ollama is not running" | Open the Ollama app, then choose Retry on the job |
-| "Only N facts could be verified" | The subject has too little open research. Pick another topic. |
-| "No draft passed the script rules" | Choose Retry. If it repeats, pick another topic. |
-| A name is said wrong | Add it to `assets/pronunciation.json`, check with `ufiles say`, then request a revision from Narration |
-| Rendering is slow | Run `uv run ufiles bench` and use the faster renderer in `config.json` |
-| The computer slept or crashed | Open the studio and choose Resume, or run `uv run ufiles work`. It carries on from the last finished frame. |
-| Disk is filling up | Rendered frames live in `data/jobs/JOB/frames` and can be deleted once a video is approved |
+| "The studio is restarting" | It comes back by itself, usually within a minute. If it does not, open the app again. |
+| "The writing program is starting" or "Downloading the writing model" | Nothing to do. Videos that already have a script keep rendering. |
+| "The internet is not answering" | Nothing to do. Waiting videos carry on when it is back. |
+| "The disk is almost full" | Make room. The studio has already removed the loose frames of finished videos. |
+| A video under **Needs your help** | It was tried three times. Choose Retry, or pick another topic: some subjects have too little open research. |
+| A name is said wrong | Add it to `assets/pronunciation.json`, open the video, choose **Something to fix?** and make it again from the voice |
+| Rendering is slow | Run `uv run ufiles bench --pick` once; it chooses the faster renderer |
+
+What the background program did is in `data/studio.log`. To stop everything for a while, choose **Pause**. To stop it starting with
+the Mac, switch it off under System Settings, General, Login Items.
 
 Everything the studio makes is in `data/`. Copy that folder to back it up.

@@ -57,7 +57,11 @@ def set_rhythm(st, b):
         raise ValueError("Choose at least one posting day")
     if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", at):
         raise ValueError("Choose a posting time")
-    new = {"post_days": [d for d in autopilot.DAYS if d in days], "post_time": at}
+    save_settings(st, {"post_days": [d for d in autopilot.DAYS if d in days], "post_time": at})
+
+
+def save_settings(st, new):
+    """Kept in config.json with the owner's other settings."""
     f = config.ROOT / "config.json"
     own = json.loads(f.read_text()) if f.exists() else {}
     tmp = f.with_suffix(".part")

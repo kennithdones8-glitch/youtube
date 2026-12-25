@@ -182,7 +182,28 @@ def sunny_sea():
         ms.start, ms.depth = ms.start + 1.5, ms.depth * 1.5
 
 
-def real(name, ctx, light, mine, root, cam):
+def outline(light, k):
+    """A thin line of the set's own light along Milo's outline. It glows by itself, so it adds no lamp, no noise and no render time; his body stays flat black."""
+    for m in bpy.data.materials:
+        if not m.name.startswith("fur") or not m.use_nodes:
+            continue
+        t = m.node_tree
+        out = next((n for n in t.nodes if n.type == "OUTPUT_MATERIAL"), None)
+        if not out or not out.inputs["Surface"].links:
+            continue
+        n, body = st.Nodes(t), out.inputs["Surface"].links[0].from_socket
+        facing = n.add("ShaderNodeLayerWeight", {"Blend": .5}).outputs["Facing"]
+        thin = n.add("ShaderNodeMath", {0: facing, 1: 5.0}, operation="POWER").outputs[0]
+        thin = n.add("ShaderNodeMath", {0: thin, 1: .4}, operation="MINIMUM").outputs[0]  # a flat top seen from the side must not light up whole
+        up = n.add("ShaderNodeSeparateXYZ", {0: n.add("ShaderNodeNewGeometry").outputs["Normal"]}).outputs[2]
+        top = n.add("ShaderNodeMapRange", {0: up, 1: -.5, 2: .8, 3: .15, 4: 1.0}).outputs[0]  # from above, like real light
+        glow = n.add("ShaderNodeMath", {0: thin, 1: top}, operation="MULTIPLY").outputs[0]
+        power = n.add("ShaderNodeMath", {0: glow, 1: k}, operation="MULTIPLY").outputs[0]
+        c = tuple(.3 + .7 * v for v in light[1])
+        n.link(n.add("ShaderNodeAddShader", {0: body, 1: n.add("ShaderNodeEmission", {"Color": (*c, 1), "Strength": power}).outputs[0]}).outputs[0], out.inputs["Surface"])
+
+
+def real(name, ctx, light, mine, root, cam, edge=0):
     """The detailed sets as they are, brighter and lit like a film, with the owner's flat black cat untouched."""
     scn = bpy.context.scene
     for m in bpy.data.materials:
@@ -191,6 +212,8 @@ def real(name, ctx, light, mine, root, cam):
             b.inputs["Base Color"].default_value = (.0004, .0004, .0005, 1)
             b.inputs["Specular IOR Level"].default_value, b.inputs["Sheen Weight"].default_value = 0, .10 if name in DARK else 0
             b.inputs["Sheen Roughness"].default_value = .18
+    if edge:
+        outline(light, edge)
     g = bpy.data.materials.get("glass")
     if g:
         for n in g.node_tree.nodes:
@@ -221,7 +244,7 @@ def real(name, ctx, light, mine, root, cam):
     d.aperture_fstop = lens * max(.4, dist / 5)
 
 
-def apply(style, name, ctx, light):
+def apply(style, name, ctx, light, edge=0):
     scn, cam = bpy.context.scene, bpy.context.scene.camera
     root = bpy.data.objects.get("host")
     mine = set(_family(root)) if root else set()
@@ -231,7 +254,7 @@ def apply(style, name, ctx, light):
     if not root:
         return
     if style.startswith("real"):
-        return real(name, ctx, light, mine, root, cam)
+        return real(name, ctx, light, mine, root, cam, edge)
     velvet()
     g = bpy.data.materials.get("glass")  # clearer diving bubble: only its rim should show
     if g:

@@ -26,6 +26,9 @@ DEFAULTS = {
     "render_width": 720,        # rendered size; the final file is always 1080x1920
     "samples": 10,
     "look": "real",             # film lighting around the flat black cat; "" = the plain sets
+    "crisp": True,              # the opening gets every frame real and full size, Milo's close-ups are larger; False = all alike
+    "auto_samples": True,       # each scene is tested and gets as few samples as still look clean; False = always "samples"
+    "edge_light": .5,           # a thin line of light along Milo's outline, 0 = flat black like the drawing
     "camera_cuts": True,        # change camera angle inside each scene every few seconds
     "frame_step": 2,            # 2 = render 15 real frames a second and motion-interpolate to 30
     "fps": 30,

@@ -14,6 +14,7 @@ def main(argv=None):
     s = p.add_subparsers(dest="cmd", required=True)
     s.add_parser("doctor", help="check that everything needed is installed")
     s.add_parser("dashboard", help="open the studio at http://127.0.0.1:8765").add_argument("--port", type=int, default=8765)
+    s.add_parser("port", help="the first free address for the studio page")
     d = s.add_parser("discover", help="find new topics")
     d.add_argument("--category", choices=config.CATEGORIES)
     s.add_parser("topics", help="list topics, best first")
@@ -43,6 +44,17 @@ def main(argv=None):
     a = p.parse_args(argv)
     if a.cmd == "doctor":
         return doctor()
+    if a.cmd == "port":
+        import socket
+        for n in range(8765, 8775):
+            with socket.socket() as k:
+                k.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                try:
+                    k.bind(("127.0.0.1", n))
+                except OSError:
+                    continue
+                return print(n)
+        return 1
     st = Studio()
     if a.cmd == "dashboard":
         from .server import serve
@@ -119,12 +131,12 @@ def write(st):
 
     import psutil
 
-    from . import autopilot
+    from . import autopilot, keeper
     from .server import _live
     if _live(st.db.get("writer")):
         return print("The writer is already working.")
     st.db.set("writer", f"{os.getpid()}:{psutil.Process().create_time()}")
-    while not st.db.get("paused") and (st.run(part="write") or (st.db.get("autopilot") and autopilot.top_up(st))):
+    while not st.db.get("paused") and not keeper.waiting(st.db) and (st.run(part="write") or (st.db.get("autopilot") and autopilot.top_up(st))):
         pass
 
 
@@ -134,14 +146,14 @@ def work(st, forever):
 
     import psutil
 
-    from . import autopilot
+    from . import autopilot, keeper
     from .server import _live
     other = st.db.get("worker")
     if _live(other):
         return print("The studio is already working.")
     st.db.set("worker", f"{os.getpid()}:{psutil.Process().create_time()}")
     st.recover()
-    while True:
+    while not keeper.waiting(st.db):  # an update goes in between two videos
         busy = _live(st.db.get("writer"))  # then the scripts are the writer's job
         if st.run(part="make" if busy else None):
             continue
