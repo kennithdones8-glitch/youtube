@@ -1,0 +1,187 @@
+{
+ "topic": "The Cave of Crystals, Naica, Mexico",
+ "music": "wonder",
+ "category": "Strange natural phenomena",
+ "angle": "Miners broke into a cave of crystals as long as a bus, so hot it can kill you, with living things asleep inside",
+ "title": "The Cave Where Crystals Grew As Long As a Bus",
+ "description": "In 2000, miners in Naica, Mexico broke into a cave of giant crystals nearly a thousand feet underground. It is beautiful, deadly hot, and something was asleep inside.",
+ "hashtags": [
+  "CaveOfCrystals",
+  "Naica",
+  "Science",
+  "Nature",
+  "Shorts"
+ ],
+ "sources": {
+  "live": {
+   "kind": "news",
+   "title": "Cave of Crystals: The deadly cavern in Mexico dubbed 'the Sistine Chapel of crystals'",
+   "url": "https://www.livescience.com/planet-earth/geology/cave-of-crystals-the-deadly-cavern-in-mexico-dubbed-the-sistine-chapel-of-crystals",
+   "authors": "Sascha Pare, Live Science",
+   "year": "2025"
+  },
+  "natgeo": {
+   "kind": "news",
+   "title": "Giant Crystal Cave's Mystery Solved",
+   "url": "https://www.nationalgeographic.com/science/article/giant-crystal-cave-mexico-mystery-solved",
+   "authors": "Stefan Lovgren, National Geographic",
+   "year": "2007"
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "Cave of the Crystals",
+   "url": "https://en.wikipedia.org/wiki/Cave_of_the_Crystals",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "bbc": {
+   "kind": "news",
+   "title": "Naica's crystal caves hold long-dormant life",
+   "url": "https://www.bbc.com/news/science-environment-39013829",
+   "authors": "Jonathan Amos, BBC News",
+   "year": "2017"
+  },
+  "weird": {
+   "kind": "news",
+   "title": "Weird Life Found Trapped in Giant Underground Crystals",
+   "url": "https://www.nationalgeographic.com/science/article/crystal-caves-mine-microbes-mexico-boston-aaas-aliens-science",
+   "authors": "National Geographic",
+   "year": "2017"
+  }
+ },
+ "facts": {
+  "found": {
+   "text": "In 2000, miners in Naica, Mexico discovered the cave by chance, almost 1,000 feet underground, while drilling a side tunnel.",
+   "quotes": {
+    "live": "buried almost 1,000 feet (300 meters) beneath Earth's surface ... Miners discovered the Cave of Crystals by chance in 2000 while drilling a side tunnel",
+    "natgeo": "discovered by two miners excavating a new tunnel"
+   }
+  },
+  "size": {
+   "text": "It was packed with enormous crystals, the largest over 37 feet long: about the length of a bus.",
+   "quotes": {
+    "live": "a chamber packed with enormous, milky-white crystals — the largest measuring over 37 feet (11 meters) long"
+   }
+  },
+  "heat": {
+   "text": "The air reaches 136 degrees Fahrenheit and is so damp that sweating does not cool you. Without protection people can stay about ten (10) minutes.",
+   "quotes": {
+    "wiki": "air temperatures reaching up to 58 °C (136 °F) ... this prevents cooling via sweating ... people can only endure approximately ten minutes of exposure at a time",
+    "live": "people need proper protection to stay in the cave for longer than 10 minutes"
+   }
+  },
+  "suits": {
+   "text": "Scientists wore special suits cooled by melting ice.",
+   "quotes": {
+    "wiki": "develop their own refrigerated suits ... The cooling provided by melting ice",
+    "bbc": "Conditions can require the use of \"ice suits\" to try to stay cool"
+   }
+  },
+  "grew": {
+   "text": "The crystals grew because the cave was filled with hot, mineral-rich water that stayed at almost the same temperature for hundreds of thousands of years, above magma far below.",
+   "quotes": {
+    "natgeo": "submerged in mineral-rich water with a very narrow, stable temperature range ... for many hundreds of thousands of years",
+    "wiki": "above an underground magma chamber"
+   }
+  },
+  "slow": {
+   "text": "At the growth rate scientists measured, the slowest ever directly measured for a crystal, the largest would have taken about 1 million years.",
+   "quotes": {
+    "wiki": "the slowest directly measured normal growth rate for any crystal growth process ... At this rate, the largest crystals would have taken approximately 1 million years to reach their current size"
+   }
+  },
+  "life": {
+   "text": "Scientists say they took long-sleeping microbes from inside the crystals and woke them up. They may have been in there up to 50,000 years.",
+   "quotes": {
+    "bbc": "extracted long-dormant microbes from inside the famous giant crystals of the Naica mountain caves in Mexico - and revived them ... possibly up to 50,000 years ago",
+    "weird": "able to \"wake up\" dormant microbes in that fluid"
+   }
+  },
+  "more": {
+   "text": "One scientist who studied the cave expects there are other caves with crystals just as large at Naica, in deeper levels.",
+   "quotes": {
+    "natgeo": "expects that there are other caves and caverns at Naica containing similarly large crystals ... The caves containing larger crystals will be located in deeper levels"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 2000, miners in Mexico broke through a wall, almost 1,000 feet underground.",
+   "facts": [
+    "found"
+   ],
+   "scene": "mine_break",
+   "emphasis": "broke through a wall",
+   "purpose": "the brothers at the hole, white light behind it"
+  },
+  {
+   "line": "Behind it was a cave full of giant crystals. The biggest was as long as a bus!",
+   "facts": [
+    "size"
+   ],
+   "scene": "crystal_cave",
+   "emphasis": "as long as a bus",
+   "purpose": "tiny miners among giant beams",
+   "params": {
+    "show": "wide"
+   },
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "But this cave can kill you. It's 136 degrees, and so damp that sweating doesn't help.",
+   "facts": [
+    "heat"
+   ],
+   "scene": "crystal_cave",
+   "emphasis": "can kill you",
+   "purpose": "the thermometer and the steam",
+   "params": {
+    "show": "suits"
+   }
+  },
+  {
+   "line": "So how did they grow so big? The cave was full of hot water, warmed from far below.",
+   "facts": [
+    "grew"
+   ],
+   "scene": "under_mountain",
+   "emphasis": "hot water",
+   "purpose": "the mountain cut open, crystals growing"
+  },
+  {
+   "line": "And they grew so slowly, the biggest may have taken a million years.",
+   "facts": [
+    "slow"
+   ],
+   "scene": "ice_age",
+   "emphasis": "a million years",
+   "purpose": "mammoths walking by overhead"
+  },
+  {
+   "line": "Then scientists found something asleep inside. Tiny microbes, maybe 50,000 years old. And they woke them up!",
+   "facts": [
+    "life"
+   ],
+   "scene": "crystal_sleepers",
+   "emphasis": "woke them up",
+   "purpose": "microbes stirring in a bubble of old water",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "One scientist thinks there are more caves like this, even deeper. And nobody has ever seen them.",
+   "facts": [
+    "more"
+   ],
+   "scene": "crystal_cave",
+   "emphasis": "even deeper",
+   "purpose": "an unseen violet cave",
+   "params": {
+    "show": "hidden"
+   }
+  }
+ ]
+}
