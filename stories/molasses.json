@@ -1,0 +1,181 @@
+{
+ "topic": "The Great Molasses Flood of 1919",
+ "music": "mystery",
+ "category": "Unexplained historical events",
+ "angle": "A leaking tank everyone knew about burst and sent a wave of syrup through Boston at 35 miles per hour",
+ "title": "A Wave of Syrup Hit This City",
+ "description": "In 1919 a giant tank of molasses burst in Boston, and a wave of syrup rushed through the streets at 35 miles per hour. The warning signs had been there for years. 21 people died.",
+ "hashtags": [
+  "Boston",
+  "History",
+  "MolassesFlood",
+  "TrueStory",
+  "Shorts"
+ ],
+ "sources": {
+  "hist": {
+   "kind": "news",
+   "title": "Why the Great Molasses Flood Was So Deadly",
+   "url": "https://www.history.com/articles/great-molasses-flood-science",
+   "authors": "Emily Sohn, History.com",
+   "year": "2019"
+  },
+  "wiki": {
+   "kind": "encyclopedia",
+   "title": "Great Molasses Flood",
+   "url": "https://en.wikipedia.org/wiki/Great_Molasses_Flood",
+   "authors": "Wikipedia",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "tank": {
+   "text": "In 1919 a tank in Boston 50 feet tall held more than two million gallons of molasses.",
+   "quotes": {
+    "hist": "Designed to hold 2.5 million gallons of liquid, it measured 50 feet tall ... wave of more than two million gallons of molasses",
+    "wiki": "The molasses tank stood 50 feet"
+   }
+  },
+  "cups": {
+   "text": "Before it burst, children brought cups to fill with molasses that dripped from the tank.",
+   "quotes": {
+    "hist": "Before the tank blew, children would bring cups to fill with sweet molasses that dripped out of it"
+   }
+  },
+  "shards": {
+   "text": "A worker brought shards of the tank's steel to the treasurer's office, and he answered that the tank still stands.",
+   "quotes": {
+    "hist": "When a laborer brought actual shards of steel from the tank’s walls into the treasurer’s office ... The tank still stands"
+   }
+  },
+  "burst": {
+   "text": "Around lunchtime on January 15, 1919, the tank burst open.",
+   "quotes": {
+    "hist": "Around lunchtime on the afternoon of January 15, 1919, a giant tank of molasses burst open",
+    "wiki": "the tank burst open and collapsed at approximately 12:30 p.m."
+   }
+  },
+  "wave": {
+   "text": "The wave of molasses moved at up to 35 miles per hour, crushed buildings and tipped a streetcar off its tracks for a moment.",
+   "quotes": {
+    "hist": "reaching speeds of up to 35 miles per hour. The molasses flooded streets, crushed buildings",
+    "wiki": "tip a streetcar momentarily off the railway's tracks"
+   }
+  },
+  "deaths": {
+   "text": "The molasses thickened in the cold and trapped people. Twenty-one people (21) died.",
+   "quotes": {
+    "wiki": "the molasses became viscous, exacerbated by the cold temperatures, trapping those caught in the wave",
+    "hist": "killed 21 people and injured 150 more"
+   }
+  },
+  "rescue": {
+   "text": "Cadets from a training ship docked nearby ran to help. Salt water from the harbor was used to wash the molasses away.",
+   "quotes": {
+    "wiki": "docked nearby at the playground pier . [ 14 ] The cadets ran several blocks toward the accident",
+    "hist": "cadets from the USS Nantucket training ship docked nearby rushed to the scene ... The salt water of the harbor \"cut\" the molasses"
+   }
+  },
+  "smell": {
+   "text": "For decades people reported that the area still smelled of molasses on hot summer days.",
+   "quotes": {
+    "wiki": "residents reported for decades afterwards that the area still smelled of molasses on hot summer days",
+    "hist": "The smell of molasses lingered for decades"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 1919, a giant wave hit the city of Boston. But it wasn't water. It was syrup.",
+   "facts": [
+    "burst",
+    "tank"
+   ],
+   "scene": "molasses_wave",
+   "emphasis": "It was syrup",
+   "purpose": "the wall of molasses coming up the street"
+  },
+  {
+   "line": "More than two million gallons of molasses sat in a steel tank. It leaked so much that children caught the drips in cups.",
+   "facts": [
+    "tank",
+    "cups"
+   ],
+   "scene": "molasses_tank",
+   "params": {
+    "state": "leak"
+   },
+   "emphasis": "in cups",
+   "purpose": "children under the leaking tank",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "A worker brought pieces of the steel in as a warning. The answer he got? The tank still stands.",
+   "facts": [
+    "shards"
+   ],
+   "scene": "warning_office",
+   "emphasis": "still stands",
+   "purpose": "the warning is waved away"
+  },
+  {
+   "line": "Then, on January 15, around lunchtime, it burst.",
+   "facts": [
+    "burst"
+   ],
+   "scene": "molasses_tank",
+   "params": {
+    "state": "burst"
+   },
+   "emphasis": "it burst",
+   "purpose": "rivets and plates fly"
+  },
+  {
+   "line": "The wave raced up to 35 miles per hour. It crushed buildings, and tipped a streetcar off its tracks.",
+   "facts": [
+    "wave"
+   ],
+   "scene": "molasses_wave",
+   "emphasis": "35 miles per hour",
+   "purpose": "the wave shoves the streetcar"
+  },
+  {
+   "line": "In the cold, the syrup turned thick, and people were trapped. 21 of them died.",
+   "facts": [
+    "deaths"
+   ],
+   "scene": "molasses_after",
+   "params": {
+    "mode": "still"
+   },
+   "emphasis": "21 of them died",
+   "purpose": "a quiet street, a lantern and flowers"
+  },
+  {
+   "line": "Young cadets from a ship ran in to help, and salt water finally cut through the mess.",
+   "facts": [
+    "rescue"
+   ],
+   "scene": "molasses_after",
+   "params": {
+    "mode": "wash"
+   },
+   "emphasis": "ran in to help",
+   "purpose": "hoses washing the street"
+  },
+  {
+   "line": "For decades after, people said that on hot summer days, you could still smell it.",
+   "facts": [
+    "smell"
+   ],
+   "scene": "summer_street",
+   "emphasis": "still smell it",
+   "purpose": "a golden summer evening with a sweet haze",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}

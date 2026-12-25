@@ -762,5 +762,6 @@ import scenes_sun  # noqa: E402
 import scenes_sky  # noqa: E402
 import scenes_ice  # noqa: E402
 import scenes_emu  # noqa: E402
+import scenes_boston  # noqa: E402
 
-SCENES.update({f.__name__: f for f in (*scenes_jelly.ALL, *scenes_wow.ALL, *scenes_dance.ALL, *scenes_sun.ALL, *scenes_sky.ALL, *scenes_ice.ALL, *scenes_emu.ALL)})
+SCENES.update({f.__name__: f for f in (*scenes_jelly.ALL, *scenes_wow.ALL, *scenes_dance.ALL, *scenes_sun.ALL, *scenes_sky.ALL, *scenes_ice.ALL, *scenes_emu.ALL, *scenes_boston.ALL)})
