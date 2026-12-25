@@ -154,7 +154,7 @@ def meow(rng):
     ph = 2 * np.pi * np.cumsum(f0) / SR
     f1, f2 = np.interp(q, [0, .35, .7, 1], [450, 1050, 950, 480]), np.interp(q, [0, .35, .7, 1], [2500, 1900, 1500, 900])
     x = sum(np.sin(k * ph) / k ** .6 * (np.exp(-((k * f0 - f1) / 330) ** 2) + .55 * np.exp(-((k * f0 - f2) / 420) ** 2) + .04) for k in range(1, 13))
-    x = (x + .03 * rng.standard_normal(len(t))) * np.minimum(1, q / .10) * np.minimum(1, (1 - q) / .28) ** 1.3
+    x = (x + .15 * _noise(sec, rng, 900, 3000)[: len(t)]) * np.minimum(1, q / .10) * np.minimum(1, (1 - q) / .28) ** 1.3
     return x / np.abs(x).max()
 
 

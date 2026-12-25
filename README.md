@@ -7,8 +7,8 @@ your approval. No accounts, no subscriptions, no paid services.
 ## Start (Mac)
 
 1. Install and open the free [Ollama](https://ollama.com/download) app.
-2. Double-click **Start Studio.command**. The first run downloads about 1 GB of tools, plus 4.7 GB for the writing
-   model if you don't have it. (If macOS blocks it: right-click, then Open.)
+2. Double-click **Start Studio.command**. The first run downloads about 1 GB of tools, plus about 14 GB for the two writing
+   models. (If macOS blocks it: right-click, then Open.)
 3. Your browser opens the dashboard. Choose **Make the next video**.
 
 ## Useful commands
