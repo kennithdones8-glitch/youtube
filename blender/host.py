@@ -1,7 +1,8 @@
-"""Milo, the channel's host: an original cartoon explorer who acts out each story and talks to the viewer.
+"""Milo, the channel's host: a small black cartoon cat who acts out each story and talks to the viewer.
 
 Built from code, so he looks identical in every video and carries no third-party licence.
-Faces -Y (towards the usual camera) at rest. Height is about 1.75 units before scaling.
+Blocky head whose top corners are his ears, big shiny eyes, white whiskers, barrel body, stubby legs.
+Faces -Y (towards the usual camera) at rest. Height is about 1.85 units before scaling.
 """
 import math
 import random
@@ -12,21 +13,26 @@ from mathutils import Euler, Matrix, Vector
 import studio as st
 from studio import TAU
 
-AMBER, TEAL = (.80, .30, .035), (.012, .20, .22)
+HIP = .30                       # height of the hip above the floor
+HEAD_R = (.520, .410, .425)     # half width, depth, height without the ears
+BOX = .56                       # below 1 squares off a ball
+EYE = (.200, -.055)             # eye position on the face
+SHOULDER = (.315, -.02, .40)
 
 
-def _skin():
-    m, n, b = st.material("skin")
-    b.inputs["Base Color"].default_value = (.60, .285, .165, 1)
-    b.inputs["Roughness"].default_value = .48
-    b.inputs["Subsurface Weight"].default_value = .22
-    b.inputs["Subsurface Radius"].default_value = (.12, .045, .025)
-    b.inputs["Coat Weight"].default_value = .06
+def _fur():
+    """Near-black fur, greyer round the muzzle, with a cool sheen so he still reads in dark sets."""
+    m, n, b = st.material("fur")
+    muzzle = n.add("ShaderNodeAttribute", attribute_name="muzzle").outputs["Fac"]
+    n.link(n.add("ShaderNodeMix", {0: muzzle, 6: (.0075, .0075, .010, 1), 7: (.120, .120, .130, 1)}, data_type="RGBA").outputs[2], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = .74
+    b.inputs["Specular IOR Level"].default_value = .30
+    b.inputs["Sheen Weight"].default_value, b.inputs["Sheen Roughness"].default_value = .22, .35
+    b.inputs["Sheen Tint"].default_value = (.55, .65, .85, 1)
+    co = n.add("ShaderNodeTexCoord").outputs["Object"]
+    nz = n.add("ShaderNodeTexNoise", {"Vector": co, "Scale": 170.0, "Detail": 3.0}).outputs[0]
+    n.link(n.add("ShaderNodeBump", {"Height": nz, "Strength": .10, "Distance": .004}).outputs[0], b.inputs["Normal"])
     return m
-
-
-def _cloth(name, c, weave=70, rough=.82):
-    return st.surface(name, tuple(x * .72 for x in c), tuple(min(1, x * 1.15) for x in c), (rough - .08, rough + .08), 3, .18, weave, bump_dist=.01)
 
 
 def _plain(name, c, rough=.4, coat=0.0):
@@ -51,30 +57,33 @@ def _ball(name, r, mat, loc, parent, seg=40, shape=None):
     return o
 
 
+def _boxy(p, e=BOX):
+    return Vector([math.copysign(abs(c) ** e, c) for c in p])
+
+
+def _puff(x, z):
+    """How far the muzzle stands out at (x, z), 0 to 1: two cheeks that meet under the nose."""
+    return min(1, sum(math.exp(-((x - s * .062) / .092) ** 2 - ((z + .235) / .088) ** 2) for s in (-1, 1)))
+
+
 def _head_shape(p):
-    """Smooth, slightly egg-shaped head. Deliberately plain: the eyes and brows do the acting."""
-    q = p.copy()
-    low = max(0.0, -p.z)
-    q.x *= 1 - .13 * low ** 2 + .035 * math.exp(-((p.z + .28) / .30) ** 2)
-    q.y *= 1 - .08 * low ** 2
+    """Rounded block with both top corners drawn up into pointed ears."""
+    q = _boxy(p)
+    for s in (-1, 1):
+        ear = max(0, 1 - (p - Vector((s * .64, .03, .768))).length / .92) ** 1.75
+        q += Vector((s * .10, .06, .66)) * ear
+        q.y *= 1 - .35 * ear
+    x, z = q.x * HEAD_R[0], q.z * HEAD_R[2]
+    if q.y < 0:
+        q.y -= .13 * _puff(x, z)
     return q
 
 
-HEAD_R = (.335, .325, .365)
-
-
 def _face_y(x, z):
-    """Front surface depth of the head at (x, z), so features sit exactly on the skin."""
-    a, b = x / HEAD_R[0], z / HEAD_R[2]
-    q = Vector((0, -1, 0))
-    for _ in range(14):
-        r2 = a * a + b * b
-        if r2 > .97:
-            a, b = a * math.sqrt(.97 / r2), b * math.sqrt(.97 / r2)
-        q = _head_shape(Vector((a, -math.sqrt(1 - min(.97, a * a + b * b)), b)))
-        a += (x - q.x * HEAD_R[0]) / HEAD_R[0]
-        b += (z - q.z * HEAD_R[2]) / HEAD_R[2]
-    return q.y * HEAD_R[1]
+    """Front surface depth of the head at (x, z), so features sit exactly on the fur."""
+    k = 2 / BOX
+    a, b = min(.97, abs(x) / HEAD_R[0]), min(.97, abs(z) / HEAD_R[2])
+    return -HEAD_R[1] * (max(.02, 1 - a ** k - b ** k) ** (1 / k) + .13 * _puff(x, z))
 
 
 class Limb:
@@ -111,142 +120,110 @@ def _elbow(a, c, l1, l2, bend):
 
 
 class Host:
-    def __init__(self, outfit="explorer"):
+    def __init__(self, outfit="none"):
         self.outfit = outfit
-        skin, white = _skin(), _plain("sclera", (.86, .85, .82), .16, .6)
-        jacket, trouser, boot = _cloth("jacket", AMBER), _cloth("trouser", (.075, .085, .095)), _plain("boot", (.085, .036, .016), .5, .2)
-        scarf, shirt, leather = _cloth("scarf", TEAL, 45), _cloth("shirt", (.62, .56, .45)), _plain("leather", (.13, .055, .022), .5, .15)
-        hairm = _plain("hair", (.030, .013, .007), .42, .1)
-        brass = _plain("brass", (.80, .50, .18), .25)
-        brass.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1
+        fur = _fur()
         self.root = st.empty("host")
-        self.hip = st.empty("hip", (0, 0, .62), self.root)
-        self.chest = st.empty("chest", (0, 0, .10), self.hip)
-        self.neck = st.empty("neck", (0, 0, .47), self.chest)
-        # body ------------------------------------------------------------------
-        torso = st.lathe("torso", [(0, -.14), (.15, -.14), (.215, -.10), (.232, .0), (.222, .12), (.215, .24), (.195, .35), (.145, .43), (.09, .47), (0, .48)], jacket, 40, self.chest)
-        torso.scale = (1.06, .84, 1)
-        st.lathe("hem", [(.224, -.115), (.248, -.105), (.248, -.055), (.226, -.045)], jacket, 40, self.chest).scale = (1.06, .84, 1)
-        st.box("zip", (.010, .010, .44), (0, -.186, .13), leather, .003, (math.radians(-5), 0, 0), self.chest)
-        pack = _ball("pack", (.19, .125, .235), _cloth("pack", (.10, .115, .05)), (0, .255, .17), self.chest, 32, lambda p: Vector([math.copysign(abs(c) ** .62, c) for c in p]))
-        st.tube("roll", [(-.20, .25, .43), (0, .25, .43), (.20, .25, .43)], .062, scarf, self.chest)
-        st.lathe("scarf", [(.075, .39), (.15, .385), (.178, .42), (.165, .465), (.125, .495), (.07, .49)], scarf, 40, self.chest).scale = (1.05, .98, 1)
-        self.tail = st.empty("tail", (.075, -.155, .425), self.chest)
-        st.mesh_obj("tailcloth", [(-.030, 0, .03), (.030, 0, .03), (.045, -.012, -.09), (-.045, -.012, -.09), (.052, -.004, -.20), (-.030, -.004, -.17)], [(0, 1, 2, 3), (3, 2, 4, 5)], scarf, False, self.tail).modifiers.new("s", "SOLIDIFY").thickness = .018
-        st.lathe("pelvis", [(0, -.15), (.10, -.14), (.185, -.07), (.205, .0), (.20, .05), (0, .06)], trouser, 32, self.hip).scale = (1.04, .86, 1)
-        # head ------------------------------------------------------------------
-        self.head = st.empty("head", (0, -.01, .315), self.neck)
-        st.tube("neckm", [(0, .01, -.06), (0, 0, .05), (0, 0, .12)], .075, skin, self.neck)
-        self.skull = _ball("skull", HEAD_R, skin, (0, 0, 0), self.head, 72, _head_shape)
+        self.hip = st.empty("hip", (0, 0, HIP), self.root)
+        self.chest = st.empty("chest", (0, 0, .06), self.hip)
+        self.neck = st.empty("neck", (0, 0, .46), self.chest)
+        # a barrel body and a tail that curls up behind him
+        body = [(0, -.17), (.20, -.17), (.30, -.145), (.350, -.08), (.372, .04), (.372, .20), (.350, .36), (.300, .47), (.20, .53), (0, .54)]
+        st.lathe("body", body, fur, 56, self.chest).scale = (1, .84, 1)
+        self.tail = st.empty("tail", (0, .27, -.06), self.chest)
+        st.tube("tailm", [(0, -.04, 0), (.10, .16, -.02), (.34, .24, .08), (.50, .22, .32), (.47, .20, .54), (.56, .20, .66)], .052, fur, self.tail, taper=lambda t: 1.1 - .35 * t)
+        _ball("tailtip", .039, fur, (.56, .20, .66), self.tail, 24)
+        # head
+        self.head = st.empty("head", (0, -.02, .40), self.neck)
+        self.skull = _ball("skull", HEAD_R, fur, (0, 0, 0), self.head, 176, _head_shape)
+        at = self.skull.data.attributes.new("muzzle", "FLOAT", "POINT")
+        for v, d in zip(self.skull.data.vertices, at.data):
+            d.value = min(1, 1.1 * _puff(v.co.x, v.co.z)) if v.co.y < 0 else 0
+        _ball("nose", (.036, .022, .024), _plain("nose", (.030, .024, .028), .30, .4), (0, _face_y(0, -.180) - .008, -.180), self.head, 24, lambda p: Vector((p.x * (.62 + .38 * p.z if p.z < 0 else 1), p.y, p.z)))
+        whisker = _plain("whisker", (.85, .85, .88), .4)
+        whisker.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (.8, .85, 1, 1)
+        whisker.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .25
         for s in (-1, 1):
-            _ball("ear", (.036, .055, .070), skin, (s * .325, .02, -.03), self.head, 24)
-        _ball("nose", (.026, .024, .021), skin, (0, _face_y(0, -.070) - .004, -.070), self.head, 20)
-        # simple glossy eyes that slide over the face to look around and squash to blink
-        dark, glint = _plain("eye", (.010, .007, .006), .10, 1), st.glow("glint", (1, 1, 1), 1.6)
+            for z, dz, L in ((-.195, .035, .27), (-.225, -.005, .30), (-.255, -.050, .28), (-.280, -.090, .22)):
+                x0 = .118 + .018 * math.cos(z * 60)
+                pts = [(s * (x0 + L * k), _face_y(x0 + L * k, z + dz * k) - .010 - .05 * k, z + dz * k + .014 * math.sin(math.pi * k)) for k in (0, .33, .66, 1)]
+                st.tube("whisker", pts, .0042, whisker, self.head, taper=lambda t: 1.1 - .8 * t)
+        # big shiny eyes: white rim, dark iris that is lighter at the bottom, one large highlight
+        rim, dark = _plain("rim", (.92, .92, .94), .25, .6), _plain("iris", (.012, .012, .016), .08, 1)
+        rim.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1, 1, 1, 1)
+        rim.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .22
+        low, glint = _plain("irislow", (.16, .16, .19), .2, .8), st.glow("glint", (1, 1, 1), 1.5)
         self.eyes, self.brows = [], []
         for s in (-1, 1):
-            eye = st.empty("eye", (s * .118, _face_y(s * .118, .015), .015), self.head)
-            _ball("pupil", (.040, .016, .056), dark, (0, 0, 0), eye, 32)
-            _ball("glint", (.0115, .005, .0125), glint, (-.012, -.0145, .021), eye, 14)
+            eye = st.empty("eye", (s * EYE[0], _face_y(*EYE), EYE[1]), self.head)
+            _ball("rim", (.104, .020, .094), rim, (0, .004, 0), eye, 44)
+            _ball("iris", (.083, .020, .081), dark, (0, -.008, .002), eye, 40)
+            _ball("irislow", (.054, .010, .036), low, (0, -.0205, -.032), eye, 28)
+            _ball("glint", (.044, .007, .030), glint, (-.012, -.0265, .036), eye, 24)
+            _ball("glint2", (.012, .005, .012), glint, (.036, -.0265, -.028), eye, 14)
             self.eyes.append((eye, s))
-            br = st.empty("brow", (s * .122, _face_y(s * .122, .125) - .004, .125), self.head)
-            st.tube("browm", [(-s * .045, -.002, -.002), (-s * .015, -.006, .006), (s * .018, -.003, .006), (s * .050, .010, -.005)], .0105, hairm, br, taper=lambda t: 1.1 - .5 * t)
-            self.brows.append((br, s))
-        self._mouth(skin)
-        self._hair(hairm)
-        if outfit == "cap":
-            self._cap(jacket)
+        self._mouth()
         if outfit == "helmet":
+            brass = _plain("brass", (.80, .50, .18), .25)
+            brass.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 1
             self._helmet(brass)
-        # limbs -------------------------------------------------------------------
-        self.L = {}
+        # stubby arms and legs with round paws
+        self.L, self.fingers = {}, {"R": [], "L": []}
         for s, k in ((-1, "R"), (1, "L")):
-            sh, hp = Vector((s * .205, .0, .335)), Vector((s * .095, 0, -.04))
-            self.L["arm" + k] = (Limb("arm", .074, .060, jacket, self.chest, (sh, sh + Vector((s * .1, 0, -.2)), sh + Vector((s * .1, -.1, -.4)))), sh, s)
-            self.L["leg" + k] = (Limb("leg", .094, .072, trouser, self.root, (hp + Vector((0, 0, .62)), Vector((s * .11, -.02, .33)), Vector((s * .11, 0, .10)))), hp, s)
-            _ball("shoulder", (.088, .080, .088), jacket, sh, self.chest, 24)
-            hand = st.empty("hand" + k, parent=self.chest)
-            cuff = st.lathe("cuff", [(.050, .030), (.072, .026), (.076, -.012), (.052, -.018)], jacket, 28, hand)
-            cuff.location.z = .012
-            self._hand(hand, skin, s)
-            foot = st.empty("foot" + k, parent=self.root)
-            _ball("bootm", (.092, .150, .086), boot, (0, -.052, .0), foot, 36, lambda p: Vector((p.x * (1 + .10 * max(0, -p.y)), p.y, max(p.z, -.66))))
-            _ball("solem", (.100, .160, .024), leather, (0, -.053, -.052), foot, 36, lambda p: Vector((p.x * (1 + .10 * max(0, -p.y)), p.y, max(-.8, min(.8, p.z)))))
-            st.lathe("shaft", [(.076, -.02), (.088, .02), (.092, .12), (.098, .135), (.090, .15), (.070, .15)], boot, 28, foot)
+            sh, hp = Vector((s * SHOULDER[0], SHOULDER[1], SHOULDER[2])), Vector((s * .165, 0, .0))
+            self.L["arm" + k] = (Limb("arm", .098, .100, fur, self.chest, (sh, sh + Vector((s * .1, 0, -.2)), sh + Vector((s * .1, -.1, -.4)))), sh, s)
+            self.L["leg" + k] = (Limb("leg", .140, .128, fur, self.root, (hp + Vector((0, 0, HIP)), Vector((s * .16, 0, .2)), Vector((s * .16, 0, .1)))), hp, s)
+            _ball("shoulder", .100, fur, sh, self.chest, 28)
+            hand, foot = st.empty("hand" + k, parent=self.chest), st.empty("foot" + k, parent=self.root)
+            _ball("paw", (.103, .101, .106), fur, (0, 0, -.012), hand, 32)
+            _ball("footm", (.142, .172, .098), fur, (0, -.030, 0), foot, 40, lambda p: _boxy(p, .72))
             setattr(self, "hand" + k, hand)
             setattr(self, "foot" + k, foot)
 
     # ---------------------------------------------------------------- parts
-    def _mouth(self, skin):
-        """Dark cavity with lips, teeth and tongue; shape keys are the phoneme and emotion controls."""
-        inner, lipm = _plain("mouthin", (.040, .006, .006), .6), _plain("lips", (.33, .10, .06), .5)
-        tongue = _plain("tongue", (.42, .09, .08), .4)
-        N = 40
+    def _mouth(self):
+        """Cat mouth: a soft W that opens to speak. Shape keys are the phoneme and emotion controls."""
+        inner, lipm, tongue = _plain("mouthin", (.13, .018, .022), .55), _plain("lips", (.004, .004, .005), .45), _plain("tongue", (.62, .17, .18), .4)
+        N = 64
 
         def outline(w, up, dn, smile, off=0.0):
             pts = []
             for i in range(N):
-                a = TAU * i / N
+                a = TAU * (i + .5) / N
                 c, s = math.cos(a), math.sin(a)
-                x = (w + off) * c
-                z = (up + off if s > 0 else dn + off) * s * (1 - .25 * abs(c) ** 3) + smile * (abs(c) ** 1.7 - .35)
-                pts.append((x, z - .165))
+                curl = -.020 * math.sin(math.pi * min(1, abs(c))) + smile * (abs(c) ** 2 - .3)
+                z = (up + off if s > 0 else dn + off) * s * (1 if s < 0 else abs(s)) + curl * (1 if s > 0 else max(0, 1 - dn * 16))
+                pts.append(((w + off) * c, z - .262))
             return pts
 
         def on_face(pts, push):
             return [(x, _face_y(x, z) - push, z) for x, z in pts]
 
-        shapes = {"Basis": (.046, .0030, .0030, .010), "A": (.040, .012, .036, .006), "E": (.052, .009, .016, .012), "O": (.022, .018, .022, .0),
-                  "Smile": (.062, .0034, .0038, .024), "Wow": (.026, .022, .032, .0), "Worry": (.036, .0032, .0032, -.012)}
-        cavity = {k: on_face(outline(*v), .0035) for k, v in shapes.items()}
-        me_v = cavity["Basis"] + [tuple(sum(p[i] for p in cavity["Basis"]) / N for i in range(3))]
-        cav = st.mesh_obj("cavity", me_v, [(i, (i + 1) % N, N) for i in range(N)], inner, parent=self.head)
-        lip_v = lambda k: on_face(outline(*shapes[k]), .004) + on_face(outline(*shapes[k], .0022), .0050) + on_face(outline(*shapes[k], .0045), .001)
+        shapes = {"Basis": (.090, .0030, .0030, .012), "A": (.066, .004, .070, .006), "E": (.084, .004, .036, .012), "O": (.042, .010, .050, .0),
+                  "Smile": (.104, .0034, .0040, .030), "Wow": (.046, .012, .062, .0), "Worry": (.072, .0032, .0032, -.022)}
+        cavity = {k: on_face(outline(*v), .0050) for k, v in shapes.items()}
+        # stitched top edge to bottom edge, because a W-shaped outline is not convex
+        half = N // 2
+        fc = [(i, i + 1, N - 2 - i, N - 1 - i) for i in range(half - 1)]
+        cav = st.mesh_obj("cavity", cavity["Basis"], fc, inner, parent=self.head)
+        lip_v = lambda k: on_face(outline(*shapes[k], -.001), .0056) + on_face(outline(*shapes[k], .0030), .0085) + on_face(outline(*shapes[k], .0062), .002)
         lips = st.mesh_obj("lips", lip_v("Basis"), [(r * N + i, r * N + (i + 1) % N, (r + 1) * N + (i + 1) % N, (r + 1) * N + i) for r in range(2) for i in range(N)], lipm, parent=self.head)
 
-        def bar(k, top):
+        def tong(k):
             w, up, dn, sm = shapes[k]
-            row, h = [], max(.0005, (up if top else dn) * (.55 if top else .62))
-            for i in range(13):
-                c = -1 + 2 * i / 12
-                x = c * w * (.80 if top else .60)
-                edge = (up if top else -dn) * math.sqrt(max(0, 1 - (x / w) ** 2)) * (1 - .25 * abs(x / w) ** 3) + sm * (abs(x / w) ** 1.7 - .35) - .165
-                far = edge + (-h if top else h) * math.sqrt(max(0, 1 - (.98 * c) ** 2) if not top else 1 - .5 * c * c)
-                row.append((x, edge, far))
-            p = .0055 if top else .0050
-            return [(x, _face_y(x, e) - p, e) for x, e, _ in row] + [(x, _face_y(x, f) - p, f) for x, _, f in row]
-
-        fc = [(i, i + 1, i + 14, i + 13) for i in range(12)]
-        tg = st.mesh_obj("tongue", bar("Basis", False), fc, tongue, parent=self.head)
+            pts = [(.62 * w * math.cos(TAU * i / 24), -.262 - dn * .70 + dn * .26 * math.sin(TAU * i / 24)) for i in range(24)]
+            p = on_face(pts, .0058)
+            return p + [tuple(sum(q[i] for q in p) / 24 for i in range(3))]
+        tg = st.mesh_obj("tongue", tong("Basis"), [(i, (i + 1) % 24, 24) for i in range(24)], tongue, parent=self.head)
+        st.tube("philtrum", [(0, _face_y(0, z) - .004, z) for z in (-.198, -.225, -.254)], .0042, lipm, self.head)
         self.keys = []
-        for o, fn in ((cav, lambda k: cavity[k] + [tuple(sum(p[i] for p in cavity[k]) / N for i in range(3))]), (lips, lip_v), (tg, lambda k: bar(k, False))):
+        for o, fn in ((cav, lambda k: cavity[k]), (lips, lip_v), (tg, tong)):
             o.shape_key_add(name="Basis")
             for k in list(shapes)[1:]:
                 kb = o.shape_key_add(name=k)
                 for d, co in zip(kb.data, fn(k)):
                     d.co = co
             self.keys.append(o.data.shape_keys.key_blocks)
-
-    def _hair(self, mat):
-        """One clean sculpted shape: smooth cap, a hairline cut across the brow, and a side-swept fringe."""
-        def shell(p):
-            q = p * (1 + .05 * max(0, p.z))
-            hair_z = .40 - .16 * p.x + .10 * p.x * p.x  # hairline, higher on one side
-            if p.y < .10 and p.z < hair_z:
-                q *= .80  # tuck under the skin
-            elif p.y >= .10 and p.z < -.50:
-                q *= .80
-            return q
-        _ball("hair", (HEAD_R[0] * 1.09, HEAD_R[1] * 1.10, HEAD_R[2] * 1.09), mat, (0, .006, .006), self.head, 128, shell).modifiers.new("s", "SMOOTH").iterations = 6
-        for pts, r in (([(.20, -.205, .285), (.06, -.310, .285), (-.12, -.315, .215), (-.255, -.215, .115)], .066),
-                       ([(.19, -.180, .315), (.03, -.270, .335), (-.14, -.265, .280), (-.285, -.150, .165)], .074),
-                       ([(.15, -.230, .280), (.215, -.225, .225), (.270, -.175, .150), (.300, -.110, .070)], .050)):
-            st.tube("sweep", pts, r, mat, self.head, taper=lambda t: 1.0 - .72 * t ** 1.6)
-
-    def _cap(self, mat):
-        hat = st.empty("cap", (0, .012, .10), self.head)
-        hat.rotation_euler = (math.radians(-9), 0, 0)
-        st.lathe("beanie", [(.366, .015), (.385, .03), (.385, .085), (.366, .10), (.362, .12), (.335, .20), (.27, .275), (.17, .325), (0, .345)], _cloth("beanie", TEAL, 45), 56, hat)
 
     def _helmet(self, brass):
         m, n, b = st.material("glass")
@@ -256,30 +233,12 @@ class Host:
         mx = n.add("ShaderNodeMixShader", {0: mixf, 1: n.add("ShaderNodeBsdfTransparent").outputs[0], 2: g.outputs[0]})
         n.link(mx.outputs[0], m.node_tree.nodes["Material Output"].inputs["Surface"])
         m.surface_render_method = "BLENDED"
-        o = _ball("bubble", .500, m, (0, -.01, .03), self.head, 64)
+        o = _ball("bubble", .80, m, (0, 0, .10), self.head, 64)
         o.visible_shadow = False
-        st.lathe("collar", [(.20, .40), (.29, .385), (.325, .42), (.32, .47), (.27, .495), (.20, .49)], brass, 48, self.chest)
+        st.lathe("collar", [(.30, .40), (.40, .385), (.435, .42), (.43, .47), (.38, .50), (.30, .49)], brass, 56, self.chest)
         for i in range(8):
             a = TAU * i / 8
-            _ball("bolt", .017, brass, (.325 * math.cos(a), .325 * math.sin(a), .445), self.chest, 12)
-        for s in (-1, 1):
-            st.lathe("tank", [(0, -.20), (.05, -.195), (.072, -.16), (.072, .14), (.05, .185), (.02, .20), (.02, .235), (0, .235)], brass, 28, self.chest).location = (s * .085, .36, .22)
-
-    def _hand(self, hand, skin, s):
-        _ball("palm", (.050, .034, .058), skin, (0, 0, -.060), hand, 24)
-        self.fingers = getattr(self, "fingers", {})
-        fs = []
-        for i, x in enumerate((-.026, .0, .026)):
-            j = st.empty("fj", (x, 0, -.103), hand)
-            tip = -.064 - (.008 if i == 1 else 0)
-            st.tube("finger", [(0, 0, .012), (0, -.004, -.030), (0, -.002, tip)], .0215, skin, j, taper=lambda t: 1.05 - .15 * t)
-            _ball("tip", .0195, skin, (0, -.002, tip), j, 14)
-            fs.append(j)
-        t = st.empty("thumb", (-s * .044, -.010, -.052), hand)
-        t.rotation_euler = (0, s * .75, 0)
-        st.tube("thumbm", [(0, 0, .01), (0, -.006, -.026), (0, -.010, -.052)], .0195, skin, t, taper=lambda t: 1.05 - .15 * t)
-        _ball("tip", .0177, skin, (0, -.010, -.052), t, 14)
-        self.fingers["L" if s > 0 else "R"] = fs
+            _ball("bolt", .020, brass, (.435 * math.cos(a), .435 * math.sin(a), .445), self.chest, 12)
 
     # ---------------------------------------------------------------- acting
     def perform(self, frames, fps, action, talk, look, mood="curious", speech=None, seed=1, camera=None):
@@ -318,7 +277,7 @@ class Host:
                 cp = Vector((0, -6, 1.5))
             tgt = cp if at_cam else Vector(look)
             inv = self.root.matrix_world.inverted()
-            hp = Vector((0, 0, 1.55))
+            hp = Vector((0, 0, 1.22))
             d = ((inv @ tgt) - hp).normalized()
             gaze = gaze.lerp(d, .16).normalized()
             yaw, pitch = math.atan2(gaze.x, -gaze.y), math.asin(max(-1, min(1, gaze.z)))
@@ -327,7 +286,7 @@ class Host:
             self.root_offset(P, f)
             k = lambda o, p, v: (setattr(o, p, v), o.keyframe_insert(p, frame=f))
             cr = P.get("chest", (0, 0, 0))
-            k(self.hip, "location", Vector((0, 0, .62 + P.get("bob", 0))) + Vector(P.get("shift", (0, 0, 0))))
+            k(self.hip, "location", Vector((0, 0, HIP + P.get("bob", 0))) + Vector(P.get("shift", (0, 0, 0))))
             k(self.hip, "rotation_euler", Euler(P.get("hip", (0, 0, 0))))
             k(self.chest, "rotation_euler", Euler((cr[0], cr[1], cr[2] + yaw * .22)))
             nod = .055 * emph * math.sin(t * 7.3) + .05 * emph
@@ -338,16 +297,11 @@ class Host:
             shut = max((math.exp(-((t - b) / .055) ** 2) for b in blinks), default=0)
             size = {"curious": 1.0, "amazed": 1.16, "worried": 1.06, "happy": .92}[mood] + .05 * emph
             for e, s in self.eyes:
-                ex = s * .118 + max(-.024, min(.024, yaw * .030 + (0 if at_cam else dart * .10)))
-                ez = .015 + max(-.016, min(.016, pitch * .03))
+                ex = s * EYE[0] + max(-.026, min(.026, yaw * .034 + (0 if at_cam else dart * .12)))
+                ez = EYE[1] + max(-.016, min(.016, pitch * .03))
                 k(e, "location", Vector((ex, _face_y(ex, ez), ez)))
-                k(e, "rotation_euler", Euler((0, 0, ex * 2.6)))
+                k(e, "rotation_euler", Euler((0, s * -.10, ex * .55)))
                 k(e, "scale", Vector((1 + .12 * shut, 1, max(.07, size * (1 - .95 * shut)))))
-            lift, ang = {"curious": (.016, .10), "amazed": (.046, .05), "worried": (.022, .34), "happy": (.022, .06)}[mood]
-            for i, (br, s) in enumerate(self.brows):
-                one = .020 * max(0, math.sin(t * .9 + ph)) * (i == 0) * (mood == "curious")
-                k(br, "location", Vector((br.location.x, br.location.y, .125 + lift * .6 + one * .6 + .012 * emph)))
-                k(br, "rotation_euler", Euler((0, s * ang * (1 if mood != "curious" else .6), 0)))
             w = dict.fromkeys(("A", "E", "O", "Smile", "Wow", "Worry"), 0.0)
             speaking = speech is not None and talk
             if speaking:
@@ -378,8 +332,10 @@ class Host:
         for side in ("R", "L"):
             limb, sh, s = self.L["arm" + side]
             h, bend, twist, curl = P["hand" + side]
-            h = Vector((h[0] * s, h[1], h[2]))
-            el, end = _elbow(sh, h, .235, .235, Vector((s * bend[0], bend[1], bend[2])))
+            # poses are written for a slim body: carry the reach over to his own shoulders, clear of belly and big head
+            h = Vector((SHOULDER[0] + h[0] - .145 + max(0, h[2] - .42) * .9, SHOULDER[1] + h[1] * .95 - .06, SHOULDER[2] + h[2] - .335))
+            h.x *= s
+            el, end = _elbow(sh, h, .215, .215, Vector((s * bend[0], bend[1], bend[2])))
             limb.pose(sh, el, end, f)
             hand = getattr(self, "hand" + side)
             q = (end - el).to_track_quat("-Z", "Y") @ Euler((0, 0, twist * s)).to_quaternion()
@@ -392,12 +348,11 @@ class Host:
                 j.keyframe_insert("rotation_euler", frame=f)
             leg, hp, s = self.L["leg" + side]
             ft, tilt = P["foot" + side]
-            ft = Vector((ft[0] * s, ft[1], ft[2]))
             top = Matrix.Translation(self.hip.location) @ self.hip.rotation_euler.to_matrix().to_4x4() @ hp
-            kn, end = _elbow(top, ft + Vector((0, 0, .13)), .245, .25, Vector((s * .12, -1, .1)))
-            leg.pose(top, kn, end, f)
+            end = Vector((s * (ft[0] + .045), ft[1], ft[2] + .098))
+            leg.pose(top, top.lerp(end, .5), end, f)
             foot = getattr(self, "foot" + side)
-            foot.location, foot.rotation_euler = end - Vector((0, 0, .055)), Euler((tilt, 0, s * .18))
+            foot.location, foot.rotation_euler = end, Euler((tilt * .6, 0, s * .10))
             foot.keyframe_insert("location", frame=f)
             foot.keyframe_insert("rotation_euler", frame=f)
 

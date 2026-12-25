@@ -78,7 +78,7 @@ def write(db, llm, topic, claims, hook, job=None, attempts=5, seed=11):
     claims = storyworthy(claims)
     facts = "\n".join(f"[{c['id']}] {c['text']}" for c in claims)
     base = (f"Subject: {topic['title']}\n\nVerified facts (the only facts you may use):\n{facts}\n\n"
-            f"Write what {config.DEFAULTS['host_name']} says in a 45-second adventure Short. He is a curious, brave cartoon explorer who walks through the story and talks straight to the viewer. {HOOKS[hook].capitalize()}.\n"
+            f"Write what {config.DEFAULTS['host_name']} says in a 45-second adventure Short. He is a small black cat, curious and brave, who walks through the story and talks straight to the viewer. {HOOKS[hook].capitalize()}.\n"
             "Shape: hook, the surprising fact, how it was found or how it worked, an unexpected twist, then a last line that lingers.\n"
             f"7 or 8 beats. Each beat is one or two spoken sentences, 12 to 18 words. Tell it in order: found, puzzled over, understood. Total {MIN_WORDS + 7}-{MAX_WORDS - 10} words.\n"
             "Voice: a brave friend letting the viewer in on a secret. Say 'you' and 'look'. Short plain words a ten-year-old knows; replace technical terms. Concrete nouns. Each beat makes the listener need the next one. Vary sentence length. "

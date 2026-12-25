@@ -19,7 +19,7 @@ DEFAULTS = {
     "voice": "am_michael",
     "voice_speed": 1.05,
     "host_name": "Milo",
-    "host": True,               # Milo, the cartoon explorer who acts out and presents each story
+    "host": True,               # Milo the black cat, who acts out and presents each story
     "engine": "cycles",         # cycles (CPU, reference look) or eevee (GPU; try it on the Mac)
     "render_width": 720,        # rendered size; the final file is always 1080x1920
     "samples": 10,
