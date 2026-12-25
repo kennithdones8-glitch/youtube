@@ -52,7 +52,7 @@ def main(spec):
     if spec.get("picture"):
         dressing.exhibit(ctx, spec["picture"], getattr(ctx, "hero", None))
     if spec.get("look"):
-        look.apply(spec["look"], spec["template"], ctx, staging.SETS[spec["template"]]["light"])
+        look.apply(spec["look"], spec["template"], ctx, staging.SETS[spec["template"]]["light"], spec.get("edge", 0))
     plan = spec.get("cuts") or [[0, "main"]]
     angles, cast = cuts.build(plan, frames), cuts.cast(plan, bpy.data.objects.get("host"))
     r.fps = spec["fps"]
@@ -84,13 +84,18 @@ def main(spec):
             m.cycles.emission_sampling = "NONE"
         c.use_animated_seed = False  # steady grain denoises without shimmer
     out = Path(spec["out"])
+    how = {f: (w, n) for a, b, step, w, n in spec.get("parts") or [] for f in range(a, b, step)}  # size and samples may differ within a shot
     out.mkdir(parents=True, exist_ok=True)
-    todo = spec.get("only") or list(range(0, frames, spec.get("step", 1)))
+    todo = spec.get("only") or sorted(how) or list(range(0, frames, spec.get("step", 1)))
     for f in todo:
         dst = out / f"{f:05d}.png"
         if dst.exists():
             continue
         t = time.time()
+        if f in how:
+            r.resolution_x, r.resolution_y = how[f][0], how[f][0] * 16 // 9
+            if r.engine == "CYCLES":
+                scn.cycles.samples = how[f][1]
         scn.camera = cuts.camera_at(angles, f)
         cast(f)
         scn.frame_set(f)
@@ -99,6 +104,9 @@ def main(spec):
         bpy.ops.render.render(write_still=True)
         os.replace(tmp, dst)  # a frame only gets its real name once it is complete
         print(json.dumps({"frame": f, "sec": round(time.time() - t, 2)}), flush=True)
+        for n in spec.get("try") or []:  # the same picture with fewer samples, to see how few this scene needs
+            scn.cycles.samples, r.filepath = n, str(out / f"try{n}.png")
+            bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":

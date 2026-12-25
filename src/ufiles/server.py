@@ -113,7 +113,7 @@ def state(st):
     for t in topics:
         t["scores"] = json.loads(t["scores"] or "{}")
     vm, du = psutil.virtual_memory(), shutil.disk_usage(config.ROOT)
-    return {"version": keeper.here(), "notes": keeper.notes(st, model_up(st)), "aside": keeper.set_aside(db), "auto_update": bool(db.get("auto_update", True)), "managed": keeper.managed(), "notifies": keeper.MAC, "update": keeper.managed() and (config.DATA / "update" / "want").exists(), "approve_scripts": st.cfg["approve_scripts"],
+    return {"version": keeper.here(), "notes": keeper.notes(st, model_up(st)), "aside": keeper.set_aside(db), "auto_update": bool(db.get("auto_update", True)), "managed": keeper.managed(), "notifies": keeper.MAC, "update": keeper.managed() and (config.DATA / "update" / "want").exists(), "approve_scripts": st.cfg["approve_scripts"], "crisp": st.cfg["crisp"], "edge": bool(st.cfg["edge_light"]),
             "channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
             "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
@@ -178,6 +178,9 @@ def act(st, name, b):
         if not b.get("on"):
             db.run("UPDATE jobs SET status='queued' WHERE status='script review' AND id NOT IN (SELECT job_id FROM plans WHERE own=1 AND job_id IS NOT NULL)")
             _now.set()
+        return {}
+    if name in ("crisp", "edge"):  # how pictures are made; shots already begun are finished as they were
+        insights.save_settings(st, {"crisp": bool(b.get("on"))} if name == "crisp" else {"edge_light": .5 if b.get("on") else 0})
         return {}
     if name == "auto-update":
         db.set("auto_update", bool(b.get("on")))

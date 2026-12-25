@@ -8,6 +8,7 @@ import subprocess
 import time
 import traceback
 import uuid
+from pathlib import Path
 
 import psutil
 
@@ -42,6 +43,52 @@ def angles(n, pic, seed):
     if n < 200:
         return [[0, "main"], [even(n * .5), a]]
     return [[0, "main"], [even(n * .36), a], [even(n * .68), b]]
+
+
+OPENING = 90  # frames at the start of a video that are all real
+FULL = 1080  # width of the finished video
+CLOSE = 900  # width for close-ups: nearly as sharp and much quicker
+LEAN = (6, 10, 16)  # samples a scene may end up with
+CLEAN = 7.0  # largest difference, of 255, that still counts as clean: up to here 6 and 10 samples look alike even enlarged (six scenes compared)
+TESTED = 24  # samples of the clean preview the others are compared with
+
+
+def parts(n, plan, step, width, samples, first, crisp):
+    """[[first frame, last + 1, step, width, samples], ...]: how each stretch of a shot is rendered. Stretches follow the camera angles."""
+    big, lean = max(width, FULL), max(4, round(samples * .6))  # more pixels need fewer samples each to look as clean
+    out = []
+    for (a, kind), b in zip(plan, [p[0] for p in plan[1:]] + [n]):
+        edge = min(b, OPENING) if first and crisp and a < OPENING else a
+        if b - edge < 15:  # no scraps
+            edge = b if edge > a else a
+        if edge > a:
+            out.append([a, edge, 1, big, lean])
+        if edge < b:
+            out.append([edge, b, step, max(width, min(CLOSE, big)), lean] if crisp and kind == "face" else [edge, b, step, width, samples])
+    return out
+
+
+def frames_of(sp):
+    if not sp.get("parts"):
+        return list(range(0, sp["frames"], sp["step"]))
+    return [f for a, b, step, *_ in sp["parts"] for f in range(a, b, step)]
+
+
+def weight(f, sp):
+    """How long frame f takes compared with a plain one."""
+    p = next((p for p in sp.get("parts") or [] if p[0] <= f < p[1]), None)
+    return (p[3] / 720) ** 2 * (2 + p[4]) / 12 if p else 1
+
+
+def rough(path, clean):
+    """How visibly a quick picture differs from the clean one: its worst small patches, 0-255. Fine grain is averaged away; blotches are not."""
+    import numpy as np
+    from PIL import Image
+    a, b = (np.asarray(Image.open(p).convert("RGB"), np.float32) for p in (path, clean))
+    d = a - b
+    h, w = d.shape[0] // 8 * 8, d.shape[1] // 8 * 8
+    d = np.abs(d[:h, :w].reshape(h // 8, 8, w // 8, 8, 3).mean((1, 3))).mean(2)
+    return float(np.percentile(d, 98))
 
 
 class Studio:
@@ -277,8 +324,10 @@ class Studio:
             host = {k: s["host"][k] for k in ("front", "action", "mood")} | {"meow": s.get("meow_at")}
         pic = self.picture(jid, s, n) if s.get("picture") else None
         plan = angles(n, pic, s["seed"]) if host and c["camera_cuts"] and s["template"] != "white_stage" else [[0, "main"]]
+        samples = ((self.out(jid, "previews") or {}).get("samples") or {}).get(s["id"], c["samples"])
         return {"host": host, "picture": pic, "look": c["look"], "cuts": plan, "template": s["template"], "params": s["params"], "move": s["camera_move"], "amount": s["camera_amount"], "seed": s["seed"], "frames": n, "fps": c["fps"], "step": c["frame_step"],
-                "width": w, "height": w * 16 // 9, "samples": c["samples"], "engine": c["engine"], **kw}
+                "width": w, "height": w * 16 // 9, "samples": samples, "engine": c["engine"], "edge": c["edge_light"],
+                "parts": parts(n, plan, c["frame_step"], w, samples, s["start"] < .5, c["crisp"]), **kw}
 
     def picture(self, jid, s, n):
         """The real photograph for a shot, cut out and timed to the word that names it."""
@@ -315,12 +364,15 @@ class Studio:
         """One finished-look still per shot, checked before hours of rendering are spent."""
         shots, d = self.out(jid, "narration")["shots"], self.folder(jid) / "previews"
         shutil.rmtree(d, ignore_errors=True)
-        res = []
+        res, picked, auto = [], {}, self.cfg["auto_samples"] and self.cfg["engine"].startswith("cycles")
         for i, s in enumerate(shots):
             self.check_pause(jid)
-            sp = self.spec(jid, s)
+            sp = {**self.spec(jid, s), "parts": None}
             at = int(sp["frames"] * .62)
-            self.blender(jid, {**sp, "only": [at], "out": str(d / s["id"])}, "preview-" + s["id"])
+            self.blender(jid, {**sp, "only": [at], "out": str(d / s["id"]), **({"samples": TESTED, "try": LEAN[:2]} if auto else {})}, "preview-" + s["id"])
+            if auto:
+                marks = {k: rough(d / s["id"] / f"try{k}.png", d / s["id"] / f"{at:05d}.png") for k in LEAN[:2]}
+                picked[s["id"]] = next((k for k in LEAN[:2] if marks[k] < CLEAN), LEAN[2])
             ok, m = qc.frame_ok(d / s["id"] / f"{at:05d}.png")
             if not ok:
                 raise RuntimeError(f"{s['id']} ({s['template']}) preview is too dark or empty: {m}")
@@ -328,12 +380,12 @@ class Studio:
             shutil.rmtree(d / s["id"])
             res.append({"shot": s["id"], "image": f"previews/{s['id']}.png", **m})
             self.progress(jid, "previews", i + 1, len(shots), s["template"])
-        return {"previews": res}
+        return {"previews": res, "samples": picked}
 
     def do_animation(self, jid):
         shots, d = self.out(jid, "narration")["shots"], self.folder(jid) / "frames"
-        specs = [(s, self.spec(jid, s, out=str(d / s["id"]))) for s in shots]
-        want = {s["id"]: len(range(0, sp["frames"], sp["step"])) for s, sp in specs}
+        specs = [(s, self.keep(self.spec(jid, s, out=str(d / s["id"])))) for s in shots]
+        want = {s["id"]: len(frames_of(sp)) for s, sp in specs}
         for s, sp in specs:  # frames from an older version of the shot must not leak in
             mark, sig = d / s["id"] / "spec.json", json.dumps(sp, sort_keys=True)
             if mark.exists() and _placeless(mark.read_text()) != _placeless(sig):
@@ -341,20 +393,31 @@ class Studio:
             mark.parent.mkdir(parents=True, exist_ok=True)
             mark.write_text(sig)
         count = lambda: sum(len(list((d / k).glob("[0-9]*.png"))) for k in want)
-        need, state = sum(want.values()), {"n": count(), "sec": 0.0, "k": 0}
+        load = sum(weight(f, sp) for s, sp in specs for f in frames_of(sp) if not (d / s["id"] / f"{f:05d}.png").exists())
+        need, state = sum(want.values()), {"n": count(), "sec": 0.0, "k": 0, "load": load}
         for s, sp in specs:
-            def tick(e, s=s):
+            def tick(e, s=s, sp=sp):
                 state["n"] += 1
-                state["sec"] += e["sec"]
+                state["sec"] += e["sec"] / weight(e["frame"], sp)
                 state["k"] += 1
-                left = (need - state["n"]) * state["sec"] / state["k"]
-                self.progress(jid, "animation", state["n"], need, f"{s['id']} {s['template']}, about {left / 60:.0f} min left")
+                state["load"] -= weight(e["frame"], sp)
+                left = state["load"] * state["sec"] / state["k"]
+                self.progress(jid, "animation", state["n"], need, f"{s['id']} {s['template']}, about {max(1, left / 60):.0f} min left")
                 if state["k"] % 5 == 0:
                     self.check_pause(jid)
             self.blender(jid, sp, s["id"], tick)
         if count() < need:
             raise RuntimeError(f"Only {count()} of {need} frames were rendered")
         return {"frames": need, "seconds_per_frame": round(state["sec"] / max(1, state["k"]), 2)}
+
+    def keep(self, sp):
+        """A shot that is partly rendered is finished the way it was begun, so an update never throws hours of work away."""
+        mark = Path(sp["out"]) / "spec.json"
+        if not mark.exists() or not any(mark.parent.glob("[0-9]*.png")):
+            return sp
+        old, how = json.loads(mark.read_text()), ("samples", "parts", "edge", "width", "height")
+        same = lambda x: _placeless(json.dumps({k: v for k, v in x.items() if k not in how}, sort_keys=True))
+        return {**{k: v for k, v in sp.items() if k not in how}, **{k: old[k] for k in how if k in old}} if same(old) == same(sp) else sp
 
     def do_edit(self, jid):
         import soundfile as sf

@@ -42,7 +42,13 @@ Create `config.json` with only what you want to change, for example:
 {"engine": "eevee", "render_width": 1080, "frame_step": 1, "voice": "am_michael", "host": true}
 ```
 
-`render_width` 720 and `frame_step` 2 are the quick defaults: 15 real frames a second, smoothed to 30 and enlarged to
-1080x1920. Use 1080 and 1 for best quality; it takes several times longer.
+`render_width` 720 and `frame_step` 2 are the defaults: 15 real frames a second, smoothed to 30 and enlarged to 1080x1920.
+Three things happen by themselves; the last two are also switches in the dashboard's Settings:
+
+- `auto_samples`: each scene is tested while its preview is made, and gets as few light samples as still look clean
+- `crisp`: the first three seconds have every frame real at full size, and Milo's close-ups are larger than the rest
+- `edge_light`: a thin line of light along Milo's outline (0 to 1; 0 is completely flat black)
+
+A shot that is partly rendered is always finished with the settings it was begun with.
 
 More: [channel, posting and analytics](docs/CHANNEL.md), [how it works](docs/ARCHITECTURE.md), [audit and roadmap](docs/AUDIT.md), [fixing problems](docs/TROUBLESHOOTING.md).

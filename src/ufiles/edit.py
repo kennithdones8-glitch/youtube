@@ -117,24 +117,27 @@ class Clip:
         if not src:
             raise RuntimeError(f"No rendered frames in {folder}")
         mark = self.folder / "spec.json"
-        cuts = [c[0] for c in json.loads(mark.read_text()).get("cuts") or []] if mark.exists() else []
+        sp = json.loads(mark.read_text()) if mark.exists() else {}
+        cuts = [c[0] for c in sp.get("parts") or sp.get("cuts") or []]
+        steps = {p[0]: p[2] for p in sp.get("parts") or []}
         edges = sorted({0, *(c for c in cuts if 0 < c < count)}) + [None]
-        self.parts = []  # (frames, how many output frames they cover)
+        self.parts = []  # (frames, how many output frames they cover, one real frame in how many)
         for a, b in zip(edges, edges[1:]):
             part = [p for p in src if int(p.stem) >= a and (b is None or int(p.stem) < b)]
             if part:
-                self.parts.append((part, None if b is None else b - a))
+                self.parts.append((part, None if b is None else b - a, steps.get(a, step)))
         self.p, self.last, self.count, self.i, self.left, self.k = None, None, count, 0, 0, 0
         self.open()
 
     def open(self):
         if self.p:
             self.close()
-        src, self.left = self.parts[self.k]
+        src, self.left, self.step = self.parts[self.k]
         self.k += 1
         lst = self.folder / f"list{self.k}.txt"
         lst.write_text("".join(f"file '{p.name}'\nduration {self.step / self.fps:.6f}\n" for p in src + [src[-1]] * 3))
-        vf = [f"fps={self.fps / self.step:.6f}"]
+        rate = f"{self.fps / self.step:.6f}"
+        vf = [f"settb=1/90000,setpts=N/{rate}/TB,fps={rate}"]  # counted, not timed: a picture list keeps time in 1/25 s, which showed some frames twice
         if self.step > 1:
             vf.append(f"minterpolate=fps={self.fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none")
         vf += [f"scale={W}:{H}:flags=lanczos", "unsharp=5:5:0.55:5:5:0"]

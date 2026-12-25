@@ -278,6 +278,8 @@ const V = {
     const h = S.health, ok = (b, y, n) => `<span class="${b ? "good" : "bad"}">${b ? y : n}</span>`;
     return `${tell()}<div class="sets">${toggle("autopilot", S.autopilot, "Autopilot", "Finds stories, writes scripts and renders the ones you approve, without being asked.")}
       ${toggle("script-check", S.approve_scripts, "Ask me about every script", "Off: scripts that pass the fact check go straight to rendering, including the ones waiting now. Scripts you wrote or changed always wait for you, and so does every finished video.")}
+      ${toggle("crisp", S.crisp, "Sharper opening and close-ups", "The first seconds of each video are smoother and full size, and Milo's close-ups are sharper. Off renders a little faster.")}
+      ${toggle("edge", S.edge, "Light along Milo's edge", "A thin line of light that shows his ears, arms and legs. Off keeps him completely flat black.")}
       ${S.managed ? toggle("auto-update", S.auto_update, "Update by itself", `Between two videos, and only to a version that starts properly. ${S.update ? "A new version is ready." : ""}`) : ""}</div>
       ${S.managed ? `<div class="row"><button data-do="update">${S.update ? "Update now" : "Look for an update"}</button></div>` : ""}
       ${posting()}
@@ -373,7 +375,7 @@ document.addEventListener("click", async e => {
   else if (d.do === "posting") await post("posting", { on: !!d.on, kids: document.getElementById("kids")?.value }, d.on ? "Posting is on" : "Posting is off");
   else if (d.do === "discover") { await post("discover", { category: document.getElementById("cat").value }); toast("Looking for topics. They appear here in a minute or two."); }
   else if (d.do === "revise") await post("review", { job: d.job, decision: "revise", note: document.getElementById("rv-" + d.job).value });
-  else if (d.do === "script-check" || d.do === "auto-update") await post(d.do, { on: !!d.on }, "Saved");
+  else if (["script-check", "auto-update", "crisp", "edge"].includes(d.do)) await post(d.do, { on: !!d.on }, "Saved");
   else if (d.do === "update") await post("update", {}, "Updating. The page comes back by itself in a minute or two.");
   else if (d.do === "autopilot") await post("autopilot", { on: !!d.on });
   else if (d.do === "posted") await post("posted", { job: d.job, url: document.getElementById("pl-" + d.job).value });
