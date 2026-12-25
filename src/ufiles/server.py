@@ -346,7 +346,7 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/media/([\w-]+)/(final\.mp4|cover\.jpg|previews/S\d+\.png)", path)
         if m:
             return self.file(config.DATA / "jobs" / m[1] / m[2])
-        m = re.fullmatch(r"/fonts/([\w-]+\.ttf)", path)
+        m = re.fullmatch(r"/fonts/([\w-]+\.(?:ttf|woff2))", path)
         if m:
             return self.file(config.FONTS / m[1])
         if path in ("/milo.png", "/favicon.ico"):
