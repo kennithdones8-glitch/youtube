@@ -52,6 +52,10 @@ class Studio:
         p.mkdir(parents=True, exist_ok=True)
         return p
 
+    def description(self, jid):
+        p = config.DATA / "jobs" / jid / "description.txt"
+        return p.read_text() if p.exists() else (self.out(jid, "script") or {}).get("description", "")
+
     def create(self, topic_id, priority=0):
         if not self.db.one("SELECT id FROM topics WHERE id=?", topic_id):
             raise ValueError("No such topic")
@@ -80,11 +84,13 @@ class Studio:
     def set(self, jid, status):
         self.db.run("UPDATE jobs SET status=?, updated=? WHERE id=?", status, time.time(), jid)
 
-    def claim(self, jid=None):
+    def claim(self, jid=None, part=None):
+        """part: "write" takes only jobs whose script is not written yet, "make" only the others, None takes any."""
+        want = {"write": " AND id NOT IN (%s)", "make": " AND id IN (%s)"}.get(part, "") % (("SELECT job_id FROM stages WHERE name='storyboard' AND status='done'",) if part else ())
         me = f"{os.getpid()}:{psutil.Process().create_time()}"
         with self.db.tx() as c:
             c.execute("BEGIN IMMEDIATE")
-            r = c.execute("SELECT id FROM jobs WHERE status='queued' AND (? IS NULL OR id=?) ORDER BY priority DESC, created LIMIT 1", (jid, jid)).fetchone()
+            r = c.execute(f"SELECT id FROM jobs WHERE status='queued' AND (? IS NULL OR id=?){want} ORDER BY priority DESC, created LIMIT 1", (jid, jid)).fetchone()
             if not r:
                 return None
             c.execute("UPDATE jobs SET status='running', worker=?, updated=? WHERE id=?", (me, time.time(), r["id"]))
@@ -107,11 +113,11 @@ class Studio:
             self.db.run("UPDATE stages SET status='pending', attempts=0, error=NULL, progress=NULL WHERE job_id=? AND name=?", jid, s)
 
     # ------------------------------------------------------------ run
-    def run(self, jid=None):
+    def run(self, jid=None, part=None):
         self.recover()
         if self.db.get("paused"):
             return None
-        jid = self.claim(jid)
+        jid = self.claim(jid, part)
         if not jid:
             return None
         try:
@@ -123,6 +129,9 @@ class Studio:
                 if nxt == "narration" and self.cfg["approve_scripts"] and not self.script_ok(jid):
                     self.set(jid, "script review")
                     self.db.log("Script ready; waiting for your OK before anything is recorded or rendered", jid, "script")
+                    return jid
+                if part == "write" and nxt == "narration":
+                    self.set(jid, "queued")  # the renderer takes it from here
                     return jid
                 if not self.stage(jid, nxt):
                     return jid

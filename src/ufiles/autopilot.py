@@ -1,12 +1,12 @@
 """Keeps the channel supplied. It writes scripts and renders approved ones, but a person approves every script and every video.
 
-Nothing here posts. Approved videos get a slot in the calendar; posting is recorded only when the owner says it happened.
+Approved videos get a slot in the calendar. They are posted for the owner only after the owner connects YouTube and turns posting on.
 """
 import re
 import time
 from datetime import datetime, timedelta
 
-from . import config
+from . import config, net, youtube
 
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
@@ -60,11 +60,13 @@ def calendar(st, now=None):
     posted = st.db.q("SELECT p.*, t.title FROM posts p JOIN jobs j ON j.id=p.job_id JOIN topics t ON t.id=j.topic_id ORDER BY p.posted DESC")
     ready = st.db.q("SELECT j.id, t.title FROM jobs j JOIN topics t ON t.id=j.topic_id WHERE j.status='approved' AND j.id NOT IN (SELECT job_id FROM posts) ORDER BY j.created")
     for j in ready:
-        j["title"] = (st.out(j["id"], "script") or {}).get("title") or j["title"]
+        s = st.out(j["id"], "script") or {}
+        j["title"] = s.get("title") or j["title"]
+        j["description"] = st.description(j["id"])
     for p in posted:
         p["title"] = (st.out(p["job_id"], "script") or {}).get("title") or p["title"]
     times = slots(st.cfg, now, {datetime.fromtimestamp(p["posted"]).date() for p in posted}, max(len(ready), 1))
-    return {"upcoming": [{"job": j["id"], "title": j["title"], "at": t.timestamp()} for j, t in zip(ready, times)], "next_slot": times[0].timestamp(),
+    return {"upcoming": [{"job": j["id"], "title": j["title"], "description": j["description"], "at": t.timestamp()} for j, t in zip(ready, times)], "next_slot": times[0].timestamp(),
             "posted": [{"job": p["job_id"], "title": p["title"], "at": p["posted"], "video": p["video_id"]} for p in posted]}
 
 
@@ -84,3 +86,61 @@ def mark_posted(st, jid, url):
     st.db.log(f"Marked as posted: youtube.com/shorts/{v}", jid)
 
 
+
+
+def set_posting(st, on, kids=None, reviewed=False):
+    if on:
+        if not youtube.can_post():
+            raise ValueError("Connect YouTube first, and allow it to add videos.")
+        if kids not in ("yes", "no"):
+            raise ValueError("Answer YouTube's question first: are your videos made for kids?")
+        if not reviewed:
+            raise ValueError("Google has to review your app first. Until then YouTube locks every video it uploads as private, for good.")
+    st.db.set("posting", {"on": bool(on), "kids": kids == "yes"} if on else None)
+    st.db.set("posting_error", None)
+    st.db.log("Posting approved videos: " + ("on" if on else "off"))
+
+
+def _stop(st, why, jid=None):
+    st.db.set("posting", None)
+    st.db.set("posting_error", why)
+    st.db.log(why + " Posting is switched off.", jid, level="error")
+
+
+def post_next(st, now=None):
+    """Send the next approved video when its slot is less than two days away. Returns the video id, or None."""
+    db, p, now = st.db, st.db.get("posting"), now or datetime.now()
+    if not p or not p["on"] or db.get("paused"):
+        return None
+    shut = {v["id"]: v for v in (db.get("youtube") or {}).get("videos", []) if v.get("privacy") == "private"}
+    synced = (db.get("youtube") or {}).get("synced", 0)
+    for old in db.q("SELECT * FROM posts"):
+        if old["video_id"] in shut and old["posted"] + 1800 < synced:
+            return _stop(st, f"YouTube kept “{shut[old['video_id']]['title']}” private after its posting time. Check it in YouTube Studio.", old["job_id"])
+    due = calendar(st, now + timedelta(minutes=20))["upcoming"]
+    if not due or due[0]["at"] - now.timestamp() > 48 * 3600:
+        return None
+    v = due[0]
+    jid, tries = v["job"], (db.get("post_tries") or {})
+    file = st.folder(jid) / "final.mp4"
+    try:
+        if not file.exists():
+            raise ValueError("The finished video file is missing")
+        if db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] != "approved":  # the owner may have just changed their mind
+            return None
+        s = st.out(jid, "script") or {}
+        vid = youtube.post(db, jid, file, v["title"], v["description"], [t.lstrip("#") for t in s.get("hashtags", [])], v["at"], p["kids"])
+    except (ValueError, KeyError, net.Offline) as e:
+        n = tries.get(jid, 0) + 1
+        db.set("post_tries", {**tries, jid: n})
+        db.set("posting_error", f"“{v['title']}” was not posted: {e}")
+        db.log(f"Posting failed ({n} of 3): {e}", jid, level="warn")
+        if n >= 3:
+            db.set("post_tries", {**tries, jid: 0})
+            _stop(st, f"“{v['title']}” could not be posted after 3 tries: {e}.", jid)
+        return None
+    db.run("INSERT OR REPLACE INTO posts VALUES(?,?,?)", jid, v["at"], vid)
+    youtube.posted_ok(jid)
+    db.set("posting_error", None)
+    db.log(f"Sent to YouTube. It goes public at {datetime.fromtimestamp(v['at']):%a %d %b %H:%M}: youtube.com/shorts/{vid}", jid)
+    return vid

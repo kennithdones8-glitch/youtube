@@ -74,5 +74,49 @@ def google(db, url, purpose, token=None, form=None):
     raise Offline(f"{host}: {status}")
 
 
+def upload(db, token, path, meta, session=None, save=lambda s: None):
+    """Send one video file to the owner's channel in resumable pieces. save() keeps the session, so a broken upload carries on and is never sent twice."""
+    size, piece = path.stat().st_size, 8 * 2 ** 20
+
+    def call(url, method, data, **head):
+        host = urllib.parse.urlsplit(url).hostname or ""
+        if not url.startswith("https://") or host != "youtube.googleapis.com":
+            raise PermissionError(f"Uploading to {host!r} is not allowed")
+        status = "ok"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=data, method=method, headers={"User-Agent": AGENT, "Authorization": "Bearer " + token, **head}), timeout=180) as f:
+                return f.status, f.headers, f.read(2_000_000)
+        except urllib.error.HTTPError as e:
+            if e.code == 308:  # "send me the rest"
+                return 308, e.headers, b""
+            try:
+                why = ((json.loads(e.read(20_000)).get("error") or {}).get("errors") or [{}])[0].get("reason", "")
+            except (ValueError, AttributeError):
+                why = ""
+            status = f"HTTP {e.code} {why}".strip()
+            raise Offline(f"{host}: {status}") from None
+        except OSError as e:
+            status = type(e).__name__
+            raise Offline(f"{host}: {status}") from None
+        finally:
+            db.run("INSERT INTO network(ts,host,purpose,status,bytes) VALUES(?,?,?,?,?)", time.time(), host, "Posting your approved video", status, 0)
+
+    if session:
+        code, head, body = call(session, "PUT", b"", **{"Content-Range": f"bytes */{size}"})
+    else:
+        _, head, _ = call("https://youtube.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", "POST", json.dumps(meta).encode(),
+                          **{"Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Length": str(size), "X-Upload-Content-Type": "video/mp4"})
+        session = head["Location"]
+        save(session)
+        code, head = 308, {}
+    with open(path, "rb") as f:
+        while code == 308:
+            at = int(head["Range"].rsplit("-", 1)[1]) + 1 if head.get("Range") else 0
+            f.seek(at)
+            data = f.read(piece)
+            code, head, body = call(session, "PUT", data, **{"Content-Range": f"bytes {at}-{at + len(data) - 1}/{size}", "Content-Type": "video/mp4"})
+    return json.loads(body)
+
+
 def get_json(db, url, purpose):
     return json.loads(get(db, url, purpose))

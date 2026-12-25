@@ -62,6 +62,7 @@ main() {
   ours() { curl -fs -m 4 "http://127.0.0.1:$1/api/summary" 2>/dev/null | grep -q '"autopilot"'; }
   # an older copy may still be open, or another program may own the usual address
   pkill -f "ufiles dashboard" 2>/dev/null || true
+  pkill -f "ufiles.cli write" 2>/dev/null || true
   pkill -f "ufiles.cli work" 2>/dev/null || true  # it starts again with the new settings and keeps finished work
   sleep 2
   while [ $port -lt 8775 ] && nc -z 127.0.0.1 $port >/dev/null 2>&1; do port=$((port + 1)); done
