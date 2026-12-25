@@ -8,7 +8,7 @@ header{display:flex;justify-content:space-between;align-items:end;gap:1rem;paddi
 .live{display:flex;gap:1rem;align-items:center;color:var(--dim)}
 button,.btn{font:600 .95rem Archivo,sans-serif;background:var(--card);color:var(--bone);border:1px solid var(--line);border-radius:var(--r);padding:.55rem 1rem;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
 button:hover,.btn:hover{border-color:var(--amber)}button.go{background:var(--amber);border-color:var(--amber);color:#1b1100}button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+main:focus-visible{outline:0!important}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 nav{border-bottom:3px solid var(--amber);padding:0 clamp(1rem,4vw,3rem);overflow-x:auto}#tabs{display:flex;gap:.25rem;width:max-content}
 nav a{color:var(--dim);text-decoration:none;font-weight:600;padding:.6rem 1.1rem;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 100%,0 100%);background:var(--deep);white-space:nowrap}
 nav a[aria-current]{background:var(--amber);color:#1b1100}nav a i{font-style:normal;margin-left:.4rem;color:var(--amber)}nav a[aria-current] i{color:inherit}

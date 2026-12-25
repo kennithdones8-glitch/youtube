@@ -1,7 +1,7 @@
-data/
-models/
-.venv/
-.blender-env/
+data
+models
+.venv
+.blender-env
 config.json
 __pycache__/
 .pytest_cache/

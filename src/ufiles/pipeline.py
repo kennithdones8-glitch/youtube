@@ -165,7 +165,8 @@ class Studio:
         t = self.topic(jid)
         styles = list(writer.HOOKS)  # rotate openings so results can be compared later
         hook = styles[self.db.one("SELECT count(*) n FROM jobs WHERE id<>?", jid)["n"] % 3]
-        return writer.write(self.db, self.llm, t, research.usable(self.db, t["id"]), hook, jid)
+        return writer.write(self.db, self.llm, t, research.usable(self.db, t["id"]), hook, jid,
+                            seed=11 + 50 * self.db.one("SELECT attempts FROM stages WHERE job_id=? AND name='script'", jid)["attempts"])  # a retry must not repeat itself
 
     def do_storyboard(self, jid):
         t = self.topic(jid)

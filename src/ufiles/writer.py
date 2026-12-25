@@ -6,8 +6,24 @@ from .llm import STR, arr, obj
 from .research import flat, geocode, norm, numbers, terms
 
 HOOKS = {"A_question": "open with a short surprising question", "B_fact": "open with the single most unbelievable fact, stated flatly", "C_reveal": "open mid-scene, as if the viewer is watching the discovery happen"}
-MIN_WORDS, MAX_WORDS = 88, 135
+MIN_WORDS, MAX_WORDS = 76, 135  # about 33 to 58 seconds at the narrator's measured pace
 BANNED = ["did you know", "delve", "imagine a world", "buckle up", "little did", "mind-blowing", "game-changer", "like and subscribe", "testament to", "in conclusion"]
+
+
+LAB = re.compile(r"\b(projections?|pixels?|threshold|dataset|images?|imaging|radiographs?|factoriz\w+|FCI|UPP|RTI|CT|tomography|parameters?|research article|this (paper|article)|algorithm|coefficient\w*|"
+                 r"statistic\w*|methodolog\w*|p-value|epoch|relations?)\b")
+
+
+def storyworthy(claims, k=11):
+    """Plain, surprising facts first; laboratory detail is true but makes dull narration."""
+    from .research import HOOKY
+
+    def score(c):
+        w = c["text"].split()
+        return (2 * (c["status"] == "corroborated") + min(4, len({h.lower() for h in HOOKY.findall(c["text"])})) - 2.5 * len(LAB.findall(c["text"]))
+                - .08 * abs(len(w) - 18) - 1.2 * max(0, sum(map(len, w)) / len(w) - 5.6))
+    keep = {c["id"] for c in sorted(claims, key=score, reverse=True)[:k]}
+    return [c for c in claims if c["id"] in keep]
 
 
 def problems(script, claims):
@@ -16,7 +32,8 @@ def problems(script, claims):
     out, beats = [], script["beats"]
     words = sum(len(b["line"].split()) for b in beats)
     if words < MIN_WORDS:
-        out.append(f"Too short: {words} words, need at least {MIN_WORDS}. Use more of the facts; make most beats two sentences.")
+        out.append(f"Too short: {words} words, need at least {MIN_WORDS}. Lengthen these beats with detail already in their facts: "
+                   + ", ".join(str(i) for i, b in enumerate(beats, 1) if i > 1 and len(b["line"].split()) < 12) + ". Aim for 12 to 18 words each.")
     if words > MAX_WORDS:
         out.append(f"Too long: {words} words, the limit is {MAX_WORDS}. Cut the weakest details.")
     if not 6 <= len(beats) <= 9:
@@ -56,20 +73,22 @@ def unsupported(llm, beat, claims):
     return r["invented"] if r["adds_facts"] and r["invented"].strip() else ""
 
 
-def write(db, llm, topic, claims, hook, job=None, attempts=5):
+def write(db, llm, topic, claims, hook, job=None, attempts=5, seed=11):
     schema = obj(title=STR, beats=arr(obj(line=STR, fact_ids=arr({"type": "integer"}, 1, 3)), 6, 9), description=STR, hashtags=arr(STR, 3, 6))
+    claims = storyworthy(claims)
     facts = "\n".join(f"[{c['id']}] {c['text']}" for c in claims)
     base = (f"Subject: {topic['title']}\n\nVerified facts (the only facts you may use):\n{facts}\n\n"
-            f"Write the narration for a 45-second documentary Short. {HOOKS[hook].capitalize()}.\n"
+            f"Write what {config.DEFAULTS['host_name']} says in a 45-second adventure Short. He is a curious, brave cartoon explorer who walks through the story and talks straight to the viewer. {HOOKS[hook].capitalize()}.\n"
             "Shape: hook, the surprising fact, how it was found or how it worked, an unexpected twist, then a last line that lingers.\n"
-            f"7 or 8 beats. Each beat is one or two spoken sentences, about 15 words. Total {MIN_WORDS + 7}-{MAX_WORDS - 10} words.\n"
-            "Voice: a calm storyteller talking to one friend. Short plain words. Concrete nouns. Each beat makes the listener need the next one. Vary sentence length. "
+            f"7 or 8 beats. Each beat is one or two spoken sentences, 12 to 18 words. Tell it in order: found, puzzled over, understood. Total {MIN_WORDS + 7}-{MAX_WORDS - 10} words.\n"
+            "Voice: a brave friend letting the viewer in on a secret. Say 'you' and 'look'. Short plain words a ten-year-old knows; replace technical terms. Concrete nouns. Each beat makes the listener need the next one. Vary sentence length. "
             "Say the subject's name early. If a fact says 'may' or 'suggests', keep that doubt.\n"
             "Never add facts, dates, names or numbers that are not listed. fact_ids lists the facts each beat uses.\n"
+            "Example of the voice, about a different subject: 'Look closely. This rock is breathing. Under its shell sits an animal older than the dinosaurs, and it has blue blood.'\n"
             "title: under 60 characters, intriguing but true. description: two sentences. hashtags: without spaces.")
     prompt, best = base, None
     for n in range(attempts):
-        s = llm.ask(prompt, schema, "You write tight, vivid, truthful documentary narration.", 0.55 + .05 * n, seed=11 + n)
+        s = llm.ask(prompt, schema, "You write tight, vivid, truthful documentary narration.", 0.55 + .05 * n, seed=seed + n)
         for b in s["beats"]:
             b["line"] = norm(b["line"])
         bad = problems(s, claims)
@@ -78,6 +97,7 @@ def write(db, llm, topic, claims, hook, job=None, attempts=5):
                 extra = unsupported(llm, b, claims)
                 if extra:
                     bad.append(f"Beat {i} invents something its facts do not say: \"{extra}\". Say only what the facts support.")
+        db.log(f"Draft {n + 1} text: " + " / ".join(b["line"] for b in s["beats"]), job, "script")
         db.log(f"Script draft {n + 1}: " + ("accepted" if not bad else f"{len(bad)} problem(s): " + " | ".join(bad)), job, "script")
         if not bad:
             s.update(hook_style=hook, drafts=n + 1)
