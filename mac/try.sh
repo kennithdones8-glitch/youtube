@@ -1,0 +1,35 @@
+#!/bin/bash
+# For the build machine only: opens the app from Downloads on a Mac that has never seen the studio, and checks what happens.
+set -uo pipefail
+S=$PWD/shots; mkdir -p "$S"; H="$HOME/UnknownKittyFiles"; bad=0
+ok() { if eval "$2"; then echo "yes  $1"; else echo "NO   $1"; bad=1; fi; }
+mkdir -p "$HOME/Downloads/new"; ditto -xk "build/Unknown Kitty Files.zip" "$HOME/Downloads/new"
+rm -rf "/Applications/Unknown Kitty Files.app"
+launchctl setenv STUDIO_SNAP "$S/window.png"
+launchctl setenv STUDIO_JS "const o={title:document.title,h1:document.querySelector('h1')?.textContent,font:document.fonts.check('16px Host'),wide:document.documentElement.scrollWidth-innerWidth,secure:isSecureContext}; try{await navigator.clipboard.writeText('x');o.copy=1}catch(e){o.copy=String(e)} return JSON.stringify(o)"
+open "$HOME/Downloads/new/Unknown Kitty Files.app"
+for i in $(seq 240); do
+  sleep 10
+  [ $i != 3 ] || screencapture -x "$S/installing.png"
+  [ ! -s "$S/window.png" ] || break
+  [ $((i % 6)) != 0 ] || { echo "-- $((i / 6)) min"; tail -n 2 "${TMPDIR:-/tmp}/kitty-setup.log" 2>/dev/null | tr '\r' '\n' | tail -n 1 | cut -c1-160; }
+done
+screencapture -x "$S/screen.png"
+cp "${TMPDIR:-/tmp}/kitty-setup.log" "$S/setup.log" 2>/dev/null; cp "$H/data/studio.log" "$S/studio.log" 2>/dev/null
+ok "moved to Applications" '[ -x "/Applications/Unknown Kitty Files.app/Contents/MacOS/Studio" ]'
+ok "icon on the desktop" '[ -s "$HOME/Desktop/Unknown Kitty Files" ]'
+ok "studio installed" '[ -x "$H/.venv/bin/ufiles" ]'
+ok "3D studio works" '"$H/.blender-env/bin/python" -c "import bpy"'
+ok "window shows the studio" '[ -s "$S/window.png" ]'
+cat "$S/window.png.txt"; echo
+ok "background service runs" 'launchctl print "gui/$(id -u)/com.unknownkittyfiles.studio" | grep -q "state = running"'
+port=$(cat "$H/data/port"); up() { curl -fs -m 4 "http://127.0.0.1:$port/api/summary" >/dev/null; }
+osascript -e 'quit app "Unknown Kitty Files"'; sleep 4
+ok "app closes" '! pgrep -f "Contents/MacOS/Studio" >/dev/null'
+ok "studio goes on without the window" up
+pkill -9 -f "ufiles.*dashboard"; for i in $(seq 40); do sleep 1; up && break; done
+ok "comes back after a crash" up
+rm -f "$S/window.png"; open -a "Unknown Kitty Files"; for i in $(seq 30); do sleep 1; [ ! -s "$S/window.png" ] || break; done
+ok "opens again at once" '[ -s "$S/window.png" ]'
+ok "no Terminal was used" '! pgrep -x Terminal >/dev/null'
+exit $bad

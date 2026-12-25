@@ -16,7 +16,9 @@ main() {
     [ -n "$dir" ] || dir=$(dirname "$f")
     if [ -d "$(dirname "$f")/.venv" ]; then dir=$(dirname "$f"); break; fi
   done < <(find "$HOME/UnknownKittyFiles" "$HOME/Documents" "$HOME/Desktop" "$HOME/Downloads" "$HOME/Movies" -maxdepth 4 -name "Start Studio.command" -not -path "*/.Trash/*" 2>/dev/null || true)
-  if [ -n "$src" ] && { [ -z "$dir" ] || [ ! -d "$dir/.venv" ]; }; then dir=$src; fi
+  if [ -n "$src" ] && { [ -z "$dir" ] || [ ! -d "$dir/.venv" ]; }; then
+    if [ -f "$HOME/UnknownKittyFiles/Start Studio.command" ]; then dir="$HOME/UnknownKittyFiles"; else dir=$src; fi  # an install that stopped halfway carries on
+  fi
   [ -n "$dir" ] || dir="$HOME/UnknownKittyFiles"
   mkdir -p "$dir"
   cd "$dir"; dir=$(pwd -P)
@@ -83,7 +85,7 @@ main() {
 
   say "Making the app"
   bash scripts/app.sh
-  bash scripts/open.sh
+  [ -n "${UFILES_APP:-}" ] || bash scripts/open.sh
   say "Done. You can close this window for good."
   echo "From now on, open Unknown Kitty Files from your Applications folder. It starts with your Mac, works in the background and updates itself."
 }
@@ -92,3 +94,4 @@ log="${TMPDIR:-/tmp}/kitty-setup.log"
 main "$@" </dev/null 2>&1 | tee "$log"
 code=${PIPESTATUS[0]}
 [ "$code" = 0 ] || printf '\n\033[1mIt stopped before the end (code %s). Take a screenshot of this window.\033[0m\n' "$code"
+exit "$code"

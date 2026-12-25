@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Unknown Kitty Files</title>
+<style>
+@font-face{font-family:Anton;src:url(Anton-Regular.ttf)}@font-face{font-family:Host;src:url(HostGrotesk-Variable.woff2);font-weight:300 800}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;align-content:center;padding:8vw;background:#0c0a09;color:#f8f3ea;font:450 17px/1.5 Host,system-ui;-webkit-font-smoothing:antialiased;cursor:default}
+b{font:400 clamp(40px,6vw,84px)/1.05 Anton,Impact;color:#ffb02e;text-transform:uppercase;margin-bottom:56px}h1{font-size:34px;letter-spacing:-.03em;line-height:1.1;margin:0 0 14px;font-weight:700}
+p{margin:0;max-width:62ch;color:#b5aa9b}#line{min-height:1.5em;margin-top:14px;overflow-wrap:anywhere}#bar{height:10px;border-radius:10px;background:#332d27;max-width:640px;overflow:hidden;margin-top:14px}#bar i{display:block;height:100%;background:#ffb02e;border-radius:10px;transition:width .6s;animation:p 1.6s ease-in-out infinite alternate}@keyframes p{to{opacity:.6}}
+#note{margin-top:40px}a{display:inline-block;margin:24px 12px 0 0;background:#ffb02e;color:#140e05;font-weight:650;padding:13px 22px;border-radius:12px;text-decoration:none}a.b{background:#24201c;color:#fff}pre{background:#171412;border-radius:12px;padding:16px;max-height:30vh;overflow:auto;font:13px/1.5 ui-monospace,Menlo;white-space:pre-wrap;margin:24px 0 0;user-select:text;-webkit-user-select:text}[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#bar i{animation:none}}
+</style>
+<b>Unknown Kitty Files</b><h1 id="title" role="status">Opening the studio</h1><div id="bar" hidden><i></i></div><p id="line"></p>
+<p id="note" hidden>This happens once and takes about 20 to 60 minutes, depending on your internet. Leave this window open; you can use your Mac meanwhile. If your Mac asks to look in Desktop, Documents or Downloads, allow it: that is how the studio finds your own meow and any earlier videos.</p>
+<div id="do" hidden><a href="studio://retry">Try again</a><a class="b" href="studio://again">Install again</a></div><details id="more" hidden><summary>What happened</summary><pre id="log"></pre></details>
+<script>
+const $ = i => document.getElementById(i);
+function show(d) {
+  $("title").textContent = d.title; $("line").textContent = d.line || ""; $("log").textContent = d.log || "";
+  $("bar").hidden = !(d.part > 0); $("bar").firstChild.style.width = 100 * (d.part || 0) + "%";
+  $("note").hidden = !d.first || !!d.retry; $("do").hidden = !d.retry; $("do").lastChild.hidden = !!d.first; $("more").hidden = !d.log;
+}
+</script></html>
