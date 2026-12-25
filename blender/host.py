@@ -34,12 +34,12 @@ def _px(x, y):
 def _fur():
     """Flat, solid black. A whisper of sheen lets coloured rim light draw his outline in dark sets."""
     m, n, b = st.material("fur")
-    b.inputs["Base Color"].default_value = (.0030, .0030, .0036, 1)
-    b.inputs["Roughness"].default_value, b.inputs["Specular IOR Level"].default_value = .85, .16
+    b.inputs["Base Color"].default_value = (.0016, .0016, .0020, 1)
+    b.inputs["Roughness"].default_value, b.inputs["Specular IOR Level"].default_value = .88, .08
     if CUTOUT[0]:
         b.inputs["Base Color"].default_value, b.inputs["Specular IOR Level"].default_value = (.0004, .0004, .0005, 1), 0
         return m
-    b.inputs["Sheen Weight"].default_value, b.inputs["Sheen Roughness"].default_value = .07, .3
+    b.inputs["Sheen Weight"].default_value, b.inputs["Sheen Roughness"].default_value = .030, .3
     return m
 
 
@@ -206,7 +206,7 @@ class Host:
     # ---------------------------------------------------------------- parts
     def _eyes(self):
         """Painted eyes: a white crescent open at the top, black round, grey below, one big highlight, a glint in the corner."""
-        white, black, grey = _flat("eyewhite", .95), _flat("eyeblack", 0.0, 0), _flat("eyegrey", .034, 1)
+        white, black, grey = _flat("eyewhite", .95), _flat("eyeblack", 0.0, 0), _flat("eyegrey", .055, 1)
         k = U / 4
 
         def decal(name, pts, mat, depth, eye, faces=None):
@@ -232,11 +232,12 @@ class Host:
                 thick = (54 + 12 * c * c * (1 if c < 0 else .3)) * fat
                 pts += [(-s * -c * (152 + thick), q * (133 + thick * .80)), (-s * -c * 152, q * 133)]
             decal("crescent", pts, white, .003, eye, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)])
-            low = [(118 * math.cos(math.radians(a)), 4 + 108 * math.sin(math.radians(a))) for a in range(0, 181, 5)]
-            decal("grey", low, grey, .003, eye)
-            hi = [(-6 + 106 * math.cos(math.radians(a)), -8 - 112 * math.sin(math.radians(a)) ** .8) for a in range(0, 181, 5)]
+            low = [(118 * math.cos(math.radians(a)), 14 + 100 * math.sin(math.radians(a))) for a in range(8, 173, 4)] + [(100 * math.cos(math.radians(a)), 22 + 34 * math.sin(math.radians(a))) for a in range(172, 7, -4)]
+            m = len(low) // 2
+            decal("grey", low, grey, .003, eye, [(i, i + 1, 2 * m - 2 - i, 2 * m - 1 - i) for i in range(m - 1)])
+            hi = [(-16 + 74 * math.cos(a) - 14 * math.sin(a), -50 + 50 * math.sin(a) - 10 * math.cos(a)) for a in (TAU * i / 40 for i in range(40))]
             decal("shine", hi, white, .0045, eye)
-            decal("shine2", oval(-62, 22, 17, 13, 20), white, .0045, eye)
+            decal("shine2", oval(48, 44, 19, 17, 20), white, .0045, eye)
             decal("tearback", oval(-s * 226, 122, 44, 44, 28), black, .0005, eye)
             decal("tear", oval(-s * 233, 134, 20, 20, 20), white, .003, eye)
             lid = st.empty("lid", eye.location, self.head)  # closed, happy: a pale line slanting in towards the nose

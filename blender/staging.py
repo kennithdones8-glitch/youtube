@@ -6,6 +6,7 @@ cam (pos, target, lens) for acting shots, front = overrides for shots where he f
 import math
 
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 import studio as st
@@ -56,6 +57,26 @@ def frame(name, h):
                 st.FRAMING["focus"] = (at[0], at[1], at[2] + 1.2 * s["scale"])
 
 
+def keep_in_frame(hero, k, frames):
+    """Slide him sideways, as seen by the camera, until his whole head and body fit in every part of the move."""
+    scn, cam = bpy.context.scene, bpy.context.scene.camera
+    lo, hi = 1.0, 0.0
+    for f in (0, frames // 2, frames - 1):
+        scn.frame_set(f)
+        right = cam.matrix_world.to_3x3() @ Vector((1, 0, 0))
+        mid = hero.root.matrix_world @ Vector((0, 0, 1.1))
+        a, b = (world_to_camera_view(scn, cam, mid + right * d * k).x for d in (-.70, .70))
+        lo, hi = min(lo, a), max(hi, b)
+        unit = (b - a) / (1.40 * k)
+    move = max(0, .035 - lo) if hi < .965 else min(0, .965 - hi)
+    if move:
+        w = hero.root.matrix_world.copy()
+        w.translation += Vector((right.x, right.y, 0)).normalized() * (move / unit)
+        hero.root.matrix_world = w
+        bpy.context.view_layer.update()
+    scn.frame_set(0)
+
+
 def enter(name, ctx, h):
     s = _set(name, h)
     x, y, z = s["at"]
@@ -70,6 +91,7 @@ def enter(name, ctx, h):
     hero.root.location, hero.root.rotation_euler = (x, y, z), (0, 0, math.radians(s["yaw"]))
     if s.get("ship"):
         hero.root.parent = ctx.ship
+    keep_in_frame(hero, k, ctx.frames)
     action = s["act"] if s["act"] in ("swim", "float", "brace") else h.get("action") or s["act"]  # water, space and rough seas dictate how he moves
     key, rim, power = s["light"]
     bpy.context.view_layer.update()
@@ -82,4 +104,8 @@ def enter(name, ctx, h):
     b = st.light("AREA", c + (-to * 1.5 + side * 1.2 + Vector((0, 0, 1.0))) * k, c, 95 * power * k * k, rim, .8 * k)
     for o in (a, b):
         o.visible_glossy = o is a and s["outfit"] != "helmet"
+    if s["outfit"] == "helmet":  # no square lamp reflections in the glass
+        for o in bpy.context.scene.objects:
+            if o.type == "LIGHT" and o.data.type == "AREA":
+                o.visible_glossy = False
     hero.perform(ctx.frames, ctx.fps, action, h["front"], s["look"], h.get("mood", "curious"), h.get("meow"), ctx.seed)
