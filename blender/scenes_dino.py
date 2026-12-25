@@ -317,8 +317,8 @@ def fossil_shop(ctx):
         st.box("panel", (.90, .04, .74), (x, .70, .55), wood, .03)
     st.box("velvet", (1.95, .92, .03), (.75, 1.1, 1.19), st.surface("velvet", (.09, .008, .012), (.24, .025, .030), (.9, 1), 14, .3), .01)
     hero, _, lo = bones.skull(bones.fossil("prize", (.13, .070, .038), (.56, .40, .25)), None, 1.62, .06)
-    hero.location, hero.rotation_euler = (.98, 1.10, 1.52), (0, 0, -1.02)
-    for x, y in ((.55, .92), (1.25, 1.2)):
+    hero.location, hero.rotation_euler = (.36, 1.42, 1.52), (0, 0, .62)  # snout away from the light that outlines Milo
+    for x, y in ((.66, 1.0), (.25, 1.4)):
         st.lathe("prop", [(.09, 0), (.03, .03), (.02, .13), (.05, .17)], st.bronze("propm", .1, 6), 20).location = (x, y, 1.2)
     brass = st.bronze("lampb", .08, 5)
     st.tube("lampn", [(2.25, 1.35, 1.17), (2.35, 1.35, 1.9), (2.05, 1.25, 2.5), (1.55, 1.15, 2.62)], .028, brass)
@@ -328,7 +328,7 @@ def fossil_shop(ctx):
     dr.ball("bulb", .07, st.glow("bulb", (1, .82, .52), 18), (1.5, 1.13, 2.47))
     st.light("SPOT", (1.48, 1.1, 2.42), (1.0, 1.0, 1.2), 210, (1, .78, .48), .05, 2.2, .7)
     # price tag, sign, crates
-    tag = st.empty("tag", (.20, .72, 1.62))
+    tag = st.empty("tag", (.62, .53, 1.12))
     card = st.surface("card", (.55, .47, .33), (.74, .66, .50), (.8, .95), 5)
     st.box("tag", (.34, .012, .20), (0, 0, -.10), card, .004, parent=tag)
     ink = st.glow("ink", (.30, .02, .01), .4)

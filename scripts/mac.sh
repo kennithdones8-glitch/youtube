@@ -53,6 +53,7 @@ main() {
   if [ ! -f data/bench/cycles.png ] || ! grep -q frame_step config.json 2>/dev/null; then .venv/bin/ufiles bench --pick; else echo "Speed test already done: $(cat config.json 2>/dev/null || echo default)"; fi
 
   say "Starting the videos that you approved"
+  .venv/bin/ufiles story stories/deinocheirus.json --go --first 2>&1 | tail -1 || true
   for s in dancing_plague turritopsis hachiko ghost_army eels derinkuyu hessdalen ship_cat; do
     .venv/bin/ufiles story "stories/$s.json" --go 2>&1 | tail -1 || true  # "already running" or "already made" is fine
   done
