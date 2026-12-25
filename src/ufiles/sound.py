@@ -149,7 +149,7 @@ def ambience(kind, sec, rng):
 
 
 def meow(n):
-    """A real cat (assets/sounds/CREDITS.md), a different call each time."""
+    """Milo's cartoon meow, shaped on a real cat (assets/sounds/CREDITS.md), a different call each time."""
     x, sr = sf.read(config.ROOT / "assets" / "sounds" / f"meow_{n % 2 + 1}.flac", dtype="float32")
     assert sr == SR
     wet = np.concatenate([x, np.zeros(int(.25 * SR), np.float32)])
