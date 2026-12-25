@@ -385,11 +385,93 @@ def hydrogen(ctx):
     st.grade(bloom=.75, threshold=.95, exposure=.35)
 
 
-ALL = (big_ear, radio_room, printout, hydrogen)
+def star_watch(ctx):
+    """A homemade radio dish in a back garden, listening while the stars wheel round the sky, night after night."""
+    F, r = ctx.frames, random.Random(8)
+    grass = st.surface("lawn", (.022, .048, .016), (.080, .135, .042), (.8, .95), .9, .8, 14)
+    st.terrain("ground", 90, 200, lambda x, y: .05 * st.fbm(x, y, 2.5, 4, 1) * min(1, abs(y) / 3) + max(0, math.hypot(x, y) - 17) * .10, grass, (0, 14))
+    steel, wire = st.surface("pipe", (.20, .21, .22), (.46, .47, .48), (.35, .55), 5, .1, metallic=.6), st.surface("dishmesh", (.34, .36, .38), (.64, .66, .68), (.28, .45), 2, .15, 40, .7)
+    wood = st.surface("shedwood", (.085, .042, .024), (.23, .125, .070), (.65, .9), 2.0, .7, 16)
+    # the dish: petals, ribs, rim, a receiver on three legs, on a timber and pipe mount
+    st.box("pad", (1.9, 1.7, .16), (1.25, 1.6, .06), st.surface("concrete", (.22, .21, .19), (.42, .40, .36), (.8, .95), 1.5, .5), .03)
+    for a in range(4):
+        x, y = 1.25 + (.62 if a % 2 else -.62), 1.6 + (.55 if a > 1 else -.55)
+        st.tube("mount", [(x, y, .1), ((x + 1.25) / 2, (y + 1.6) / 2, 1.05), (1.25, 1.6, 2.0)], .055, steel)
+    for z, k in ((.70, .68), (1.30, .37)):
+        c = [(1.25 + .62 * k * i, 1.6 + .55 * k * j, z) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]
+        for p, q in zip(c, c[1:]):
+            st.tube("brace", [p, tuple((a + b) / 2 for a, b in zip(p, q)), q], .028, steel)
+    dr.ball("joint", .16, steel, (1.25, 1.6, 2.05), None, 1, 20)
+    dish = st.empty("dish", (1.25, 1.6, 2.15))
+    dish.rotation_euler = (math.radians(38), 0, math.radians(-24))
+    R, D = 1.62, .52
+    st.lathe("bowl", [(R * i / 14, D * (i / 14) ** 2 + .10) for i in range(15)], wire, 48, dish).modifiers.new("t", "SOLIDIFY").thickness = .025
+    st.tube("rim", [(R * math.cos(TAU * a / 40), R * math.sin(TAU * a / 40), D + .10) for a in range(41)], .042, steel, dish)
+    dark = st.surface("rib", (.06, .06, .065), (.15, .15, .16), (.4, .6))
+    for a in range(12):
+        c, s = math.cos(TAU * a / 12), math.sin(TAU * a / 12)
+        st.tube("rib", [(R * u * c, R * u * s, D * u * u + .125) for u in (.06, .3, .55, .8, .99)], .014, dark, dish)
+        st.tube("backrib", [(R * u * c, R * u * s, D * u * u + .05) for u in (.06, .3, .55, .8, .99)], .024, steel, dish)
+    for a in range(3):
+        c, s = math.cos(TAU * a / 3 + .5), math.sin(TAU * a / 3 + .5)
+        st.tube("leg", [(R * .92 * c, R * .92 * s, D + .02), (R * .5 * c, R * .5 * s, 1.02), (.10 * c, .10 * s, 1.50)], .022, steel, dish)
+    st.lathe("feed", [(0, .22), (.11, .22), (.13, .12), (.17, -.10), (.13, -.10), (0, .04)], st.surface("copper", (.42, .17, .06), (.74, .38, .16), (.28, .45), 3, .1, metallic=.7), 28, dish).location = (0, 0, 1.50)
+    dr.ball("lamp", .045, st.glow("feedlamp", (1, .22, .08), 6), (.0, 0, 1.76), dish)
+    for f in range(0, F + 6, 6):                           # it follows one patch of sky
+        dish.rotation_euler = (math.radians(38 + 5 * math.sin(f / F * 2.2)), 0, math.radians(-30 + 22 * f / F))
+        dish.keyframe_insert("rotation_euler", frame=f)
+    # a cable to the shed, a warm window, and the receiver on a table outside
+    st.tube("cable", [(1.25, 1.5, 1.9), (1.0, 1.2, .5), (.9, 1.6, .06), (0, 3.0, .05), (-1.9, 5.0, .06), (-2.3, 5.9, .8)], .024, dark)
+    shed = st.empty("shed", (-3.1, 6.3, 0))
+    shed.rotation_euler = (0, 0, .30)
+    for i in range(12):
+        st.box("clad", (3.6, .08, .23), (0, 0, .14 + i * .205), wood, .012, (.05, 0, 0), shed)
+        st.box("clad", (.08, 3.0, .23), (1.8, 1.5, .14 + i * .205), wood, .012, parent=shed)
+    st.mesh_obj("gable", [(-1.8, .02, 2.5), (1.8, .02, 2.5), (0, .02, 3.6)], [(0, 1, 2)], wood, False, shed)
+    tar = st.surface("felt", (.035, .032, .035), (.095, .085, .085), (.85, .97), 3, .8, 16)
+    st.mesh_obj("roof", [(-2.15, -.35, 2.32), (0, -.35, 3.72), (0, 3.3, 3.72), (-2.15, 3.3, 2.32), (2.15, -.35, 2.32), (2.15, 3.3, 2.32)], [(0, 1, 2, 3), (1, 4, 5, 2)], tar, False, shed).modifiers.new("t", "SOLIDIFY").thickness = .10
+    st.box("window", (1.15, .05, .95), (.55, -.06, 1.55), st.glow("shedwindow", (1, .60, .24), 2.6), .01, parent=shed)
+    for x in (-.03, .55, 1.13):
+        st.box("frame", (.06, .10, 1.05), (x, -.08, 1.55), st.surface("frame", (.45, .42, .36), (.70, .66, .58)), .01, parent=shed)
+    for z in (1.05, 1.55, 2.05):
+        st.box("frame", (1.22, .10, .06), (.55, -.08, z), st.surface("frame", (.45, .42, .36), (.70, .66, .58)), .01, parent=shed)
+    st.light("POINT", (-2.2, 5.0, 1.5), (0, 0, 0), 70, (1, .58, .24), .3)
+    # fence and trees round the garden
+    for i in range(46):
+        st.box("fence", (.30, .05, 1.35), (-9 + i * .40, 12.5 + .15 * math.sin(i), .75), wood, .015)
+    leaf = [st.surface("tree%d" % i, *c, (.8, .95), 1.2, .9, 5) for i, c in enumerate((((.008, .024, .010), (.032, .070, .024)), ((.012, .026, .010), (.045, .075, .026))))]
+    kinds = [dr.hide(st.rock("tree", (1.3, 1.3, 1.7), leaf[i % 2], i, 4, .55)) for i in range(4)]
+    for i in range(26):
+        s = r.uniform(1.1, 1.9)
+        dr.copy(kinds[i % 4], (-15 + i * 1.2 + r.uniform(-.5, .5), r.uniform(15, 20), 1.1 + s * .55), (0, 0, r.uniform(0, 6)), s)
+    for i in range(22):
+        x, y = r.uniform(-4, 4), r.uniform(-4.5, 6)
+        if not (abs(x + 1.1) < 1 and y < -1.2):
+            dr.tuft("grass", grass, 20, .22, .18, i).location = (x, y, 0)
+    # the turning sky: long star trails round the pole
+    st.world_stars(2.4, (.012, .020, .066))
+    sky = st.empty("sky", (-1.5, 90, 34))
+    sky.rotation_euler = (math.radians(90), 0, 0)
+    tint = [st.glow("trail%d" % i, c, e) for i, (c, e) in enumerate((((.70, .84, 1), 1.5), ((1, .86, .66), 1.3), ((.85, .92, 1), .8)))]
+    for i in range(110):
+        rad, a0, ln = 2.5 + 62 * r.random() ** .75, r.uniform(0, TAU), r.uniform(.22, .50)
+        st.tube("trail", [(rad * math.cos(a0 + ln * q / 12), rad * math.sin(a0 + ln * q / 12), 0) for q in range(13)], r.uniform(.045, .10), tint[i % 3], sky, lambda u: .15 + .95 * u).visible_shadow = False
+    for f in (0, F):
+        sky.rotation_euler = (math.radians(90), 0, .55 * f / F)
+        sky.keyframe_insert("rotation_euler", frame=f)
+    st.light("SUN", (-6, -5, 9), (0, 4, 0), 1.2, (.52, .68, 1), .03)
+    st.light("AREA", (3.8, -3.5, 4.0), (1.2, 1.4, 2.2), 260, (.62, .78, 1), 2).visible_glossy = False
+    st.light("AREA", (-2.0, .4, .8), (1.2, 1.6, 2.4), 90, (1, .62, .32), 1).visible_glossy = False
+    st.camera((-.5, -8.4, 2.0), (.1, 1, 2.5), ctx.move, ctx.amount, F, 32, (1.25, 1.2, 2.3), 5)
+    st.grade(bloom=.45, threshold=1.0, exposure=.35)
+
+
+ALL = (big_ear, star_watch, radio_room, printout, hydrogen)
 NIGHT = ((1, .82, .62), (.45, .66, 1), 1.1)
 SETS = {
     "big_ear": dict(at=(-1.55, -2.9, None), scale=.80, yaw=26, look=(2, 6, 4), outfit="none", act="point", cam=((-1.2, -8.6, 3.3), (.45, 7, 2.6), 29), calm=.3, front=dict(at=(-1.15, -3.5, None), yaw=0), light=NIGHT),
+    "star_watch": dict(hero=(1.0, 1, 2.6), at=(-1.20, -2.7, None), scale=.80, yaw=28, look=(1.6, 2.2, 3.4), outfit="none", act="amazed", cam=((-.5, -8.4, 2.0), (.1, 1, 2.5), 32), calm=.35, front=dict(at=(-.85, -3.2, None), yaw=0), light=NIGHT),
     "radio_room": dict(at=(-1.15, -1.7, 0), scale=.86, yaw=32, look=(1.5, 2.4, 3.0), outfit="none", act="lean_in", cam=((-.4, -7.3, 2.2), (.1, 1, 2.05), 32), calm=.35, front=dict(at=(-.75, -2.2, 0), yaw=0), light=((1, .82, .62), (.40, .85, .70), .9)),
-    "printout": dict(at=(-1.30, -2.4, 0), scale=.80, yaw=32, look=(1.0, 2.0, 3.0), outfit="none", act="point", cam=((-.35, -8.4, 2.3), (.05, 0, 2.45), 33), calm=.35, front=dict(at=(-.85, -2.9, 0), yaw=0), light=((1, .82, .62), (.45, .70, .95), .9)),
-    "hydrogen": dict(at=(-1.15, -2.5, None), scale=.80, yaw=26, look=(1.6, 2.4, 3.4), outfit="none", act="amazed", cam=((-.4, -8.4, 2.2), (.1, 0, 2.45), 33), calm=.35, front=dict(at=(-.8, -2.9, None), yaw=0), light=NIGHT),
+    "printout": dict(hero=(.85, 0, 2.75), at=(-1.30, -2.4, 0), scale=.80, yaw=32, look=(1.0, 2.0, 3.0), outfit="none", act="point", cam=((-.35, -8.4, 2.3), (.05, 0, 2.45), 33), calm=.35, front=dict(at=(-.85, -2.9, 0), yaw=0), light=((1, .82, .62), (.45, .70, .95), .9)),
+    "hydrogen": dict(hero=(.66, 0, 2.5), at=(-1.15, -2.5, None), scale=.80, yaw=26, look=(1.6, 2.4, 3.4), outfit="none", act="amazed", cam=((-.4, -8.4, 2.2), (.1, 0, 2.45), 33), calm=.35, front=dict(at=(-.8, -2.9, None), yaw=0), light=NIGHT),
 }

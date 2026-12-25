@@ -1,0 +1,202 @@
+{
+ "topic": "The Wow! signal of 1977",
+ "category": "Space and astronomy",
+ "angle": "A telescope listening for aliens heard something once, for 72 seconds, and never again",
+ "title": "The 72 Seconds Nobody Can Explain",
+ "description": "In August 1977 the Big Ear radio telescope in Ohio picked up a powerful signal from deep space. It lasted 72 seconds and has never been heard again. Scientists now have a natural explanation, but it is not proven.",
+ "hashtags": [
+  "Space",
+  "WowSignal",
+  "Aliens",
+  "Mystery",
+  "Shorts"
+ ],
+ "sources": {
+  "natgeo": {
+   "kind": "news",
+   "title": "This mysterious radio signal has puzzled astronomers for nearly 50 years",
+   "url": "https://www.nationalgeographic.com/science/article/wow-radio-signal-aliens-mystery",
+   "authors": "Paola Rosa-Aquino, National Geographic",
+   "year": "2026"
+  },
+  "earthsky": {
+   "kind": "news",
+   "title": "The Wow! Signal: New analysis closes in on mysterious source",
+   "url": "https://earthsky.org/space/the-wow-signal-seti-hydrogen-line-maser/",
+   "authors": "Paul Scott Anderson, EarthSky",
+   "year": "2025"
+  },
+  "phl": {
+   "kind": "university",
+   "title": "Arecibo Wow!",
+   "url": "https://phl.upr.edu/wow",
+   "authors": "Planetary Habitability Laboratory, University of Puerto Rico at Arecibo",
+   "year": ""
+  },
+  "bigear": {
+   "kind": "university",
+   "title": "The Big Ear Wow! Signal (30th Anniversary Report)",
+   "url": "http://www.bigear.org/Wow30th/wow30th.htm",
+   "authors": "Jerry R. Ehman",
+   "year": "2007"
+  }
+ },
+ "facts": {
+  "ear": {
+   "text": "Big Ear was a giant radio telescope in Ohio, the size of three football fields, used to search for signals from aliens.",
+   "quotes": {
+    "natgeo": "Ohio State University’s Big Ear telescope in western Ohio ... Big Ear was roughly the size of three football fields ... in search of messages sent by aliens",
+    "phl": "the third-largest radio telescope in the United States"
+   }
+  },
+  "signal": {
+   "text": "On the night of August 15, 1977 it picked up an incredibly strong signal that lasted for the full 72 seconds it could observe.",
+   "quotes": {
+    "natgeo": "the telescope detected a blast from space that lasted 72 seconds ... remarkably intense radio signal from deep space",
+    "earthsky": "The signal lasted for the entire 72 seconds of the observation window",
+    "bigear": "entered the receiver of the Big Ear radio telescope at about 11:16 p.m. Eastern Daylight Savings Time on August 15, 1977 ... The signal lasted about 72 seconds"
+   }
+  },
+  "wow": {
+   "text": "A few days later astronomer Jerry Ehman saw it on a printout, circled it and wrote Wow! in red ink.",
+   "quotes": {
+    "natgeo": "When reviewing a printout of data from the observatory a few days later, Big Ear’s project scientist Jerry Ehman was so amazed at the signal that he circled it and scrawled a single word with red ink next to it",
+    "earthsky": "Ehman discovered the anomaly a few days later while reviewing the recorded data"
+   }
+  },
+  "hydrogen": {
+   "text": "Its frequency was almost exactly that of hydrogen, where scientists thought aliens might send a message.",
+   "quotes": {
+    "natgeo": "This frequency almost exactly matched that of neutral hydrogen atoms called the hydrogen line ... a frequency sweet spot that scientists thought intelligent alien life might use",
+    "earthsky": "astronomers believe it’s an ideal wavelength for alien civilizations to send radio messages"
+   }
+  },
+  "never": {
+   "text": "Despite years of listening again, the signal was never detected again.",
+   "quotes": {
+    "phl": "Despite years of follow-up, the signal was never detected again ... He first tried observing it with a homemade radio dish",
+    "natgeo": "was never heard from again",
+    "earthsky": "the signal was never detected again"
+   }
+  },
+  "cloud": {
+   "text": "Some scientists think a cold cloud of hydrogen in space suddenly brightened, a natural cause rather than aliens.",
+   "quotes": {
+    "phl": "caused by a sudden brightening of the hydrogen line in interstellar clouds",
+    "natgeo": "could have eventually hit a cold hydrogen cloud and amplified it enough",
+    "earthsky": "it might have been caused by a sudden brightening in the hydrogen line of an interstellar gas cloud"
+   }
+  },
+  "open": {
+   "text": "That explanation is a hypothesis and has not been proven.",
+   "quotes": {
+    "earthsky": "The researchers hypothesize that it might have been caused by",
+    "natgeo": "argue that it may not have been aliens after all"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "What did this telescope hear in 1977?",
+   "facts": [
+    "ear",
+    "signal"
+   ],
+   "scene": "big_ear",
+   "params": {
+    "time": "night",
+    "signal": "yes"
+   },
+   "emphasis": "1977",
+   "purpose": "Milo in front of the giant telescope at night"
+  },
+  {
+   "line": "It was a giant radio telescope in Ohio, called Big Ear. And it was listening for aliens.",
+   "facts": [
+    "ear"
+   ],
+   "scene": "big_ear",
+   "params": {
+    "time": "day"
+   },
+   "emphasis": "listening for aliens",
+   "purpose": "the two huge reflectors by day"
+  },
+  {
+   "line": "One August night, something came through. It was incredibly strong, and it lasted the full 72 seconds that Big Ear could hear it.",
+   "facts": [
+    "signal"
+   ],
+   "scene": "radio_room",
+   "params": {
+    "signal": "loud"
+   },
+   "emphasis": "72 seconds",
+   "purpose": "the green trace leaps up the screen"
+  },
+  {
+   "line": "A few days later, astronomer Jerry Ehman saw it on a printout. He circled it in red, and wrote one word. Wow!",
+   "facts": [
+    "wow"
+   ],
+   "scene": "printout",
+   "emphasis": "Wow!",
+   "purpose": "the red pen circles six characters and writes the word",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "It was almost exactly on hydrogen's frequency. That's right where scientists thought aliens might call.",
+   "facts": [
+    "hydrogen"
+   ],
+   "scene": "hydrogen",
+   "params": {
+    "show": "atom"
+   },
+   "emphasis": "hydrogen's frequency",
+   "purpose": "a hydrogen atom rings out its note"
+  },
+  {
+   "line": "So they listened again, for years. But it never came back.",
+   "facts": [
+    "never"
+   ],
+   "scene": "star_watch",
+   "emphasis": "never came back",
+   "purpose": "a homemade dish listens while the stars wheel round",
+   "milo": {
+    "mood": "worried"
+   }
+  },
+  {
+   "line": "Now, some scientists think a cold cloud of hydrogen in space suddenly lit up. No aliens needed.",
+   "facts": [
+    "cloud"
+   ],
+   "scene": "hydrogen",
+   "params": {
+    "show": "cloud"
+   },
+   "emphasis": "suddenly lit up",
+   "purpose": "a dark cloud flares"
+  },
+  {
+   "line": "But that isn't proven yet. So, what do you think it was?",
+   "facts": [
+    "open"
+   ],
+   "scene": "big_ear",
+   "params": {
+    "time": "night",
+    "signal": "yes"
+   },
+   "emphasis": "isn't proven",
+   "purpose": "pulses fall from the stars",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}

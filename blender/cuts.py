@@ -28,7 +28,7 @@ def build(plan, frames):
         cd.lens = 50 if kind == "face" else main.data.lens * 1.75
         scn.frame_set((f0 + f1) // 2)
         M, hero0 = main.matrix_world.copy(), root.matrix_world @ Vector((0, 0, 1.2))
-        goal = st.FRAMING.get("target")
+        goal = st.FRAMING.get("hero") or st.FRAMING.get("target")  # hero: what the detail angle centres on
         goal = Vector(goal) if goal else M @ Vector((0, .9, -8))
         for f in range(f0, f1 + 1, 2):
             scn.frame_set(min(f, frames - 1))

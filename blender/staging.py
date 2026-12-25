@@ -49,8 +49,9 @@ SETS = {
 
 import scenes_jelly  # noqa: E402  (newer sets keep their staging next to the scene)
 import scenes_wow  # noqa: E402
+import scenes_dance  # noqa: E402
 
-SETS.update({**scenes_jelly.SETS, **scenes_wow.SETS})
+SETS.update({**scenes_jelly.SETS, **scenes_wow.SETS, **scenes_dance.SETS})
 
 
 def _set(name, h):
@@ -67,7 +68,7 @@ def frame(name, h):
         if s["cam"]:
             p, t, lens = s["cam"]
             at = s["at"]
-            st.FRAMING.update(pos=p, target=t, lens=lens, fstop=3.2, calm=s.get("calm", .38 if h["front"] else .5))
+            st.FRAMING.update(pos=p, target=t, lens=lens, fstop=3.2, calm=s.get("calm", .38 if h["front"] else .5), hero=s.get("hero"))
             if not s.get("ship") and at[2] is not None:
                 st.FRAMING["focus"] = (at[0], at[1], at[2] + 1.2 * s["scale"])
 

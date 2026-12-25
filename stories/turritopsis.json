@@ -1,0 +1,205 @@
+{
+ "topic": "Turritopsis dohrnii: the jellyfish that starts over",
+ "category": "Animals and wildlife",
+ "angle": "A tiny jellyfish can turn its adult body back into a baby and begin again",
+ "title": "The Jellyfish That Starts Over",
+ "description": "Turritopsis dohrnii is smaller than your little fingernail. When it is hurt or starving, it can shrink to a blob, turn its grown-up cells into young ones and grow all over again.",
+ "hashtags": [
+  "Jellyfish",
+  "Immortal",
+  "Ocean",
+  "Animals",
+  "Shorts"
+ ],
+ "sources": {
+  "nhm": {
+   "kind": "museum",
+   "title": "Immortal jellyfish: The secret to cheating death",
+   "url": "https://www.nhm.ac.uk/discover/immortal-jellyfish-secret-to-cheating-death.html",
+   "authors": "Emily Osterloff, Natural History Museum",
+   "year": ""
+  },
+  "ebsco": {
+   "kind": "reference",
+   "title": "Turritopsis dohrnii (immortal jellyfish)",
+   "url": "https://www.ebsco.com/research-starters/biology/turritopsis-dohrnii-immortal-jellyfish",
+   "authors": "EBSCO Research Starters",
+   "year": ""
+  }
+ },
+ "facts": {
+  "reverse": {
+   "text": "The jellyfish Turritopsis dohrnii can reverse its life cycle and become young again instead of dying.",
+   "quotes": {
+    "nhm": "can actually reverse its life cycle",
+    "ebsco": "After reaching adulthood, the organism can revert to its earliest stage of development"
+   }
+  },
+  "size": {
+   "text": "It is about 4.5 millimetres wide, smaller than the nail on your little finger.",
+   "quotes": {
+    "nhm": "an animal about 4.5 millimetres wide and tall – likely making it smaller than the nail on your little finger",
+    "ebsco": "the size of a human pinky nail at about 0.18 inches (4.5 mm)"
+   }
+  },
+  "shrink": {
+   "text": "When it is hurt or starving, instead of dying it shrinks, reabsorbs its tentacles and stops swimming.",
+   "quotes": {
+    "nhm": "physically damaged or experiences stresses such as starvation, instead of dying it shrinks in on itself, reabsorbing its tentacles and losing the ability to swim",
+    "ebsco": "physically harmed or facing starvation, it can survive through a unique process known as transdifferentiation"
+   }
+  },
+  "blob": {
+   "text": "It settles on the sea floor as a blob.",
+   "quotes": {
+    "nhm": "It then settles on the seafloor as a blob-like cyst"
+   }
+  },
+  "cells": {
+   "text": "Its specialised adult cells turn into different cells, the younger polyp kind.",
+   "quotes": {
+    "nhm": "Transdifferentiation reprogrammes the medusa’s specialised cells to become specialised polyp cells",
+    "ebsco": "enables the jellyfish to transform specialized cells into different types, akin to a butterfly reverting to a caterpillar"
+   }
+  },
+  "polyp": {
+   "text": "In 24 to 36 hours, about a day and a half, the blob becomes a polyp, its previous life stage. It is like a butterfly turning back into a caterpillar.",
+   "quotes": {
+    "nhm": "Over the next 24 to 36 hours, this blob develops into a new polyp – the jellyfish’s previous life stage",
+    "ebsco": "akin to a butterfly reverting to a caterpillar"
+   }
+  },
+  "release": {
+   "text": "The polyp matures and new jellyfish bud off it.",
+   "quotes": {
+    "nhm": "and after maturing, medusae bud off",
+    "ebsco": "the polyp releases medusae that are genetically identical to the original jellyfish"
+   }
+  },
+  "found": {
+   "text": "Two students, Christian Sommer and Giorgio Bavestrello, discovered it by accident in the 1980s.",
+   "quotes": {
+    "nhm": "It was 100 years later, in the 1980s, that their immortality was accidentally discovered. Students Christian Sommer and Giorgio Bavestrello collected Turritopsis polyps"
+   }
+  },
+  "limit": {
+   "text": "It cannot always cheat death; other animals eat it.",
+   "quotes": {
+    "nhm": "it can’t always cheat death ... are prey to other animals, such as fish and turtles",
+    "ebsco": "remains vulnerable to predators"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "What if you could grow young again, instead of dying?",
+   "facts": [
+    "reverse"
+   ],
+   "scene": "jelly_ocean",
+   "params": {
+    "show": "one"
+   },
+   "emphasis": "young again",
+   "purpose": "a glowing jellyfish drifts up past Milo"
+  },
+  {
+   "line": "This jellyfish can. It's called Turritopsis, and it's smaller than the nail on your little finger.",
+   "facts": [
+    "reverse",
+    "size"
+   ],
+   "scene": "jelly_size",
+   "emphasis": "little finger",
+   "purpose": "the whole animal beside a fingernail"
+  },
+  {
+   "line": "When it's hurt, or starving, it doesn't just die. It shrinks, pulls in its tentacles, and stops swimming.",
+   "facts": [
+    "shrink"
+   ],
+   "scene": "jelly_change",
+   "params": {
+    "step": "shrink"
+   },
+   "emphasis": "shrinks",
+   "purpose": "the bell folds in on itself",
+   "milo": {
+    "mood": "worried"
+   }
+  },
+  {
+   "line": "Then it settles on the sea floor, as a tiny blob.",
+   "facts": [
+    "blob"
+   ],
+   "scene": "jelly_change",
+   "params": {
+    "step": "blob"
+   },
+   "emphasis": "tiny blob",
+   "purpose": "the blob comes to rest on a rock",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "Inside that blob, something incredible happens. Its grown-up cells turn into completely different, younger ones.",
+   "facts": [
+    "cells"
+   ],
+   "scene": "jelly_cells",
+   "emphasis": "younger ones",
+   "purpose": "red cells round off and turn bright blue"
+  },
+  {
+   "line": "In about a day and a half, it's a baby polyp again. Imagine a butterfly turning back into a caterpillar.",
+   "facts": [
+    "polyp"
+   ],
+   "scene": "jelly_change",
+   "params": {
+    "step": "polyp"
+   },
+   "emphasis": "baby polyp",
+   "purpose": "stems grow out of the blob"
+  },
+  {
+   "line": "And when that polyp grows up, it makes brand new jellyfish.",
+   "facts": [
+    "release"
+   ],
+   "scene": "jelly_change",
+   "params": {
+    "step": "release"
+   },
+   "emphasis": "brand new",
+   "purpose": "little jellyfish swim away"
+  },
+  {
+   "line": "Nobody was even looking for this. Two students found it by accident, in the 1980s.",
+   "facts": [
+    "found"
+   ],
+   "scene": "sea_lab",
+   "emphasis": "by accident",
+   "purpose": "the students' bench, a tank glowing in the lamplight"
+  },
+  {
+   "line": "It can't cheat death every time. But if you could press restart, would you?",
+   "facts": [
+    "limit",
+    "reverse"
+   ],
+   "scene": "jelly_ocean",
+   "params": {
+    "show": "many"
+   },
+   "emphasis": "press restart",
+   "purpose": "the water fills with jellyfish",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}

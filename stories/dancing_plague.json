@@ -1,0 +1,200 @@
+{
+ "topic": "The dancing plague of 1518",
+ "category": "History and forgotten events",
+ "angle": "Hundreds of people in Strasbourg could not stop dancing, and the cure was more dancing",
+ "title": "The City That Couldn't Stop Dancing",
+ "description": "In July 1518 a woman in Strasbourg began to dance in the street and could not stop. Within a month as many as 400 people had joined her. The doctors prescribed more dancing.",
+ "hashtags": [
+  "History",
+  "DancingPlague",
+  "Strasbourg",
+  "WeirdHistory",
+  "Shorts"
+ ],
+ "sources": {
+  "history": {
+   "kind": "news",
+   "title": "What Was the Dancing Plague of 1518?",
+   "url": "https://www.history.com/articles/what-was-the-dancing-plague-of-1518",
+   "authors": "Evan Andrews, HISTORY",
+   "year": "2025"
+  },
+  "pdr": {
+   "kind": "essay",
+   "title": "The Dancing Plague of 1518",
+   "url": "https://publicdomainreview.org/essay/the-dancing-plague-of-1518",
+   "authors": "Ned Pennant-Rea, The Public Domain Review",
+   "year": "2018"
+  }
+ },
+ "facts": {
+  "start": {
+   "text": "In July 1518 in Strasbourg, Frau Troffea stepped into the street and began to dance.",
+   "quotes": {
+    "history": "In July 1518, residents of the city of Strasbourg ... a woman known as Frau Troffea stepped into the street and began to silently twist, twirl and shake",
+    "pdr": "Frau Troffea had started dancing on July 14th on the narrow cobbled street outside her half-timbered home"
+   }
+  },
+  "days": {
+   "text": "She kept going for days, and soon dozens of her neighbours had joined in.",
+   "quotes": {
+    "history": "She kept up her solo dance-a-thon for nearly a week, and before long, some three-dozen other Strasbourgeois had joined in",
+    "pdr": "within days more than thirty choreomaniacs were in motion"
+   }
+  },
+  "many": {
+   "text": "Within a month as many as 400 people were caught up in it, and many collapsed.",
+   "quotes": {
+    "history": "By August, the dancing epidemic had claimed as many as 400 victims ... Many dancers collapsed from sheer exhaustion",
+    "pdr": "within a month the plague had seized four hundred citizens"
+   }
+  },
+  "blood": {
+   "text": "Doctors blamed hot blood, and their cure was more dancing.",
+   "quotes": {
+    "history": "local physicians blamed it on “hot blood”",
+    "pdr": "a natural disease, which comes from overheated blood ... They must dance themselves free of it"
+   }
+  },
+  "stage": {
+   "text": "The city built stages and paid dozens of musicians to play.",
+   "quotes": {
+    "history": "A stage was constructed and professional dancers were brought in",
+    "pdr": "dozens of musicians were paid to play drums, fiddles, pipes, and horns"
+   }
+  },
+  "shrine": {
+   "text": "It backfired. The stages were pulled down, and the dancers were taken to a mountain shrine and given red shoes.",
+   "quotes": {
+    "pdr": "It backfired horribly ... The privy council ordered the stages to be pulled down ... They put small crosses in their hands and red shoes on their feet",
+    "history": "the dancers were whisked away to a mountaintop shrine"
+   }
+  },
+  "end": {
+   "text": "The dancing slowly stopped.",
+   "quotes": {
+    "pdr": "the stream of suffering pilgrims had diminished to a trickle",
+    "history": "The strange episode didn’t end until September"
+   }
+  },
+  "why": {
+   "text": "Around 500 years later scientists and historians are still not sure why. Ideas include panic brought on by stress, and bread made with poisoned rye.",
+   "quotes": {
+    "history": "Scientists and historians still aren't sure ... a stress-induced hysteria ... accidentally ingested ergot, a toxic mold that grows on damp rye",
+    "pdr": "Five hundred years ago in July ... were caused by ergot, a mind-altering mould found on the stalks of damp rye"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "Why couldn't these people stop dancing?",
+   "facts": [
+    "many"
+   ],
+   "scene": "dance_canal",
+   "params": {
+    "dancers": "many",
+    "time": "dusk"
+   },
+   "emphasis": "stop dancing",
+   "purpose": "dancers all over the bridge behind Milo"
+  },
+  {
+   "line": "In July 1518, in the city of Strasbourg, a woman called Frau Troffea stepped into the street, and began to dance.",
+   "facts": [
+    "start"
+   ],
+   "scene": "dance_street",
+   "params": {
+    "dancers": "one",
+    "time": "day"
+   },
+   "emphasis": "began to dance",
+   "purpose": "one woman in red dances alone"
+  },
+  {
+   "line": "She kept going for days. Then her neighbours joined in. Soon, there were dozens of them.",
+   "facts": [
+    "days"
+   ],
+   "scene": "dance_canal",
+   "params": {
+    "dancers": "few",
+    "time": "day"
+   },
+   "emphasis": "neighbours joined in",
+   "purpose": "neighbours catch it on the canal bridge"
+  },
+  {
+   "line": "Within a month, as many as 400 people had caught it. Many danced until they collapsed.",
+   "facts": [
+    "many"
+   ],
+   "scene": "dance_street",
+   "params": {
+    "dancers": "many",
+    "time": "dusk"
+   },
+   "emphasis": "400 people",
+   "purpose": "the whole street at dusk",
+   "milo": {
+    "meow": true,
+    "mood": "worried"
+   }
+  },
+  {
+   "line": "The doctors blamed hot blood. And their cure? More dancing.",
+   "facts": [
+    "blood"
+   ],
+   "scene": "physicians",
+   "emphasis": "More dancing",
+   "purpose": "flasks of red simmer by candlelight"
+  },
+  {
+   "line": "So the city built stages, and paid dozens of musicians to play for them.",
+   "facts": [
+    "stage"
+   ],
+   "scene": "dance_stage",
+   "params": {
+    "state": "full"
+   },
+   "emphasis": "dozens of musicians",
+   "purpose": "dancers and a band on the market stage"
+  },
+  {
+   "line": "It backfired. So the stages came down, and the dancers were taken to a mountain shrine, and given red shoes.",
+   "facts": [
+    "shrine"
+   ],
+   "scene": "mountain_shrine",
+   "emphasis": "red shoes",
+   "purpose": "a chapel in the hills, red shoes in a row"
+  },
+  {
+   "line": "And slowly, the dancing stopped.",
+   "facts": [
+    "end"
+   ],
+   "scene": "dance_stage",
+   "params": {
+    "state": "empty"
+   },
+   "emphasis": "dancing stopped",
+   "purpose": "the empty stage, boards coming loose"
+  },
+  {
+   "line": "Was it panic? Was it poisoned bread? 500 years later, nobody knows for sure.",
+   "facts": [
+    "why"
+   ],
+   "scene": "rye_bread",
+   "emphasis": "nobody knows",
+   "purpose": "dark spurs of ergot among the rye",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}

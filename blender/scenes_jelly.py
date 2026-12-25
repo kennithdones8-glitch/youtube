@@ -412,9 +412,9 @@ def sea_lab(ctx):
 
 ALL = (jelly_ocean, jelly_size, jelly_change, jelly_cells, sea_lab)
 SETS = {
-    "jelly_ocean": dict(at=(-1.15, -2.6, None), scale=.80, yaw=26, look=(1.4, 1.5, 3.6), outfit="none", act="point", cam=((-.5, -8.2, 1.9), (.05, 0, 2.3), 33), calm=.35, front=dict(at=(-.75, -3.2, None), yaw=0), light=((.95, .95, .85), (.55, .85, 1), .9)),
-    "jelly_size": dict(at=(-1.15, -2.6, None), scale=.80, yaw=28, look=(1.6, 2.0, 2.8), outfit="none", act="lean_in", cam=((-.5, -8.2, 1.9), (.1, 0, 2.2), 33), calm=.35, front=dict(at=(-.75, -3.2, None), yaw=0), light=((.95, .95, .85), (.55, .85, 1), .9)),
+    "jelly_ocean": dict(hero=(.85, 0, 2.6), at=(-1.15, -2.6, None), scale=.80, yaw=26, look=(1.4, 1.5, 3.6), outfit="none", act="point", cam=((-.5, -8.2, 1.9), (.05, 0, 2.3), 33), calm=.35, front=dict(at=(-.75, -3.2, None), yaw=0), light=((.95, .95, .85), (.55, .85, 1), .9)),
+    "jelly_size": dict(hero=(.85, 0, 2.3), at=(-1.15, -2.6, None), scale=.80, yaw=28, look=(1.6, 2.0, 2.8), outfit="none", act="lean_in", cam=((-.5, -8.2, 1.9), (.1, 0, 2.2), 33), calm=.35, front=dict(at=(-.75, -3.2, None), yaw=0), light=((.95, .95, .85), (.55, .85, 1), .9)),
     "jelly_change": dict(at=(-1.15, -2.5, None), scale=.80, yaw=30, look=(1.7, 1.5, 1.6), outfit="none", act="lean_in", cam=((-.5, -7.9, 2.1), (.1, 0, 1.75), 34), calm=.35, front=dict(at=(-.75, -3.1, None), yaw=0), light=((.95, .95, .85), (.55, .85, 1), .9)),
     "jelly_cells": dict(at=(-1.15, -2.5, .08), scale=.76, yaw=26, look=(1.6, 2, 3), outfit="none", act="amazed", cam=((-.4, -8.2, 2.2), (.1, 0, 2.35), 33), calm=.35, front=dict(at=(-.75, -3.1, .08), yaw=0), light=((1, .80, .62), (.5, .85, 1), 1)),
-    "sea_lab": dict(at=(-1.15, -1.7, 0), scale=.86, yaw=34, look=(1.6, 2.0, 2.3), outfit="none", act="lean_in", cam=((-.4, -7.2, 2.2), (.05, 1, 2.0), 33), calm=.35, front=dict(at=(-.75, -2.2, 0), yaw=0), light=((1, .80, .60), (.35, .72, .90), .9)),
+    "sea_lab": dict(hero=(.8, 1, 2.2), at=(-1.15, -1.7, 0), scale=.86, yaw=34, look=(1.6, 2.0, 2.3), outfit="none", act="lean_in", cam=((-.4, -7.2, 2.2), (.05, 1, 2.0), 33), calm=.35, front=dict(at=(-.75, -2.2, 0), yaw=0), light=((1, .80, .60), (.35, .72, .90), .9)),
 }

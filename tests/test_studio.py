@@ -196,8 +196,11 @@ def test_every_scene_is_described_and_staged():
     import re
     src = (config.ROOT / "blender" / "scenes.py").read_text()
     built = set(re.search(r"for f in \((.*?)\)\}", src)[1].split(", "))
-    built |= set(re.search(r"^ALL = \((.*?)\)", (config.ROOT / "blender" / "scenes_dino.py").read_text(), re.M)[1].split(", "))
     staged = set(re.findall(r'^    "(\w+)": dict\(at=', (config.ROOT / "blender" / "staging.py").read_text(), re.M))
+    for f in ("scenes_dino", "scenes_jelly", "scenes_wow", "scenes_dance"):
+        code = (config.ROOT / "blender" / f"{f}.py").read_text()
+        built |= set(re.search(r"^ALL = \((.*?)\)", code, re.M)[1].split(", "))
+        staged |= set(re.findall(r'^    "(\w+)": dict\(', code, re.M))
     assert built == set(config.CATALOG["templates"]) == staged
     assert time.time() > 0
 

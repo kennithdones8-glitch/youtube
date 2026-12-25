@@ -239,7 +239,7 @@ def storyboard(db, llm, topic, script, claims, job=None, picks=None):
                       "purpose": s["purpose"] or t["shows"], "visual": t["shows"], "template": name, "params": p, "objects": t["objects"], "environment": t["environment"], "characters": config.DEFAULTS["host_name"], "host": acting(i, n, b["line"]),
                       "camera_position": "hero framing defined by scene", "camera_move": move, "camera_amount": 1.0 if i else 1.4, "lighting": t["lighting"],
                       "animation": f"{t['shows']}; camera: {move.replace('_', ' ')}", "sfx": t["sfx"] + ("_storm" if p.get("mood") == "storm" else ""), "transition": trans, "seed": 7 + 13 * i, "duration": None})
-    bad = check_board(shots)
+    bad = check_board(shots, by_hand=bool(picks) and llm is None)
     if bad:
         raise RuntimeError("Storyboard rejected: " + "; ".join(bad))
     return {"shots": shots, "distinct_scenes": len(set(picks))}
@@ -277,7 +277,8 @@ def arrange(lines, picks, coords, want):
 FIELDS = ["id", "narration", "visual", "objects", "environment", "characters", "camera_position", "camera_move", "lighting", "animation", "sfx", "transition", "subtitle", "template"]
 
 
-def check_board(shots):
+def check_board(shots, by_hand=False):
+    """A person may keep one place for two shots while it changes (a jellyfish shrinks, then becomes a blob); never three."""
     out = []
     for s in shots:
         miss = [f for f in FIELDS if s.get(f) in (None, "", [])]
@@ -285,7 +286,8 @@ def check_board(shots):
             out.append(f"{s['id']} is missing {', '.join(miss)}")
         if s["template"] not in config.CATALOG["templates"]:
             out.append(f"{s['id']} uses unknown scene {s['template']}")
-    if any(a["template"] == b["template"] for a, b in zip(shots, shots[1:])):
+    same = [a["template"] == b["template"] and not (by_hand and a["params"] != b["params"]) for a, b in zip(shots, shots[1:])]
+    if any(same) or any(a["template"] == b["template"] == c["template"] for a, b, c in zip(shots, shots[1:], shots[2:])):
         out.append("the same scene appears twice in a row")
     if len({s["template"] for s in shots}) < 5:
         out.append("fewer than five distinct scenes")
