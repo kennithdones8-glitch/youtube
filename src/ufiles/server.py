@@ -13,12 +13,14 @@ from urllib.parse import unquote, urlsplit
 
 import psutil
 
-from . import autopilot, config, insights, planner, youtube
+from . import autopilot, config, insights, keeper, planner, youtube
 from .pipeline import STAGES
 
 WEB = Path(__file__).parent / "web"
 WORLDS = config.ROOT / "assets" / "worlds"
 _worker = {"p": None, "w": None}
+_now = threading.Event()  # set to have the caretaker look at once
+_model = {"at": 0.0, "up": False}
 
 
 def worker_alive(db):
@@ -47,7 +49,7 @@ def start_writer(st):
     db = st.db
     if (_worker["w"] and _worker["w"].poll() is None) or _live(db.get("writer")) or db.get("paused") or not st.llm.available():
         return
-    todo = db.one("SELECT 1 FROM jobs WHERE status='queued' AND id NOT IN (SELECT job_id FROM stages WHERE name='storyboard' AND status='done')")
+    todo = keeper.ready(db, " AND id NOT IN (SELECT job_id FROM stages WHERE name='storyboard' AND status='done')")
     if todo or (db.get("autopilot") and autopilot.wants_more(st)):
         _worker["w"] = subprocess.Popen([sys.executable, "-m", "ufiles.cli", "write"], cwd=config.ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
@@ -57,6 +59,8 @@ def start_worker(db, *cmd):
         p = subprocess.Popen([sys.executable, "-m", "ufiles.cli", *(cmd or ("work",))], cwd=config.ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         if not cmd:
             _worker["p"] = p
+            if keeper.MAC:  # the Mac stays awake while there is work, and only then
+                keeper.quiet(["caffeinate", "-ims", "-w", str(p.pid)])
 
 
 def job_view(st, j, full=False):
@@ -67,7 +71,7 @@ def job_view(st, j, full=False):
     for s in stages:
         s["progress"] = json.loads(s["progress"]) if s["progress"] else None
     script = st.out(j["id"], "script") or {}
-    v = {"id": j["id"], "topic": j["title"], "category": j["category"], "status": j["status"], "created": j["created"], "repairs": j["repairs"], "stages": stages, "title": script.get("title"), "art": planner.art(st, j["id"]),
+    v = {"id": j["id"], "topic": j["title"], "category": j["category"], "status": j["status"], "created": j["created"], "priority": j["priority"], "repairs": j["repairs"], "stages": stages, "title": script.get("title"), "art": planner.art(st, j["id"]),
          "video": (d / "final.mp4").exists(), "cover": (d / "cover.jpg").exists(), "quality": json.loads(j["quality"]) if j["quality"] else None, "previews": [p.name for p in sorted((d / "previews").glob("S*.png"))]}
     if j["status"] == "script review":
         v["lines"] = [s["narration"] for s in (st.out(j["id"], "storyboard") or {}).get("shots", [])]
@@ -95,18 +99,26 @@ def claims(db, topic):
     return r
 
 
+def model_up(st):
+    """Asked at most every 15 seconds: a sleeping model must not slow the page down."""
+    if time.time() - _model["at"] > 15:
+        _model.update(at=time.time(), up=st.llm.available())
+    return _model["up"]
+
+
 def state(st):
     db = st.db
-    jobs = [job_view(st, j) for j in db.q("SELECT j.*, t.title, t.category FROM jobs j JOIN topics t ON t.id=j.topic_id ORDER BY j.created DESC LIMIT 60")]
+    jobs = [job_view(st, j) for j in db.q("SELECT j.*, t.title, t.category FROM jobs j JOIN topics t ON t.id=j.topic_id ORDER BY j.status IN ('approved','rejected'), j.created DESC LIMIT 200")]
     topics = db.q("SELECT id,title,category,angle,scores,total,status FROM topics ORDER BY total DESC")
     for t in topics:
         t["scores"] = json.loads(t["scores"] or "{}")
     vm, du = psutil.virtual_memory(), shutil.disk_usage(config.ROOT)
-    return {"channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
+    return {"version": keeper.here(), "notes": keeper.notes(st, model_up(st)), "aside": keeper.set_aside(db), "auto_update": bool(db.get("auto_update", True)), "managed": keeper.managed(), "notifies": keeper.MAC, "update": keeper.managed() and (config.DATA / "update" / "want").exists(), "approve_scripts": st.cfg["approve_scripts"],
+            "channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
             "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
             "youtube": yt(db), "plan": planner.items(st), "goal": db.get("goal"), "history": insights.history(db), "working_well": insights.working(st), "categories": config.CATEGORIES,
-            "health": {"cpu": psutil.cpu_percent(None), "cores": psutil.cpu_count(), "ram_used": vm.used, "ram": vm.total, "disk_free": du.free, "disk": du.total, "model": st.llm.available(), "model_name": st.cfg["model"],
+            "health": {"cpu": psutil.cpu_percent(None), "cores": psutil.cpu_count(), "ram_used": vm.used, "ram": vm.total, "disk_free": du.free, "disk": du.total, "model": model_up(st), "model_name": st.cfg["model"],
                        "voice": (config.MODELS / "kokoro-v1.0.onnx").exists(), "blender": Path(config.blender_python()).exists(), "engine": st.cfg["engine"], "render_width": st.cfg["render_width"], "samples": st.cfg["samples"], "frame_step": st.cfg["frame_step"]}}
 
 
@@ -160,6 +172,23 @@ def act(st, name, b):
     if name == "goal":
         insights.set_goal(db, b)
         return {}
+    if name == "script-check":  # the owner's choice: read every script first, or only the finished video
+        insights.save_settings(st, {"approve_scripts": bool(b.get("on"))})
+        db.log("Scripts " + ("wait for your OK" if b.get("on") else "go straight to rendering; finished videos still wait for your OK"))
+        if not b.get("on"):
+            db.run("UPDATE jobs SET status='queued' WHERE status='script review' AND id NOT IN (SELECT job_id FROM plans WHERE own=1 AND job_id IS NOT NULL)")
+            _now.set()
+        return {}
+    if name == "auto-update":
+        db.set("auto_update", bool(b.get("on")))
+        return {}
+    if name == "update":
+        if not keeper.managed():
+            raise ValueError("This copy does not update itself")
+        if keeper.update(st, force=True):
+            threading.Timer(.5, Handler.server_ref.shutdown).start()
+            return {"closing": True}
+        raise ValueError("This is the newest version")
     if name == "rhythm":
         insights.set_rhythm(st, b)
         return {}
@@ -200,7 +229,7 @@ def act(st, name, b):
         if b.get("category") not in config.CATEGORIES:
             raise ValueError("Unknown category")
         if not st.llm.available():
-            raise ValueError("The writing model is not running. Open the Ollama app, then try again.")
+            raise ValueError("The writing program is still starting. Try again in a minute.")
         start_worker(db, "discover", "--category", b["category"])
         return {}
     if name in ("pause", "resume"):
@@ -221,7 +250,7 @@ def act(st, name, b):
 
 
 class Handler(BaseHTTPRequestHandler):
-    st = None
+    st = server_ref = None
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *_):
@@ -312,30 +341,30 @@ class Handler(BaseHTTPRequestHandler):
             self.reply({"error": f"Missing: {e.args[0]}"}, 400)
         except (ValueError, TypeError) as e:
             self.reply({"error": str(e)}, 400)
+        except Exception as e:  # noqa: BLE001  said in plain words; the details go to the log
+            self.st.db.log(f"{self.path}: {type(e).__name__}: {e}"[:300], level="error")
+            self.reply({"error": "The internet did not answer. Try again in a moment." if isinstance(e, OSError) else "That did not work. Try again in a moment."}, 500)
 
 
-def caretaker(st):
-    """While the dashboard is open: restart production if autopilot is on, and refresh the channel numbers every few hours."""
+def caretaker(st, server):
+    """Looks after the studio once a minute, see keeper.py. Closes the page's server only to let an update in."""
     while True:
-        try:
-            start_writer(st)
-            if st.db.get("autopilot") and not st.db.get("paused"):
-                start_worker(st.db)
-            autopilot.post_next(st)
-            if youtube.due(st.db):
-                youtube.sync(st.db)
-        except ValueError:
-            pass  # already recorded and shown on the Analytics page
-        time.sleep(60)
+        if keeper.round(st, start_worker, start_writer):
+            st.db.log("Closing for a moment to update")
+            return server.shutdown()
+        _now.wait(60)
+        _now.clear()
 
 
 def serve(st, port=8765):
     st.recover()
     Handler.st = st
     psutil.cpu_percent(None)
-    threading.Thread(target=caretaker, args=(st,), daemon=True).start()
     s = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"The Unknown Files studio: http://127.0.0.1:{port}  (Ctrl+C to close)")
+    s.daemon_threads = True
+    Handler.server_ref = s
+    threading.Thread(target=caretaker, args=(st, s), daemon=True).start()
+    print(f"The Unknown Files studio: http://127.0.0.1:{port}  (Ctrl+C to close)", flush=True)
     try:
         s.serve_forever()
     except KeyboardInterrupt:

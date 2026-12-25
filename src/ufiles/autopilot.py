@@ -29,9 +29,13 @@ def top_up(st):
         return None
     last = db.q("SELECT status FROM jobs ORDER BY created DESC LIMIT 3")
     if len(last) == 3 and all(j["status"] == "failed" for j in last):
-        db.set("autopilot", False)
-        db.log("Autopilot switched itself off: the last three videos all failed. Look at them, then turn it back on.", level="error")
-        return None
+        rest = db.get("rest_until") or 0
+        if rest < time.time() - 60 * 60:  # rest once, then go on: a bad run of ideas ends by itself
+            db.set("rest_until", time.time() + 6 * 3600)
+            db.log("The last three videos all failed. Autopilot rests for six hours, then goes on.", level="warn")
+            return None
+        if rest > time.time():
+            return None
     mine = planner.next_idea(db)
     if mine:  # what the owner planned comes before anything the studio thinks of
         return planner.start(st, mine["id"], 0)
@@ -140,6 +144,10 @@ def post_next(st, now=None):
         s = st.out(jid, "script") or {}
         vid = youtube.post(db, jid, file, v["title"], v["description"], [t.lstrip("#") for t in s.get("hashtags", [])], v["at"], p["kids"])
     except (ValueError, KeyError, net.Offline) as e:
+        db.set("post_wait", time.time() + 900)
+        if isinstance(e, net.Offline) and "HTTP" not in str(e):  # no internet: nobody's fault, and nothing was refused
+            db.set("posting_error", "The internet is not answering. Posting is tried again every 15 minutes.")
+            return None
         n = tries.get(jid, 0) + 1
         db.set("post_tries", {**tries, jid: n})
         db.set("posting_error", f"“{v['title']}” was not posted: {e}")

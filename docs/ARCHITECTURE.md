@@ -40,3 +40,10 @@ A test fails if any of the three is missing.
 
 Topics, sources, facts, sets and the host are independent of video length. Long form needs chapters, a landscape layout,
 and a script planner that works chapter by chapter.
+
+## Running by itself
+
+`scripts/app.sh` makes the app and a macOS launch agent that keeps `scripts/run.sh` running. `run.sh` puts a waiting update in place,
+starts the dashboard and rolls back if the new version does not answer. Once a minute `keeper.py` looks after everything else: the writing
+model, stopped or stuck workers, second tries, disk space, posting and looking for updates. One part failing never stops the others.
+A missing internet connection or writing model puts a video on hold with growing waits; it does not count as a failure.

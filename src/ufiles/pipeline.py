@@ -11,15 +11,18 @@ import uuid
 
 import psutil
 
-from . import config, planner, qc, research, writer
+from . import config, net, planner, qc, research, writer
 from .db import DB
-from .llm import LLM
+from .llm import LLM, ModelUnavailable
 
 STAGES = ["research", "script", "storyboard", "narration", "previews", "animation", "edit", "quality"]
 
 
 class Paused(Exception):
     pass
+
+
+HOLD = (2, 5, 10, 20, 30)  # minutes to wait when the internet or the writing model is away
 
 
 def angles(n, pic, seed):
@@ -43,9 +46,15 @@ def angles(n, pic, seed):
 
 class Studio:
     def __init__(self, db=None, cfg=None, llm=None):
+        self.own_cfg = cfg is None
         self.cfg = cfg or config.load()
         self.db = db or DB()
         self.llm = llm or LLM(self.cfg)
+
+    def refresh(self):
+        """Settings changed on the page reach a studio that is already running."""
+        if self.own_cfg:
+            self.cfg = config.load()
 
     # ------------------------------------------------------------ jobs
     def folder(self, jid):
@@ -90,9 +99,11 @@ class Studio:
         """part: "write" takes only jobs whose script is not written yet, "make" only the others, None takes any."""
         want = {"write": " AND id NOT IN (%s)", "make": " AND id IN (%s)"}.get(part, "") % (("SELECT job_id FROM stages WHERE name='storyboard' AND status='done'",) if part else ())
         me = f"{os.getpid()}:{psutil.Process().create_time()}"
+        held = [] if jid else [k for k, h in (self.db.get("hold") or {}).items() if h["until"] > time.time()]
+        want += f" AND id NOT IN ({','.join('?' * len(held))})"
         with self.db.tx() as c:
             c.execute("BEGIN IMMEDIATE")
-            r = c.execute(f"SELECT id FROM jobs WHERE status='queued' AND (? IS NULL OR id=?){want} ORDER BY priority DESC, created LIMIT 1", (jid, jid)).fetchone()
+            r = c.execute(f"SELECT id FROM jobs WHERE status='queued' AND (? IS NULL OR id=?){want} ORDER BY priority DESC, created LIMIT 1", (jid, jid, *held)).fetchone()
             if not r:
                 return None
             c.execute("UPDATE jobs SET status='running', worker=?, updated=? WHERE id=?", (me, time.time(), r["id"]))
@@ -107,7 +118,7 @@ class Studio:
         return json.loads(r["output"]) if r and r["output"] else None
 
     def progress(self, jid, stage, done, total, note=""):
-        self.db.run("UPDATE stages SET progress=? WHERE job_id=? AND name=?", json.dumps({"done": done, "total": total, "note": note}), jid, stage)
+        self.db.run("UPDATE stages SET progress=? WHERE job_id=? AND name=?", json.dumps({"done": done, "total": total, "note": note, "at": time.time()}), jid, stage)
 
     def rewind(self, jid, stage):
         """Redo from a stage onward."""
@@ -117,6 +128,7 @@ class Studio:
     # ------------------------------------------------------------ run
     def run(self, jid=None, part=None):
         self.recover()
+        self.refresh()
         if self.db.get("paused"):
             return None
         jid = self.claim(jid, part)
@@ -155,8 +167,17 @@ class Studio:
             res = getattr(self, "do_" + name)(jid)
         except Paused:
             raise
+        except (ModelUnavailable, net.Offline) as e:
+            if self.hold(jid, name, a, e, time.time() - t):
+                return False
+            raise_to_owner = e
         except Exception as e:
-            self.db.log(traceback.format_exc(), jid, name, "error")
+            raise_to_owner = e
+        else:
+            raise_to_owner = None
+        if raise_to_owner:
+            e = raise_to_owner
+            self.db.log("".join(traceback.format_exception(e)), jid, name, "error")
             final = a + 1 > self.cfg["stage_retries"]
             self.db.run("UPDATE stages SET status=?, error=?, wall=wall+? WHERE job_id=? AND name=?", "failed" if final else "pending", f"{type(e).__name__}: {e}", time.time() - t, jid, name)
             if final:
@@ -167,8 +188,27 @@ class Studio:
         self.db.run("UPDATE stages SET status='done', finished=?, wall=wall+?, cpu=cpu+?, output=? WHERE job_id=? AND name=?",
                     time.time(), time.time() - t, _cpu() - cpu, json.dumps(res), jid, name)
         self.db.log(f"Done in {time.time() - t:.0f}s", jid, name)
+        hold = self.db.get("hold") or {}
+        if hold.pop(jid, None):
+            self.db.set("hold", hold)
         if name == "quality" and not res["passed"]:
             return self.repair(jid, res)
+        return True
+
+    def hold(self, jid, name, attempts, e, wall):
+        """The internet or the writing model is away. That is not the video's fault: it waits its turn and is tried again by itself."""
+        kind = "model" if isinstance(e, ModelUnavailable) else "net"
+        hold = self.db.get("hold") or {}
+        n = hold.get(jid, {}).get("n", 0)
+        if kind == "net" and n >= 12:  # about five hours: more likely one address that is gone
+            hold.pop(jid)
+            self.db.set("hold", hold)
+            return False
+        wait = HOLD[min(n, len(HOLD) - 1)]
+        self.db.set("hold", {**hold, jid: {"until": time.time() + 60 * wait, "n": n + 1, "why": kind}})
+        self.db.run("UPDATE stages SET status='pending', attempts=?, error=NULL, wall=wall+? WHERE job_id=? AND name=?", attempts, wall, jid, name)
+        self.set(jid, "queued")
+        self.db.log(f"Waiting {wait} minutes: {e}", jid, name, "warn")
         return True
 
     def repair(self, jid, res):
@@ -296,7 +336,7 @@ class Studio:
         want = {s["id"]: len(range(0, sp["frames"], sp["step"])) for s, sp in specs}
         for s, sp in specs:  # frames from an older version of the shot must not leak in
             mark, sig = d / s["id"] / "spec.json", json.dumps(sp, sort_keys=True)
-            if mark.exists() and mark.read_text() != sig:
+            if mark.exists() and _placeless(mark.read_text()) != _placeless(sig):
                 shutil.rmtree(d / s["id"])
             mark.parent.mkdir(parents=True, exist_ok=True)
             mark.write_text(sig)
@@ -387,6 +427,7 @@ class Studio:
 
     def retry(self, jid):
         if self.db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] in ("failed", "paused"):
+            self.db.set("hold", {k: h for k, h in (self.db.get("hold") or {}).items() if k != jid})
             self.db.run("UPDATE stages SET status='pending', attempts=0, error=NULL WHERE job_id=? AND status IN ('failed','running')", jid)
             q = self.out(jid, "quality")
             if q and not q["passed"]:
@@ -398,6 +439,11 @@ class Studio:
         recent = [r["category"] for r in self.db.q("SELECT t.category FROM jobs j JOIN topics t ON t.id=j.topic_id ORDER BY j.created DESC LIMIT 3")]
         ts = self.db.q("SELECT * FROM topics WHERE status IN ('candidate','researched')")
         return max(ts, key=lambda t: t["total"] - 12 * recent.count(t["category"]), default=None)
+
+
+def _placeless(spec):
+    """A shot's settings without the folder the studio sits in, so moving the studio does not redo finished frames."""
+    return re.sub(r'"[^"]*/((?:data/)?jobs/|assets/)', r'"\1', spec).replace('"data/jobs/', '"jobs/')
 
 
 def _cpu():

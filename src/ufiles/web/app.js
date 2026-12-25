@@ -1,6 +1,7 @@
 "use strict";
 let S = null, J = null, W = [], open = null, sig = "", pick = null;
-const TABS = { overview: "Now", plan: "Planner", approval: "Your OK", library: "Videos", analytics: "Analytics", animation: "Worlds", content: "Topics", health: "Machine" };
+const TABS = { overview: "Now", plan: "Planner", approval: "Your OK", library: "Videos", analytics: "Analytics", content: "Find topics", animation: "Worlds", health: "Settings" };
+const MORE = ["content", "animation", "health"];
 const NAMES = { research: "Research", script: "Script", storyboard: "Storyboard", narration: "Narration", previews: "Scene previews", animation: "Animation", edit: "Editing", quality: "Quality check" };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const link = u => /^https:\/\//.test(u || "") ? esc(u) : "#";
@@ -28,18 +29,36 @@ const glow = w => document.body.style.setProperty("--world", w?.tint || "#3a2a16
 
 function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.className = "on"; setTimeout(() => t.className = "", 3500); }
 async function post(name, body = {}, said = "Done", form = null) {
-  const r = await fetch("/api/" + name, { method: "POST", headers: { "X-Studio": "1", "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const d = await r.json();
+  let d;
+  try { d = await (await fetch("/api/" + name, { method: "POST", headers: { "X-Studio": "1", "Content-Type": "application/json" }, body: JSON.stringify(body) })).json(); }
+  catch { d = { error: "The studio did not answer, so nothing was changed. Try again in a moment." }; toast(d.error); return d; }  // what was typed stays
   if (!d.error && form) { dirty.delete(form); document.activeElement?.blur(); }
-  toast(d.error || said); sig = ""; await tick(); return d;
+  toast(d.error || said); sig = ""; await tick();
+  if (!d.error && ["script", "review"].includes(name) && location.hash.startsWith("#approval")) scrollTo({ top: 0, behavior: "smooth" });  // the next one is up
+  return d;
 }
 
-function stageLine(j) {
-  const now = j.stages.find(s => s.status === "running") || j.stages.find(s => s.status === "failed");
-  const bars = j.stages.map(s => { const p = s.status === "running" && s.progress ? 100 * s.progress.done / s.progress.total : 0; return `<i class="${s.status}" title="${NAMES[s.name]}: ${s.status}">${p ? `<u style="width:${p}%"></u>` : ""}</i>`; }).join("");
-  let t = now ? NAMES[now.name] + (now.status === "failed" ? " stopped: " + now.error : now.progress ? `: ${now.progress.done} of ${now.progress.total}. ${now.progress.note}` : " in progress") : cap(j.status);
-  return `<div class="line">${bars}</div><span class="${now?.status === "failed" ? "bad" : "dim"}">${esc(t)}</span>`;
+const DOING = { research: "Reading sources", script: "Writing the script", storyboard: "Choosing the scenes", narration: "Recording the voice", previews: "Drawing a test picture of each scene", animation: "Rendering", edit: "Editing sound and picture", quality: "Checking the finished video" };
+const long = m => m < 60 ? `${Math.max(1, Math.round(m))} min` : m < 2880 ? `${Math.floor(m / 60)} h ${Math.round(m % 60 / 5) * 5 % 60 || ""}${Math.round(m % 60 / 5) * 5 % 60 ? " min" : ""}`.trim() : `${Math.round(m / 1440)} days`;
+function why(e) {  // what stopped a video, without the technical text (that stays on its page, under the log)
+  const t = String(e || "");
+  for (const [k, v] of [[/no space|disk/i, "The disk was full."], [/facts could be verified|open sources/i, "Not enough sources could be checked."], [/truthful line|script|draft/i, "No script passed the fact check."], [/blender|preview|frames/i, "The renderer stopped."], [/timed? ?out|urlerror|connection|http/i, "The internet did not answer."], [/quality/i, "The finished video did not pass its checks."]]) if (k.test(t)) return v;
+  return "Something went wrong.";
 }
+function doing(j) {  // {text, part, left} of the step in hand
+  const s = j.stages.find(x => x.status === "running"), p = s?.progress; if (!s) return { text: cap(j.status), part: null };
+  const scene = +(p?.note || "").match(/^S(\d+)/)?.[1], left = (p?.note || "").match(/about (\d+) min left/)?.[1];
+  return { text: DOING[s.name] + (scene && s.name === "animation" ? ` scene ${scene} of ${j.art.length}` : ""), part: p ? p.done / p.total : null, left: left == null ? "" : `about ${long(+left)} left` };
+}
+function stageLine(j) {
+  const bad = j.stages.find(s => s.status === "failed") || (j.status === "failed" && {}), n = doing(j);
+  const bars = j.stages.map(s => { const p = s.status === "running" && s.progress ? 100 * s.progress.done / s.progress.total : 0; return `<i class="${s.status}" title="${NAMES[s.name]}: ${s.status}">${p ? `<u style="width:${p}%"></u>` : ""}</i>`; }).join("");
+  const t = bad ? why(bad.error) + (S.aside.includes(j.id) ? "" : " The studio tries again by itself.") : j.status === "queued" ? "Waiting its turn" : [n.text, n.left].filter(Boolean).join(", ");
+  return `<div class="line">${bars}</div><span class="${bad && S.aside.includes(j.id) ? "bad" : "dim"}">${esc(t)}</span>`;
+}
+const toggle = (what, on, name, text) => `<div class="set"><button role="switch" aria-checked="${!!on}" data-do="${what}" data-on="${on ? "" : "1"}" aria-label="${name}"></button><div><b>${name}</b><p class="dim">${text}</p></div></div>`;
+const tell = () => S.notes.map(n => `<p class="note${n.help ? " help" : ""}">${esc(n.text)}${n.link ? ` <a href="${link(n.link)}" target="_blank" rel="noopener noreferrer">${esc(n.do)}</a>` : ""}</p>`).join("");
+const poster = (j, sub) => `<a class="pc" href="#job/${j.id}"><img alt="" loading="lazy" src="${j.cover ? media(j.id, "cover.jpg") : face(j)}"><b>${esc(j.title || j.topic)}</b>${sub ? `<span>${sub}</span>` : ""}</a>`;
 const jobRow = j => `<div class="item"><div><h3><a href="#job/${j.id}">${esc(j.title || j.topic)}</a></h3>${stageLine(j)}</div>${j.status === "failed" ? `<button data-do="retry" data-job="${j.id}">Retry</button>` : j.quality ? `<b>${j.quality.score}/100</b>` : ""}</div>`;
 const list = (a, none) => a.length ? `<div class="list">${a.map(jobRow).join("")}</div>` : `<p class="dim">${none}</p>`;
 const by = (...st) => S.jobs.filter(j => st.includes(j.status));
@@ -181,18 +200,21 @@ const posting = () => {
   return `${err}<details><summary>Let the studio post approved videos for you</summary><div class="row"><label for="kids">Are your videos made for kids?</label><select id="kids"><option value="">Choose</option><option value="no">No</option><option value="yes">Yes</option></select></div><p class="dim">Your Approve on a finished video then sends it to YouTube. It goes public at its time below. Videos that you have not approved are never sent.</p><button class="go" data-do="posting" data-on="1">Turn posting on</button></details>`;
 };
 
+const sceneNow = j => { const n = +(j.stages.find(s => s.name === "animation")?.progress?.note || "").match(/^S(\d+)/)?.[1], a = n && j.art[n - 1]; return a && (a.still || world(a.world)) ? still(j.id, a) : face(j); };  // the scene being rendered
+
 const V = {
   overview() {
     const need = [...by("script review"), ...by("awaiting approval")], act = by("running", "queued", "paused"), bad = by("failed"), y = S.youtube, R = reel(), real = R.filter(p => !p.gap);
-    const p = R.find(x => x.key === pick) || real.find(x => x.at * 1000 > Date.now() - 36e5) || real[0] || R[0], last = S.calendar.upcoming.at(-1);
+    const p = R.find(x => x.key === pick) || real.find(x => x.at * 1000 > Date.now() - 36e5) || real[0] || R[0], now = act.filter(j => j.status === "running"), line = act.filter(j => j.status === "queued").sort((a, b) => b.priority - a.priority || a.created - b.created), help = bad.filter(j => S.aside.includes(j.id));
     glow(!p || p.gap ? null : worldOf(p));
     const btn = !p || p.gap ? `<a class="btn go" href="#plan/new${p ? "-" + p.gap : ""}">Plan a video</a><button data-do="make">Let the studio choose</button>` : p.stage === "idea" ? `<button class="go" data-do="plan-start" data-id="${p.id}">Start making it</button><a class="btn" href="${href(p)}">Open the idea</a>` : p.stage === "sent" || (p.stage === "ready" && S.youtube.posting) ? `<a class="btn go" href="${href(p)}">Watch it</a>` : p.stage === "ready" ? `<a class="btn go" href="#plan/post">Post it</a><a class="btn" href="${href(p)}">Watch it</a>` : `<a class="btn go" href="${href(p)}">${{ script: "Read the script", review: "Watch and decide", failed: "See what stopped it" }[p.stage] || "See progress"}</a>`;
     return `<section class="show"><div class="bill"><p>${p ? `${cap(until(p.at))}, ${when(p.at)}` : "Nothing is planned"}</p><h1>${!p || p.gap ? "Nothing goes out this day" : esc(p.title)}</h1><p>${!p || p.gap ? "Milo is free. Where should he go?" : p.stage === "ready" && S.youtube.posting ? (p.at * 1000 < Date.now() ? "Its day has passed. Choose a new one to send it" : "Ready, and posts itself") : STAGES[p.stage]}</p><div class="row">${btn}</div></div>
       <div class="reel">${R.map(x => `<button data-do="feature" data-key="${x.key}" ${x === p ? 'aria-current="true"' : ""} class="${x.gap ? "gap" : ""}" style="view-transition-name:p${x.key}" aria-label="${esc(x.gap ? "Empty day" : x.title)}, ${short(x.at)}">${x.gap ? `<img alt="" src="/milo.png">` : `<img alt="" src="${face(x)}">`}<span>${short(x.at)}</span></button>`).join("")}</div></section>
-      <div class="floor"><p class="lede">${last ? `You have finished videos until ${new Date(last.at * 1000).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}.` : "No finished videos are waiting to go out."} ${need.length ? `${["", "One more needs", "Two more need", "Three more need", "Four more need", "Five more need"][need.length] || "More than five need"} your OK.` : ""}</p>
-      ${need.map(j => `<a class="need" href="#job/${j.id}">${strip(j.id, j.art)}<h2>${esc(j.title || j.topic)}</h2><span>${j.lines ? "Read the script" : "Watch the finished video"}</span></a>`).join("")}
-      ${act.length ? `<h2>Being made</h2>${list(act)}` : ""}${bad.length ? `<h2>Stopped</h2>${list(bad)}` : ""}
-      <div class="row pad"><button class="go" data-do="make">Make the next video</button><button data-do="autopilot" data-on="${S.autopilot ? "" : "1"}" aria-pressed="${S.autopilot}">${S.autopilot ? "Turn autopilot off" : "Turn autopilot on"}</button><p class="dim">${S.autopilot ? `Autopilot is keeping up to ${S.rhythm.stock} videos in the works.` : "Autopilot makes your dated ideas first, then finds its own."} ${S.youtube.posting ? "Videos you approve are posted at their time." : "Nothing is posted for you."}</p></div>
+      <div class="floor">${tell()}${now.map(j => { const n = doing(j); return `<section class="making"><a href="#job/${j.id}"><img alt="" src="${sceneNow(j)}"></a><div><p>Making now</p><h2><a href="#job/${j.id}">${esc(j.title || j.topic)}</a></h2>${n.part == null ? "" : `<b class="pct">${Math.floor(100 * n.part)}%</b><div class="meter"><i style="width:${100 * n.part}%"></i></div>`}<p>${esc([n.text, n.left].filter(Boolean).join(", "))}</p></div></section>`; }).join("") || `<p class="lede">${S.paused ? "Everything is paused." : line.length ? "Starting the next video." : S.autopilot ? "All caught up." : "The studio is resting. Turn autopilot on and it works by itself."}</p>`}
+      ${need.length ? `<div class="top"><h2>${need.length === 1 ? "One thing needs" : need.length + " things need"} your OK</h2><a class="btn go" href="#approval">Start with the first</a></div><div class="row4">${need.slice(0, 12).map(j => poster(j, j.lines ? "Script to read" : "Video to watch")).join("")}</div>` : `<h2>Nothing needs you right now</h2><p class="dim">${S.notifies ? "Your Mac tells you when something does." : "Scripts and finished videos appear here when they do."}</p>`}
+      ${line.length ? `<div class="top"><h2>Up next</h2><span class="dim">${line.length === 1 ? "1 video in line" : line.length + " videos in line"}</span></div><div class="row4 small">${line.slice(0, 14).map(j => poster(j)).join("")}</div>` : ""}
+      ${help.length ? `<h2>Needs your help</h2><div class="list">${help.map(jobRow).join("")}</div>` : ""}${bad.length > help.length ? `<p class="dim">${bad.length - help.length === 1 ? "One video hit a problem. The studio tries it" : `${bad.length - help.length} videos hit a problem. The studio tries them`} again by itself.</p>` : ""}
+      <div class="run">${toggle("autopilot", S.autopilot, "Autopilot", `Makes your dated ideas first, then finds its own, up to ${S.rhythm.stock} at a time. ${S.youtube.posting ? "Videos you approve are posted at their time." : "Nothing is posted for you."}`)}<button data-do="make">Make one more video</button></div>
       ${y.synced ? `<section class="tally"><div><b>${(y.subs ?? 0).toLocaleString()}</b><span>subscribers</span></div><div><b>${y.views28.toLocaleString()}</b><span>views in 28 days</span></div><div class="aim">${goal()}</div></section>${y.days.length > 1 ? `<h2>Views a day</h2>` + trend(y.days, "views") : ""}` : `<section class="tally"><div class="aim"><h2>Your channel</h2><p>Connect YouTube to see subscribers and views here.</p><a class="btn" href="#analytics">${y.connected ? "Open analytics" : "Connect YouTube"}</a></div><div class="aim">${goal()}</div></section>`}</div>`;
   },
   content() {
@@ -210,14 +232,20 @@ const V = {
       <details><summary>Asset licences</summary><div class="scroll"><table><tr><th>Asset</th><th>Source</th><th>Licence</th><th>Attribution</th><th>Restrictions</th></tr>${S.assets.map(a => `<tr><td>${esc(a.kind)}</td><td>${esc(a.source)}</td><td>${esc(a.licence)}</td><td>${esc(a.attribution)}</td><td>${esc(a.restrictions)}</td></tr>`).join("")}</table></div></details>`;
   },
   library() {
-    const v = S.jobs.filter(j => j.video);
-    return v.length ? `<div class="wall">${v.map(j => `<a href="#job/${j.id}" style="--world:${worldOf(j)?.tint}"><img loading="lazy" alt="" src="${j.cover ? media(j.id, "cover.jpg") : face(j)}"><div><b>${esc(j.title || j.topic)}</b><span>${esc(cap(j.status))}${j.quality ? ", " + j.quality.score + "/100" : ""}</span></div></a>`).join("")}</div>` : `<p class="lede">Finished videos hang here. The first one appears once you approve a script and it renders.</p>`;
+    const v = S.jobs.filter(j => j.video), rest = S.jobs.filter(j => !j.video && !["rejected", "approved"].includes(j.status)), order = ["running", "script review", "queued", "failed", "paused"];
+    const says = { running: "Being made", "script review": "Script to read", queued: "In line", failed: "Hit a problem", paused: "Paused" };
+    return (v.length ? `<div class="wall">${v.map(j => `<a href="#job/${j.id}" style="--world:${worldOf(j)?.tint}"><img loading="lazy" alt="" src="${j.cover ? media(j.id, "cover.jpg") : face(j)}"><div><b>${esc(j.title || j.topic)}</b><span>${{ approved: "Approved", rejected: "Rejected", "awaiting approval": "Needs your OK" }[j.status] || esc(cap(j.status))}</span></div></a>`).join("")}</div>` : `<p class="lede">No finished videos yet.${rest.length ? " These are on their way." : " The first one appears once you approve a script and it renders."}</p>`)
+      + (rest.length ? `<h2>On the way</h2><div class="shelf">${rest.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status)).map(j => poster(j, says[j.status])).join("")}</div>` : "");
   },
-  approval() {
-    const sc = by("script review"), w = by("awaiting approval");
-    if (!sc.length && !w.length) return `<p class="lede">Nothing is waiting. Scripts and finished videos come here for your OK.</p>`;
-    return w.map(j => `<section class="big"><video controls playsinline preload="metadata" poster="${media(j.id, "cover.jpg")}" src="${media(j.id, "final.mp4")}"></video><div><h2>${esc(j.title)}</h2>${quality(j.quality)}${decide(j)}<a href="#job/${j.id}">See sources, script and storyboard</a></div></section>`).join("")
-      + sc.map(j => `<section class="tale"><h2><a href="#job/${j.id}">${esc(j.title || j.topic)}</a></h2>${j.issues.length ? `<p class="bad">${esc(j.issues[0])}</p>` : ""}<ol class="frames">${(j.lines || []).map((l, i) => `<li>${j.art[i] && (j.art[i].still || world(j.art[i].world)) ? `<img alt="${label(j.art[i].world)}" loading="lazy" src="${still(j.id, j.art[i])}">` : ""}<p>${esc(l)}</p></li>`).join("")}</ol><div class="row"><button class="go" data-do="script" data-job="${j.id}" data-decision="approved">Approve script</button><a class="btn" href="#job/${j.id}">Edit script</a><button data-do="script" data-job="${j.id}" data-decision="rewrite">Write it again</button><button data-do="script" data-job="${j.id}" data-decision="rejected">Skip this story</button></div></section>`).join("");
+  approval(id) {  // one thing at a time; the next one comes up by itself
+    const all = [...by("awaiting approval"), ...by("script review")], j = all.find(x => x.id === id) || all[0];
+    if (!j) return `<p class="lede">You are all caught up. Scripts and finished videos come here for your OK.</p>`;
+    glow(worldOf(j));
+    const n = all.indexOf(j), pic = a => a && (a.still || world(a.world)) ? `<img alt="${label(a.world)}" loading="lazy" src="${still(j.id, a)}">` : "";
+    const queue = all.length > 1 ? `<div class="top"><span class="dim">${n + 1} of ${all.length}</span><a href="#approval/${all[(n + 1) % all.length].id}">Decide later, show the next</a></div>` : "";
+    const rest = all.length > 1 ? `<h2>Also waiting</h2><div class="row4 small">${all.filter(x => x !== j).map(x => `<a class="pc" href="#approval/${x.id}"><img alt="" loading="lazy" src="${x.cover ? media(x.id, "cover.jpg") : face(x)}"><b>${esc(x.title || x.topic)}</b><span>${x.lines ? "Script" : "Video"}</span></a>`).join("")}</div>` : "";
+    if (j.status === "awaiting approval") return queue + `<section class="big"><video controls playsinline preload="metadata" poster="${media(j.id, "cover.jpg")}" src="${media(j.id, "final.mp4")}"></video><div><h2>${esc(j.title)}</h2>${decide(j)}${quality(j.quality)}<a href="#job/${j.id}">See sources, script and storyboard</a></div></section>` + rest;
+    return queue + `<section class="tale"><h2><a href="#job/${j.id}">${esc(j.title || j.topic)}</a></h2>${j.issues.length ? `<p class="bad">${esc(j.issues[0])}</p>` : ""}<ol class="frames">${(j.lines || []).map((l, i) => `<li>${pic(j.art[i])}<p>${esc(l)}</p></li>`).join("")}</ol><div class="row decide"><button class="go" data-do="script" data-job="${j.id}" data-decision="approved">Approve script</button><a class="btn" href="#job/${j.id}">Edit script</a><button data-do="script" data-job="${j.id}" data-decision="rewrite">Write it again</button><button data-do="script" data-job="${j.id}" data-decision="rejected">Skip this story</button></div></section>` + rest;
   },
   plan(id) {
     if (id && id !== "post") return ideaPage(id);
@@ -248,14 +276,18 @@ const V = {
   },
   health() {
     const h = S.health, ok = (b, y, n) => `<span class="${b ? "good" : "bad"}">${b ? y : n}</span>`;
-    return `<div class="facts"><div><b>${h.cpu.toFixed(0)}%</b><span>processor, ${h.cores} cores</span></div><div><b>${gb(h.ram_used)}</b><span>memory used of ${gb(h.ram)}</span></div><div><b>${gb(h.disk_free)}</b><span>disk free of ${gb(h.disk)}</span></div><div><b>$0</b><span>production cost</span></div></div>
-      <h2>Tools</h2><table><tr><td>Writing model, ${esc(h.model_name)}</td><td>${ok(h.model, "Ready", "Not running. Open the Ollama app.")}</td></tr><tr><td>Narration voice</td><td>${ok(h.voice, "Ready", "Missing. Run scripts/setup.sh")}</td></tr><tr><td>Blender</td><td>${ok(h.blender, "Ready", "Missing. Run scripts/setup.sh")}</td></tr><tr><td>Production</td><td>${S.paused ? "Paused" : S.working ? "Working" : "Idle"}</td></tr></table>
+    return `${tell()}<div class="sets">${toggle("autopilot", S.autopilot, "Autopilot", "Finds stories, writes scripts and renders the ones you approve, without being asked.")}
+      ${toggle("script-check", S.approve_scripts, "Ask me about every script", "Off: scripts that pass the fact check go straight to rendering, including the ones waiting now. Scripts you wrote or changed always wait for you, and so does every finished video.")}
+      ${S.managed ? toggle("auto-update", S.auto_update, "Update by itself", `Between two videos, and only to a version that starts properly. ${S.update ? "A new version is ready." : ""}`) : ""}</div>
+      ${S.managed ? `<div class="row"><button data-do="update">${S.update ? "Update now" : "Look for an update"}</button></div>` : ""}
+      ${posting()}
+      <h2>This computer</h2><table><tr><td>Writing program</td><td>${ok(h.model, "Ready", "Not ready")}</td></tr><tr><td>Narration voice</td><td>${ok(h.voice, "Ready", "Missing")}</td></tr><tr><td>Renderer</td><td>${ok(h.blender, "Ready", "Missing")}</td></tr><tr><td>Free disk</td><td>${gb(h.disk_free)} of ${gb(h.disk)}</td></tr><tr><td>Memory in use</td><td>${gb(h.ram_used)} of ${gb(h.ram)}</td></tr><tr><td>Processor</td><td>${h.cpu.toFixed(0)}% busy, ${h.cores} cores</td></tr></table>
       <h2>Internet use</h2>${S.network.length ? `<div class="scroll"><table><tr><th>Site</th><th>Why</th><th class="n">Requests</th><th class="n">Refused</th><th class="n">Received</th><th>Last</th></tr>${S.network.map(n => `<tr><td>${esc(n.host)}</td><td>${esc(n.purpose)}</td><td class="n">${n.n}</td><td class="n">${n.failed}</td><td class="n">${(n.bytes / 1e6).toFixed(1)} MB</td><td>${when(n.last)}</td></tr>`).join("")}</table></div>` : `<p class="dim">None yet.</p>`}<p class="dim">These are the only sites the studio can contact while it works. It uploads nothing unless you turn posting on, and then only videos that you approved.</p>`;
   },
 };
-const quality = q => q ? `<p><b>${q.score}/100</b> ${q.passed ? "Passed every required check." : "Did not pass."}</p><div class="scroll"><table>${q.checks.map(c => `<tr><td class="${c.ok ? "good" : c.critical ? "bad" : ""}">${c.ok ? "Pass" : c.critical ? "Fail" : "Note"}</td><td>${esc(c.name)}</td><td class="dim">${esc(c.detail)}</td></tr>`).join("")}</table></div><details><summary>What only you can judge</summary><ul>${q.human.map(h => `<li>${esc(h)}</li>`).join("")}</ul></details>` : "";
+const quality = q => q ? `<details ${q.passed ? "" : "open"}><summary>${q.passed ? "Passed every required check" : "Did not pass the checks"}, ${q.score}/100</summary><div class="scroll"><table>${q.checks.map(c => `<tr><td class="${c.ok ? "good" : c.critical ? "bad" : ""}">${c.ok ? "Pass" : c.critical ? "Fail" : "Note"}</td><td>${esc(c.name)}</td><td class="dim">${esc(c.detail)}</td></tr>`).join("")}</table></div></details><details><summary>What only you can judge</summary><ul>${q.human.map(h => `<li>${esc(h)}</li>`).join("")}</ul></details>` : "";
 const decide = j => `${S.youtube.posting && j.status === "awaiting approval" ? `<p>Posting is on: when you approve this, it is sent to YouTube and goes public at its time.</p>` : ""}<div class="row"><button class="go" data-do="review" data-job="${j.id}" data-decision="approved">Approve</button><button data-do="review" data-job="${j.id}" data-decision="rejected">Reject</button></div>
-  <div class="row"><label for="rv-${j.id}">Redo from</label><select id="rv-${j.id}"><option value="script">Script</option><option value="storyboard">Storyboard</option><option value="narration">Narration</option><option value="animation">Animation</option><option value="edit">Editing</option></select><button data-do="revise" data-job="${j.id}">Request revision</button></div>`;
+  <details><summary>Something to fix?</summary><div class="row"><label for="rv-${j.id}">Make it again from the</label><select id="rv-${j.id}"><option value="script">script</option><option value="storyboard">scenes</option><option value="narration">voice</option><option value="animation">rendering</option><option value="edit">editing</option></select><button data-do="revise" data-job="${j.id}">Make it again</button></div></details>`;
 
 function jobPage(j) {
   if (!j) return "<p>Loading</p>";
@@ -279,17 +311,19 @@ function find() {  // narrows the Worlds page to what is typed there
 function draw() {
   const [tab, id] = (location.hash.slice(1) || "overview").split("/");
   const wait = by("awaiting approval").length + S.stock.scripts;
-  document.getElementById("tabs").innerHTML = Object.entries(TABS).map(([k, n]) => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""}>${n}${k === "approval" && wait ? `<i>${wait}</i>` : ""}</a>`).join("");
+  const go = (k, x = "") => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""}>${TABS[k]}${x}</a>`, menu = document.getElementById("more");
+  document.getElementById("tabs").innerHTML = Object.keys(TABS).filter(k => !MORE.includes(k)).map(k => go(k, k === "approval" && wait ? `<i>${wait}</i>` : "")).join("");
+  menu.querySelector("div").innerHTML = MORE.map(k => go(k)).join(""); menu.classList.toggle("here", MORE.includes(tab));
   document.getElementById("brand").textContent = cap(S.channel.toLowerCase()).replace(/ \w/g, x => x.toUpperCase());
   document.body.dataset.page = tab === "plan" && id && id !== "post" ? "idea" : tab in TABS || tab === "job" ? tab : "overview";
-  document.getElementById("livetext").textContent = S.paused ? "Paused" : S.working ? "Working" : S.autopilot ? "Autopilot on" : "Resting";
+  document.getElementById("livetext").textContent = S.paused ? "Paused" : S.working ? (n => n ? "Rendering " + n : "Working")(by("running").map(j => doing(j)).filter(n => n.part != null).map(n => Math.floor(100 * n.part) + "%")[0]) : S.autopilot ? "Autopilot on" : "Resting";
   const p = document.getElementById("pause"); p.textContent = S.paused ? "Resume" : "Pause"; p.dataset.do = S.paused ? "resume" : "pause";
   const plain = { content: 1, animation: 1, library: 1, approval: 1, health: 1, analytics: 1 };
   const html = (plain[tab] ? `<div class="head"><h1>${TABS[tab]}</h1></div>` : "") + (tab === "job" ? jobPage(J?.id === id ? J : null) : (V[tab === "calendar" ? "plan" : tab] || V.overview)(id));
   const m = document.getElementById("main"), playing = [...m.querySelectorAll("video")].some(v => !v.paused || v.currentTime > 0), busy = m.contains(document.activeElement) && document.activeElement.matches("select,input,textarea");
   const key = tab + id + html;
   if (dirty.size && open === location.hash) return;
-  if (key !== sig && !((playing || busy) && open === location.hash)) {
+  if (key !== sig && !(((playing && sig) || busy) && open === location.hash)) {
     const same = open === location.hash, shown = same ? [...m.querySelectorAll("details[open]>summary")].map(x => x.textContent) : [];  // a refresh keeps open sections, and typing outside the forms
     const typed = same ? [...m.querySelectorAll("input[id]:not([type=file],form *),select[id]:not(form *)")].map(x => [x.id, x.value]) : [];
     m.innerHTML = html; sig = key;
@@ -299,14 +333,17 @@ function draw() {
   }
   open = location.hash;
 }
+let ver, missed = 0;
 async function tick() {
   try {
     if (!W.length) W = await (await fetch("/api/worlds")).json();
     S = await (await fetch("/api/state")).json();
     const [tab, id] = location.hash.slice(1).split("/");
     if (tab === "job") J = await (await fetch("/api/job/" + id)).json();
+    if (ver !== undefined && ver !== S.version && !dirty.size) return location.reload();  // a new studio is running
+    ver = S.version; missed = 0; document.body.classList.remove("away");
     draw();
-  } catch { document.getElementById("livetext").textContent = "Studio is closed. Start it again to reconnect."; }
+  } catch (e) { if (e instanceof TypeError || e instanceof SyntaxError) { if (++missed > 1) document.body.classList.add("away"); } else throw e; }
 }
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-do]"); if (!b) return;
@@ -336,6 +373,8 @@ document.addEventListener("click", async e => {
   else if (d.do === "posting") await post("posting", { on: !!d.on, kids: document.getElementById("kids")?.value }, d.on ? "Posting is on" : "Posting is off");
   else if (d.do === "discover") { await post("discover", { category: document.getElementById("cat").value }); toast("Looking for topics. They appear here in a minute or two."); }
   else if (d.do === "revise") await post("review", { job: d.job, decision: "revise", note: document.getElementById("rv-" + d.job).value });
+  else if (d.do === "script-check" || d.do === "auto-update") await post(d.do, { on: !!d.on }, "Saved");
+  else if (d.do === "update") await post("update", {}, "Updating. The page comes back by itself in a minute or two.");
   else if (d.do === "autopilot") await post("autopilot", { on: !!d.on });
   else if (d.do === "posted") await post("posted", { job: d.job, url: document.getElementById("pl-" + d.job).value });
   else await post(d.do, { job: d.job, decision: d.decision });
@@ -366,4 +405,6 @@ document.addEventListener("drop", async e => {
   await post("schedule", { ...(h.id ? { id: +h.id } : { job: h.job }), at }, "Moved to " + when(at));
 });
 addEventListener("hashchange", () => { dirty.clear(); sig = ""; tick().then(() => { document.getElementById("main").focus({ preventScroll: true }); const p = location.hash === "#plan/post" && document.getElementById("post"); p ? p.scrollIntoView() : scrollTo(0, 0); }); });
-tick(); setInterval(tick, 3000);
+(async function beat() { try { await tick(); } finally { setTimeout(beat, document.hidden ? 15000 : 3000); } })();
+document.addEventListener("visibilitychange", () => document.hidden || tick());
+document.addEventListener("click", e => { const m = document.getElementById("more"); if (!e.target.closest("#more summary")) m.open = false; });

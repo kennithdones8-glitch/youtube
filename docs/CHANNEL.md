@@ -54,4 +54,4 @@ The Homebase extension has a **Channel** panel. When the studio is open on the s
 
 ## Autopilot
 
-Turn it on in the dashboard's **Now** page. While the studio is open it makes your dated ideas, then finds its own stories, writes up to 5 scripts for you to read, and renders the ones you approve, until 10 videos are in the works. Scripts are written while videos render. If three videos in a row fail, it switches itself off.
+Turn it on in the dashboard's **Now** page. It makes your dated ideas, then finds its own stories, writes up to 5 scripts for you to read, and renders the ones you approve, until 10 videos are in the works. Scripts are written while videos render. If three videos in a row fail, it switches itself off.
