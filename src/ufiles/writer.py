@@ -136,7 +136,7 @@ def storyboard(db, llm, topic, script, claims, job=None):
             p = {"mood": "storm" if prior or re.search(r"\b(storm|sank|wreck|shipwreck|lost)\b", line) else "calm"}
         trans = "cut" if i == 0 else {"eclipse": "dissolve", "orrery": "dissolve", "shipwreck": "dissolve", "mechanism_assembly": "flash"}.get(name, "whip" if i % 3 == 0 else "cut")
         shots.append({"id": f"S{i + 1:02d}", "narration": b["line"], "fact_ids": b["fact_ids"], "subtitle": b["line"], "emphasis": s["emphasis"],
-                      "purpose": s["purpose"] or t["shows"], "visual": t["shows"], "template": name, "params": p, "objects": t["objects"], "environment": t["environment"], "characters": "the host", "host": acting(i, n, b["line"]),
+                      "purpose": s["purpose"] or t["shows"], "visual": t["shows"], "template": name, "params": p, "objects": t["objects"], "environment": t["environment"], "characters": config.DEFAULTS["host_name"], "host": acting(i, n, b["line"]),
                       "camera_position": "hero framing defined by scene", "camera_move": move, "camera_amount": 1.0 if i else 1.4, "lighting": t["lighting"],
                       "animation": f"{t['shows']}; camera: {move.replace('_', ' ')}", "sfx": t["sfx"] + ("_storm" if p.get("mood") == "storm" else ""), "transition": trans, "seed": 7 + 13 * i, "duration": None})
     bad = check_board(shots)

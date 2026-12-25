@@ -34,9 +34,15 @@ Checked against the published packages; **not yet run on the Mac itself**.
 - [x] 3D sets and cartoon host
 - [x] Voice, sound, captions and export
 - [x] Quality check, dashboard and approval
-- [ ] Speed and quality tuning on the Mac
-- [ ] More sets: animals, forest, volcano, laboratory, city
-- [ ] Supporting characters: divers, scholars, sailors
-- [ ] Brand kit: logo, banner, profile picture
+- [ ] First complete video, then speed and quality tuning on the Mac
+- [ ] More worlds: jungle, volcano, deep ocean, Egypt, Mars, laboratory
+- [ ] More characters: sidekick, animals and dinosaurs, divers, sailors, historical figures
+- [ ] Channel branding: logo, profile picture, banner, thumbnail style, all featuring Milo
 - [ ] YouTube connection and real analytics, then hook experiments
 - [ ] Long form
+
+## Creative direction (chosen by the owner)
+
+- Host: **Milo**. Simple 3D cartoon, curious and brave. Acts out the story and talks to the viewer.
+- Feel: adventure movie, with big shots, dramatic music and a sense of discovery.
+- Subjects: animals and dinosaurs, ancient mysteries, space, weird true history.

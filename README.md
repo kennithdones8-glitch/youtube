@@ -1,7 +1,7 @@
 # The Unknown Files
 
 A studio that runs on your own computer and makes animated educational Shorts: it finds a subject, reads published
-research, writes a script, stages it in 3D with a cartoon host, narrates it, edits it, checks it, and then waits for
+research, writes a script, stages it in 3D with Milo, a cartoon explorer, narrates it, edits it, checks it, and then waits for
 your approval. No accounts, no subscriptions, no paid services.
 
 ## Start (Mac)

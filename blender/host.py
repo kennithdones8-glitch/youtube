@@ -1,4 +1,4 @@
-"""The channel's host: an original cartoon explorer who acts out each story and talks to the viewer.
+"""Milo, the channel's host: an original cartoon explorer who acts out each story and talks to the viewer.
 
 Built from code, so he looks identical in every video and carries no third-party licence.
 Faces -Y (towards the usual camera) at rest. Height is about 1.75 units before scaling.
