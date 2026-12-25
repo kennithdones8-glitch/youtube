@@ -1,0 +1,192 @@
+{
+ "topic": "The Hessdalen lights, glowing balls of light over a valley in Norway",
+ "music": "mystery",
+ "category": "Strange natural phenomena",
+ "angle": "Glowing lights have floated over one Norwegian valley for decades, and scientists still don't agree what they are",
+ "title": "Scientists Still Can't Explain These Floating Lights",
+ "description": "For decades, people in the Hessdalen valley in Norway have reported bright lights drifting through the sky. Some turned out to be planes or headlights. Scientists have measured the rest since the 1980s, and there is still no agreed explanation.",
+ "hashtags": [
+  "Hessdalen",
+  "Norway",
+  "Mystery",
+  "Science",
+  "Shorts"
+ ],
+ "sources": {
+  "wiki": {
+   "kind": "reference",
+   "title": "Hessdalen lights",
+   "url": "https://en.wikipedia.org/wiki/Hessdalen_lights",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "lifeinnorway": {
+   "kind": "news",
+   "title": "Hessdalen Lights: The UFO Mystery of Norway's Roswell",
+   "url": "https://www.lifeinnorway.net/hessdalen-lights/",
+   "authors": "Life in Norway",
+   "year": "n.d."
+  }
+ },
+ "facts": {
+  "what": {
+   "text": "Unidentified lights have been observed in the Hessdalen valley in central Norway since at least the 1930s.",
+   "quotes": {
+    "wiki": "unidentified lights which have been observed in a 12-kilometre-long (7.5 mi) stretch of the Hessdalen valley in rural central Norway periodically since at least the 1930s"
+   }
+  },
+  "agree": {
+   "text": "Despite ongoing research, scientists have no agreed explanation.",
+   "quotes": {
+    "wiki": "Despite ongoing research, there is no consensus for an explanation of the phenomenon"
+   }
+  },
+  "look": {
+   "text": "They are usually bright white, yellow or red, and can last from a few seconds to well over an hour.",
+   "quotes": {
+    "wiki": "They are usually bright white, yellow or red ... may be a few seconds to well over an hour"
+   }
+  },
+  "houses": {
+   "text": "Some lights have been reported hovering above houses.",
+   "quotes": {
+    "wiki": "others hovering above houses"
+   }
+  },
+  "peak": {
+   "text": "Between December 1981 and mid-1984, the lights were seen 15 to 20 times a week.",
+   "quotes": {
+    "wiki": "between December 1981 and mid-1984, during which the lights were observed 15–20 times per week"
+   }
+  },
+  "radar": {
+   "text": "The lights have also been detected by radar.",
+   "quotes": {
+    "lifeinnorway": "the lights have also been detected by radar"
+   }
+  },
+  "station": {
+   "text": "In 1998 an automatic station was set up in the valley to record the lights.",
+   "quotes": {
+    "lifeinnorway": "In 1998, the Hessdalen Automatic Measurement Station (Hessdalen AMS) was installed to register and record the appearance of lights"
+   }
+  },
+  "planes": {
+   "text": "Some sightings were identified as planets or stars, aircraft, car headlights and mirages.",
+   "quotes": {
+    "wiki": "There have been some sightings positively identified as misperceptions of astronomical bodies, aircraft, car headlights and mirages"
+   }
+  },
+  "battery": {
+   "text": "A 2014 idea: the valley works like a battery. Its two (2) sides are the electrodes and the river is the liquid between them. Gas bubbles rise, become charged and glow.",
+   "quotes": {
+    "wiki": "two sides of the valley are the electrodes and the river Hesja can be acting as the electrolyte. Gas bubbles rise into the air and can become electrically charged"
+   }
+  },
+  "dust": {
+   "text": "Another idea is electrically charged dust, which in computer simulations can organise itself into double spirals.",
+   "quotes": {
+    "wiki": "Computer simulations show that dust immersed in ionized gas can organize itself into double helixes like some occurrences of the Hessdalen lights"
+   }
+  },
+  "eighties": {
+   "text": "The busiest years were the early 1980s, from December 1981.",
+   "quotes": {
+    "wiki": "Especially high activity occurred between December 1981 and mid-1984"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In one valley in Norway, glowing lights float through the sky. And no one can fully explain them.",
+   "facts": [
+    "what",
+    "agree"
+   ],
+   "scene": "hess_valley",
+   "emphasis": "glowing lights",
+   "purpose": "a light between the hills",
+   "params": {
+    "show": "one"
+   },
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "They can be white, yellow, or red. Some hover above houses. Some stay for over an hour.",
+   "facts": [
+    "look",
+    "houses"
+   ],
+   "scene": "hess_farm",
+   "emphasis": "hover above houses",
+   "purpose": "a light over the barn"
+  },
+  {
+   "line": "In the early 1980s, people were seeing them up to 20 times a week.",
+   "facts": [
+    "peak",
+    "eighties"
+   ],
+   "scene": "hess_valley",
+   "emphasis": "20 times a week",
+   "purpose": "many lights",
+   "params": {
+    "show": "many"
+   }
+  },
+  {
+   "line": "Some were just planes, or car headlights. But some even showed up on radar.",
+   "facts": [
+    "planes",
+    "radar"
+   ],
+   "scene": "hess_radar",
+   "emphasis": "on radar",
+   "purpose": "the blip"
+  },
+  {
+   "line": "So in 1998, scientists built a station here, just to record them.",
+   "facts": [
+    "station"
+   ],
+   "scene": "hess_station",
+   "emphasis": "a station",
+   "purpose": "watching the sky"
+  },
+  {
+   "line": "One idea is that the whole valley works like a battery. Gas bubbles rise from the river, pick up a charge, and glow.",
+   "facts": [
+    "battery"
+   ],
+   "scene": "hess_battery",
+   "emphasis": "like a battery",
+   "purpose": "bubbles begin to glow"
+  },
+  {
+   "line": "Another idea is electric dust, twisting itself into spirals.",
+   "facts": [
+    "dust"
+   ],
+   "scene": "hess_dust",
+   "emphasis": "electric dust",
+   "purpose": "the double spiral"
+  },
+  {
+   "line": "But after all these years, scientists still don't agree. So keep looking up.",
+   "facts": [
+    "agree"
+   ],
+   "scene": "hess_valley",
+   "emphasis": "keep looking up",
+   "purpose": "one last light",
+   "params": {
+    "show": "day"
+   },
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
