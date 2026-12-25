@@ -102,7 +102,8 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"aurora_camp": (.0, .06, 2.2), "observatory": (.0, .12, 1.6), "sun_storm": (.0, .02, 3), "telegraph_office": (.0, .12, 1.6), "aurora_town": (.0, .06, 2.0), "city_blackout": (.0, .05, 3),
+NEW = {"taiga_sky": (.0, .08, 2.4), "trading_post": (.0, .08, 2.0), "fallen_forest": (.0, .08, 2.4), "bright_midnight": (.0, .10, 2.0), "air_burst": (.0, .03, 3), "asteroid_strike": (.0, .03, 3),
+       "aurora_camp": (.0, .06, 2.2), "observatory": (.0, .12, 1.6), "sun_storm": (.0, .02, 3), "telegraph_office": (.0, .12, 1.6), "aurora_town": (.0, .06, 2.0), "city_blackout": (.0, .05, 3),
        "star_watch": (.1, .3, 2.0), "dance_canal": (.0, .08, 1.8), "dance_street": (.0, .08, 1.6), "dance_stage": (.0, .08, 1.8), "physicians": (.0, .15, 1.6), "mountain_shrine": (.0, .05, 1.8), "rye_bread": (.0, .1, 1.6),
        "big_ear": (.0, .05, 3), "radio_room": (.0, .2, 1.6), "printout": (.0, .15, 1.6), "hydrogen": (.0, .02, 3),
        "jelly_ocean": (.05, .12, 1.6), "jelly_size": (.0, .1, 1.6), "jelly_change": (.0, .1, 1.6), "jelly_cells": (.1, .1, 1.6), "sea_lab": (.1, .3, 1.6)}

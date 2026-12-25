@@ -1,0 +1,43 @@
+{
+ "topic": "The Tunguska event of 1908",
+ "music": "adventure",
+ "category": "Unsolved mysteries",
+ "angle": "The sky over Siberia exploded, millions of trees fell in one direction, and the crater everyone expected was not there",
+ "title": "The Day the Sky Exploded",
+ "description": "In June 1908 something blew up over Siberia. It flattened millions of trees and lit up the night in England. When an expedition finally reached the spot 19 years later, there was no crater.",
+ "hashtags": ["Tunguska", "Space", "Mystery", "History", "Shorts"],
+ "sources": {
+  "nasa": {"kind": "agency", "title": "115 Years Ago: The Tunguska Asteroid Impact Event", "url": "https://www.nasa.gov/history/115-years-ago-the-tunguska-asteroid-impact-event/", "authors": "John Uri, NASA Johnson Space Center", "year": "2023"},
+  "wiki": {"kind": "encyclopedia", "title": "Tunguska event", "url": "https://en.wikipedia.org/wiki/Tunguska_event", "authors": "Wikipedia", "year": "2026"}
+ },
+ "facts": {
+  "fire": {"text": "In June 1908 reindeer herders in Siberia saw a fireball, then a flash brighter than the Sun.", "quotes": {
+    "nasa": "The few reindeer herders of the local Evenki people who witnessed the event described seeing a fireball trailing smoke, then a flash brighter than the Sun",
+    "wiki": "the sky was split in two, and high above the forest the whole northern part of the sky appeared to be covered with fire"}},
+  "porch": {"text": "At a trading post a man felt as if his shirt had caught fire, and the blast threw him off his porch.", "quotes": {
+    "wiki": "sitting in the porch of the house at the trading station ... I felt great heat as if my shirt had caught fire ... I was thrown on to the ground"}},
+  "night": {"text": "That night the sky over England was so bright that astronomers had to give up.", "quotes": {
+    "wiki": "On the evening of 30 June, bright nights of rare intensity were reported ... regarding the night of 30 June in Bristol , England ... reported having to abandon their astronomical observations due to the unusual brightness of the sky"}},
+  "trees": {"text": "The blast knocked down millions of trees, all pointing away from the centre.", "quotes": {
+    "wiki": "flattening several million trees over an area of more than 2,150 km ... the trees were felled in a radial pattern",
+    "nasa": "with millions of trees knocked over"}},
+  "crater": {"text": "It took 19 years for an expedition to reach the centre. They expected a crater. There was none; the trees there were still standing, stripped bare.", "quotes": {
+    "wiki": "where they expected to find an impact crater . To their surprise, there was no crater at ground zero ... the trees were scorched and devoid of branches, but still standing upright",
+    "nasa": "Even though 19 years had passed, the area still bore unmistakable signs of the explosion. Near the epicenter, trees remained standing but with broken branches and stripped of bark"}},
+  "burst": {"text": "Most scientists now believe it was an asteroid that blew up in the air, about 6 miles up.", "quotes": {
+    "nasa": "may have exploded at an altitude of about 6 miles ... most scientists today believe it was an asteroid that rained destruction on Siberia"}},
+  "dart": {"text": "In 2022 NASA flew a spacecraft into an asteroid and changed its path.", "quotes": {
+    "nasa": "On Sept. 26, 2022, DART impacted Dimorphos ... for the first time demonstrated asteroid deflection technology"}}
+ },
+ "beats": [
+  {"line": "One morning in 1908, the sky over Siberia caught fire.", "facts": ["fire"], "scene": "taiga_sky", "params": {"show": "fireball"}, "emphasis": "caught fire", "purpose": "a burning streak crosses the sky above a herders' camp"},
+  {"line": "Reindeer herders saw a flash brighter than the Sun.", "facts": ["fire"], "scene": "taiga_sky", "params": {"show": "flash"}, "emphasis": "brighter than the Sun", "purpose": "it explodes over the forest"},
+  {"line": "At a trading post, a man felt like his shirt was burning. Then the blast threw him off his porch.", "facts": ["porch"], "scene": "trading_post", "emphasis": "threw him", "purpose": "windows burst and he is thrown into the yard", "milo": {"mood": "worried"}},
+  {"line": "That night, the sky over England glowed so brightly that astronomers had to give up.", "facts": ["night"], "scene": "bright_midnight", "emphasis": "give up", "purpose": "midnight as bright as sunset", "milo": {"meow": true}},
+  {"line": "Millions of trees were knocked flat, all pointing away from one spot.", "facts": ["trees"], "scene": "fallen_forest", "params": {"view": "rows"}, "emphasis": "one spot", "purpose": "rows of trunks over the hills"},
+  {"line": "It took 19 years for an expedition to reach it. They expected a crater. There wasn't one. The trees in the middle were still standing.", "facts": ["crater"], "scene": "fallen_forest", "params": {"view": "centre"}, "emphasis": "still standing", "purpose": "bare trees upright, no crater"},
+  {"line": "Most scientists think an asteroid blew up in the air, about 6 miles above the ground.", "facts": ["burst"], "scene": "air_burst", "emphasis": "in the air", "purpose": "the asteroid bursts high above the Earth"},
+  {"line": "In 2022, NASA crashed a spacecraft into an asteroid, just to see if we could push one away.", "facts": ["dart"], "scene": "asteroid_strike", "emphasis": "push one away", "purpose": "DART hits its target"},
+  {"line": "It worked. So next time, we might be ready.", "facts": ["dart"], "scene": "taiga_sky", "params": {"show": "calm"}, "emphasis": "ready", "purpose": "a quiet morning on the river", "milo": {"meow": true}}
+ ]
+}

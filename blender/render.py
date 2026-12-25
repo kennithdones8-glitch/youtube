@@ -72,7 +72,7 @@ def main(spec):
                 raise RuntimeError("No graphics card that Blender can use")
             c.device = "GPU"
         c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
-        c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces = 4, 2, 3, 16
+        c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces = 4, 2, 3, 64
         c.caustics_reflective = c.caustics_refractive = False
         c.sample_clamp_indirect = 4
         c.use_light_tree = False  # with glowing surfaces left out of lamp sampling: a fifth faster, same picture (measured)
