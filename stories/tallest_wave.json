@@ -1,0 +1,168 @@
+{
+ "topic": "The 1958 Lituya Bay megatsunami",
+ "music": "mystery",
+ "category": "Strange natural phenomena",
+ "angle": "The highest wave ever recorded climbed 1,720 feet up a mountain, and two small boats rode it and lived",
+ "title": "They Surfed the Tallest Wave Ever Recorded",
+ "description": "In 1958, a falling mountainside threw water 1,720 feet up a slope in Lituya Bay, Alaska. Two small fishing boats rode the wave, and the four people on them lived.",
+ "hashtags": [
+  "LituyaBay",
+  "Tsunami",
+  "Alaska",
+  "TrueStory",
+  "Shorts"
+ ],
+ "sources": {
+  "geo": {
+   "kind": "reference",
+   "title": "World's Tallest Tsunami (with the survivors' accounts from USGS Professional Paper 354-C)",
+   "url": "https://geology.com/records/biggest-tsunami.shtml",
+   "authors": "Geology.com; Don J. Miller, U.S. Geological Survey",
+   "year": "1960"
+  },
+  "gpc": {
+   "kind": "article",
+   "title": "The Mega-Tsunami of July 9, 1958 in Lituya Bay, Alaska",
+   "url": "https://www.drgeorgepc.com/Tsunami1958LituyaB.html",
+   "authors": "George Pararas-Carayannis",
+   "year": "1999"
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "1958 Lituya Bay earthquake and megatsunami",
+   "url": "https://en.wikipedia.org/wiki/1958_Lituya_Bay_earthquake_and_megatsunami",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "esb": {
+   "kind": "reference",
+   "title": "Empire State Building",
+   "url": "https://en.wikipedia.org/wiki/Empire_State_Building",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "top": {
+   "text": "On 9 July 1958 water ran 1720 feet up a mountainside in Lituya Bay, Alaska, tearing off every tree. That is the highest tsunami run-up on record, higher than the Empire State Building, which is 1,454 feet with its antenna.",
+   "quotes": {
+    "geo": "A tsunami with a record run-up height of 1720 feet occurred in Lituya Bay, Alaska ... removed all trees and vegetation from elevations as high as 1720 feet",
+    "esb": "stands a total of 1,454 feet (443.2 m) tall including its antenna"
+   }
+  },
+  "boats": {
+   "text": "3 fishing boats were anchored near the mouth of the bay that evening.",
+   "quotes": {
+    "gpc": "there were three fishing boats anchored near the entrance of the bay"
+   }
+  },
+  "rock": {
+   "text": "An earthquake broke loose about 40 million cubic yards of rock, which fell into the water from as high as 3,000 feet.",
+   "quotes": {
+    "geo": "40 million cubic yards of rock fell into Gilbert Inlet ... plunged from an altitude of approximately 3000 feet"
+   }
+  },
+  "ulrich": {
+   "text": "Howard Ulrich and his 7 year old son saw a wall of water coming at their boat, 50 to 75 feet high. The anchor chain snapped as the boat rose with the wave.",
+   "quotes": {
+    "geo": "Ulrich and his 7-year-old son ... the wave front appeared very steep, and 50 to 75 feet high ... The anchor chain snapped as the boat rose with the wave"
+   }
+  },
+  "swanson": {
+   "text": "Bill and Vivian Swanson's boat was carried over a strip of land just below the crest, like a surfboard. He looked down on the treetops, and thought he was more than 80 feet above them.",
+   "quotes": {
+    "geo": "riding stern first just below the crest of the wave, like a surfboard. Swanson looked down on the trees growing on the spit ... (more than 80 feet) above their tops"
+   }
+  },
+  "lost": {
+   "text": "One boat sank and the 2 people on it died. The 4 people on the other 2 boats lived.",
+   "quotes": {
+    "gpc": "One of these boats sunk and the two people on board lost their lives. The other two boats were able to ride the wave",
+    "geo": "were picked up by another fishing boat about 2 hours later"
+   }
+  },
+  "scar": {
+   "text": "The line where the trees were torn away could still be seen from space about 40 years later.",
+   "quotes": {
+    "geo": "collected by NASA about forty years after the tsunami. Areas where soil and vegetation were removed are still clearly visible"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 1958, water climbed 1720 feet up this mountain. That's higher than the Empire State Building. And people in tiny boats lived through it.",
+   "facts": [
+    "top",
+    "lost"
+   ],
+   "scene": "wave_climb",
+   "emphasis": "1720 feet",
+   "purpose": "the water climbs to the line",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "It was a quiet evening in Lituya Bay, Alaska. 3 fishing boats were at anchor.",
+   "facts": [
+    "top",
+    "boats"
+   ],
+   "scene": "fjord_boats",
+   "emphasis": "quiet evening",
+   "purpose": "the boats rest in the fjord",
+   "params": {
+    "show": "calm"
+   }
+  },
+  {
+   "line": "Then an earthquake hit. 40 million cubic yards of rock fell into the water.",
+   "facts": [
+    "rock"
+   ],
+   "scene": "rock_fall",
+   "emphasis": "40 million",
+   "purpose": "the mountainside crashes down"
+  },
+  {
+   "line": "Howard Ulrich and his 7 year old son saw a wall of water coming. Their anchor chain snapped, and up they went.",
+   "facts": [
+    "ulrich"
+   ],
+   "scene": "wave_ride",
+   "emphasis": "wall of water",
+   "purpose": "the wave towers over the little boat",
+   "params": {
+    "show": "wall"
+   }
+  },
+  {
+   "line": "Another boat rode the wave like a surfboard. The man on board looked down, and saw treetops far below him.",
+   "facts": [
+    "swanson"
+   ],
+   "scene": "wave_ride",
+   "emphasis": "like a surfboard",
+   "purpose": "the boat rides the crest above the forest",
+   "params": {
+    "show": "surf"
+   }
+  },
+  {
+   "line": "The last boat sank, and 2 people died. But the other 4 lived. And 40 years later, the line where the trees were torn away could still be seen from space.",
+   "facts": [
+    "lost",
+    "scar"
+   ],
+   "scene": "fjord_boats",
+   "emphasis": "the other 4 lived",
+   "purpose": "the bare line around the bay",
+   "params": {
+    "show": "after"
+   },
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}

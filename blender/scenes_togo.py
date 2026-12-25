@@ -641,7 +641,7 @@ def ice_crossing(ctx):
     n.link(n.add("ShaderNodeBump", {"Height": n.math("ADD", a, n.math("MULTIPLY", crack, .35)), "Strength": .5, "Distance": .12}).outputs[0], b.inputs["Normal"])
     if gone:
         sky._daysky((.050, .130, .330), (.98, .66, .46), .80, .45)
-        gs._ocean(ctx, -.42, 3.2, .10, .4, (.006, .028, .042), (.022, .075, .095), 3.6, size=30, res=9)
+        gs._ocean(ctx, -.42, 3.2, .10, .4, (.006, .028, .042), (.022, .075, .095), .05, size=30, res=9)
         shore = ice._snow("shoresnow")
         gz = lambda x, y: (.10 * st.fbm(x, y, 1.6, 5, 9) * (1 - math.exp(-((x + 1.1) / 1.2) ** 2 - ((y + 2.5) / 1.3) ** 2)) + .02) - 1.4 * st.smooth((y - 5.2 - .7 * st.fbm(x, 3, 2.2, 4, 5)) / .8)
         st.terrain("shore", 60, 320, gz, shore, (0, 8))

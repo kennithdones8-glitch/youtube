@@ -67,8 +67,9 @@ import scenes_race  # noqa: E402
 import scenes_meat  # noqa: E402
 import scenes_wojtek  # noqa: E402
 import scenes_togo  # noqa: E402
+import scenes_wave  # noqa: E402
 
-SETS.update({**scenes_jelly.SETS, **scenes_wow.SETS, **scenes_dance.SETS, **scenes_sun.SETS, **scenes_sky.SETS, **scenes_ice.SETS, **scenes_emu.SETS, **scenes_boston.SETS, **scenes_bloop.SETS, **scenes_astrocat.SETS, **scenes_stones.SETS, **scenes_ghost.SETS, **scenes_hoax.SETS, **scenes_crystal.SETS, **scenes_spycat.SETS, **scenes_storm.SETS, **scenes_race.SETS, **scenes_meat.SETS, **scenes_wojtek.SETS, **scenes_togo.SETS})
+SETS.update({**scenes_jelly.SETS, **scenes_wow.SETS, **scenes_dance.SETS, **scenes_sun.SETS, **scenes_sky.SETS, **scenes_ice.SETS, **scenes_emu.SETS, **scenes_boston.SETS, **scenes_bloop.SETS, **scenes_astrocat.SETS, **scenes_stones.SETS, **scenes_ghost.SETS, **scenes_hoax.SETS, **scenes_crystal.SETS, **scenes_spycat.SETS, **scenes_storm.SETS, **scenes_race.SETS, **scenes_meat.SETS, **scenes_wojtek.SETS, **scenes_togo.SETS, **scenes_wave.SETS})
 
 
 def _set(name, h):
