@@ -52,8 +52,9 @@ import scenes_wow  # noqa: E402
 import scenes_dance  # noqa: E402
 import scenes_sun  # noqa: E402
 import scenes_sky  # noqa: E402
+import scenes_ice  # noqa: E402
 
-SETS.update({**scenes_jelly.SETS, **scenes_wow.SETS, **scenes_dance.SETS, **scenes_sun.SETS, **scenes_sky.SETS})
+SETS.update({**scenes_jelly.SETS, **scenes_wow.SETS, **scenes_dance.SETS, **scenes_sun.SETS, **scenes_sky.SETS, **scenes_ice.SETS})
 
 
 def _set(name, h):
