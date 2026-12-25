@@ -1,0 +1,150 @@
+{
+ "topic": "Fly Geyser, the rainbow geyser made by accident",
+ "music": "wonder",
+ "category": "Strange natural phenomena",
+ "angle": "A geyser that looks like another planet only exists because people drilled twice in the wrong place",
+ "title": "Humans Made This Rainbow Geyser by Accident",
+ "description": "Fly Geyser in Nevada looks like it belongs on another planet. It exists because people drilled a well in 1916, drilled again in 1964, and a seal failed. The colors are alive.",
+ "hashtags": [
+  "FlyGeyser",
+  "Nevada",
+  "Nature",
+  "Geology",
+  "Shorts"
+ ],
+ "sources": {
+  "wiki": {
+   "kind": "reference",
+   "title": "Fly Geyser",
+   "url": "https://en.wikipedia.org/wiki/Fly_Geyser",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "accident": {
+   "text": "Fly Geyser, in Nevada, is the result of people drilling, who hit hot water by accident.",
+   "quotes": {
+    "wiki": "The Fly Geyser is the result of man-made drilling in 1916 ... accidentally penetrated a geothermal source ... Gerlach, Nevada"
+   }
+  },
+  "first": {
+   "text": "The first geyser formed in 1916, when a well was drilled for irrigation water. The water was close to boiling, so the well was abandoned.",
+   "quotes": {
+    "wiki": "The first geyser at the site was formed in 1916 when a well was drilled seeking irrigation water ... close to boiling point was found, the well was abandoned"
+   }
+  },
+  "cone": {
+   "text": "A calcium carbonate cone 10 to 12 feet tall formed there.",
+   "quotes": {
+    "wiki": "a 10-to-12-foot (3.0–3.7 m) calcium carbonate cone formed"
+   }
+  },
+  "second": {
+   "text": "In 1964 a geothermal energy company drilled a second well nearby. The water was not hot enough. They reportedly capped it, but the seal failed.",
+   "quotes": {
+    "wiki": "In 1964, a geothermal energy company drilled a second well near the site of the first well ... The water was not hot enough for energy purposes ... They reportedly capped the well, but the seal failed"
+   }
+  },
+  "dried": {
+   "text": "The second well let out so much pressure that the original geyser dried up.",
+   "quotes": {
+    "wiki": "The discharge from the second well released sufficient pressure that the original geyser dried up"
+   }
+  },
+  "grew": {
+   "text": "Minerals in the water built up the new cones and pools, and the water never stops.",
+   "quotes": {
+    "wiki": "Dissolved minerals in the water ... accumulated around the new geyser, creating the cones and travertine pools ... Water is constantly released"
+   }
+  },
+  "alive": {
+   "text": "The green and red come from heat-loving algae living in the hot water.",
+   "quotes": {
+    "wiki": "thermophilic algae, which flourish in moist, hot environments, coloring the rocks with brilliant hues of green and red"
+   }
+  },
+  "quartz": {
+   "text": "Quartz is forming inside it extraordinarily quickly. That usually takes up to 10,000 years in geysers.",
+   "quotes": {
+    "wiki": "caused quartz to form inside the geyser extraordinarily quickly ... Quartz typically takes up to 10,000 years to develop in geysers"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "This rainbow geyser is real. And people made it by accident.",
+   "facts": [
+    "accident",
+    "alive"
+   ],
+   "scene": "fly_geyser",
+   "emphasis": "by accident",
+   "purpose": "the striped mound sprays",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "In 1916, in the Nevada desert, a crew drilled a well for farm water. What they hit was almost boiling.",
+   "facts": [
+    "accident",
+    "first"
+   ],
+   "scene": "drill_1916",
+   "emphasis": "almost boiling",
+   "purpose": "the well blows"
+  },
+  {
+   "line": "So they walked away. And the water built a white cone, up to 12 feet tall.",
+   "facts": [
+    "first",
+    "cone"
+   ],
+   "scene": "dead_cone",
+   "emphasis": "12 feet tall",
+   "purpose": "the pale first cone"
+  },
+  {
+   "line": "In 1964, an energy company drilled again, right nearby. Not hot enough. They reportedly capped it, but the seal failed.",
+   "facts": [
+    "second"
+   ],
+   "scene": "cap_1964",
+   "emphasis": "the seal failed",
+   "purpose": "the cap lets go"
+  },
+  {
+   "line": "The new well stole the pressure, and the old geyser dried up. The new one still never stops flowing.",
+   "facts": [
+    "dried",
+    "grew"
+   ],
+   "scene": "dead_cone",
+   "emphasis": "dried up",
+   "purpose": "steam thins out in the evening"
+  },
+  {
+   "line": "And inside, quartz is forming incredibly fast. In most geysers, that can take 10,000 years.",
+   "facts": [
+    "quartz"
+   ],
+   "scene": "quartz_heart",
+   "emphasis": "10,000 years",
+   "purpose": "the crystal hollow"
+  },
+  {
+   "line": "Those colors? They're alive. Tiny algae that love the heat, painting our mistake red and green.",
+   "facts": [
+    "alive",
+    "accident"
+   ],
+   "scene": "fly_geyser",
+   "emphasis": "They're alive",
+   "purpose": "back to the colors",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
