@@ -58,7 +58,7 @@ def say(text, cfg, speed=None):
     return a.astype(np.float32)
 
 
-def narrate(shots, cfg, out, lead=0.12, gap=0.22, tail=1.5, meow=0.85):
+def narrate(shots, cfg, out, lead=0.12, gap=0.22, tail=1.5, meow=0.65):
     """Speak each shot; its length sets the shot's length, so pictures always follow the voice. Milo meows only in a pause of his own."""
     parts, t = [np.zeros(int(lead * SR), np.float32)], lead
     for i, s in enumerate(shots):

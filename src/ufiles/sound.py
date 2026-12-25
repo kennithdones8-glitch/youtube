@@ -146,15 +146,17 @@ def ambience(kind, sec, rng):
 
 
 def meow(rng):
-    """An original synthetic cat: a gliding pitch through moving mouth shapes, ee-ah-oo."""
-    sec = rng.uniform(.52, .64)
+    """A tiny, soft kitten mew: high, short and rounded, almost a whistle, with a small lift and fall."""
+    sec = rng.uniform(.34, .42)
     t = _t(sec)
     q = t / sec
-    f0 = rng.uniform(.94, 1.08) * np.interp(q, [0, .25, .55, 1], [520, 735, 690, 430]) * (1 + .012 * np.sin(2 * np.pi * 7 * t))
+    f0 = rng.uniform(.96, 1.07) * np.interp(q, np.linspace(0, 1, 9), [760, 900, 1010, 1060, 1050, 1000, 920, 830, 760])
+    f0 = np.convolve(np.pad(f0, 600, "edge"), np.hanning(1201) / np.hanning(1201).sum(), "same")[600:-600] * (1 + .006 * np.sin(2 * np.pi * 9 * t) * q)
     ph = 2 * np.pi * np.cumsum(f0) / SR
-    f1, f2 = np.interp(q, [0, .35, .7, 1], [450, 1050, 950, 480]), np.interp(q, [0, .35, .7, 1], [2500, 1900, 1500, 900])
-    x = sum(np.sin(k * ph) / k ** .6 * (np.exp(-((k * f0 - f1) / 330) ** 2) + .55 * np.exp(-((k * f0 - f2) / 420) ** 2) + .04) for k in range(1, 13))
-    x = (x + .15 * _noise(sec, rng, 900, 3000)[: len(t)]) * np.minimum(1, q / .10) * np.minimum(1, (1 - q) / .28) ** 1.3
+    open_ = np.sin(np.pi * np.clip(q * 1.05, 0, 1)) ** .8  # "m" with lips closed, opening to "ew"
+    x = np.sin(ph) + (.10 + .26 * open_) * np.sin(2 * ph + .4) + .10 * open_ ** 2 * np.sin(3 * ph) + .025 * open_ ** 2 * np.sin(4 * ph)
+    env = np.sin(np.pi / 2 * np.minimum(1, q / .28)) ** 2 * np.cos(np.pi / 2 * np.clip((q - .45) / .55, 0, 1)) ** 1.6
+    x = x * env + .012 * _noise(sec, rng, 2500, 6000)[: len(t)] * env
     return x / np.abs(x).max()
 
 
@@ -184,7 +186,7 @@ def mix(voice, shots, seed):
     out = v + bed
     for s in shots:
         if s.get("meow_at") is not None:  # in its own pause, so it never covers a word
-            _add(out, meow(rng), s["start"] + s["meow_at"], 0, .20)
+            _add(out, meow(rng), s["start"] + s["meow_at"], 0, .13)
     return np.tanh(out * .95) / np.tanh(1), float(ratio)
 
 

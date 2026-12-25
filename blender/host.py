@@ -328,7 +328,7 @@ class Host:
         emph = 0.0
         for f in range(0, frames, 1):
             t = f / fps
-            op = math.sin(math.pi * min(1, max(0, (t - meow) / .62))) ** .7 if meow is not None else 0
+            op = math.sin(math.pi * min(1, max(0, (t - meow) / .45))) ** .7 if meow is not None else 0
             emph += (.35 * (1 + math.sin(t * 2.6 + ph)) - emph) * .10
             b1, b2 = math.sin(t * 2.1 + ph), math.sin(t * 1.3 + ph * 2)
             # where is he looking?  facing the viewer he holds the lens but glances at the subject now and then
