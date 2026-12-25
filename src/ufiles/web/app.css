@@ -2,7 +2,7 @@
 @font-face{font-family:Archivo;src:url(/fonts/Archivo-Variable.ttf);font-weight:100 900;font-stretch:62% 125%}
 /* The pictures are the interface. --world is the light of the story on screen; everything else is Milo's black and the banner's amber. */
 :root{--world:#3a2a16;--sun:#feae34;--fur:#0d0805;--ink:#fff;--dim:#ffffffb8;--veil:#ffffff1f;--line:#ffffff33;--mark:#feae34;--ready:#5fe0cd;--bad:#ff9a84;--g:clamp(1rem,3.4vw,3.4rem);color-scheme:dark}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--fur);color:var(--ink);font:450 1.05rem/1.5 Archivo,system-ui,sans-serif;transition:background-color .7s}
 body[data-page=overview],body[data-page=job],body[data-page=idea]{background:var(--world)}
 a{color:inherit;text-decoration-color:var(--sun);text-decoration-thickness:2px;text-underline-offset:4px}

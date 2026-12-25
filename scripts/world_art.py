@@ -19,10 +19,16 @@ PARAMS = {"jelly_ocean": {"show": "many"}, "temple": {"time": "sunset"}, "ancien
           "hydrogen": {"show": "cloud"}, "dance_street": {"dancers": "many", "time": "dusk"}, "dance_canal": {"dancers": "few", "time": "day"}, "dance_stage": {"state": "full"}}
 
 
+def params(name):
+    """The view chosen above, or the first choice that the catalog lists for each setting."""
+    first = {k: v.split("|")[0].strip() for k, v in (config.CATALOG["templates"][name].get("params") or {}).items() if isinstance(v, str) and "|" in v}
+    return PARAMS.get(name) or first
+
+
 def render(name, folder, seed):
     f = Path(folder) / f"{name}.json"
-    f.write_text(json.dumps(dict(template=name, params=PARAMS.get(name, {}), move=config.CATALOG["templates"][name]["moves"][0], amount=1, seed=seed, frames=100, fps=30, step=1, width=540, height=960,
-                                 samples=24, engine="cycles", only=[60], out=str(Path(folder) / name), look="real", host=dict(front=False, action="walk", mood="curious", meow=None), cuts=[[0, "main"]])))
+    f.write_text(json.dumps(dict(template=name, params=params(name), move=config.CATALOG["templates"][name]["moves"][0], amount=1, seed=seed, frames=100, fps=30, step=1, width=540, height=960,
+                                 samples=16, engine="cycles", only=[60], out=str(Path(folder) / name), look="real", host=dict(front=False, action="walk", mood="curious", meow=None), cuts=[[0, "main"]])))
     subprocess.run([config.blender_python(), str(config.ROOT / "blender" / "render.py"), str(f)], check=True, stdout=subprocess.DEVNULL)
     return Path(folder) / name / "00060.png"
 

@@ -20,7 +20,7 @@ function match(text, category) {  // the set whose words fit an idea best; its c
   for (const w of W) { const n = w.words.reduce((a, k) => a + (t.includes(` ${k} `) || t.includes(` ${k}s `) ? (k.includes(" ") ? 2 : 1) : 0), 0); if (n > top) [best, top] = [w, n]; }
   return best || world(HOME[category]) || W[0];
 }
-const lead = p => { const a = (p.art || []).filter(x => world(x.world)); return a.length ? a.reduce((m, x) => { const n = world(x.world).words.filter(k => flat(p.title).includes(` ${k} `)).length; return n > m[1] ? [x, n] : m; }, [a[0], 0])[0] : null; };
+const lead = p => { const a = (p.art || []).filter(x => x.still || world(x.world)); return a.length ? a.reduce((m, x) => { const n = (world(x.world)?.words || []).filter(k => flat(p.title).includes(` ${k} `)).length; return n > m[1] ? [x, n] : m; }, [a[0], 0])[0] : null; };
 const worldOf = p => world(lead(p)?.world) || match(`${p.title} ${p.angle || ""}`, p.category);
 const still = (job, a) => a.still ? media(job, "previews/" + a.still) : `/worlds/${a.world}.jpg`;
 const face = p => { const a = lead(p); return a ? still(p.job || p.id, a) : `/worlds/${worldOf(p)?.name}.jpg`; };
@@ -90,7 +90,7 @@ function reel() {  // what goes out next, in order, with the empty posting days 
   return list.sort((a, b) => a.at - b.at).slice(0, 12);
 }
 const short = t => new Date(t * 1000).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
-const strip = (job, art) => `<div class="strip">${art.filter(a => world(a.world)).map(a => `<img alt="" loading="lazy" src="${still(job, a)}">`).join("")}</div>`;
+const strip = (job, art) => `<div class="strip">${art.filter(a => a.still || world(a.world)).map(a => `<img alt="" loading="lazy" src="${still(job, a)}">`).join("")}</div>`;
 function boardView() {
   const cols = [["Ideas", ["idea"]], ["Script to read", ["script"]], ["Being made", ["making", "failed"]], ["Video to watch", ["review"]], ["Ready to post", ["ready"]]];
   const slot = Object.fromEntries(S.calendar.upcoming.map(v => [v.job, v]));
@@ -154,7 +154,7 @@ function ideaPage(id) {
 const tally = t => { const n = words(t), l = (t || "").split("\n").filter(x => x.trim()).length; return n ? `${l} ${l === 1 ? "line" : "lines"}, ${n} words, about ${Math.round(n * 58 / 135)} seconds. Aim for 6 to 9 lines and 76 to 135 words.` : "Aim for 6 to 9 lines and 76 to 135 words, which is 33 to 58 seconds."; };
 const scriptEditor = j => `${j.issues.length ? `<div class="fix"><h3>Fix before you can approve</h3><ul>${j.issues.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
   <form data-form="script" data-job="${j.id}"><label class="wide">Title<input class="huge" name="title" maxlength="100" value="${esc(j.script.title)}"></label>
-  <ol class="beats">${j.script.beats.map((b, i) => `<li>${j.art[i] && world(j.art[i].world) ? `<img alt="Scene ${i + 1}: ${label(j.art[i].world)}" src="${still(j.id, j.art[i])}">` : ""}<div><label class="hide" for="b${i}">Line ${i + 1}</label><textarea id="b${i}" name="line" rows="3" maxlength="400">${esc(b.line)}</textarea><details><summary>${b.fact_ids.length ? `Rests on ${b.fact_ids.length === 1 ? "1 fact" : b.fact_ids.length + " facts"}` : "No fact linked"}</summary>${j.claims.filter(c => j.facts.includes(c.id)).map(c => `<label class="pick"><input type="checkbox" value="${c.id}" ${b.fact_ids.includes(c.id) ? "checked" : ""}>${esc(c.text)}</label>`).join("")}</details></div></li>`).join("")}</ol>
+  <ol class="beats">${j.script.beats.map((b, i) => `<li>${j.art[i] && (j.art[i].still || world(j.art[i].world)) ? `<img alt="Scene ${i + 1}: ${label(j.art[i].world)}" src="${still(j.id, j.art[i])}">` : ""}<div><label class="hide" for="b${i}">Line ${i + 1}</label><textarea id="b${i}" name="line" rows="3" maxlength="400">${esc(b.line)}</textarea><details><summary>${b.fact_ids.length ? `Rests on ${b.fact_ids.length === 1 ? "1 fact" : b.fact_ids.length + " facts"}` : "No fact linked"}</summary>${j.claims.filter(c => j.facts.includes(c.id)).map(c => `<label class="pick"><input type="checkbox" value="${c.id}" ${b.fact_ids.includes(c.id) ? "checked" : ""}>${esc(c.text)}</label>`).join("")}</details></div></li>`).join("")}</ol>
   <small id="count">${tally(j.script.beats.map(b => b.line).join("\n"))}</small>
   <label class="wide">YouTube description<textarea name="description" rows="3" maxlength="1500">${esc(j.script.description)}</textarea><small>Sources, credits and hashtags are added underneath.</small></label>
   <div class="row"><button type="button" data-do="edit-script">Save changes</button><button type="button" class="go" data-do="script" data-job="${j.id}" data-decision="approved">Approve script</button><button type="button" data-do="script" data-job="${j.id}" data-decision="rewrite">Have the studio write it again</button><button type="button" data-do="script" data-job="${j.id}" data-decision="rejected">Skip this story</button></div></form>`;
@@ -203,8 +203,8 @@ const V = {
   animation() {
     const h = S.health, used = {};
     S.jobs.forEach(j => new Set(j.art.map(a => a.world)).forEach(w => (used[w] ||= []).push(j)));
-    return `<p class="lede">Milo has ${W.length} places to go. The studio picks the ones that fit each line of a script.</p>
-      <div class="wall">${W.map(w => `<figure style="--world:${w.tint}"><img alt="${esc(w.shows)}" loading="lazy" src="/worlds/${w.name}.jpg"><figcaption><b>${label(w.name)}</b><span>${used[w.name] ? `In ${used[w.name].length === 1 ? "1 video" : used[w.name].length + " videos"}` : "Not used yet"}</span><small>Words that call for it: ${w.words.slice(0, 6).map(esc).join(", ")}</small></figcaption></figure>`).join("")}</div>
+    return `<p class="lede">Milo has ${W.length} places to go. The studio picks the ones that fit each line of a script.</p><div class="row"><label for="wq">Find a world</label><input id="wq" type="search" placeholder="ocean, ghost, winter"></div>
+      <div class="wall">${W.map(w => `<figure data-find="${esc([label(w.name), w.shows, ...w.words].join(" ").toLowerCase())}" style="--world:${w.tint}"><img alt="${esc(w.shows)}" loading="lazy" src="/worlds/${w.name}.jpg"><figcaption><b>${label(w.name)}</b><span>${used[w.name] ? `In ${used[w.name].length === 1 ? "1 video" : used[w.name].length + " videos"}` : "Not used yet"}</span><small>Words that call for it: ${w.words.slice(0, 6).map(esc).join(", ")}</small></figcaption></figure>`).join("")}</div>
       <h2>Rendering</h2>${list(S.jobs.filter(j => j.stages.some(s => s.name === "animation" && s.status !== "pending")), "No renders yet.")}
       <h2>Render settings</h2><p>${cap(h.engine)} renderer, ${h.render_width}x${h.render_width * 16 / 9} at ${h.samples} samples, ${30 / h.frame_step} rendered frames a second${h.frame_step > 1 ? ", smoothed to 30" : ""}. Finished files are always 1080x1920. Change these in config.json.</p>
       <details><summary>Asset licences</summary><div class="scroll"><table><tr><th>Asset</th><th>Source</th><th>Licence</th><th>Attribution</th><th>Restrictions</th></tr>${S.assets.map(a => `<tr><td>${esc(a.kind)}</td><td>${esc(a.source)}</td><td>${esc(a.licence)}</td><td>${esc(a.attribution)}</td><td>${esc(a.restrictions)}</td></tr>`).join("")}</table></div></details>`;
@@ -217,7 +217,7 @@ const V = {
     const sc = by("script review"), w = by("awaiting approval");
     if (!sc.length && !w.length) return `<p class="lede">Nothing is waiting. Scripts and finished videos come here for your OK.</p>`;
     return w.map(j => `<section class="big"><video controls playsinline preload="metadata" poster="${media(j.id, "cover.jpg")}" src="${media(j.id, "final.mp4")}"></video><div><h2>${esc(j.title)}</h2>${quality(j.quality)}${decide(j)}<a href="#job/${j.id}">See sources, script and storyboard</a></div></section>`).join("")
-      + sc.map(j => `<section class="tale"><h2><a href="#job/${j.id}">${esc(j.title || j.topic)}</a></h2>${j.issues.length ? `<p class="bad">${esc(j.issues[0])}</p>` : ""}<ol class="frames">${(j.lines || []).map((l, i) => `<li>${j.art[i] && world(j.art[i].world) ? `<img alt="${label(j.art[i].world)}" loading="lazy" src="${still(j.id, j.art[i])}">` : ""}<p>${esc(l)}</p></li>`).join("")}</ol><div class="row"><button class="go" data-do="script" data-job="${j.id}" data-decision="approved">Approve script</button><a class="btn" href="#job/${j.id}">Edit script</a><button data-do="script" data-job="${j.id}" data-decision="rewrite">Write it again</button><button data-do="script" data-job="${j.id}" data-decision="rejected">Skip this story</button></div></section>`).join("");
+      + sc.map(j => `<section class="tale"><h2><a href="#job/${j.id}">${esc(j.title || j.topic)}</a></h2>${j.issues.length ? `<p class="bad">${esc(j.issues[0])}</p>` : ""}<ol class="frames">${(j.lines || []).map((l, i) => `<li>${j.art[i] && (j.art[i].still || world(j.art[i].world)) ? `<img alt="${label(j.art[i].world)}" loading="lazy" src="${still(j.id, j.art[i])}">` : ""}<p>${esc(l)}</p></li>`).join("")}</ol><div class="row"><button class="go" data-do="script" data-job="${j.id}" data-decision="approved">Approve script</button><a class="btn" href="#job/${j.id}">Edit script</a><button data-do="script" data-job="${j.id}" data-decision="rewrite">Write it again</button><button data-do="script" data-job="${j.id}" data-decision="rejected">Skip this story</button></div></section>`).join("");
   },
   plan(id) {
     if (id && id !== "post") return ideaPage(id);
@@ -272,6 +272,10 @@ function jobPage(j) {
     <details><summary>Time spent and log</summary><table>${j.stages.map(s => `<tr><td>${NAMES[s.name]}</td><td>${s.status}</td><td class="n">${dur(s.wall)}</td><td class="n">${s.attempts} tries</td></tr>`).join("")}</table><pre>${j.logs.map(l => `${when(l.ts)}  ${l.stage || ""}  ${esc(l.message)}`).join("\n")}</pre></details>`;
 }
 
+function find() {  // narrows the Worlds page to what is typed there
+  const q = document.getElementById("wq"); if (!q) return;
+  const t = q.value.toLowerCase().trim(); document.querySelectorAll("[data-find]").forEach(x => { x.hidden = !x.dataset.find.includes(t); });
+}
 function draw() {
   const [tab, id] = (location.hash.slice(1) || "overview").split("/");
   const wait = by("awaiting approval").length + S.stock.scripts;
@@ -291,6 +295,7 @@ function draw() {
     m.innerHTML = html; sig = key;
     for (const x of m.querySelectorAll("details>summary")) if (shown.includes(x.textContent)) x.parentNode.open = true;
     for (const [i, v] of typed) { const x = document.getElementById(i); if (x) x.value = v; }
+    find();
   }
   open = location.hash;
 }
@@ -338,6 +343,7 @@ document.addEventListener("click", async e => {
 });
 for (const ev of ["pointerover", "focusin"]) document.addEventListener(ev, e => { const g = e.target.closest?.("[data-tip]"), t = g?.closest("figure").querySelector(".tip"); if (g && t) t.textContent = g.dataset.tip; });
 document.addEventListener("input", e => {
+  if (e.target.id === "wq") return find();
   const f = e.target.closest("[data-form]"); if (!f) return;
   dirty.add(f.dataset.form);
   if (f.dataset.form === "idea") { const v = f.elements, w = match(`${v.title.value} ${v.angle.value} ${v.draft.value}`, v.category.value), im = document.getElementById("pv"), src = `/worlds/${w.name}.jpg`; if (!im.src.endsWith(src)) im.src = src; glow(w); document.getElementById("pt").textContent = v.title.value || "Your title"; document.getElementById("pw").textContent = `Milo would go here: ${label(w.name).toLowerCase()}`; }
