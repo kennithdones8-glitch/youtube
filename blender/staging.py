@@ -17,7 +17,7 @@ WARM, COOL, SEA = (1, .80, .60), (.35, .72, .90), (.60, .95, .92)
 SETS = {
     "gears_macro": dict(at=(-.30, -2.75, -.57), scale=.66, yaw=30, look=(.6, -1.2, .2), outfit="none", act="point", cam=((.45, -6.6, 1.35), (.0, -1.6, .32), 40),
                         front=dict(at=(-.25, -3.0, -.57), yaw=4, cam=((.25, -6.0, .85), (-.08, -2.4, .28), 44)), light=(WARM, COOL, 1)),
-    "shipwreck": dict(at=(-.62, -3.1, .30), scale=.60, yaw=10, look=(1.4, .6, .5), outfit="helmet", act="swim", cam=((-.7, -6.0, 1.7), (-.15, 1.0, 1.35), 30),
+    "shipwreck": dict(at=(-.62, -3.1, .30), scale=.72, yaw=10, look=(1.4, .6, .5), outfit="none", act="swim", cam=((-.7, -6.0, 1.7), (-.15, 1.0, 1.35), 30),
                       front=dict(at=(-.45, -2.0, .22), yaw=-6, cam=((-.55, -5.7, 1.65), (-.35, 0, 1.5), 34)), light=(SEA, SEA, 1.1)),
     "museum_artifact": dict(at=(-1.72, -1.0, -.78), scale=0.95, yaw=36, look=(-.1, -.2, 1.7), outfit="none", act="lean_in", cam=((-.2, -7.4, 1.75), (-.55, 0, 1.12), 42),
                             front=dict(at=(-1.15, -1.75, -.78), yaw=-4, cam=((-.35, -6.4, 1.45), (-.62, 0, 1.18), 44)), light=(WARM, COOL, .8)),

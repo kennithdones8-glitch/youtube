@@ -101,6 +101,84 @@ def calm(mats, k):
                 n.inputs["Strength"].default_value *= 1 - k
 
 
+# extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
+REALSETS = {"ancient_ship": (-.30, .10, 1.3), "desert_dig": (-.42, .10, 1.4), "giant_river": (.05, .25, 1.4), "dinosaur_valley": (.05, .25, 1.4), "temple": (.15, .6, 1.2),
+            "gears_macro": (-.25, .15, 1.2), "eclipse": (.10, .3, 40), "orrery": (.25, .4, 40), "shipwreck": (-.12, .35, 1.6), "mechanism_assembly": (.22, .7, 1.0)}
+
+
+DARK = ("eclipse", "orrery", "arms_hall", "skeleton_assembly", "fossil_shop")  # black on black: a thin edge of light finds him
+
+
+def sunny_sea():
+    """Clear, sunlit water over warm rippled sand."""
+    scn = bpy.context.scene
+    m = bpy.data.materials.get("sand")
+    if m:
+        t = m.node_tree
+        ramps = [n for n in t.nodes if n.type == "VALTORGB"]
+        for n in ramps:
+            e = n.color_ramp.elements
+            e[0].color, e[-1].color = (.27, .165, .07, 1), (.56, .37, .17, 1)
+        b = t.nodes["Principled BSDF"]
+        b.inputs["Emission Color"].default_value = (1, .88, .58, 1)
+        n = st.Nodes(t)
+        co = n.add("ShaderNodeTexCoord").outputs["Object"]
+        wave = n.add("ShaderNodeTexWave", {"Vector": co, "Scale": 1.5, "Distortion": 5, "Detail": 3, "Detail Scale": 1.2}, bands_direction="Y").outputs[1]
+        old = b.inputs["Normal"].links[0].from_socket if b.inputs["Normal"].links else None
+        n.link(n.add("ShaderNodeBump", {"Height": wave, "Strength": .5, "Distance": .06, **({"Normal": old} if old else {})}).outputs[0], b.inputs["Normal"])
+    for o in scn.objects:
+        if o.type == "LIGHT":
+            c = o.data.color
+            o.data.color = (1, .93, .78) if o.data.type == "SUN" else tuple(v + (w - v) * .55 for v, w in zip(c, (1, .95, .86)))
+    if scn.use_nodes:
+        for n in scn.node_tree.nodes:
+            if n.type == "MIX_RGB":
+                n.inputs[2].default_value = (.012, .16, .27, 1)
+            if n.type == "MATH" and n.operation == "MULTIPLY":
+                n.inputs[1].default_value = .80
+        ms = scn.world.mist_settings
+        ms.start, ms.depth = ms.start + 1.5, ms.depth * 1.5
+
+
+def real(name, ctx, light, mine, root, cam):
+    """The detailed sets as they are, brighter and lit like a film, with the owner's flat black cat untouched."""
+    scn = bpy.context.scene
+    for m in bpy.data.materials:
+        if m.name.startswith("fur") and m.use_nodes:
+            b = m.node_tree.nodes["Principled BSDF"]
+            b.inputs["Base Color"].default_value = (.0004, .0004, .0005, 1)
+            b.inputs["Specular IOR Level"].default_value, b.inputs["Sheen Weight"].default_value = 0, .10 if name in DARK else 0
+            b.inputs["Sheen Roughness"].default_value = .18
+    g = bpy.data.materials.get("glass")
+    if g:
+        for n in g.node_tree.nodes:
+            if n.type == "MATH" and n.operation == "MULTIPLY":
+                n.inputs[1].default_value = .16
+    ev, power, lens = REALSETS.get(name, (.30, 1, .9))
+    if name == "shipwreck":
+        sunny_sea()
+    k = root.scale.x
+    bpy.context.view_layer.update()
+    c = root.matrix_world @ Vector((0, 0, 1.15))
+    to = cam.matrix_world.translation - c
+    dist = to.length
+    to.normalize()
+    side = Vector((-to.y, to.x, 0)).normalized()
+    if name in DARK:
+        for q, e in ((1, 260), (-1, 200)):
+            a = st.light("AREA", c + (-to * 1.7 + side * q * 1.4 + Vector((0, 0, .8))) * k, c, e * k * k, tuple(.35 + .65 * v for v in light[1]), 1.1 * k)
+            a.visible_glossy = False
+    # a big soft window of light on the scene behind him, so the black shape always reads
+    a = st.light("AREA", c + (side * 3.2 + to * 1.5 + Vector((0, 0, 3.6))) * k, c - to * 3.2 * k, 520 * power * max(.7, light[2]) * k * k, light[0], 1.6 * k)
+    a.visible_glossy = False
+    scn.view_settings.exposure += ev
+    d = cam.data.dof
+    d.use_dof = True
+    if not cam.data.animation_data:
+        d.focus_distance = dist
+    d.aperture_fstop = lens * max(.4, dist / 5)
+
+
 def apply(style, name, ctx, light):
     scn, cam = bpy.context.scene, bpy.context.scene.camera
     root = bpy.data.objects.get("host")
@@ -110,6 +188,8 @@ def apply(style, name, ctx, light):
             o.hide_render = True
     if not root:
         return
+    if style.startswith("real"):
+        return real(name, ctx, light, mine, root, cam)
     velvet()
     g = bpy.data.materials.get("glass")  # clearer diving bubble: only its rim should show
     if g:
