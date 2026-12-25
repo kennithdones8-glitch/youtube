@@ -34,6 +34,6 @@ Sources: History.com, The Public Domain Review
 4. Within a month, as many as 400 people had caught it. Many danced until they collapsed.
 5. The doctors blamed hot blood. And their cure? More dancing.
 6. So the city built stages, and paid dozens of musicians to play for them.
-7. It didn't work. So the stages came down, and the dancers were taken to a mountain shrine, and given red shoes.
+7. It backfired. So the stages came down, and the dancers were taken to a mountain shrine, and given red shoes.
 8. And slowly, the dancing stopped.
 9. Was it panic? Was it poisoned bread? 500 years later, nobody knows for sure.
