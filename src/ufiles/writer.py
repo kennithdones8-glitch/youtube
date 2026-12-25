@@ -64,49 +64,114 @@ def problems(script, claims):
     return out
 
 
+def strays(line, proof, everything):
+    """Names, numbers and strengthened quantities in a line that its own facts do not contain."""
+    out = [f"number {n}" for n in sorted(numbers(line) - numbers(proof))]
+    known = f" {flat(everything)} "
+    for sent in re.split(r"(?<=[.?!:])\s+", line):
+        for w in re.findall(r"[A-Z][\w'’-]+", " ".join(sent.split()[1:])):
+            w = re.sub(r"['’]s$", "", w)
+            if f" {flat(w)} " not in known and w not in ("Earth", "I'm", "I've", "I'll", config.DEFAULTS["host_name"]):
+                out.append(f"the name {w}")
+    if re.search(r"\bat least\b", proof) and re.search(r"\b(more than|over)\s+(\d|[a-z]+ty\b)", line.lower()):
+        out.append("'more than' where the source says 'at least'")
+    return out
+
+
 def unsupported(llm, beat, claims):
     by = {c["id"]: c for c in claims}
     proof = "\n".join(f"- {by[i]['text']} (source: \"{by[i]['quote']}\")" for i in beat["fact_ids"] if i in by)
-    r = llm.ask(f"Facts:\n{proof}\n\nNarration line: \"{beat['line']}\"\n\nDoes the line state anything as fact that the facts above do not say? "
-                "Rhetorical questions and mood are fine. New dates, causes, purposes, superlatives, people or certainty are not.\n"
-                "invented: the exact invented words, or an empty string.", obj(adds_facts={"type": "boolean"}, invented=STR), "You are a strict fact checker.", 0.0, max_tokens=120)
+    r = llm.ask(f"Facts:\n{proof}\n\nNarration line: \"{beat['line']}\"\n\nCompare the line with the facts, phrase by phrase. Pay attention to WHAT happened, WHEN, WHERE and WHO: "
+                "if the facts say data was collected in a year, a line saying it was solved in that year is wrong.\n"
+                "Questions, comparisons, simpler words and talking to the viewer are fine. New events, dates, places, causes, superlatives or certainty are not.\n"
+                "reasoning: one short sentence.\ninvented: the exact words that go beyond the facts, or an empty string.",
+                obj(reasoning=STR, adds_facts={"type": "boolean"}, invented=STR), "You are a strict fact checker.", 0.0, max_tokens=160)
     return r["invented"] if r["adds_facts"] and r["invented"].strip() else ""
 
 
-def write(db, llm, topic, claims, hook, job=None, attempts=5, seed=11):
-    schema = obj(title=STR, beats=arr(obj(line=STR, fact_ids=arr({"type": "integer"}, 1, 3)), 6, 9), description=STR, hashtags=arr(STR, 3, 6))
-    claims = storyworthy(claims)
+ROLES = [
+    ("hook", "", (6, 18)),
+    ("found", "where or when it was found, told like an adventure", (11, 26)),
+    ("what", "what it actually is, once you look closely", (11, 26)),
+    ("power", "the most amazing thing it could do", (11, 26)),
+    ("clue", "how people studied it, or the clue that helped them understand it", (11, 26)),
+    ("twist", "the detail nobody would expect", (11, 26)),
+    ("ending", "a last thought that stays with the viewer, built on this fact", (10, 26)),
+]
+
+
+def outline(llm, topic, claims):
+    """Which verified fact carries each moment of the story."""
     facts = "\n".join(f"[{c['id']}] {c['text']}" for c in claims)
-    base = (f"Subject: {topic['title']}\n\nVerified facts (the only facts you may use):\n{facts}\n\n"
-            f"Write what {config.DEFAULTS['host_name']} says in a 45-second adventure Short. He is a small black cat, curious and brave, who walks through the story and talks straight to the viewer. {HOOKS[hook].capitalize()}.\n"
-            "Shape: hook, the surprising fact, how it was found or how it worked, an unexpected twist, then a last line that lingers.\n"
-            f"7 or 8 beats. Each beat is one or two spoken sentences, 12 to 18 words. Tell it in order: found, puzzled over, understood. Total {MIN_WORDS + 7}-{MAX_WORDS - 10} words.\n"
-            "Voice: a brave friend letting the viewer in on a secret. Say 'you' and 'look'. Short plain words a ten-year-old knows; replace technical terms. Concrete nouns. Each beat makes the listener need the next one. Vary sentence length. "
-            "Say the subject's name early. If a fact says 'may' or 'suggests', keep that doubt.\n"
-            "Never add facts, dates, names or numbers that are not listed. fact_ids lists the facts each beat uses.\n"
-            "Example of the voice, about a different subject: 'Look closely. This rock is breathing. Under its shell sits an animal older than the dinosaurs, and it has blue blood.'\n"
-            "title: under 60 characters, intriguing but true. description: two sentences. hashtags: without spaces.")
-    prompt, best = base, None
-    for n in range(attempts):
-        s = llm.ask(prompt, schema, "You write tight, vivid, truthful documentary narration.", 0.55 + .05 * n, seed=seed + n)
-        for b in s["beats"]:
-            b["line"] = norm(b["line"])
-        bad = problems(s, claims)
-        if not bad:
-            for i, b in enumerate(s["beats"], 1):
-                extra = unsupported(llm, b, claims)
-                if extra:
-                    bad.append(f"Beat {i} invents something its facts do not say: \"{extra}\". Say only what the facts support.")
-        db.log(f"Draft {n + 1} text: " + " / ".join(b["line"] for b in s["beats"]), job, "script")
-        db.log(f"Script draft {n + 1}: " + ("accepted" if not bad else f"{len(bad)} problem(s): " + " | ".join(bad)), job, "script")
-        if not bad:
-            s.update(hook_style=hook, drafts=n + 1)
-            return s
-        if best is None or len(bad) <= len(best[1]):
-            best = (s, bad)
-        draft = "\n".join(f"{i}. {b['line']} {b['fact_ids']}" for i, b in enumerate(best[0]["beats"], 1))
-        prompt = base + f"\n\nYour previous draft:\n{draft}\n\nAn editor found these problems. Fix every one and keep what works:\n- " + "\n- ".join(best[1])
-    raise RuntimeError("No draft passed the script rules after " + str(attempts) + " tries. Remaining problems: " + " | ".join(best[1]))
+    ids = {"type": "integer", "enum": [c["id"] for c in claims]}
+    jobs = "\n".join(f"{n}: {d or 'the most surprising fact, to stop someone scrolling'}" for n, d, _ in ROLES)
+    r = llm.ask(f"Subject: {topic['title']}\n\nFacts:\n{facts}\n\nPick the one fact number that fits each moment of a short film. Use a different fact for every moment. Prefer concrete facts a ten-year-old would enjoy.\n{jobs}",
+                obj(**{n: ids for n, _, _ in ROLES}), "You are a story editor.", 0.1, max_tokens=120)
+    used, picks = set(), []
+    for n, _, _ in ROLES:
+        x = r[n]
+        if x in used:
+            x = next((c["id"] for c in claims if c["id"] not in used), x)
+        used.add(x)
+        picks.append(x)
+    return picks
+
+
+def write(db, llm, topic, claims, hook, job=None, attempts=4, seed=11):
+    """Write one spoken line at a time. A small local model holds one fact and one job well; a whole script at once it does not."""
+    claims = storyworthy(claims)
+    by = {c["id"]: c for c in claims}
+    everything = topic["title"] + " " + " ".join(c["text"] + " " + c["quote"] for c in claims)
+    picks, beats, tries = outline(llm, topic, claims), [], 0
+    for k, ((role, job_, (lo, hi)), fid) in enumerate(zip(ROLES, picks)):
+        spare = [c["id"] for c in claims if c["id"] not in picks]
+        note, line = "", None
+        for n in range(attempts):
+            if n == attempts - 1 and spare:  # this fact is not making a good line: try another
+                fid = spare[0]
+                note = ""
+            c = by[fid]
+            tries += 1
+            story = "\n".join(b["line"] for b in beats) or "(nothing yet, this is the first line)"
+            r = llm.ask(f"Film about: {topic['title']}\nSaid so far:\n{story}\n\nThe fact for the next line: {c['text']}\nIts source: \"{c['quote']}\"\n\n"
+                        f"Write three different versions of the next thing Milo says. Its job: {job_ or HOOKS[hook]}.\n"
+                        f"Each version is {lo + 2} to {hi - 4} words, in one or two complete sentences with a subject and a verb. It must follow on naturally from what was said so far without repeating it.\n"
+                        "Milo is a small black cat, curious and brave, talking to one friend. He says 'you', 'look', 'this'. Words a ten-year-old uses. No lists of adjectives, no poetry.\n"
+                        "Say only what the fact says. No other names, dates, places or numbers.\n"
+                        "Good, about other subjects: 'Look at this shell. The animal inside has three hearts, and its blood is blue.' / 'Divers thought it was a rock. Then it opened one eye.'" + note,
+                        obj(versions=arr(STR, 3, 3)), "You write short, clear, truthful lines for an animated adventure film.", .6 + .1 * n, seed=seed + 10 * k + n, max_tokens=260)
+            why = []
+            for v in sorted((norm(v) for v in r["versions"]), key=lambda v: abs(len(v.split()) - (lo + hi) / 2) - 2 * bool(re.search(r"\b(you|look|this)\b", v.lower()))):
+                size, proof = len(v.split()), topic["title"] + " " + c["text"] + " " + c["quote"]
+                bad = [f"{size} words long"] if not lo <= size <= hi else []
+                bad += strays(v, proof, everything) + [f"the cliche '{w}'" for w in BANNED if w in v.lower()]
+                if any(len(terms(v) & terms(b["line"]) - terms(topic["title"])) > .5 * max(1, len(terms(v))) for b in beats):
+                    bad.append("repeats an earlier line")
+                if not bad:
+                    x = unsupported(llm, {"line": v, "fact_ids": [fid]}, claims)
+                    bad = [f"invents \"{x}\""] if x else []
+                if not bad:
+                    line = v
+                    break
+                why.append(f"\"{v}\" ({'; '.join(bad)})")
+            for w in why:
+                db.log(f"Line {k + 1} rejected: {w}", job, "script")
+            if line:
+                break
+            note = "\n\nThese were rejected, so do not repeat their mistakes:\n" + "\n".join(why)
+        if not line:
+            raise RuntimeError(f"No truthful line found for the {role} after {attempts} tries: {'; '.join(why)}")
+        db.log(f"Line {k + 1} ({role}): {line}", job, "script")
+        beats.append({"line": line, "fact_ids": [fid]})
+    text = "\n".join(b["line"] for b in beats)
+    r = llm.ask(f"Narration:\n{text}\n\ntitle: under 60 characters, intriguing, true, names the subject.\ndescription: two plain sentences using only what the narration says.\nhashtags: without spaces.",
+                obj(title=STR, description=STR, hashtags=arr(STR, 3, 6)), "You title short documentary films truthfully.", 0.4, seed=seed, max_tokens=220)
+    s = {"title": r["title"], "beats": beats, "description": r["description"], "hashtags": r["hashtags"], "hook_style": hook, "drafts": tries}
+    bad = problems(s, claims)
+    if bad:
+        raise RuntimeError("Script rejected: " + " | ".join(bad))
+    db.log("Script accepted: " + " / ".join(b["line"] for b in beats), job, "script")
+    return s
 
 
 # ---------------------------------------------------------------- storyboard

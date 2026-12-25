@@ -199,3 +199,12 @@ def test_every_scene_is_described_and_staged():
     staged = set(re.findall(r'^    "(\w+)": dict\(at=', (config.ROOT / "blender" / "staging.py").read_text(), re.M))
     assert built == set(config.CATALOG["templates"]) == staged
     assert time.time() > 0
+
+
+def test_strays_catches_what_the_facts_do_not_say():
+    from ufiles.writer import strays
+    proof = "The Antikythera Mechanism used at least 30 bronze gears. It was recovered from a shipwreck in 1900-1."
+    assert strays("Divers pulled it from the Aegean.", proof, proof) == ["the name Aegean"]
+    assert strays("Look inside. More than 30 gears.", proof, proof)
+    assert strays("It was solved in 2005.", proof, proof) == ["number 2005"]
+    assert not strays("Look! This Mechanism hides at least 30 bronze gears.", proof, proof)
