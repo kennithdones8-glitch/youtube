@@ -18,7 +18,7 @@ from .pipeline import STAGES
 
 WEB = Path(__file__).parent / "web"
 WORLDS = config.ROOT / "assets" / "worlds"
-_worker = {"p": None}
+_worker = {"p": None, "w": None}
 
 
 def worker_alive(db):
@@ -35,8 +35,25 @@ def _live(w):
         return False
 
 
+def renderer_alive(db):
+    if _worker["p"] and _worker["p"].poll() is None:
+        return True
+    w = db.get("writer")
+    return _live(db.get("worker")) or any(j["worker"] != w and _live(j["worker"]) for j in db.q("SELECT worker FROM jobs WHERE status='running'"))
+
+
+def start_writer(st):
+    """Scripts are written beside the rendering, so neither waits for the other."""
+    db = st.db
+    if (_worker["w"] and _worker["w"].poll() is None) or _live(db.get("writer")) or db.get("paused") or not st.llm.available():
+        return
+    todo = db.one("SELECT 1 FROM jobs WHERE status='queued' AND id NOT IN (SELECT job_id FROM stages WHERE name='storyboard' AND status='done')")
+    if todo or (db.get("autopilot") and autopilot.wants_more(st)):
+        _worker["w"] = subprocess.Popen([sys.executable, "-m", "ufiles.cli", "write"], cwd=config.ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
 def start_worker(db, *cmd):
-    if cmd or not worker_alive(db):
+    if cmd or not renderer_alive(db):
         p = subprocess.Popen([sys.executable, "-m", "ufiles.cli", *(cmd or ("work",))], cwd=config.ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         if not cmd:
             _worker["p"] = p
@@ -94,14 +111,14 @@ def state(st):
 
 
 def yt(db):
-    return {"connected": youtube.connected(), "client": youtube.has_client(), "connecting": youtube.connecting(), "error": db.get("youtube_error"), **(db.get("youtube") or {})}
+    return {"connected": youtube.connected(), "connecting": youtube.connecting(), "can_post": youtube.can_post(), "posting": bool((db.get("posting") or {}).get("on")), "posting_error": db.get("posting_error"), "error": db.get("youtube_error"), **(db.get("youtube") or {})}
 
 
 def summary(st):
     """The short version other dashboards on this computer (Homebase) show. No sign-in details, no file paths."""
     db = st.db
     c, cal, y = autopilot.counts(db), autopilot.calendar(st), yt(db)
-    j = db.one("SELECT j.id, t.title FROM jobs j JOIN topics t ON t.id=j.topic_id WHERE j.status='running' LIMIT 1")
+    j = db.one("SELECT j.id, t.title FROM jobs j JOIN topics t ON t.id=j.topic_id WHERE j.status='running' ORDER BY j.worker=? LIMIT 1", db.get("writer") or "")
     now = None
     if j:
         s = db.one("SELECT name, progress FROM stages WHERE job_id=? AND status='running'", j["id"])
@@ -151,10 +168,18 @@ def act(st, name, b):
     if name == "connect":
         if b.get("client"):
             youtube.add_client_text(str(b["client"]))
+        elif b.get("id") or b.get("secret"):
+            youtube.paste_client(str(b.get("id", "")), str(b.get("secret", "")))
+        else:
+            youtube.find_client()
         youtube.connect_soon(db)
         return {}
     if name == "disconnect":
         youtube.disconnect(db)
+        db.set("posting", None)
+        return {}
+    if name == "posting":
+        autopilot.set_posting(st, bool(b.get("on")), b.get("kids"))
         return {}
     if name == "sync":
         youtube.sync(db)
@@ -293,8 +318,10 @@ def caretaker(st):
     """While the dashboard is open: restart production if autopilot is on, and refresh the channel numbers every few hours."""
     while True:
         try:
+            start_writer(st)
             if st.db.get("autopilot") and not st.db.get("paused"):
                 start_worker(st.db)
+            autopilot.post_next(st)
             if youtube.due(st.db):
                 youtube.sync(st.db)
         except ValueError:

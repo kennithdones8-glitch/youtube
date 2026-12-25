@@ -1,4 +1,6 @@
-"""Read-only link to the owner's YouTube channel. It can look at numbers; Google does not let this sign-in post, edit or delete.
+"""Link to the owner's YouTube channel. It reads the numbers and adds videos that the owner approved; Google does not let this sign-in edit or delete.
+
+Posting is off until the owner turns it on, and only approved videos are ever sent.
 
 The sign-in lives in data/private/ (readable only by this computer user, never in git) and is never written to a log.
 """
@@ -11,12 +13,13 @@ import threading
 import time
 import urllib.parse
 import webbrowser
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 
 from . import config, net
 
-SCOPES = "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly"
+SCOPES = "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/yt-analytics.readonly"
 API, STATS, TOKEN = "https://youtube.googleapis.com/youtube/v3/", "https://youtubeanalytics.googleapis.com/v2/reports", "https://oauth2.googleapis.com/token"
 
 
@@ -44,6 +47,52 @@ def has_client():
 
 def connected():
     return _file("youtube_token.json").exists()
+
+
+def can_post():
+    return "youtube.upload" in (_load("youtube_token.json") or {}).get("scope", "")
+
+
+def paste_client(cid, secret):
+    """For when Google's download button does not work: the two codes, copied by the owner into the studio on this computer."""
+    cid, secret = cid.strip(), secret.strip()
+    if not cid.endswith(".apps.googleusercontent.com") or " " in cid:
+        raise ValueError("The client ID should end in .apps.googleusercontent.com. Copy it again.")
+    if len(secret) < 10 or " " in secret or "*" in secret or "•" in secret:
+        raise ValueError("The client secret looks incomplete. Copy it with Google's copy button.")
+    _save("youtube_client.json", {"client_id": cid, "client_secret": secret})
+
+
+def find_client():
+    """Pick up the key file that Google lets the owner download, from the Downloads folder."""
+    found = sorted(Path.home().joinpath("Downloads").glob("client_secret*.json"), key=lambda p: p.stat().st_mtime)
+    if found:
+        add_client(found[-1])
+    elif not _load("youtube_client.json"):
+        raise ValueError("There is no Google key file in Downloads. Paste the client ID and client secret instead.")
+
+
+def access(db):
+    c, t = _load("youtube_client.json"), _load("youtube_token.json")
+    if not (c and t):
+        raise ValueError("YouTube is not connected")
+    return net.google(db, TOKEN, "YouTube sign-in", form={**c, "refresh_token": t["refresh_token"], "grant_type": "refresh_token"})["access_token"]
+
+
+def post(db, jid, path, title, description, tags, at, kids):
+    """Upload one approved video. YouTube keeps it private until `at`, then makes it public. Returns the video's id."""
+    clean = lambda s: s.replace("<", "").replace(">", "")  # noqa: E731  YouTube refuses these two characters
+    meta = {"snippet": {"title": clean(title)[:100], "description": clean(description).encode()[:4900].decode("utf-8", "ignore"), "tags": tags[:15], "categoryId": "27", "defaultLanguage": "en"},
+            "status": {"privacyStatus": "private", "publishAt": datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "selfDeclaredMadeForKids": bool(kids)}}
+    name = f"upload_{jid}.json"
+    r = net.upload(db, access(db), path, meta, (_load(name) or {}).get("session"), lambda s: _save(name, {"session": s}))
+    if not r.get("id"):
+        raise ValueError("YouTube did not confirm the upload")
+    return r["id"]
+
+
+def posted_ok(jid):
+    _file(f"upload_{jid}.json").unlink(missing_ok=True)
 
 
 def add_client(path):
@@ -100,9 +149,9 @@ def connect(db, opener=webbrowser.open, wait=300):
     t = net.google(db, TOKEN, "YouTube sign-in", form={**c, "code": got["code"], "code_verifier": verifier, "redirect_uri": back, "grant_type": "authorization_code"})
     if not t.get("refresh_token"):
         raise ValueError("Google did not give lasting access. Try connecting again.")
-    _save("youtube_token.json", {"refresh_token": t["refresh_token"]})
+    _save("youtube_token.json", {"refresh_token": t["refresh_token"], "scope": t.get("scope", "")})
     db.set("youtube_error", None)
-    db.log("YouTube connected, read-only")
+    db.log("YouTube connected" + (", may add videos" if can_post() else ", numbers only"))
 
 
 _signing_in = threading.Lock()
@@ -140,10 +189,7 @@ def disconnect(db):
 def sync(db):
     """Fetch the channel's real numbers. On any failure the last good numbers stay, with their time."""
     try:
-        c, t = _load("youtube_client.json"), _load("youtube_token.json")
-        if not (c and t):
-            raise ValueError("YouTube is not connected")
-        key = net.google(db, TOKEN, "YouTube sign-in", form={**c, **t, "grant_type": "refresh_token"})["access_token"]
+        key = access(db)
 
         def ask(base, purpose, **q):
             return net.google(db, base + "?" + urllib.parse.urlencode(q), purpose, token=key)
@@ -154,7 +200,7 @@ def sync(db):
         n = ch["statistics"]
         ups = ask(API + "playlistItems", "YouTube videos", part="contentDetails", maxResults=50, playlistId=ch["contentDetails"]["relatedPlaylists"]["uploads"]).get("items", []) if int(n.get("videoCount", 0)) else []
         ids = [u["contentDetails"]["videoId"] for u in ups]
-        items = ask(API + "videos", "YouTube videos", part="snippet,statistics", id=",".join(ids)).get("items", []) if ids else []
+        items = ask(API + "videos", "YouTube videos", part="snippet,statistics,status", id=",".join(ids)).get("items", []) if ids else []
         today = date.today()
         base = dict(ids="channel==MINE", endDate=today.isoformat())
         first = (today - timedelta(days=27)).isoformat()
@@ -163,7 +209,7 @@ def sync(db):
         videos = []
         for v in items:
             d = deep.get(v["id"], [None] * 4)
-            videos.append({"id": v["id"], "title": v["snippet"]["title"], "published": v["snippet"]["publishedAt"], "views": int(v["statistics"].get("viewCount", 0)), "likes": int(v["statistics"]["likeCount"]) if "likeCount" in v["statistics"] else None,
+            videos.append({"id": v["id"], "title": v["snippet"]["title"], "published": v["snippet"]["publishedAt"], "privacy": v.get("status", {}).get("privacyStatus"), "views": int(v["statistics"].get("viewCount", 0)), "likes": int(v["statistics"]["likeCount"]) if "likeCount" in v["statistics"] else None,
                            "watched_pct": d[0], "watched_sec": d[1], "subs": d[2], "engaged": d[3]})
         snap = {"channel": ch["snippet"]["title"], "subs": None if n.get("hiddenSubscriberCount") else int(n.get("subscriberCount", 0)), "views": int(n.get("viewCount", 0)), "count": int(n.get("videoCount", 0)),
                 "days": sorted(days.items()), "views28": sum(days.values()), "videos": videos, "synced": time.time()}

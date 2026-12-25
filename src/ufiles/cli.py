@@ -31,11 +31,12 @@ def main(argv=None):
     b = s.add_parser("story", help="load a hand-directed story file; it waits for your OK before anything renders")
     b.add_argument("file")
     b.add_argument("--go", action="store_true", help="approve the script and put it in the queue")
-    yt = s.add_parser("youtube", help="read-only link to your channel's numbers")
+    yt = s.add_parser("youtube", help="link to your channel")
     yt.add_argument("do", choices=["connect", "sync", "disconnect"])
     yt.add_argument("file", nargs="?", help="connect: the client file downloaded from Google Cloud (first time only)")
     bn = s.add_parser("bench", help="time one frame in each renderer on this computer")
     bn.add_argument("--pick", action="store_true", help="use the faster one from now on")
+    s.add_parser("write", help="write scripts until enough are waiting; runs beside the renderer")
     ap = s.add_parser("autopilot", help="keep writing scripts; every script and video still waits for your OK")
     ap.add_argument("state", choices=["on", "off"])
     a = p.parse_args(argv)
@@ -67,6 +68,8 @@ def main(argv=None):
     elif a.cmd in ("pause", "resume"):
         st.db.set("paused", a.cmd == "pause")
         print("Paused. Running work stops at the next frame." if a.cmd == "pause" else "Resumed.")
+    elif a.cmd == "write":
+        write(st)
     elif a.cmd == "retry":
         st.retry(a.job)
         print("Queued. Run: ufiles work")
@@ -85,7 +88,7 @@ def main(argv=None):
             if a.do == "connect":
                 if a.file:
                     youtube.add_client(a.file)
-                print("Your browser opens Google's sign-in page. It asks for view-only access.")
+                print("Your browser opens Google's sign-in page. It asks to see your numbers and to add videos. Only videos that you approve are ever sent.")
                 youtube.connect(st.db)
             if a.do == "disconnect":
                 youtube.disconnect(st.db)
@@ -107,6 +110,21 @@ def main(argv=None):
         print("Autopilot is " + a.state + ". Nothing is made or posted without your OK.")
 
 
+def write(st):
+    """The writer's half of the queue, so scripts keep coming while videos render."""
+    import os
+
+    import psutil
+
+    from . import autopilot
+    from .server import _live
+    if _live(st.db.get("writer")):
+        return print("The writer is already working.")
+    st.db.set("writer", f"{os.getpid()}:{psutil.Process().create_time()}")
+    while not st.db.get("paused") and (st.run(part="write") or (st.db.get("autopilot") and autopilot.top_up(st))):
+        pass
+
+
 def work(st, forever):
     """Runs the queue. With autopilot on it stays open, keeps a few scripts waiting for you, and renders the approved ones."""
     import os
@@ -121,11 +139,12 @@ def work(st, forever):
     st.db.set("worker", f"{os.getpid()}:{psutil.Process().create_time()}")
     st.recover()
     while True:
-        if st.run():
+        busy = _live(st.db.get("writer"))  # then the scripts are the writer's job
+        if st.run(part="make" if busy else None):
             continue
         if not (forever or st.db.get("autopilot")):
             return
-        if not st.db.get("paused") and autopilot.top_up(st):
+        if not busy and not st.db.get("paused") and autopilot.top_up(st):
             continue
         time.sleep(30)
 

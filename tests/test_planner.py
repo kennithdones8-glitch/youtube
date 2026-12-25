@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from ufiles import autopilot, config, planner, server, story, writer, youtube
+from ufiles import autopilot, config, insights, planner, server, story, writer, youtube
 from ufiles.db import DB
 from ufiles.pipeline import Studio
 
@@ -118,11 +118,12 @@ def test_the_owners_script_is_used_word_for_word_and_always_waits(st, monkeypatc
     assert st.do_script(j) == {"beats": [], "studio": True}
 
 
-def test_connecting_from_the_dashboard(st, monkeypatch):
+def test_connecting_from_the_dashboard(st, monkeypatch, tmp_path):
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))  # an empty Downloads folder
     for bad in ("nonsense", "[]", '{"web": {"client_id": "x"}}', '{"installed": null}'):
         with pytest.raises(ValueError):
             server.act(st, "connect", {"client": bad})
-    with pytest.raises(ValueError, match="client file"):
+    with pytest.raises(ValueError, match="no Google key file"):
         server.act(st, "connect", {})
 
     def refused(db):
@@ -133,7 +134,7 @@ def test_connecting_from_the_dashboard(st, monkeypatch):
     while youtube.connecting() and time.time() < end:
         time.sleep(.01)
     y = server.yt(st.db)
-    assert y["error"] == "Google sign-in was not finished" and y["client"] and not y["connected"] and not y["connecting"]
+    assert y["error"] == "Google sign-in was not finished" and not y["connected"] and not y["connecting"]
     assert "HUSH" not in json.dumps(y) + json.dumps(st.db.q("SELECT * FROM logs"))
 
 
@@ -188,3 +189,34 @@ def test_videos_carry_the_worlds_they_are_staged_in(st):
     (config.DATA / "jobs" / j / "previews").mkdir(parents=True)
     (config.DATA / "jobs" / j / "previews" / "S01.png").write_bytes(b"x")
     assert planner.art(st, j)[0]["still"] == "S01.png"
+
+
+def test_automatic_posting_follows_the_owners_dates_and_never_a_passed_one(st, monkeypatch):
+    sent, now = [], datetime(2026, 12, 25, 12, 0)  # a Friday; the free slot is 17:00 today
+    monkeypatch.setattr(youtube, "can_post", lambda: True)
+    monkeypatch.setattr(youtube, "post", lambda db, jid, path, title, text, tags, at, kids: sent.append((jid, at)) or f"abcdefghi{len(sent):02d}")
+    autopilot.set_posting(st, True, "no")
+
+    def approved(title, at):
+        j = st.create(st.db.run("INSERT INTO topics(title,category) VALUES(?,'y')", title))
+        (st.folder(j) / "final.mp4").write_bytes(b"v")
+        st.set(j, "approved")
+        if at:
+            st.db.run("INSERT INTO plans(title,category,at,job_id,created,updated) VALUES(?,'y',?,?,0,0)", title, at.timestamp(), j)
+        return j
+    approved("its day has passed", datetime(2026, 12, 24, 9, 0))
+    assert autopilot.post_next(st, now) is None and not sent
+    a, b = approved("chosen day", datetime(2026, 12, 26, 8, 30)), approved("next free slot", None)
+    far = approved("next month", datetime(2027, 1, 20, 9, 0))
+    assert autopilot.post_next(st, now) and autopilot.post_next(st, now) and autopilot.post_next(st, now) is None
+    assert sent == [(b, datetime(2026, 12, 25, 17, 0).timestamp()), (a, datetime(2026, 12, 26, 8, 30).timestamp())] and far not in dict(sent)
+
+
+def test_a_video_nobody_can_watch_yet_does_not_count_in_what_works(st):
+    j = st.create(st.db.run("INSERT INTO topics(title,category) VALUES('a','y')"))
+    st.db.run("INSERT INTO posts VALUES(?,?,'abcdefghijk')", j, time.time() + 9e4)
+    v = {"id": "abcdefghijk", "views": 0, "watched_pct": None, "privacy": "private"}
+    st.db.set("youtube", {"videos": [v]})
+    assert insights.working(st)["videos"] == 0
+    st.db.set("youtube", {"videos": [{**v, "privacy": "public"}]})
+    assert insights.working(st)["videos"] == 1

@@ -181,7 +181,7 @@ def test_dashboard_refuses_outsiders(studio):
         return r.status, r.read()
     studio.llm = type("L", (), {"available": lambda self: False})()
     code, body = call("GET", "/api/state")
-    assert code == 200 and json.loads(body)["youtube"] == {"connected": False, "client": False, "connecting": False, "error": None}
+    assert code == 200 and json.loads(body)["youtube"] == {"connected": False, "connecting": False, "error": None, "can_post": False, "posting": False, "posting_error": None}
     assert call("GET", "/api/state", {"Host": "evil.example"})[0] == 403
     assert call("POST", "/api/pause", {}, "{}")[0] == 403
     assert call("GET", "/media/x/../../t.db")[0] == 404
@@ -306,25 +306,31 @@ def test_calendar_follows_the_posting_days(studio):
     assert autopilot.calendar(studio)["upcoming"] == [] and server.summary(studio)["stock"]["ready"] == 0
 
 
-def test_youtube_link_is_read_only_private_and_keeps_the_last_good_numbers(studio, monkeypatch, tmp_path):
+def test_youtube_link_is_private_and_keeps_the_last_good_numbers(studio, monkeypatch, tmp_path):
     import urllib.request
 
     from ufiles import youtube
     monkeypatch.setattr(config, "DATA", tmp_path / "d")
-    assert "upload" not in youtube.SCOPES and all(s.endswith(".readonly") for s in youtube.SCOPES.split())
+    assert [s.rsplit("/", 1)[1] for s in youtube.SCOPES.split()] == ["youtube.readonly", "youtube.upload", "yt-analytics.readonly"]  # it can never edit or delete
     with pytest.raises(PermissionError):
         net.google(studio.db, "https://youtube.googleapis.com/youtube/v3/videos", "x", token="t", form={"a": 1})
     with pytest.raises(PermissionError):
         net.google(studio.db, "https://evil.example/", "x", token="t")
     f = tmp_path / "c.json"
     f.write_text(json.dumps({"installed": {"client_id": "cid", "client_secret": "SECRET1"}}))
+    for cid, sec in (("cid", "SECRET1SECRET1"), ("1-a.apps.googleusercontent.com", "****wxyz1234")):
+        with pytest.raises(ValueError) as e:
+            youtube.paste_client(cid, sec)
+        assert sec not in str(e.value)
+    youtube.paste_client(" 1-a.apps.googleusercontent.com ", " SECRET1SECRET1 ")
+    assert (config.DATA / "private" / "youtube_client.json").stat().st_mode & 0o77 == 0
     youtube.add_client(f)
 
     def ask(db, url, purpose, token=None, form=None):
         if form:
             if form["grant_type"] == "authorization_code":
                 assert form["code"] == "CODE" and form["code_verifier"]
-            return {"access_token": "SECRET2", "refresh_token": "SECRET3"}
+            return {"access_token": "SECRET2", "refresh_token": "SECRET3", "scope": youtube.SCOPES}
         assert token == "SECRET2"
         if "/channels" in url:
             return {"items": [{"snippet": {"title": "Test"}, "statistics": {"viewCount": "30", "subscriberCount": "4", "videoCount": "1"}, "contentDetails": {"relatedPlaylists": {"uploads": "UU"}}}]}
@@ -349,6 +355,7 @@ def test_youtube_link_is_read_only_private_and_keeps_the_last_good_numbers(studi
         threading.Thread(target=back, daemon=True).start()
     youtube.connect(studio.db, browser, 10)
     assert (config.DATA / "private" / "youtube_token.json").stat().st_mode & 0o77 == 0
+    assert youtube.can_post()
     y = youtube.sync(studio.db)
     assert y["views28"] == 30 and y["videos"][0]["watched_pct"] == 81.5 and y["videos"][0]["likes"] is None
 
@@ -374,3 +381,95 @@ def test_every_music_mood_plays_and_builds():
     for k in ("night", "radio", "radio_loud", "candle", "crowd"):
         a = sound.ambience(k, 2, np.random.default_rng(1))
         assert np.isfinite(a).all() and np.abs(a).max() > .05
+
+
+def _approved(studio, title="A"):
+    j = studio.create(studio.db.run("INSERT INTO topics(title,category) VALUES(?,'y')", title))
+    (studio.folder(j) / "final.mp4").write_bytes(b"v" * 100)
+    studio.set(j, "approved")
+    return j
+
+
+def test_posting_needs_the_owner_and_only_sends_approved_videos(studio, monkeypatch, tmp_path):
+    from datetime import datetime
+
+    from ufiles import autopilot, youtube
+    monkeypatch.setattr(config, "DATA", tmp_path / "d")
+    sent, now = [], datetime(2026, 12, 25, 12, 0)  # a Friday; the slot is 17:00
+    monkeypatch.setattr(youtube, "post", lambda db, jid, *a: sent.append((jid, a)) or "abcdefghijk")
+    a = _approved(studio)
+    wait = _approved(studio, "B")
+    studio.set(wait, "awaiting approval")
+    assert autopilot.post_next(studio, now) is None and not sent  # off until the owner turns it on
+    with pytest.raises(ValueError, match="Connect"):
+        autopilot.set_posting(studio, True, "no")
+    monkeypatch.setattr(youtube, "can_post", lambda: True)
+    with pytest.raises(ValueError, match="kids"):
+        autopilot.set_posting(studio, True, "")
+    autopilot.set_posting(studio, True, "no")
+    studio.db.set("paused", True)
+    assert autopilot.post_next(studio, now) is None and not sent
+    studio.db.set("paused", False)
+    assert autopilot.post_next(studio, now) == "abcdefghijk" and sent[0][0] == a and sent[0][1][-1] is False
+    assert sent[0][1][-2] == datetime(2026, 12, 25, 17, 0).timestamp()
+    assert autopilot.post_next(studio, now) is None and len(sent) == 1  # never twice, never an unapproved one
+    # YouTube kept it private after its time: stop at once
+    c = _approved(studio, "C")
+    studio.db.set("youtube", {"synced": sent[0][1][-2] + 7200, "videos": [{"id": "abcdefghijk", "title": "A", "privacy": "private"}]})
+    assert autopilot.post_next(studio, now) is None and len(sent) == 1 and studio.db.get("posting") is None and "private" in studio.db.get("posting_error")
+    # three failures: stop instead of trying for ever
+    studio.db.set("youtube", None)
+    autopilot.set_posting(studio, True, "no")
+
+    def broken(*a):
+        raise net.Offline("youtube.googleapis.com: HTTP 500")
+    monkeypatch.setattr(youtube, "post", broken)
+    for _ in range(3):
+        assert studio.db.get("posting")
+        assert autopilot.post_next(studio, datetime(2026, 12, 26, 12, 0)) is None  # Saturday; the free slot is Sunday
+    assert studio.db.get("posting") is None and not studio.db.one("SELECT 1 FROM posts WHERE job_id=?", c)
+
+
+def test_a_broken_upload_carries_on_and_is_sent_once(studio, monkeypatch, tmp_path):
+    import io
+    import urllib.error
+    import urllib.request
+    f = tmp_path / "v.mp4"
+    f.write_bytes(bytes(range(256)) * 40960)  # 10 MB: two pieces
+    got, saved, new, cut = bytearray(), [], [], [True]
+
+    class R(io.BytesIO):
+        status, headers = 200, {"Location": "https://youtube.googleapis.com/upload/youtube/v3/videos?upload_id=SECRET"}
+
+    def web(r, timeout):
+        if r.method == "POST":
+            new.append(json.loads(r.data))
+            return R(b"")
+        span, size = r.headers["Content-range"][6:].split("/")
+        if span != "*":
+            if len(got) and cut:
+                cut.clear()
+                raise ConnectionResetError
+            assert int(span.split("-")[0]) == len(got)
+            got.extend(r.data)
+        if len(got) == int(size):
+            return R(b'{"id": "abcdefghijk"}')
+        raise urllib.error.HTTPError(r.full_url, 308, "", {"Range": f"bytes=0-{len(got) - 1}"}, io.BytesIO())
+    monkeypatch.setattr(urllib.request, "urlopen", web)
+    with pytest.raises(net.Offline):
+        net.upload(studio.db, "SECRET", f, {"snippet": {}}, None, saved.append)
+    assert net.upload(studio.db, "SECRET", f, {}, saved[0])["id"] == "abcdefghijk"
+    assert net.upload(studio.db, "SECRET", f, {}, saved[0])["id"] == "abcdefghijk"  # asked again after success: same video, nothing sent
+    assert bytes(got) == f.read_bytes() and len(new) == 1
+    assert "SECRET" not in json.dumps(studio.db.q("SELECT * FROM network"))
+    with pytest.raises(PermissionError):
+        net.upload(studio.db, "SECRET", f, {}, "https://evil.example/")
+
+
+def test_writer_and_renderer_take_different_jobs(studio):
+    def job(t):
+        return studio.create(studio.db.run("INSERT INTO topics(title,category) VALUES(?,'y')", t))
+    a, b = job("to write"), job("to render")
+    studio.db.run("UPDATE stages SET status='done' WHERE job_id=? AND name IN ('research','script','storyboard')", b)
+    assert studio.claim(part="make") == b and studio.claim(part="make") is None
+    assert studio.claim(part="write") == a and studio.claim() is None

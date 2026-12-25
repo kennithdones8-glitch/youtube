@@ -15,7 +15,7 @@ def working(st):
     stats = {v["id"]: v for v in (db.get("youtube") or {}).get("videos") or []}
     rows = []
     for p in db.q("SELECT p.job_id, p.video_id, t.category FROM posts p JOIN jobs j ON j.id=p.job_id JOIN topics t ON t.id=j.topic_id"):
-        if v := stats.get(p["video_id"]):
+        if (v := stats.get(p["video_id"])) and v.get("privacy") != "private":  # sent early, nobody can watch it yet
             hook = (st.out(p["job_id"], "script") or {}).get("hook_style")
             rows.append({"category": p["category"], "opening": OPENINGS.get(hook), "views": v["views"], "watched": v["watched_pct"]})
 
