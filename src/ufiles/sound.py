@@ -150,7 +150,8 @@ def ambience(kind, sec, rng):
 
 def meow(n):
     """Milo's cartoon meow, shaped on a real cat (assets/sounds/CREDITS.md), a different call each time."""
-    x, sr = sf.read(config.ROOT / "assets" / "sounds" / f"meow_{n % 2 + 1}.flac", dtype="float32")
+    own = config.DATA / "meow" / "milo.flac"  # the owner's own meow, kept on this computer, comes first
+    x, sr = sf.read(own if own.exists() else config.ROOT / "assets" / "sounds" / f"meow_{n % 2 + 1}.flac", dtype="float32")
     assert sr == SR
     wet = np.concatenate([x, np.zeros(int(.25 * SR), np.float32)])
     for d, g in ((.023, .10), (.041, .07), (.067, .045), (.109, .025)):  # the same small room as the narrator
@@ -185,7 +186,7 @@ def mix(voice, shots, seed):
     out = v + bed
     for k, s in enumerate(q for q in shots if q.get("meow_at") is not None):
         if s:  # in its own pause, so it never covers a word
-            _add(out, meow(k), s["start"] + s["meow_at"], 0, .24)
+            _add(out, meow(k), s["start"] + s["meow_at"], 0, .19)
     return np.tanh(out * .95) / np.tanh(1), float(ratio)
 
 

@@ -221,7 +221,12 @@ def test_only_reusable_pictures_are_used(tmp_path, monkeypatch):
         pictures.figure("B", 1)
 
 
-def test_milo_meows_with_two_different_real_calls():
+def test_milo_meows_with_his_own_call_or_two_built_in_ones(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "DATA", tmp_path)
     a, b = sound.meow(0), sound.meow(1)
     assert .4 < len(a) / sound.SR < 1.0 and abs(a).max() == pytest.approx(1)
     assert len(a) != len(b)
+    own = tmp_path / "meow" / "milo.flac"
+    own.parent.mkdir()
+    sound.sf.write(own, a[:9600], sound.SR)
+    assert len(sound.meow(0)) == len(sound.meow(1)) < len(b)
