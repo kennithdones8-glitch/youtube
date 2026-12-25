@@ -778,5 +778,6 @@ import scenes_togo  # noqa: E402
 import scenes_wave  # noqa: E402
 import scenes_glass  # noqa: E402
 import scenes_hell  # noqa: E402
+import scenes_green  # noqa: E402
 
-SCENES.update({f.__name__: f for f in (*scenes_jelly.ALL, *scenes_wow.ALL, *scenes_dance.ALL, *scenes_sun.ALL, *scenes_sky.ALL, *scenes_ice.ALL, *scenes_emu.ALL, *scenes_boston.ALL, *scenes_bloop.ALL, *scenes_astrocat.ALL, *scenes_stones.ALL, *scenes_ghost.ALL, *scenes_hoax.ALL, *scenes_crystal.ALL, *scenes_spycat.ALL, *scenes_storm.ALL, *scenes_race.ALL, *scenes_meat.ALL, *scenes_wojtek.ALL, *scenes_togo.ALL, *scenes_wave.ALL, *scenes_glass.ALL, *scenes_hell.ALL)})
+SCENES.update({f.__name__: f for f in (*scenes_jelly.ALL, *scenes_wow.ALL, *scenes_dance.ALL, *scenes_sun.ALL, *scenes_sky.ALL, *scenes_ice.ALL, *scenes_emu.ALL, *scenes_boston.ALL, *scenes_bloop.ALL, *scenes_astrocat.ALL, *scenes_stones.ALL, *scenes_ghost.ALL, *scenes_hoax.ALL, *scenes_crystal.ALL, *scenes_spycat.ALL, *scenes_storm.ALL, *scenes_race.ALL, *scenes_meat.ALL, *scenes_wojtek.ALL, *scenes_togo.ALL, *scenes_wave.ALL, *scenes_glass.ALL, *scenes_hell.ALL, *scenes_green.ALL)})

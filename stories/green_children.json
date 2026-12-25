@@ -1,0 +1,166 @@
+{
+ "topic": "The Green Children of Woolpit",
+ "music": "folk",
+ "category": "Unexplained historical events",
+ "angle": "Two medieval writers recorded the same strange tale: two children with green skin turned up in an English village at harvest",
+ "title": "The Village That Found Two Green Children",
+ "description": "In the 1100s, villagers in Woolpit, England, are said to have found a boy and a girl with green skin. They spoke an unknown language and ate only raw beans. The girl said they came from a land with no sun.",
+ "hashtags": [
+  "GreenChildren",
+  "Woolpit",
+  "Mystery",
+  "Folklore",
+  "Shorts"
+ ],
+ "sources": {
+  "wiki": {
+   "kind": "reference",
+   "title": "Green children of Woolpit",
+   "url": "https://en.wikipedia.org/wiki/Green_children_of_Woolpit",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "huk": {
+   "kind": "reference",
+   "title": "The Green Children of Woolpit",
+   "url": "https://www.historic-uk.com/CultureUK/The-green-children-of-Woolpit/",
+   "authors": "Historic UK, Ben Johnson",
+   "year": "2015"
+  }
+ },
+ "facts": {
+  "found": {
+   "text": "Around 1150, at harvest time, villagers in Woolpit, England, are said to have found a boy and a girl with green skin beside a wolf pit. Woolpit is named after the wolf pits.",
+   "quotes": {
+    "huk": "Next to this wolf pit in around 1150, a group of villagers came across two young children with green skin",
+    "wiki": "a brother and sister, beside one of the wolf pits that gave the village its name"
+   }
+  },
+  "tongue": {
+   "text": "They spoke an unknown language, and their clothes were strange.",
+   "quotes": {
+    "wiki": "Their skin was green, they spoke an unknown language, and their clothing was unfamiliar"
+   }
+  },
+  "beans": {
+   "text": "They refused all food for days until they found raw broad beans, which they ate eagerly. In time they ate normal food and lost the green colour.",
+   "quotes": {
+    "wiki": "refused all food for several days until they came across some raw broad beans , which they consumed eagerly ... gradually adapted to normal food and in time lost their green colour"
+   }
+  },
+  "boy": {
+   "text": "The boy got sick and died. The girl learned English.",
+   "quotes": {
+    "wiki": "was sickly and died before or soon after baptism ... After learning to speak English"
+   }
+  },
+  "land": {
+   "text": "She said they came from a land where the sun never shone and everything was green, with a bright country across a wide river.",
+   "quotes": {
+    "wiki": "they came from a land where the sun never shone and the light was like twilight ... everything there was green",
+    "huk": "a certain luminous country is seen, not far distant from ours, and divided from it by a very considerable river"
+   }
+  },
+  "cave": {
+   "text": "They followed cattle into a cave, heard bells, and came out in our land.",
+   "quotes": {
+    "wiki": "they followed the cattle into a cave and, after being guided by the sound of bells, eventually emerged into our land"
+   }
+  },
+  "why": {
+   "text": "One idea is that they were lost Flemish children with green sickness, an illness from poor food. Other historians are not convinced.",
+   "quotes": {
+    "wiki": "He identifies them as the children of Flemish immigrants ... green sickness), the result of a dietary deficiency ... remained unconvinced by the identification"
+   }
+  },
+  "writers": {
+   "text": "Two medieval writers, William of Newburgh and Ralph of Coggeshall, recorded the story.",
+   "quotes": {
+    "wiki": "when they told the story of the Green Children"
+   }
+  },
+  "sign": {
+   "text": "The village sign shows the two green children.",
+   "quotes": {
+    "wiki": "Village sign depicting the two green children of Woolpit , erected in 1977"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "Around 1150, the story goes, an English village found two children with green skin.",
+   "facts": [
+    "found"
+   ],
+   "scene": "green_pit",
+   "emphasis": "green skin",
+   "purpose": "the children by the wolf pit",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "A brother and a sister, standing by an old wolf pit. Nobody knew their clothes. Nobody knew their language.",
+   "facts": [
+    "found",
+    "tongue"
+   ],
+   "scene": "green_pit",
+   "emphasis": "Nobody knew",
+   "purpose": "the reapers stare",
+   "params": {
+    "show": "near"
+   }
+  },
+  {
+   "line": "They wouldn't eat for days. Then they saw raw beans, and grabbed them. Slowly, on normal food, the green went away.",
+   "facts": [
+    "beans"
+   ],
+   "scene": "green_hall",
+   "emphasis": "raw beans",
+   "purpose": "beans at the long table"
+  },
+  {
+   "line": "The boy got sick and died. But the girl learned English, and said they came from a green land with no sun.",
+   "facts": [
+    "boy",
+    "land"
+   ],
+   "scene": "green_land",
+   "emphasis": "no sun",
+   "purpose": "the twilight country"
+  },
+  {
+   "line": "They followed their cattle into a cave, heard bells, and walked out here.",
+   "facts": [
+    "cave"
+   ],
+   "scene": "green_cave",
+   "emphasis": "heard bells",
+   "purpose": "toward the daylight"
+  },
+  {
+   "line": "Maybe they were lost, foreign, and sick from hunger. There was an illness called green sickness. Not every historian buys it.",
+   "facts": [
+    "why"
+   ],
+   "scene": "green_hall",
+   "emphasis": "green sickness",
+   "purpose": "the lord and the cook wonder"
+  },
+  {
+   "line": "Two writers told this story back then. And the children are still on the village sign.",
+   "facts": [
+    "writers",
+    "sign"
+   ],
+   "scene": "green_village",
+   "emphasis": "still on the village sign",
+   "purpose": "Woolpit in the evening",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
