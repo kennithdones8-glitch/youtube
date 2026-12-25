@@ -131,7 +131,7 @@ def work(st, forever):
 
 
 def bench(st, pick=False):
-    """Times real frames in each renderer. pick: use the faster of the two that give the approved look."""
+    """Times real frames in each renderer. pick: use the fastest from now on."""
     import shutil
 
     from . import config
@@ -147,16 +147,20 @@ def bench(st, pick=False):
             st.blender("bench", sp, e, lambda x: t.update({x["frame"]: x["sec"]}))
             took[e] = t[15]  # the first frame also pays for loading
             shutil.copy(d / e / "00015.png", d / f"{e}.png")
-            print(f"  {name:<30} {t[15]:6.1f}s a frame  ->  about {45 * cfg['fps'] / cfg['frame_step'] * t[15] / 3600:.1f} hours for a 45-second video", flush=True)
+            print(f"  {name:<30} {t[15]:6.1f}s a frame  ->  about {45 * cfg['fps'] / (1 if e == 'eevee' else 2) * t[15] / 3600:.1f} hours for a 45-second video", flush=True)
         except (RuntimeError, KeyError) as x:
             print(f"  {name:<30} not usable here ({str(x).strip().splitlines()[-1][-120:] if str(x).strip() else 'stopped'})", flush=True)
     print(f"Pictures to compare: {d}")
     if pick and "cycles" in took:
-        e = "cycles_gpu" if took.get("cycles_gpu", 1e9) < .9 * took["cycles"] else "cycles"
+        new = {"engine": "cycles"}
+        if took.get("cycles_gpu", 1e9) < .9 * took["cycles"]:
+            new = {"engine": "cycles_gpu"}
+        if took.get("eevee", 1e9) < min(took.values()) * 1.01 and took["eevee"] * 3 < took["cycles"]:
+            new = {"engine": "eevee", "samples": 24, "frame_step": 1}  # so fast that every frame can be real: smoother than filling in between
         f = config.ROOT / "config.json"
         own = json.loads(f.read_text()) if f.exists() else {}
-        f.write_text(json.dumps({**own, "engine": e}, indent=1) + "\n")
-        print("Using the " + ("graphics card." if e == "cycles_gpu" else "processor."))
+        f.write_text(json.dumps({**own, **new}, indent=1) + "\n")
+        print("Using the " + ("processor." if new["engine"] == "cycles" else "graphics card."))
     return took
 
 
