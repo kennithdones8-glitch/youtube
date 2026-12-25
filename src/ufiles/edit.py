@@ -100,7 +100,10 @@ def label(number, title, series="FILE"):
     """Opening tag: the case-file stamp that replaces a channel intro."""
     f, g = font("archivo", 34), font("anton", 46)
     a, b = f"{series} {number:03d}", title.upper()
-    w = int(max(f.getlength(a), min(820, g.getlength(b)))) + 60
+    if g.getlength(b) > 820:  # too wide for the screen: keep the name, then make it smaller if it still does not fit
+        b = re.split(r"[,:]", b)[0].strip()
+        g = font("anton", min(46, int(46 * 820 / g.getlength(b))))
+    w = int(max(f.getlength(a), g.getlength(b))) + 60
     im = Image.new("RGBA", (w, 132), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rectangle((0, 0, 8, 131), fill=(*AMBER, 255))

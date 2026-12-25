@@ -560,3 +560,12 @@ def test_repair_draws_only_the_faulty_shots_again(studio):
         (studio.folder(jid) / "frames" / s).mkdir(parents=True)
     studio.repair(jid, {"repair_from": "animation", "checks": [{"name": "x", "detail": "S02", "ok": False, "critical": True}]})
     assert (studio.folder(jid) / "frames" / "S01").exists() and not (studio.folder(jid) / "frames" / "S02").exists()
+
+
+def test_the_opening_label_always_fits_the_screen():
+    from ufiles.edit import label
+    names = [json.loads(p.read_text())["topic"] for p in sorted((config.ROOT / "stories").glob("*.json"))] + ["A very long name without any comma that would run right off the edge of a phone"]
+    for n in names:
+        im = label(3, n)
+        assert im.width <= 880, n
+        assert im.crop((im.width - 20, 45, im.width, 132)).convert("L").getextrema()[1] < 60, n  # no letter touches the end
