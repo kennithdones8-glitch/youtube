@@ -10,7 +10,7 @@ import uuid
 
 import psutil
 
-from . import config, qc, research, writer
+from . import config, planner, qc, research, writer
 from .db import DB
 from .llm import LLM
 
@@ -61,6 +61,7 @@ class Studio:
             c.execute("INSERT INTO jobs(id,topic_id,status,priority,created,updated) VALUES(?,?,?,?,?,?)", (jid, topic_id, "queued", priority, now, now))
             c.executemany("INSERT INTO stages(job_id,name) VALUES(?,?)", [(jid, s) for s in STAGES])
             c.execute("UPDATE topics SET status='in production' WHERE id=?", (topic_id,))
+            c.execute("UPDATE plans SET job_id=? WHERE id=(SELECT id FROM plans WHERE topic_id=? AND job_id IS NULL ORDER BY id LIMIT 1)", (jid, topic_id))
         self.db.log("Job created", jid)
         return jid
 
@@ -120,7 +121,7 @@ class Studio:
                 if nxt is None:
                     break
                 self.check_pause(jid)
-                if nxt == "narration" and self.cfg["approve_scripts"] and not self.script_ok(jid):
+                if nxt == "narration" and (self.cfg["approve_scripts"] or (self.out(jid, "script") or {}).get("by_owner")) and not self.script_ok(jid):
                     self.set(jid, "script review")
                     self.db.log("Script ready; waiting for your OK before anything is recorded or rendered", jid, "script")
                     return jid
@@ -186,6 +187,10 @@ class Studio:
 
     def do_script(self, jid):
         t = self.topic(jid)
+        mine = planner.own_script(self, jid, research.usable(self.db, t["id"]))
+        if mine:
+            self.db.log("Using your own script", jid, "script")
+            return mine
         styles = list(writer.HOOKS)  # rotate openings so results can be compared later
         hook = styles[self.db.one("SELECT count(*) n FROM jobs WHERE id<>?", jid)["n"] % 3]
         pen = self.llm.writer(self.cfg["writer_model"])
@@ -337,10 +342,13 @@ class Studio:
             raise ValueError("This script is not waiting for a decision")
         if decision not in ("approved", "rejected", "rewrite"):
             raise ValueError("Unknown decision")
+        if decision == "approved" and (bad := planner.issues(self, jid)):
+            raise ValueError("Fix the script first. " + " ".join(bad))
         self.db.run("INSERT INTO reviews(ts,job_id,decision,note) VALUES(?,?,?,?)", time.time(), jid, "script " + decision, "")
         if decision == "rejected":
             self.db.run("UPDATE topics SET status='rejected' WHERE id=(SELECT topic_id FROM jobs WHERE id=?)", jid)
         if decision == "rewrite":
+            self.db.run("UPDATE plans SET own=0 WHERE job_id=?", jid)  # the studio writes it this time
             self.rewind(jid, "script")
         self.set(jid, "rejected" if decision == "rejected" else "queued")
 

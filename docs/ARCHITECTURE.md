@@ -15,6 +15,8 @@ finished work, and rendering resumes from the last finished frame.
 | Quality check | Decodes the finished file and measures it | `qc.py` |
 | Approval | You decide, in the dashboard | `server.py` |
 
+Your own ideas, scripts and posting days live in the `plans` table (`planner.py`).
+
 Narration comes before animation because the length of each line sets the length of its shot and drives the host's mouth.
 
 ## How facts are kept honest

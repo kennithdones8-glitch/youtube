@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import secrets
+import threading
 import time
 import urllib.parse
 import webbrowser
@@ -37,13 +38,25 @@ def _load(name):
     return json.loads(p.read_text()) if p.exists() else None
 
 
+def has_client():
+    return _file("youtube_client.json").exists()
+
+
 def connected():
     return _file("youtube_token.json").exists()
 
 
 def add_client(path):
-    d = json.loads(open(path).read()).get("installed")
-    if not d or not d.get("client_id"):
+    add_client_text(open(path).read())
+
+
+def add_client_text(text):
+    try:
+        d = json.loads(text)["installed"]
+        good = bool(d["client_id"])
+    except (ValueError, KeyError, TypeError):
+        good = False
+    if not good:
         raise ValueError('Wrong file. In Google Cloud, create an OAuth client of the type "Desktop app" and download its JSON.')
     _save("youtube_client.json", {k: d.get(k, "") for k in ("client_id", "client_secret")})
 
@@ -90,6 +103,32 @@ def connect(db, opener=webbrowser.open, wait=300):
     _save("youtube_token.json", {"refresh_token": t["refresh_token"]})
     db.set("youtube_error", None)
     db.log("YouTube connected, read-only")
+
+
+_signing_in = threading.Lock()
+
+
+def connecting():
+    return _signing_in.locked()
+
+
+def connect_soon(db):
+    """Sign in without holding up the dashboard. The outcome shows on the Analytics page."""
+    if not has_client():
+        raise ValueError("Add your Google client file first")
+    if not _signing_in.acquire(blocking=False):
+        raise ValueError("A sign-in is already open. Finish it in the Google tab.")
+
+    def go():
+        try:
+            db.set("youtube_error", None)
+            connect(db)
+            sync(db)
+        except Exception as e:  # shown to the owner instead of vanishing in a thread
+            db.set("youtube_error", str(e) or type(e).__name__)
+        finally:
+            _signing_in.release()
+    threading.Thread(target=go, daemon=True).start()
 
 
 def disconnect(db):

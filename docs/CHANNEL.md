@@ -17,7 +17,13 @@ Everything here is free. Steps 1 and 2 work from a phone or computer; step 3 nee
 
 ## 2. Post a video
 
-Approve it in the **Approval center**. It then appears in the **Posting calendar** with a download button. Upload it in YouTube Studio, paste in the description from the video's page, and paste the link back into the calendar.
+Approve it in the **Approval center**. It then appears in the **Planner** with a download button. Upload it in YouTube Studio, paste in the description from the video's page, and paste the link back into the planner.
+
+## Plan what comes next
+
+The **Planner** is a month calendar. Choose a day, or **Plan a video**, and give the idea a title, a category and the surprise that makes it worth watching. Drag a video to move it to another day. Autopilot and **Make the next video** make your dated ideas first, earliest date first. Approved videos without a date take the next free posting slot.
+
+You can write the script yourself in the idea: one line for each scene, 6 to 9 lines, 76 to 135 words. Your words are used exactly. Every script, yours or the studio's, can be edited while it waits for your OK. It cannot be approved until each line is linked to a verified fact.
 
 ## 3. Show your numbers (once, about 10 minutes)
 
@@ -28,7 +34,7 @@ The studio only gets **view** access. It cannot post, change or delete anything.
 3. Open **Google Auth Platform**, choose **Get started**, type **External**, and fill in your email.
 4. Under **Audience**, choose **Publish app**. In "Testing" mode Google ends the sign-in every 7 days.
 5. Under **Clients**, create a client of type **Desktop app** and download its JSON file.
-6. In Terminal, in this folder: `uv run ufiles youtube connect ~/Downloads/client_secret_XXXX.json`
+6. In the dashboard, open **Analytics**, choose that file and press **Connect YouTube**. (Or in Terminal: `uv run ufiles youtube connect ~/Downloads/client_secret_XXXX.json`)
 7. Google warns that the app is unverified. That is your own app: choose **Advanced**, then continue, and allow both view permissions.
 
 Numbers refresh every three hours while the studio is open. The sign-in is kept in `data/private/`, readable only by your user account and never uploaded. Delete the downloaded JSON afterwards. `uv run ufiles youtube disconnect` removes it.

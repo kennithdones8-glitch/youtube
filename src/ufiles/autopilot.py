@@ -6,7 +6,7 @@ import re
 import time
 from datetime import datetime, timedelta
 
-from . import config
+from . import config, planner
 
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
@@ -32,6 +32,9 @@ def top_up(st):
         db.set("autopilot", False)
         db.log("Autopilot switched itself off: the last three videos all failed. Look at them, then turn it back on.", level="error")
         return None
+    mine = planner.next_idea(db)
+    if mine:  # what the owner planned comes before anything the studio thinks of
+        return planner.start(st, mine["id"], 0)
     if db.one("SELECT count(*) n FROM topics WHERE status IN ('candidate','researched')")["n"] < 20:
         from .research import discover
         cat = min(config.CATEGORIES, key=lambda c: db.one("SELECT count(*) n FROM topics WHERE category=?", c)["n"])
@@ -63,8 +66,13 @@ def calendar(st, now=None):
         j["title"] = (st.out(j["id"], "script") or {}).get("title") or j["title"]
     for p in posted:
         p["title"] = (st.out(p["job_id"], "script") or {}).get("title") or p["title"]
-    times = slots(st.cfg, now, {datetime.fromtimestamp(p["posted"]).date() for p in posted}, max(len(ready), 1))
-    return {"upcoming": [{"job": j["id"], "title": j["title"], "at": t.timestamp()} for j, t in zip(ready, times)], "next_slot": times[0].timestamp(),
+    chosen = planner.dates(st.db)
+    busy = {datetime.fromtimestamp(t).date() for t in [p["posted"] for p in posted] + planner.taken(st.db)}
+    loose = [j for j in ready if j["id"] not in chosen]
+    times = [t.timestamp() for t in slots(st.cfg, now, busy, len(loose) + 1)]  # days the owner did not choose
+    up = [{"job": j["id"], "title": j["title"], "at": chosen[j["id"]], "chosen": True, "late": chosen[j["id"]] < now.timestamp()} for j in ready if j["id"] in chosen]
+    up += [{"job": j["id"], "title": j["title"], "at": t, "chosen": False, "late": False} for j, t in zip(loose, times)]
+    return {"upcoming": sorted(up, key=lambda x: x["at"]), "next_slot": times[-1],
             "posted": [{"job": p["job_id"], "title": p["title"], "at": p["posted"], "video": p["video_id"]} for p in posted]}
 
 

@@ -1,0 +1,137 @@
+"""Planning, the owner's own scripts, and connecting YouTube from the dashboard. No model, Blender or network."""
+import json
+import time
+from datetime import datetime
+from types import SimpleNamespace
+
+import pytest
+
+from ufiles import autopilot, config, planner, server, story, writer, youtube
+from ufiles.db import DB
+from ufiles.pipeline import Studio
+
+CAT = "Space and astronomy"
+DRAFT = "\n".join(["1. What did this telescope hear in 1977?", "It was a giant radio telescope in Ohio, called Big Ear, and it was listening for aliens.",
+                   "One August night something incredibly strong came through, and it lasted for 72 seconds.", "A few days later an astronomer circled it in red ink and wrote one word beside it.",
+                   "Scientists pointed dishes back at the same patch of sky, for years, and heard nothing at all.", "Now some think a cold cloud of hydrogen gas suddenly lit up in deep space, without any help."])
+
+
+@pytest.fixture
+def st(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA", tmp_path)
+    monkeypatch.setattr(server, "start_worker", lambda *a: None)
+    return Studio(DB(tmp_path / "p.db"), dict(config.DEFAULTS), SimpleNamespace(available=lambda: True))
+
+
+def idea(st, **kw):
+    return server.act(st, "plan", {"title": "Wow", "category": CAT, **kw})["plan"]
+
+
+def test_an_idea_can_be_planned_changed_and_started(st):
+    at = time.time() + 86400
+    p = idea(st, at=at, angle="heard once")
+    assert planner.items(st)[0]["at"] == at
+    assert idea(st, id=p, title="Wow!", at=None) == p and planner.items(st)[0]["at"] is None
+    for bad in ({"title": " "}, {"category": "x"}, {"at": "soon"}, {"at": float("nan")}, {"at": True}):
+        with pytest.raises(ValueError):
+            idea(st, **bad)
+    j = server.act(st, "plan-start", {"id": p})["job"]
+    assert st.topic(j)["title"] == "Wow!" and [i["stage"] for i in planner.items(st)] == ["making"]
+    for name in ("plan-start", "plan-remove"):
+        with pytest.raises(ValueError):
+            server.act(st, name, {"id": p})
+
+
+def test_autopilot_makes_the_owners_dated_ideas_first(st):
+    for i in range(25):
+        st.db.run("INSERT INTO topics(title,category,total,status) VALUES(?,?,90,'candidate')", f"t{i}", CAT)
+    idea(st, title="someday")
+    idea(st, title="later", at=time.time() + 9e5)
+    idea(st, title="sooner", at=time.time() + 9e4)
+    idea(st, title="unfinished script", at=time.time() + 100, draft="Too short.")  # must not stop production
+    assert [st.topic(autopilot.top_up(st))["title"] for _ in range(2)] == ["sooner", "later"]
+    assert st.topic(autopilot.top_up(st))["title"].startswith("t")
+
+
+def test_chosen_days_are_kept_and_other_videos_fit_around_them(st):
+    now = datetime(2026, 12, 25, 9, 0)
+    at = lambda *a: datetime(*a).timestamp()  # noqa: E731
+    jobs = [st.create(st.db.run("INSERT INTO topics(title,category) VALUES(?,?)", n, CAT)) for n in "ab"]
+    for j in jobs:
+        st.set(j, "approved")
+    server.act(st, "schedule", {"job": jobs[0], "at": at(2026, 12, 27, 9, 30)})
+    idea(st, at=at(2026, 12, 25, 17, 0))
+    c = autopilot.calendar(st, now)
+    assert [(u["job"], u["at"], u["chosen"]) for u in c["upcoming"]] == [(jobs[0], at(2026, 12, 27, 9, 30), True), (jobs[1], at(2026, 12, 28, 17, 0), False)]
+    assert c["next_slot"] == at(2026, 12, 30, 17, 0)
+    assert autopilot.calendar(st, datetime(2026, 12, 29))["upcoming"][0]["late"]
+    server.act(st, "schedule", {"job": jobs[0], "at": None})
+    assert not any(u["chosen"] for u in autopilot.calendar(st, now)["upcoming"])
+
+
+def test_edits_are_saved_but_cannot_be_approved_until_the_facts_agree(st):
+    j = story.load(st, config.ROOT / "stories" / "wow_signal.json")
+    s = st.out(j, "script")
+    beats = [dict(b) for b in s["beats"]]
+    beats[1]["line"] = "Big Ear was a radio telescope in Ohio with 999 dishes."
+    send = lambda: server.act(st, "edit-script", {"job": j, "title": "New title", "description": "d", "beats": beats})["issues"]  # noqa: E731
+    assert any("999" in x for x in send())
+    assert st.out(j, "storyboard")["shots"][1]["narration"] == beats[1]["line"]  # what will be spoken
+    with pytest.raises(ValueError, match="999"):
+        server.act(st, "script", {"job": j, "decision": "approved"})
+    beats[1]["line"] = s["beats"][1]["line"]
+    assert send() == []
+    server.act(st, "script", {"job": j, "decision": "approved"})
+    assert st.script_ok(j)
+    with pytest.raises(ValueError, match="waiting for your OK"):
+        send()
+
+
+def test_an_edit_cannot_drop_a_line_or_cite_an_unknown_fact(st):
+    j = story.load(st, config.ROOT / "stories" / "wow_signal.json")
+    beats = [dict(b) for b in st.out(j, "script")["beats"]]
+    with pytest.raises(ValueError):
+        planner.edit_script(st, j, {"title": "t", "beats": beats[:-1]})
+    beats[0]["fact_ids"] = [123456]
+    assert any("Line 1 is not linked to a fact. Every line" in x for x in planner.edit_script(st, j, {"title": "t", "beats": beats}))
+
+
+def test_the_owners_script_is_used_word_for_word_and_always_waits(st, monkeypatch):
+    p = idea(st, draft="Too short.")
+    with pytest.raises(ValueError, match="not ready"):
+        server.act(st, "plan-start", {"id": p})
+    idea(st, id=p, draft=DRAFT)
+    j = server.act(st, "plan-start", {"id": p})["job"]
+    st.cfg["approve_scripts"] = False
+    monkeypatch.setattr(st, "do_research", lambda j: {})
+    monkeypatch.setattr(st, "do_storyboard", lambda j: {"shots": []})
+    st.run(j)
+    s = st.out(j, "script")
+    assert [b["line"] for b in s["beats"]] == planner.lines(DRAFT) and s["beats"][0]["line"].startswith("What did")
+    assert st.db.one("SELECT status FROM jobs WHERE id=?", j)["status"] == "script review"
+    with pytest.raises(ValueError, match="not linked to a fact"):
+        st.review_script(j, "approved")
+    st.review_script(j, "rewrite")
+    monkeypatch.setattr(writer, "write", lambda *a, **k: {"beats": [], "studio": True})
+    st.llm.writer = lambda m: SimpleNamespace(model=m, unload=lambda: None)
+    st.llm.unload = lambda: None
+    assert st.do_script(j) == {"beats": [], "studio": True}
+
+
+def test_connecting_from_the_dashboard(st, monkeypatch):
+    for bad in ("nonsense", "[]", '{"web": {"client_id": "x"}}', '{"installed": null}'):
+        with pytest.raises(ValueError):
+            server.act(st, "connect", {"client": bad})
+    with pytest.raises(ValueError, match="client file"):
+        server.act(st, "connect", {})
+
+    def refused(db):
+        raise ValueError("Google sign-in was not finished")
+    monkeypatch.setattr(youtube, "connect", refused)
+    server.act(st, "connect", {"client": json.dumps({"installed": {"client_id": "c", "client_secret": "HUSH"}})})
+    end = time.time() + 5
+    while youtube.connecting() and time.time() < end:
+        time.sleep(.01)
+    y = server.yt(st.db)
+    assert y["error"] == "Google sign-in was not finished" and y["client"] and not y["connected"] and not y["connecting"]
+    assert "HUSH" not in json.dumps(y) + json.dumps(st.db.q("SELECT * FROM logs"))

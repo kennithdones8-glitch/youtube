@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 import psutil
 
-from . import autopilot, config, youtube
+from . import autopilot, config, planner, youtube
 from .pipeline import STAGES
 
 WEB = Path(__file__).parent / "web"
@@ -53,8 +53,11 @@ def job_view(st, j, full=False):
          "video": (d / "final.mp4").exists(), "cover": (d / "cover.jpg").exists(), "quality": json.loads(j["quality"]) if j["quality"] else None, "previews": [p.name for p in sorted((d / "previews").glob("S*.png"))]}
     if j["status"] == "script review":
         v["lines"] = [s["narration"] for s in (st.out(j["id"], "storyboard") or {}).get("shots", [])]
+        v["issues"] = planner.issues(st, j["id"])
+        if full and script:
+            v["facts"] = [c["id"] for c in planner.allowed(st, j["id"], script)]
     if full:
-        v.update(script=script, storyboard=(st.out(j["id"], "narration") or st.out(j["id"], "storyboard") or {}).get("shots"), claims=claims(db, j["topic_id"]),
+        v.update(at=planner.dates(db).get(j["id"]), posted=bool(db.one("SELECT 1 FROM posts WHERE job_id=?", j["id"])), script=script, storyboard=(st.out(j["id"], "narration") or st.out(j["id"], "storyboard") or {}).get("shots"), claims=claims(db, j["topic_id"]),
                  description=(d / "description.txt").read_text() if (d / "description.txt").exists() else None,
                  logs=db.q("SELECT ts,stage,level,message FROM logs WHERE job_id=? ORDER BY id DESC LIMIT 60", j["id"]), reviews=db.q("SELECT * FROM reviews WHERE job_id=? ORDER BY id DESC", j["id"]))
     return v
@@ -77,13 +80,13 @@ def state(st):
     return {"channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
             "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
-            "youtube": yt(db),
+            "youtube": yt(db), "plan": planner.items(st), "categories": config.CATEGORIES,
             "health": {"cpu": psutil.cpu_percent(None), "cores": psutil.cpu_count(), "ram_used": vm.used, "ram": vm.total, "disk_free": du.free, "disk": du.total, "model": st.llm.available(), "model_name": st.cfg["model"],
                        "voice": (config.MODELS / "kokoro-v1.0.onnx").exists(), "blender": Path(config.blender_python()).exists(), "engine": st.cfg["engine"], "render_width": st.cfg["render_width"], "samples": st.cfg["samples"], "frame_step": st.cfg["frame_step"]}}
 
 
 def yt(db):
-    return {"connected": youtube.connected(), "error": db.get("youtube_error"), **(db.get("youtube") or {})}
+    return {"connected": youtube.connected(), "client": youtube.has_client(), "connecting": youtube.connecting(), "error": db.get("youtube_error"), **(db.get("youtube") or {})}
 
 
 def summary(st):
@@ -115,13 +118,42 @@ def act(st, name, b):
     if name == "posted":
         autopilot.mark_posted(st, b["job"], str(b.get("url", "")))
         return {}
+    if name == "plan":
+        return {"plan": planner.save(db, b)}
+    if name == "plan-topic":
+        return {"plan": planner.from_topic(db, b["topic"])}
+    if name == "plan-remove":
+        planner.remove(db, b["id"])
+        return {}
+    if name == "plan-start":
+        jid = planner.start(st, b["id"])
+        start_worker(db)
+        return {"job": jid}
+    if name == "schedule":
+        planner.schedule(db, b)
+        return {}
+    if name == "edit-script":
+        return {"issues": planner.edit_script(st, b["job"], b)}
+    if name == "connect":
+        if b.get("client"):
+            youtube.add_client_text(str(b["client"]))
+        youtube.connect_soon(db)
+        return {}
+    if name == "disconnect":
+        youtube.disconnect(db)
+        return {}
     if name == "sync":
         youtube.sync(db)
         return {}
     if name == "make":
+        mine = None if b.get("topic") else planner.next_idea(db)
+        if mine:
+            jid = planner.start(st, mine["id"])
+            start_worker(db)
+            return {"job": jid}
         t = b.get("topic") or (st.next_topic() or {}).get("id")
         if not t:
-            raise ValueError("There are no topics yet. Find some first.")
+            raise ValueError("There is nothing to make yet. Plan an idea, or find topics first.")
         jid = st.create(int(t), 5)
         start_worker(db)
         return {"job": jid}
@@ -230,7 +262,9 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(n)
         try:
             self.reply({"ok": True, **act(self.st, self.path.removeprefix("/api/"), json.loads(raw or b"{}"))})
-        except (ValueError, KeyError) as e:
+        except KeyError as e:
+            self.reply({"error": f"Missing: {e.args[0]}"}, 400)
+        except (ValueError, TypeError) as e:
             self.reply({"error": str(e)}, 400)
 
 
