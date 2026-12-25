@@ -2,8 +2,6 @@
 let S = null, J = null, W = [], open = null, sig = "", P = "/c/" + (localStorage.channel || "main");  // P: the channel on screen
 const TABS = { overview: "Home", plan: "Plan", approval: "Approve", library: "Videos", analytics: "Analytics", money: "Money", health: "Settings" };
 const ALIAS = { calendar: "plan", content: "plan", channels: "channels" };
-const ICONS = { overview: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", plan: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", approval: "M4 12l5 5L20 6", library: "M4 5h16v14H4zM10 9l5 3-5 3z", analytics: "M5 20v-7M12 20V5M19 20v-11", money: "M12 3v18M17 7c-1-2-9-3-9 1s9 3 9 7-8 4-10 1", health: "M4 7h9M19 7h1M4 17h1M11 17h9M16 5v4M8 15v4", more: "M5 12h.01M12 12h.01M19 12h.01" };
-const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 const NAMES = { research: "Research", script: "Script", storyboard: "Storyboard", narration: "Narration", previews: "Scene previews", animation: "Animation", edit: "Editing", quality: "Quality check" };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const link = u => /^https:\/\//.test(u || "") ? esc(u) : "#";
@@ -60,7 +58,7 @@ function stageLine(j) {
   const t = bad ? why(bad.error) + (S.aside.includes(j.id) ? "" : " The studio tries again by itself.") : j.status === "queued" ? "Waiting its turn" : [n.text, n.left].filter(Boolean).join(", ");
   return `<div class="line">${bars}</div><span class="${bad && S.aside.includes(j.id) ? "bad" : "dim"}">${esc(t)}</span>`;
 }
-const toggle = (what, on, name, text) => `<div class="set"><button role="switch" aria-checked="${!!on}" data-do="${what}" data-on="${on ? "" : "1"}" aria-label="${name}"></button><div><b>${name}</b><p class="dim">${text}</p></div></div>`;
+const toggle = (what, on, name, text) => `<div class="set"><button role="switch" aria-checked="${!!on}" data-do="${what}" data-on="${on ? "" : "1"}" aria-label="${name}"></button><div><b>${name}</b>${text ? `<p class="dim">${text}</p>` : ""}</div></div>`;
 const tell = () => S.notes.map(n => `<p class="note${n.help ? " help" : ""}">${esc(n.text)}${n.link ? ` <a href="${link(n.link)}" target="_blank" rel="noopener noreferrer">${esc(n.do)}</a>` : ""}</p>`).join("");
 const poster = (j, sub) => `<a class="pc" href="#job/${j.id}"><img alt="" loading="lazy" src="${j.cover ? media(j.id, "cover.jpg") : face(j)}"><b>${esc(j.title || j.topic)}</b>${sub ? `<span>${sub}</span>` : ""}</a>`;
 const jobRow = j => `<div class="item"><div><h3><a href="#job/${j.id}">${esc(j.title || j.topic)}</a></h3>${stageLine(j)}</div>${j.status === "failed" ? `<button data-do="retry" data-job="${j.id}">Retry</button>` : j.quality ? `<b>${j.quality.score}/100</b>` : ""}</div>`;
@@ -203,10 +201,10 @@ const sceneNow = j => { const n = +(j.stages.find(s => s.name === "animation")?.
 
 function needs() {  // everything that waits for the owner, the most useful first
   const out = [], v = by("awaiting approval"), s = by("script review"), help = by("failed").filter(j => S.aside.includes(j.id)), y = S.youtube, late = S.calendar.upcoming.filter(u => u.late || (!y.posting && u.at * 1000 < Date.now() + 864e5));
-  const pics = a => a.map(j => ({ to: "#approval/" + j.id, title: j.title || j.topic, src: j.cover ? media(j.id, "cover.jpg") : face(j) })), many = (n, a, b) => n === 1 ? a : `${n} ${b}`;
-  if (v.length) out.push({ h: many(v.length, "A video is ready to watch", "videos are ready to watch"), p: "Approve it and it takes its place in the calendar.", go: "Watch it", to: "#approval/" + v[0].id, pics: pics(v) });
-  if (late.length) out.push({ h: many(late.length, `Post “${late[0].title}”`, "videos are due to go out"), p: y.posting ? "Its day has passed. Choose a new one." : "Download it, add it in YouTube Studio, then paste the link back.", go: y.posting ? "Choose a day" : "Show me how", to: y.posting ? "#job/" + late[0].job : "#library", pics: late.map(u => ({ to: "#job/" + u.job, title: u.title, src: u.cover ? media(u.job, "cover.jpg") : face(u) })) });
-  if (s.length) out.push({ h: many(s.length, "A script is ready to read", "scripts are ready to read"), p: "It takes about a minute each. Rendering starts after you approve.", go: "Read the first", to: "#approval/" + s[0].id, pics: pics(s) });
+  const many = (n, a, b) => n === 1 ? a : `${n} ${b}`;
+  if (v.length) out.push({ h: many(v.length, "A video is ready to watch", "videos are ready to watch"), p: "Approve it and it takes its place in the calendar.", go: "Watch it", to: "#approval/" + v[0].id, story: v[0], n: v.length });
+  if (late.length) out.push({ h: many(late.length, `Post “${late[0].title}”`, "videos are due to go out"), p: y.posting ? "Its day has passed. Choose a new one." : "Download it, add it in YouTube Studio, then paste the link back.", go: y.posting ? "Choose a day" : "Show me how", to: y.posting ? "#job/" + late[0].job : "#library" });
+  if (s.length) out.push({ h: many(s.length, "A script is ready to read", "scripts are ready to read"), p: "It takes about a minute each. Rendering starts after you approve.", go: "Read the first", to: "#approval/" + s[0].id, story: s[0], n: s.length });
   if (help.length) out.push({ h: many(help.length, "A video needs your help", "videos need your help"), p: "The studio tried three times and stopped.", go: "See what happened", to: "#job/" + help[0].id });
   if (!y.connected) out.push({ h: "Connect YouTube", p: "It takes about 10 minutes, once. Then your numbers and your progress towards being paid show up here.", go: "Connect YouTube", to: "#analytics" });
   return out;
@@ -231,18 +229,19 @@ const channelForm = (c, fresh) => `<form class="sheet chanform" data-form="chann
 
 const V = {
   overview() {  // what needs you, what is being made, what goes out this week, how close the money is
-    const act = by("running"), line = by("queued").sort((a, b) => b.priority - a.priority || a.created - b.created), bad = by("failed"), y = S.youtube, todo = needs();
-    const making = act.map(j => { const n = doing(j); return `<a class="now" href="#job/${j.id}"><img alt="" src="${sceneNow(j)}"><div><b>${esc(j.title || j.topic)}</b><span>${esc([n.text, n.left].filter(Boolean).join(", "))}</span>${n.part == null ? "" : `<div class="meter"><i style="width:${100 * n.part}%"></i></div>`}</div>${n.part == null ? "" : `<strong>${Math.floor(100 * n.part)}%</strong>`}</a>`; }).join("");
-    const [one, ...more] = todo;
-    return `${tell()}<div class="desk"><section class="do${one ? "" : " calm"}">${one ? `<h1>${esc(one.h)}</h1><p>${esc(one.p)}</p><a class="btn" href="${one.to}">${one.go}</a>${one.pics?.length ? `<div class="fan">${one.pics.slice(0, 5).map(x => `<a href="${x.to}" aria-label="${esc(x.title)}"><img alt="" src="${x.src}"></a>`).join("")}</div>` : ""}` : `<h1>Nothing needs you</h1><p>${S.autopilot ? "The studio carries on by itself." : "Autopilot is off, so the studio makes only what you start."} ${S.notifies ? "Your Mac tells you when something comes up." : ""}</p><a class="btn" href="#plan/new">Plan a video</a>`}
-      ${more.length ? `<ul class="also">${more.map(t => `<li><a href="${t.to}">${esc(t.h)}</a></li>`).join("")}</ul>` : ""}</section>
-      <section class="panel"><div class="bar"><h2>Being made</h2><span class="dim">${line.length ? `${line.length} waiting` : ""}</span></div>${making || `<p class="dim">${S.paused ? "Everything on this channel is paused." : line.length ? (S.channels.some(c => c.slug !== S.slug && c.now) ? "Waiting for its turn. The computer makes one video at a time." : "The next video is about to start.") : "No video is being made."}</p>`}
-      ${line.length ? `<div class="thumbs">${line.slice(0, 6).map(j => `<a href="#job/${j.id}" title="${esc(j.title || j.topic)}"><img alt="${esc(j.title || j.topic)}" loading="lazy" src="${face(j)}"></a>`).join("")}</div>` : ""}
-      ${bad.filter(j => !S.aside.includes(j.id)).length ? `<p class="dim">${bad.length === 1 ? "One video hit a problem. The studio tries it" : "Some videos hit a problem. The studio tries them"} again by itself.</p>` : ""}
-      ${toggle("autopilot", S.autopilot, "Autopilot", `Keeps up to ${S.rhythm.stock} videos in the works.`)}<button data-do="make">Make one more video</button></section></div>
-      <div class="bar"><h2>This week</h2><a href="#plan">Open the calendar</a></div>${week()}
-      <div class="cols"><section class="panel"><div class="bar"><h2>${S.money.road.tiers.every(t => t.open) ? "Ready to be paid" : "Until YouTube pays you"}</h2><a href="#money">Open Money</a></div>${nearest()}</section>
-      <section class="panel"><div class="bar"><h2>Your channel</h2>${y.synced ? `<a href="#analytics">Open Analytics</a>` : ""}</div>${y.synced ? `<div class="figs"><div><b>${(y.subs ?? 0).toLocaleString()}</b><span>subscribers</span></div><div><b>${y.views28.toLocaleString()}</b><span>views in 28 days</span></div><div><b>${cash(S.money.books.month)}</b><span>this month</span></div></div>${y.days.length > 1 ? trend(y.days, "views") : ""}` : `<p>Connect YouTube and your subscribers, views and progress show up here.</p><a class="btn" href="#analytics">${y.connected ? "Open Analytics" : "Connect YouTube"}</a>`}</section></div>`;
+    const act = by("running"), line = by("queued").sort((a, b) => b.priority - a.priority || a.created - b.created), bad = by("failed"), y = S.youtube, [one, ...more] = needs();
+    const cell = (j, s) => { const p = s.status === "running" && s.progress ? 100 * s.progress.done / s.progress.total : 0; return `<i class="${s.status}" title="${NAMES[s.name]}">${s.status === "running" ? `<u style="width:${p || 100}%"></u>` : ""}</i>`; };
+    const row = j => { const n = doing(j), on = j.status === "running"; return `<a class="reelrow${on ? " on" : ""}" data-key="${j.id}" href="#job/${j.id}"><img alt="" loading="lazy" src="${on ? sceneNow(j) : face(j)}"><div><b>${esc(j.title || j.topic)}</b><span>${on ? esc([n.text, n.part == null ? "" : Math.floor(100 * n.part) + "%", n.left].filter(Boolean).join(", ")) : j.status === "failed" ? "Hit a problem, tries again by itself" : "Waiting its turn"}</span></div><p>${j.stages.map(s => cell(j, s)).join("")}</p></a>`; };
+    const rows = [...act, ...line.slice(0, act.length ? 5 : 6), ...bad.filter(j => !S.aside.includes(j.id)).slice(0, 2)], rest = line.length - (act.length ? 5 : 6);
+    return `${tell()}<section class="lead"><div><h1>${esc(one ? one.h : "Nothing needs you")}</h1><p>${esc(one ? one.p : `${S.autopilot ? "The studio carries on by itself." : "Autopilot is off, so the studio makes only what you start."} ${S.notifies ? "Your Mac tells you when something comes up." : ""}`)}</p></div><a class="btn go" href="${one ? one.to : "#plan/new"}">${one ? one.go : "Plan a video"}</a></section>
+      ${one?.story ? `<a class="strip" href="${one.to}" aria-label="${esc(one.story.title || one.story.topic)}">${one.story.art.filter((a, i, all) => (a.still || world(a.world)) && (a.still || a.world !== all[i - 1]?.world)).map(a => `<img alt="" src="${still(one.story.id, a)}">`).join("")}</a><p class="under-strip"><b>${esc(one.story.title || one.story.topic)}</b>${one.n > 1 ? `, and ${one.n - 1} more after it` : ""}</p>` : ""}
+      ${more.length ? `<ul class="also">${more.map(t => `<li><a href="${t.to}">${esc(t.h)}</a></li>`).join("")}</ul>` : ""}
+      <div class="bar"><h2>In production</h2><button data-do="make">Make one more</button>${toggle("autopilot", S.autopilot, "Autopilot", "")}</div>
+      ${rows.length ? `<div class="sheetboard"><div class="heads" aria-hidden="true">${S.stages.map(k => `<span>${{ research: "Facts", previews: "Test", storyboard: "Scenes", narration: "Voice", animation: "Render", edit: "Edit", quality: "Check" }[k] || NAMES[k]}</span>`).join("")}</div>${rows.map(row).join("")}</div>${rest > 0 ? `<p><a href="#library">${rest} more in line</a></p>` : ""}` : `<p>${S.paused ? "Everything on this channel is paused." : "No video is being made. Start one, or turn autopilot on and the studio finds its own."}</p>`}
+      ${!act.length && line.length ? `<p class="dim">${S.paused ? "Paused. Resume to carry on." : S.channels.some(c => c.slug !== S.slug && c.now) ? "Another channel has the computer now. This one is next in turn." : "The first one is about to start."}</p>` : ""}
+      <div class="bar"><h2>This week</h2><a href="#plan">Calendar</a></div>${week()}
+      <section class="field"><div><div class="bar"><h2>${S.money.road.tiers.every(t => t.open) ? "Ready to be paid" : "Until YouTube pays you"}</h2><a href="#money">Money</a></div>${nearest()}</div>
+      <div><div class="bar"><h2>Your channel</h2>${y.synced ? `<a href="#analytics">Analytics</a>` : ""}</div>${y.synced ? `<div class="figs"><div><b>${(y.subs ?? 0).toLocaleString()}</b><span>subscribers</span></div><div><b>${y.views28.toLocaleString()}</b><span>views in 28 days</span></div><div><b>${cash(S.money.books.month)}</b><span>this month</span></div></div>${y.days.length > 1 ? trend(y.days, "views") : ""}` : `<p>Connect YouTube and your subscribers, views and progress show up here.</p><a class="btn" href="#analytics">${y.connected ? "Open Analytics" : "Connect YouTube"}</a>`}</div></section>`;
   },
   animation() {
     const h = S.health, used = {};
@@ -371,17 +370,27 @@ function patch(a, b) {  // makes a look like b, touching only what differs, so n
   });
   A.slice(B.length).forEach(x => x.remove());
 }
+let set_ = "";
+function masthead() {  // the channel's name set like a poster: every word as wide as the column
+  const el = document.getElementById("brand"), wide = matchMedia("(min-width:821px)").matches, ready = document.fonts.check("40px Anton"), key = S.channel + wide + ready;
+  if (key === set_) return; set_ = key;
+  const words = S.channel.toUpperCase().split(/\s+/).reduce((a, w) => a.length && (w.length < 3 || a.at(-1).length < 3) ? [...a.slice(0, -1), a.at(-1) + " " + w] : [...a, w], []), c = document.createElement("canvas").getContext("2d");
+  c.font = "100px Anton";
+  el.innerHTML = wide ? words.map(w => `<span style="font-size:${Math.min(104, 17600 / c.measureText(w).width).toFixed(1)}px">${esc(w)}</span>`).join(" ") : esc(named(S.channel));
+}
+document.fonts.load("40px Anton").then(() => S && masthead());
+addEventListener("resize", () => S && masthead());
 function draw() {
   let [tab, id] = (location.hash.slice(1) || "overview").split("/");
   if (tab === "content") [tab, id] = ["plan", "ideas"];
   if (tab === "plan" && id === "post") [tab, id] = ["library"];
   const wait = by("awaiting approval").length + S.stock.scripts, page = tab === "job" ? "library" : tab === "animation" ? "plan" : tab, menu = document.getElementById("more"), side = document.getElementById("tabs");
-  const go = k => `<a href="#${k}" ${k === page ? 'aria-current="page"' : ""}>${icon(k)}<span>${TABS[k]}</span>${k === "approval" && wait ? `<i>${wait}</i>` : ""}</a>`, set = (el, html) => { const t = document.createElement(el.tagName); t.innerHTML = html; patch(el, t); };
+  const go = k => `<a href="#${k}" ${k === page ? 'aria-current="page"' : ""}><span>${TABS[k]}</span>${k === "approval" && wait ? `<i>${wait}</i>` : ""}</a>`, set = (el, html) => { const t = document.createElement(el.tagName); t.innerHTML = html; patch(el, t); };
   set(side, Object.keys(TABS).map(go).join(""));
-  set(menu.querySelector("div"), ["analytics", "money", "health"].map(go).join("") + `<a href="#channels">${icon("overview")}<span>Channels</span></a>`); menu.classList.toggle("here", ["analytics", "money", "health", "channels"].includes(page));
+  set(menu.querySelector("div"), ["analytics", "money", "health"].map(go).join("") + `<a href="#channels"><span>Channels</span></a>`); menu.classList.toggle("here", ["analytics", "money", "health", "channels"].includes(page));
   const others = S.channels.filter(c => !c.archived);
   set(document.getElementById("chans"), others.map(c => `<button data-do="channel-open" data-slug="${c.slug}" style="--c:${c.color}" ${c.slug === S.slug ? 'aria-current="true"' : ""}><b></b><span>${esc(named(c.name))}</span>${c.stock.review + c.stock.scripts ? `<i>${c.stock.review + c.stock.scripts}</i>` : ""}</button>`).join("") + `<a href="#channels">All channels</a><a href="#channels/new">New channel</a>`);
-  document.getElementById("brand").textContent = named(S.channel); document.title = named(S.channel);
+  masthead(); document.title = named(S.channel);
   document.documentElement.style.setProperty("--c", S.color);
   document.getElementById("livetext").textContent = S.paused ? "Paused" : (n => n ? "Rendering " + n : by("running").length ? "Working" : S.autopilot ? "Autopilot on" : "Resting")(by("running").map(j => doing(j)).filter(n => n.part != null).map(n => Math.floor(100 * n.part) + "%")[0]);
   const p = document.getElementById("pause"); p.textContent = S.paused ? "Resume" : "Pause"; p.dataset.do = S.paused ? "resume" : "pause";
