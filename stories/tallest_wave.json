@@ -131,22 +131,16 @@
    ],
    "scene": "wave_ride",
    "emphasis": "wall of water",
-   "purpose": "the wave towers over the little boat",
-   "params": {
-    "show": "wall"
-   }
+   "purpose": "the wave towers over the little boat"
   },
   {
    "line": "Another boat rode the wave like a surfboard. The man on board looked down, and saw treetops far below him.",
    "facts": [
     "swanson"
    ],
-   "scene": "wave_ride",
+   "scene": "wave_surf",
    "emphasis": "like a surfboard",
-   "purpose": "the boat rides the crest above the forest",
-   "params": {
-    "show": "surf"
-   }
+   "purpose": "the boat rides the crest above the forest"
   },
   {
    "line": "The last boat sank, and 2 people died. But the other 4 lived. And 40 years later, the scar of torn trees could still be seen from space.",

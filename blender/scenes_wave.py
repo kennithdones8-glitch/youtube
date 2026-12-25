@@ -460,7 +460,7 @@ def wave_climb(ctx):
 
 
 def wave_ride(ctx):
-    """The wave meets the boats. show=wall: seen from a deck, a father and son's little boat in front of a dark wall of water. show=surf: another boat rides backward on the crest, high above the treetops, like a surfboard."""
+    """The wave meets the boats: seen from a deck, a father and son's little boat in front of a dark wall of water."""
     surf, F, fps, r = ctx.p.get("show", "wall") == "surf", ctx.frames, ctx.fps, random.Random(75)
     sky._daysky((.070, .115, .270), (.96, .62, .46), .72, .60)
     if surf:
@@ -507,7 +507,13 @@ def wave_ride(ctx):
     st.grade(*fog, bloom=.5, threshold=1.0, exposure=.06)
 
 
-ALL = (fjord_boats, rock_fall, wave_climb, wave_ride)
+def wave_surf(ctx):
+    """A fishing boat rides backward on the crest of the giant wave, high above the treetops, like a surfboard."""
+    ctx.p["show"] = "surf"
+    wave_ride(ctx)
+
+
+ALL = (fjord_boats, rock_fall, wave_climb, wave_ride, wave_surf)
 DUSK = ((1, .80, .58), (.56, .70, 1), .95)
 DAY = ((1, .88, .68), (.68, .82, 1), .95)
 SETS = {
@@ -515,4 +521,5 @@ SETS = {
     "rock_fall": dict(hero=(1.6, 20, 2.5), at=(-1.15, -2.4, None), scale=.80, yaw=28, look=(1.6, 12, 2.6), outfit="none", act="brace", cam=((-.5, -8.0, 2.4), (.25, 1.7, 2.65), 29), calm=.35, front=dict(at=(-.85, -3.0, None), yaw=0), light=DUSK),
     "wave_climb": dict(hero=(1.0, 20, 3.0), at=(-1.15, -2.4, None), scale=.80, yaw=28, look=(1.0, 12, 3.0), outfit="none", act="amazed", cam=((-.5, -8.0, 2.4), (.25, 1.7, 2.75), 29), calm=.35, front=dict(at=(-.85, -3.0, None), yaw=0), light=DAY),
     "wave_ride": dict(hero=(1.7, 9, 2.0), at=(-1.15, -2.4, 0), scale=.80, yaw=28, look=(1.7, 9, 2.4), outfit="none", act="brace", cam=((-.5, -8.0, 2.3), (.25, 1.7, 2.6), 29), calm=.35, front=dict(at=(-.85, -3.0, 0), yaw=0), light=DUSK),
+    "wave_surf": dict(hero=(1.7, 9, 3.0), at=(-1.15, -2.4, None), scale=.80, yaw=28, look=(1.7, 9, 3.6), outfit="none", act="amazed", cam=((-.5, -8.0, 2.3), (.25, 1.7, 2.75), 29), calm=.35, front=dict(at=(-.85, -3.0, None), yaw=0), light=DUSK),
 }
