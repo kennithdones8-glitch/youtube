@@ -58,7 +58,9 @@ def _painted():
 def _flat(name, v, strength=.9):
     """Evenly lit paint, for the eyes."""
     v = v if isinstance(v, tuple) else (v, v, v)
-    return st.glow(name, v, strength)
+    m = st.glow(name, v, strength)
+    m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0
+    return m
 
 
 def _plain(name, c, rough=.4, coat=0.0):
@@ -264,7 +266,7 @@ class Host:
         def on_face(pts, push):
             return [(x, _face_y(x, z) - push, z) for x, z in pts]
 
-        shapes = {"Basis": (.064, .0022, .0022, .0), "A": (.118, .003, .100, .0), "E": (.096, .003, .042, .004), "O": (.056, .006, .062, .0),
+        shapes = {"Basis": (.064, .0022, .0022, .0), "A": (.138, .003, .112, .0), "E": (.096, .003, .042, .004), "O": (.056, .006, .062, .0),
                   "Smile": (.074, .0024, .0026, .020), "Wow": (.038, .008, .050, .0), "Worry": (.056, .0022, .0022, -.010)}
         cavity = {k: on_face(outline(*v), .0050) for k, v in shapes.items()}
         # stitched top edge to bottom edge, because a W-shaped outline is not convex
@@ -276,7 +278,7 @@ class Host:
 
         def tong(k):
             w, up, dn, sm = shapes[k]
-            pts = [(.66 * w * math.cos(TAU * i / 24), MOUTH - .012 - dn * .46 + dn * .34 * math.sin(TAU * i / 24)) for i in range(24)]
+            pts = [(.74 * w * math.cos(TAU * i / 24), MOUTH - .012 - dn * .46 + dn * .34 * math.sin(TAU * i / 24)) for i in range(24)]
             p = on_face(pts, .016)
             return p + [tuple(sum(q[i] for q in p) / 24 for i in range(3))]
         tg = st.mesh_obj("tongue", tong("Basis"), [(i, (i + 1) % 24, 24) for i in range(24)], tongue, parent=self.head)

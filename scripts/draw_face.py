@@ -52,11 +52,11 @@ def main(out):
         g = g + (value - g) * soft(shapes, blur) * amount
 
     layer([oval(CX, 560, 560, 330)], 130, 58)
-    layer(both(480, 505, 280, 78), 40, 118, .95)      # light under the eyes
-    layer(both(300, 660, 240, 135), 75, 94, .7)
-    layer(both(180, 610, 65, 120), 45, 40, .8)       # shadow either side of the nose
+    layer(both(470, 470, 262, 128), 38, 98, .95)      # light under the eyes
+    layer(both(330, 640, 270, 150), 60, 98, .7)
+    layer(both(175, 600, 50, 110), 36, 48, .7)       # shadow either side of the nose
     layer([("p", [(CX - 70, 480), (CX + 70, 480), (CX + 125, 700), (CX - 125, 700)])], 26, 116)
-    layer(both(165, 840, 215, 130), 46, 100)          # cheeks
+    layer(both(185, 835, 250, 140), 44, 104)          # cheeks
     layer([oval(CX, 1045, 170, 60)], 34, 72)         # chin
     layer([oval(CX, 690, 85, 16)], 9, 158, .8)       # light on the nose
     layer([("p", [(CX - 95, 712), (CX + 95, 712), (CX + 26, 800), (CX - 26, 800)])], 13, 66, .8)
