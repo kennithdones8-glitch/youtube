@@ -7,6 +7,9 @@ mkdir -p "$HOME/Downloads/new"; ditto -xk "build/Unknown Kitty Files.zip" "$HOME
 rm -rf "/Applications/Unknown Kitty Files.app"
 launchctl setenv STUDIO_SNAP "$S/window.png"
 launchctl setenv STUDIO_JS "const o={title:document.title,h1:document.querySelector('h1')?.textContent,font:document.fonts.check('16px Host'),wide:document.documentElement.scrollWidth-innerWidth,secure:isSecureContext}; try{await navigator.clipboard.writeText('x');o.copy=1}catch(e){o.copy=String(e)} return JSON.stringify(o)"
+# On a branch, the studio would "update" to the older main in the middle of the test: mark that version as one to skip.
+main=$(git ls-remote origin refs/heads/main | cut -f1)
+[ "$main" = "$(git rev-parse HEAD)" ] || (until [ -d "$H/data" ]; do sleep .2; done; mkdir -p "$H/data/update"; echo "$main" >> "$H/data/update/bad") &
 open "$HOME/Downloads/new/Unknown Kitty Files.app"
 for i in $(seq 150); do
   sleep 10
@@ -22,6 +25,7 @@ ok "studio installed" '[ -x "$H/.venv/bin/ufiles" ]'
 ok "3D studio works" '"$H/.blender-env/bin/python" -c "import bpy"'
 ok "window shows the studio" '[ -s "$S/window.png" ]'
 cat "$S/window.png.txt"; echo
+ok "still the version that was installed" '[ "$(cat "$H/data/version")" = "$(git rev-parse HEAD)" ]'
 ok "background service runs" 'launchctl print "gui/$(id -u)/com.unknownkittyfiles.studio" | grep -q "state = running"'
 port=$(cat "$H/data/port"); up() { curl -fs -m 4 "http://127.0.0.1:$port/api/summary" >/dev/null; }
 osascript -e 'quit app "Unknown Kitty Files"'; sleep 4
