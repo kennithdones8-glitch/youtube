@@ -301,11 +301,12 @@ class Studio:
 
     def do_edit(self, jid):
         import soundfile as sf
-        from . import edit, sound
+        from . import edit, pictures, sound
         n, d, t = self.out(jid, "narration"), self.folder(jid), self.topic(jid)
         script = self.out(jid, "script")
         v, sr = sf.read(d / "narration.wav", dtype="float32")
-        x, ratio = sound.mix(v, n["shots"], sum(map(ord, jid)))
+        photos = [pictures.window(s, n["words"])[0] for s in n["shots"] if s.get("picture")]
+        x, ratio = sound.mix(v, n["shots"], sum(map(ord, jid)), sound.mood(t["category"], script.get("music")), photos)
         edit.master(x, sr, d / "mix.wav")
         num = self.db.one("SELECT count(*) n FROM jobs WHERE created<=(SELECT created FROM jobs WHERE id=?)", jid)["n"]
         r = edit.assemble(n["shots"], n["words"], d / "frames", d / "mix.wav", d / "final.mp4", self.cfg, num, t["title"], lambda a, b: (self.progress(jid, "edit", a, b), self.check_pause(jid)))

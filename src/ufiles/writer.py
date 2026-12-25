@@ -238,7 +238,7 @@ def storyboard(db, llm, topic, script, claims, job=None, picks=None):
         shots.append({"id": f"S{i + 1:02d}", "narration": b["line"], "fact_ids": b["fact_ids"], "subtitle": b["line"], "emphasis": s["emphasis"],
                       "purpose": s["purpose"] or t["shows"], "visual": t["shows"], "template": name, "params": p, "objects": t["objects"], "environment": t["environment"], "characters": config.DEFAULTS["host_name"], "host": acting(i, n, b["line"]),
                       "camera_position": "hero framing defined by scene", "camera_move": move, "camera_amount": 1.0 if i else 1.4, "lighting": t["lighting"],
-                      "animation": f"{t['shows']}; camera: {move.replace('_', ' ')}", "sfx": t["sfx"] + ("_storm" if p.get("mood") == "storm" else ""), "transition": trans, "seed": 7 + 13 * i, "duration": None})
+                      "animation": f"{t['shows']}; camera: {move.replace('_', ' ')}", "sfx": "wind" if p.get("state") == "empty" else t["sfx"] + ("_storm" if p.get("mood") == "storm" else "_loud" if p.get("signal") == "loud" else ""), "transition": trans, "seed": 7 + 13 * i, "duration": None})
     bad = check_board(shots, by_hand=bool(picks) and llm is None)
     if bad:
         raise RuntimeError("Storyboard rejected: " + "; ".join(bad))

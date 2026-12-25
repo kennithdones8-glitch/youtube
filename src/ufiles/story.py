@@ -6,7 +6,7 @@ import json
 import time
 from pathlib import Path
 
-from . import pictures, writer
+from . import pictures, sound, writer
 
 
 def load(st, path):
@@ -27,7 +27,7 @@ def load(st, path):
         ids[k] = r["id"] if r else db.run("INSERT INTO claims(topic_id,text,quote,source_id,support,status,note) VALUES(?,?,?,?,?,?,?)", tid, f["text"], " / ".join(quotes.values()), src[first],
                                           json.dumps([src[q] for q in quotes]), "corroborated" if len(quotes) > 1 else "single", "quotes copied from the sources by hand")
     claims = db.q("SELECT * FROM claims WHERE topic_id=?", tid)
-    script = {"title": d["title"], "description": d["description"], "hashtags": d["hashtags"], "hook_style": d.get("hook_style", "A_question"), "drafts": 1, "written_by": "directed by hand from checked facts",
+    script = {"title": d["title"], "description": d["description"], "hashtags": d["hashtags"], "hook_style": d.get("hook_style", "A_question"), "drafts": 1, "music": sound.mood(d["category"], d.get("music")), "written_by": "directed by hand from checked facts",
               "beats": [{"line": b["line"], "fact_ids": [ids[f] for f in b["facts"]]} for b in d["beats"]]}
     bad = writer.problems(script, claims)
     if bad:

@@ -359,3 +359,18 @@ def test_youtube_link_is_read_only_private_and_keeps_the_last_good_numbers(studi
         youtube.sync(studio.db)
     seen = json.dumps(server.summary(studio)) + json.dumps(studio.db.q("SELECT * FROM logs")) + json.dumps(studio.db.q("SELECT * FROM settings"))
     assert server.summary(studio)["youtube"]["subs"] == 4 and "SECRET" not in seen
+
+
+def test_every_music_mood_plays_and_builds():
+    import numpy as np
+    import pytest
+    from ufiles import sound
+    for m in sound.MOODS:
+        x = sound.score(24, 3, 11, m)
+        assert x.shape == (2, 24 * sound.SR) and np.isfinite(x).all() and .1 < np.abs(x).max() < 1.2
+    assert sound.mood("Archaeology and ancient technology") == "adventure" and sound.mood("Animals and wildlife", "folk") == "folk"
+    with pytest.raises(ValueError):
+        sound.mood("Animals and wildlife", "jazz")
+    for k in ("night", "radio", "radio_loud", "candle", "crowd"):
+        a = sound.ambience(k, 2, np.random.default_rng(1))
+        assert np.isfinite(a).all() and np.abs(a).max() > .05

@@ -81,7 +81,7 @@ def shipwreck(ctx):
     co = n.add("ShaderNodeTexCoord").outputs["Object"]
     warp = n.add("ShaderNodeTexNoise", {"Vector": co, "Scale": .9, "Detail": 2}).outputs[1]
     mixv = n.add("ShaderNodeMix", {0: .32, 4: co, 5: warp}, data_type="VECTOR").outputs[1]
-    vor = n.add("ShaderNodeTexVoronoi", {"Vector": mixv, "Scale": 2.0}, voronoi_dimensions="4D", feature="SMOOTH_F1")
+    vor = n.add("ShaderNodeTexVoronoi", {"Vector": mixv, "Scale": 2.0}, voronoi_dimensions="4D", feature="F1")
     w = vor.inputs["W"]
     w.default_value = 0
     w.keyframe_insert("default_value", frame=0)
@@ -269,9 +269,9 @@ def mechanism_assembly(ctx):
     floor = st.surface("floor", (.020, .024, .028), (.035, .040, .045), (.18, .34), 1.5, .06, 20)
     st.box("floor", (60, 60, .1), (0, 0, -.35), floor, 0)
     st.world_color((.012, .020, .026), 1)
-    st.light("AREA", (-3.5, -3, 5), (0, 0, 1.6), 210, (1, .74, .46), 3.2)
+    st.light("AREA", (-3.5, -3, 5), (0, 0, 1.6), 80, (1, .74, .46), 3.2)
     st.light("AREA", (4, 2.5, 3.2), (0, 0, 1.6), 260, (.28, .66, .80), 2.6)
-    st.light("AREA", (0, -5, 1.2), (0, 0, 1.6), 70, (1, .92, .84), 3)
+    st.light("AREA", (0, -5, 1.2), (0, 0, 1.6), 24, (1, .92, .84), 3)
     st.motes(220, ((-3, 3), (-3, 3), (0, 4)), .007, st.glow("dust", (1, .8, .5), 1.8), F, (.2, 0, .3))
     st.camera((.5, -7.4, 2.5), (0, 0, 1.55), ctx.move, ctx.amount, F, 38, (0, -.4, 1.6), 2.4)
     st.grade(bloom=.45, threshold=1.05, exposure=.35)
@@ -449,6 +449,18 @@ def ancient_ship(ctx):
             v.append((wd * math.copysign(abs(math.sin(a * math.pi / 2)) ** .7, a), u * 4.6 * (1 + .05 * abs(a)), keel + (top - keel) * abs(a) ** 2.1))
     f = [(i * (NR + 1) + j, i * (NR + 1) + j + 1, (i + 1) * (NR + 1) + j + 1, (i + 1) * (NR + 1) + j) for i in range(NS) for j in range(NR)]
     hull = st.mesh_obj("hull", v, f, wood, parent=ship)
+    # planks: they follow the curve of the hull, so they are laid out along its own grid, not in space
+    uv = hull.data.uv_layers.new(name="planks")
+    for lp in hull.data.loops:
+        uv.data[lp.index].uv = (lp.vertex_index // (NR + 1) / NS, lp.vertex_index % (NR + 1) / NR)
+    timber, n, b = st.material("hullplanks")
+    at = n.add("ShaderNodeUVMap").outputs[0]
+    k = n.add("ShaderNodeTexBrick", {"Vector": at, "Color1": (.085, .040, .018, 1), "Color2": (.24, .125, .060, 1), "Mortar": (.008, .005, .003, 1), "Scale": 1, "Mortar Size": .0022, "Mortar Smooth": .4, "Bias": -.1, "Brick Width": .24, "Row Height": .036})
+    grain = n.add("ShaderNodeTexNoise", {"Vector": n.add("ShaderNodeMapping", {"Vector": at, "Scale": (9, 260, 1)}).outputs[0], "Scale": 1, "Detail": 6}).outputs[0]
+    n.link(n.add("ShaderNodeMix", {0: 1.0, 6: k.outputs["Color"], 7: n.ramp(grain, [(.3, (.55, .52, .50)), (.7, (1.2, 1.15, 1.05))])}, data_type="RGBA", blend_type="MULTIPLY").outputs[2], b.inputs["Base Color"])
+    n.link(n.add("ShaderNodeMapRange", {"Value": grain, "To Min": .38, "To Max": .65}).outputs[0], b.inputs["Roughness"])
+    n.link(n.add("ShaderNodeBump", {"Height": n.math("SUBTRACT", n.math("MULTIPLY", grain, .25), k.outputs["Fac"]), "Strength": .7, "Distance": .03}).outputs[0], b.inputs["Normal"])
+    hull.data.materials[0] = timber
     hull.modifiers.new("s", "SOLIDIFY").thickness = .09
     for a in (.98, .84, .70):
         for s in (-1, 1):
