@@ -229,6 +229,21 @@ def test_strays_catches_what_the_facts_do_not_say():
     assert not strays("Look! This Mechanism hides at least 30 bronze gears.", proof, proof)
 
 
+def test_old_book_pages_only_when_public_domain(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA", tmp_path)
+    when = ["[ca. 1401-1599?]"]
+    monkeypatch.setattr(pictures, "_get", lambda u: json.dumps({"label": {"none": ["Cipher manuscript"]}, "metadata": [{"label": {"en": ["Published/Created Date"]}, "value": {"none": when}}],
+                        "items": [{"label": {"none": ["33v"]}, "items": [{"items": [{"body": {"id": "https://collections.library.yale.edu/iiif/2/1/full/full/0/default.jpg"}}]}]}]}).encode())
+    p = pictures.paper("yale:20/33v")
+    assert p["reusable"] and pictures.credit(p).startswith("Cipher manuscript, page 33v, Beinecke")
+    when[0] = "1950"
+    assert not pictures.yale("20/33v")["reusable"]
+    when[0] = "undated"
+    assert not pictures.yale("20/33v")["reusable"]
+    with pytest.raises(ValueError):
+        pictures.yale("../x")
+
+
 def test_only_reusable_pictures_are_used(tmp_path, monkeypatch):
     from ufiles import pictures
     monkeypatch.setattr(config, "DATA", tmp_path)

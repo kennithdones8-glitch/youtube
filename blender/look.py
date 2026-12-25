@@ -102,7 +102,8 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"flame_falls": (.05, .10, 5.0), "flame_inside": (.05, .10, 4.5), "flame_deep": (.10, .10, 5.0), "flame_tea": (.05, .10, 3.6), "flame_hill": (.10, .10, 5.0),
+NEW = {"voy_book": (.05, .10, 4.0), "voy_garden": (0, .10, 4.5), "voy_stars": (.05, .10, 5.0), "voy_gold": (.05, .10, 4.0), "voy_code": (.05, .10, 5.0), "voy_lab": (0, .10, 5.0),
+       "flame_falls": (.05, .10, 5.0), "flame_inside": (.05, .10, 4.5), "flame_deep": (.10, .10, 5.0), "flame_tea": (.05, .10, 3.6), "flame_hill": (.10, .10, 5.0),
        "kettle_split": (0, .10, 5.6), "kettle_hole": (0, .10, 5.0), "kettle_under": (.10, .10, 4.5), "kettle_lake": (.05, .10, 5.6), "kettle_meter": (0, .10, 5.0),
        "bay_trapped": (0, .10, 6.3), "bay_hut": (.05, .10, 5.0), "bay_ghost": (.10, .10, 5.6), "bay_floe": (0, .10, 6.3), "bay_deck": (.05, .10, 5.0), "bay_mirage": (0, .10, 8.0),
        "fly_geyser": (0, .10, 5.6), "drill_1916": (0, .10, 5.6), "cap_1964": (0, .10, 5.0), "dead_cone": (0, .10, 5.0), "quartz_heart": (.05, .10, 4.0),

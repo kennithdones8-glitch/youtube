@@ -2,6 +2,7 @@
 
 Only papers whose own licence text is Creative Commons Attribution (or CC0) are accepted: those allow commercial reuse with
 credit. "nasa:ID" takes a picture from NASA's own library, which is in the public domain unless it says otherwise.
+"yale:BOOK/PAGE" takes a page of an old book from Yale University Library, and only when the library dates the book before 1800.
 The credit is printed in the video description.
 """
 import json
@@ -12,7 +13,7 @@ from PIL import Image
 
 from . import config
 
-KINDS = {"photo": "THE REAL THING", "scan": "REAL X-RAY", "model": "SCIENTISTS' MODEL", "nasa": "REAL NASA PHOTO"}
+KINDS = {"photo": "THE REAL THING", "scan": "REAL X-RAY", "model": "SCIENTISTS' MODEL", "nasa": "REAL NASA PHOTO", "page": "THE REAL PAGE"}
 
 
 def _get(url):
@@ -36,14 +37,27 @@ def nasa(nid):
             "doi": "", "author": "NASA", "more": False, "figures": [{"file": big.replace("http://", "https://").replace(" ", "%20"), "caption": f"{m['title']}. {m.get('description', '')}"[:1500]}]}
 
 
+def yale(name):
+    if not re.fullmatch(r"\d+/\w+", name):
+        raise ValueError("That is not a Yale book and page")
+    book, page = name.split("/")
+    d = json.loads(_get(f"https://collections.library.yale.edu/manifests/{book}"))
+    label = lambda x: " ".join(v for vs in x.values() for v in vs)
+    when = next((label(m["value"]) for m in d["metadata"] if "Created Date" in label(m["label"])), "")
+    years = [int(y) for y in re.findall(r"\d{4}", when)]
+    body = next(c for c in d["items"] if label(c["label"]) == page)["items"][0]["items"][0]["body"]
+    return {"pmc": "yale:" + name, "reusable": bool(years) and max(years) < 1800, "licence": f"Public domain by age, dated {when}", "journal": "Beinecke Rare Book and Manuscript Library, Yale University", "year": when, "doi": "", "author": "Yale University Library", "more": False,
+            "figures": [{"file": (body[0] if isinstance(body, list) else body)["id"].replace("/full/full/", "/full/!2000,2000/"), "caption": f"{label(d['label'])}, page {page}"}]}
+
+
 def paper(pmc):
     """Licence, authors and figures of an open-access paper, kept on disk after the first download."""
-    d = config.DATA / "pictures" / pmc.replace(":", "_")
+    d = config.DATA / "pictures" / re.sub(r"[:/]", "_", pmc)
     f = d / "paper.json"
     if f.exists():
         return json.loads(f.read_text())
-    if pmc.startswith("nasa:"):
-        p = nasa(pmc[5:])
+    if pmc.startswith(("nasa:", "yale:")):
+        p = (nasa if pmc.startswith("nasa:") else yale)(pmc[5:])
         d.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(p, indent=1))
         return p
@@ -64,6 +78,8 @@ def paper(pmc):
 def credit(p):
     if p["pmc"].startswith("nasa:"):
         return f"NASA, {p['figures'][0]['caption'].split('. ')[0]}"
+    if p["pmc"].startswith("yale:"):
+        return f"{p['figures'][0]['caption']}, {p['journal']}"
     return f"{p['author']}{' et al.' if p['more'] else ''} {p['year']}, {p['journal']}, CC BY"
 
 
@@ -72,10 +88,10 @@ def figure(pmc, number):
     p = paper(pmc)
     if not p["reusable"]:
         raise RuntimeError(f"{pmc} does not allow reuse of its pictures")
-    f = config.DATA / "pictures" / pmc.replace(":", "_") / f"fig{number}.img"
+    f = config.DATA / "pictures" / re.sub(r"[:/]", "_", pmc) / f"fig{number}.img"
     if not f.exists():
         name = p["figures"][number - 1]["file"]
-        if name.startswith("https://images-assets.nasa.gov/"):
+        if name.startswith(("https://images-assets.nasa.gov/", "https://collections.library.yale.edu/iiif/")):
             url = name
         elif p["doi"].startswith("10.1371/"):
             url = f"https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.{name.rsplit('.', 1)[0].removeprefix('journal.')}"

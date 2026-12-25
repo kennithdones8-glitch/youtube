@@ -1,0 +1,182 @@
+{
+ "topic": "The Voynich manuscript, the book nobody can read",
+ "music": "mystery",
+ "category": "Unsolved mysteries",
+ "angle": "A 600-year-old picture book in unknown letters that beat even the codebreakers of two World Wars",
+ "title": "Nobody Can Read This 600-Year-Old Book",
+ "description": "It has about 240 pages of unidentified plants and writing nobody can read. Scholars and wartime codebreakers have all tried. This is the Voynich manuscript.",
+ "hashtags": [
+  "Voynich",
+  "Mystery",
+  "History",
+  "Codebreaking",
+  "Shorts"
+ ],
+ "sources": {
+  "yale": {
+   "kind": "library",
+   "title": "The Beinecke Cipher (Voynich) Manuscript",
+   "url": "https://beinecke.library.yale.edu/collections/highlights/voynich-manuscript",
+   "authors": "Beinecke Rare Book and Manuscript Library, Yale University",
+   "year": "2026"
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "Voynich manuscript",
+   "url": "https://en.wikipedia.org/wiki/Voynich_manuscript",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "script": {
+   "text": "It is written in an unidentified script by an unknown author.",
+   "quotes": {
+    "yale": "Written in an unidentified script by an unknown author"
+   }
+  },
+  "undec": {
+   "text": "It has never been demonstrably deciphered.",
+   "quotes": {
+    "wiki": "The manuscript has never been demonstrably deciphered"
+   }
+  },
+  "pages": {
+   "text": "It has about 240 pages, with unidentified plants and star symbols.",
+   "quotes": {
+    "wiki": "The manuscript consists of around 240 pages ... unidentified plants and astrological symbols"
+   }
+  },
+  "baths": {
+   "text": "Its drawings show plants, stars and baths.",
+   "quotes": {
+    "yale": "six distinct sections present plant specimens; astronomical and astrological drawings; balneological drawings depicting baths and bathing"
+   }
+  },
+  "gold": {
+   "text": "Emperor Rudolph the Second bought it for 600 gold ducats, according to its history at Yale.",
+   "quotes": {
+    "yale": "Holy Roman Emperor Rudolph II (r. 1576–1612), who purchased it for 600 gold ducats"
+   }
+  },
+  "age": {
+   "text": "Pages were radiocarbon dated in 2009. The skin they are made from dates to between 1404 and 1438, about 600 years ago.",
+   "quotes": {
+    "wiki": "radiocarbon dated at the University of Arizona in 2009 ... indicated a date for the parchment between 1404 and 1438"
+   }
+  },
+  "codes": {
+   "text": "Codebreakers from both World War 1 and World War 2 studied it. Famous ones, among them William and Elizebeth Friedman, were unsuccessful.",
+   "quotes": {
+    "wiki": "including American and British codebreakers from both World War I and World War II ... were unsuccessful"
+   }
+  },
+  "lang": {
+   "text": "Its words follow patterns seen in real languages, but some researchers still think it may be a hoax.",
+   "quotes": {
+    "wiki": "are similar to languages found around the world ... or perhaps a hoax"
+   }
+  },
+  "online": {
+   "text": "In 2020, Yale University published the entire book online.",
+   "quotes": {
+    "wiki": "In 2020, Yale University published the entire manuscript online in its digital library"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "Nobody on Earth can read this book.",
+   "facts": [
+    "script",
+    "undec"
+   ],
+   "scene": "voy_book",
+   "emphasis": "can read this book",
+   "purpose": "a page turns by candlelight",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "It's about 240 pages of strange letters, and plants that nobody can name for sure.",
+   "facts": [
+    "pages",
+    "script"
+   ],
+   "scene": "voy_garden",
+   "emphasis": "strange letters",
+   "purpose": "the drawings grown real",
+   "picture": {
+    "paper": "yale:2002046/33v",
+    "figure": 1,
+    "crop": [
+     0.2,
+     0.03,
+     0.975,
+     0.7
+    ],
+    "kind": "page",
+    "word": "plants"
+   }
+  },
+  {
+   "line": "There are wheels of stars, too. Even drawings of people taking baths.",
+   "facts": [
+    "pages",
+    "baths"
+   ],
+   "scene": "voy_stars",
+   "emphasis": "wheels of stars",
+   "purpose": "the sky pages turn"
+  },
+  {
+   "line": "An emperor is said to have paid 600 gold coins for it.",
+   "facts": [
+    "gold"
+   ],
+   "scene": "voy_gold",
+   "emphasis": "600 gold coins",
+   "purpose": "ducats spill from the chest"
+  },
+  {
+   "line": "Then, in 2009, scientists tested the pages. They were made about 600 years ago.",
+   "facts": [
+    "age"
+   ],
+   "scene": "voy_lab",
+   "emphasis": "600 years ago",
+   "purpose": "the date appears"
+  },
+  {
+   "line": "Codebreakers from both World Wars tried to crack it. They failed.",
+   "facts": [
+    "codes"
+   ],
+   "scene": "voy_code",
+   "emphasis": "They failed",
+   "purpose": "stuck at the blackboard"
+  },
+  {
+   "line": "The words follow patterns, a bit like a real language. So is it a code? A lost language? Or a very old prank?",
+   "facts": [
+    "lang"
+   ],
+   "scene": "voy_stars",
+   "emphasis": "a very old prank",
+   "purpose": "the letters circle"
+  },
+  {
+   "line": "The whole book is online. So maybe you'll be the one who reads it.",
+   "facts": [
+    "online"
+   ],
+   "scene": "voy_book",
+   "emphasis": "you'll be the one",
+   "purpose": "the page turns again",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
