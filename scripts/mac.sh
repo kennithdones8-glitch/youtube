@@ -50,7 +50,7 @@ main() {
   say "This Mac"
   sysctl -n machdep.cpu.brand_string 2>/dev/null || true
   system_profiler SPDisplaysDataType 2>/dev/null | grep "Chipset Model" || true
-  if [ ! -f data/bench/cycles.png ]; then .venv/bin/ufiles bench --pick; else echo "Speed test already done: $(cat config.json 2>/dev/null || echo default)"; fi
+  if [ ! -f data/bench/cycles.png ] || ! grep -q frame_step config.json 2>/dev/null; then .venv/bin/ufiles bench --pick; else echo "Speed test already done: $(cat config.json 2>/dev/null || echo default)"; fi
 
   say "Starting the videos that you approved"
   for s in dancing_plague turritopsis; do
@@ -61,7 +61,9 @@ main() {
   local port=8765 n=0
   ours() { curl -fs -m 4 "http://127.0.0.1:$1/api/summary" 2>/dev/null | grep -q '"autopilot"'; }
   # an older copy may still be open, or another program may own the usual address
-  pkill -f "ufiles dashboard" 2>/dev/null && sleep 2 || true
+  pkill -f "ufiles dashboard" 2>/dev/null || true
+  pkill -f "ufiles.cli work" 2>/dev/null || true  # it starts again with the new settings and keeps finished work
+  sleep 2
   while [ $port -lt 8775 ] && nc -z 127.0.0.1 $port >/dev/null 2>&1; do port=$((port + 1)); done
   .venv/bin/ufiles dashboard --port $port > data/dashboard.log 2>&1 &
   pid=$!
