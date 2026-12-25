@@ -145,6 +145,19 @@ def ambience(kind, sec, rng):
     return np.stack([_fade(b[0], .12, .25), _fade(b[1], .12, .25)])
 
 
+def meow(rng):
+    """An original synthetic cat: a gliding pitch through moving mouth shapes, ee-ah-oo."""
+    sec = rng.uniform(.52, .64)
+    t = _t(sec)
+    q = t / sec
+    f0 = rng.uniform(.94, 1.08) * np.interp(q, [0, .25, .55, 1], [520, 735, 690, 430]) * (1 + .012 * np.sin(2 * np.pi * 7 * t))
+    ph = 2 * np.pi * np.cumsum(f0) / SR
+    f1, f2 = np.interp(q, [0, .35, .7, 1], [450, 1050, 950, 480]), np.interp(q, [0, .35, .7, 1], [2500, 1900, 1500, 900])
+    x = sum(np.sin(k * ph) / k ** .6 * (np.exp(-((k * f0 - f1) / 330) ** 2) + .55 * np.exp(-((k * f0 - f2) / 420) ** 2) + .04) for k in range(1, 13))
+    x = (x + .03 * rng.standard_normal(len(t))) * np.minimum(1, q / .10) * np.minimum(1, (1 - q) / .28) ** 1.3
+    return x / np.abs(x).max()
+
+
 def mix(voice, shots, seed):
     """Voice up front; everything else ducks out of its way."""
     rng, n = np.random.default_rng(seed), len(voice)
@@ -169,6 +182,9 @@ def mix(voice, shots, seed):
     bed *= min(1, 10 ** ((level(bed) - 13) / 20))  # words always win: at least 13 dB above everything else
     ratio = level(bed)
     out = v + bed
+    for s in shots:
+        if s.get("meow_at") is not None:  # in its own pause, so it never covers a word
+            _add(out, meow(rng), s["start"] + s["meow_at"], 0, .20)
     return np.tanh(out * .95) / np.tanh(1), float(ratio)
 
 

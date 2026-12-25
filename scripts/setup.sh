@@ -21,9 +21,11 @@ for f in kokoro-v1.0.onnx voices-v1.0.bin; do
 done
 say "4/4  Writing model"
 if command -v ollama >/dev/null; then
-  ollama list 2>/dev/null | grep -q 'qwen2.5:7b-instruct' || ollama pull qwen2.5:7b-instruct || echo "Open the Ollama app, then run: ollama pull qwen2.5:7b-instruct"
+  for m in qwen2.5:7b-instruct qwen2.5:14b-instruct; do  # 5 GB and 9 GB, downloaded once
+    ollama list 2>/dev/null | grep -q "$m" || ollama pull "$m" || echo "Open the Ollama app, then run: ollama pull $m"
+  done
 else
-  echo "Install the free Ollama app from https://ollama.com/download, open it, then run: ollama pull qwen2.5:7b-instruct"
+  echo "Install the free Ollama app from https://ollama.com/download, open it, then run this again."
 fi
 say "Checking"
 uv run ufiles doctor || true

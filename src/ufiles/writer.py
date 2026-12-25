@@ -91,12 +91,12 @@ def unsupported(llm, beat, claims):
 
 ROLES = [
     ("hook", "", (6, 18)),
-    ("found", "where or when it was found, told like an adventure", (11, 26)),
-    ("what", "what it actually is, once you look closely", (11, 26)),
-    ("power", "the most amazing thing it could do", (11, 26)),
-    ("clue", "how people studied it, or the clue that helped them understand it", (11, 26)),
-    ("twist", "the detail nobody would expect", (11, 26)),
-    ("ending", "a last thought that stays with the viewer, built on this fact", (10, 26)),
+    ("found", "where or when it was found, told like an adventure", (9, 28)),
+    ("what", "what it actually is, once you look closely", (9, 28)),
+    ("power", "the most amazing thing it could do", (9, 28)),
+    ("clue", "how people studied it, or the clue that helped them understand it", (9, 28)),
+    ("twist", "the detail nobody would expect", (9, 28)),
+    ("ending", "a last thought that stays with the viewer, built on this fact", (9, 28)),
 ]
 
 
@@ -134,9 +134,9 @@ def write(db, llm, topic, claims, hook, job=None, attempts=4, seed=11):
             tries += 1
             story = "\n".join(b["line"] for b in beats) or "(nothing yet, this is the first line)"
             r = llm.ask(f"Film about: {topic['title']}\nSaid so far:\n{story}\n\nThe fact for the next line: {c['text']}\nIts source: \"{c['quote']}\"\n\n"
-                        f"Write three different versions of the next thing Milo says. Its job: {job_ or HOOKS[hook]}.\n"
-                        f"Each version is {lo + 2} to {hi - 4} words, in one or two complete sentences with a subject and a verb. It must follow on naturally from what was said so far without repeating it.\n"
-                        "Milo is a small black cat, curious and brave, talking to one friend. He says 'you', 'look', 'this'. Words a ten-year-old uses. No lists of adjectives, no poetry.\n"
+                        f"Write three different versions of the next sentence or two the narrator says. Job of this line: {job_ or HOOKS[hook]}.\n"
+                        f"Each version is {lo + 4} to {hi - 5} words, in one or two complete sentences with a subject and a verb. It must follow on naturally from what was said so far without repeating it.\n"
+                        "The narrator is a warm, exciting storyteller, like the voice of an adventure film, speaking to one viewer. Words a ten-year-old uses, plain and vivid. No lists of adjectives, no filler such as 'you know' or 'I bet', no 'I'. Name things instead of saying 'this thing'. Do not mention the cat.\n"
                         "Say only what the fact says. No other names, dates, places or numbers.\n"
                         "Good, about other subjects: 'Look at this shell. The animal inside has three hearts, and its blood is blue.' / 'Divers thought it was a rock. Then it opened one eye.'" + note,
                         obj(versions=arr(STR, 3, 3)), "You write short, clear, truthful lines for an animated adventure film.", .6 + .1 * n, seed=seed + 10 * k + n, max_tokens=260)
@@ -233,16 +233,17 @@ def storyboard(db, llm, topic, script, claims, job=None):
 
 
 def acting(i, n, line):
-    """Direct the host: he speaks to the viewer at the open, the turn and the close, and acts the story out in between."""
+    """Direct Milo: he never speaks. He trots in, reacts to what the narrator says, meows twice, and dances at the end."""
     low = line.lower()
-    talk = i in {0, n // 2, n - 1} or "?" in line and i % 2 == 0
-    if re.search(r"\b(sank|storm|lost|wreck|destroyed|mystery|unknown|vanished|corroded|broken)\b", low):
+    if re.search(r"\b(sank|storm|lost|wreck|destroyed|vanished|corroded|broken)\b", low):
         mood = "worried"
-    elif re.search(r"\b(first|only|never|predict\w*|thousand|extraordinar\w+|complex|most|oldest|before)\b", low):
+    elif re.search(r"\b(first|only|never|predict\w*|thousand|extraordinar\w+|complex|most|oldest|before|believe)\b", low):
         mood = "amazed"
     else:
         mood = "happy" if i == n - 1 else "curious"
-    return {"on": True, "talk": bool(talk), "mood": mood}
+    action = ("celebrate" if i == n - 1 else "walk" if i == 0 else "lean_in" if re.search(r"\b(look\w*|inside|closer?|tiny|small|hidden|writing|inscription\w*|read|clue\w*)\b", low)
+              else "amazed" if mood == "amazed" else ("point", "walk")[i % 2])
+    return {"on": True, "front": i in {0, n - 1}, "action": action, "mood": "happy" if action == "celebrate" else mood, "meow": i in {1, max(3, n - 3)}}
 
 
 def arrange(lines, picks, coords, want):

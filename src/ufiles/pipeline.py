@@ -165,11 +165,16 @@ class Studio:
         t = self.topic(jid)
         styles = list(writer.HOOKS)  # rotate openings so results can be compared later
         hook = styles[self.db.one("SELECT count(*) n FROM jobs WHERE id<>?", jid)["n"] % 3]
-        return writer.write(self.db, self.llm, t, research.usable(self.db, t["id"]), hook, jid,
+        pen = self.llm.writer(self.cfg["writer_model"])
+        self.db.log(f"Writing with {pen.model}", jid, "script")
+        if pen is not self.llm:
+            self.llm.unload()  # one model in memory at a time
+        return writer.write(self.db, pen, t, research.usable(self.db, t["id"]), hook, jid,
                             seed=11 + 50 * self.db.one("SELECT attempts FROM stages WHERE job_id=? AND name='script'", jid)["attempts"])  # a retry must not repeat itself
 
     def do_storyboard(self, jid):
         t = self.topic(jid)
+        self.llm.writer(self.cfg["writer_model"]).unload()
         b = writer.storyboard(self.db, self.llm, t, self.out(jid, "script"), research.usable(self.db, t["id"]), jid)
         self.llm.unload()
         return b
@@ -189,9 +194,7 @@ class Studio:
         n = round((s["start"] + s["duration"]) * c["fps"]) - round(s["start"] * c["fps"]) + OVERLAP + 2 * c["frame_step"]
         host = None
         if c["host"] and s.get("host", {}).get("on"):
-            from .voice import lipsync
-            nar = self.out(jid, "narration")
-            host = {**s["host"], "speech": lipsync(self.folder(jid) / "narration.wav", nar["words"], c["fps"], n, s["start"]) if s["host"]["talk"] else None}
+            host = {k: s["host"][k] for k in ("front", "action", "mood")} | {"meow": s.get("meow_at")}
         return {"host": host, "template": s["template"], "params": s["params"], "move": s["camera_move"], "amount": s["camera_amount"], "seed": s["seed"], "frames": n, "fps": c["fps"], "step": c["frame_step"],
                 "width": w, "height": w * 16 // 9, "samples": c["samples"], "engine": c["engine"], **kw}
 

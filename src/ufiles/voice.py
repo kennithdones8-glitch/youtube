@@ -58,8 +58,8 @@ def say(text, cfg, speed=None):
     return a.astype(np.float32)
 
 
-def narrate(shots, cfg, out, lead=0.12, gap=0.22, tail=1.5):
-    """Speak each shot; its length sets the shot's length, so pictures always follow the voice."""
+def narrate(shots, cfg, out, lead=0.12, gap=0.22, tail=1.5, meow=0.85):
+    """Speak each shot; its length sets the shot's length, so pictures always follow the voice. Milo meows only in a pause of his own."""
     parts, t = [np.zeros(int(lead * SR), np.float32)], lead
     for i, s in enumerate(shots):
         a = say(s["narration"], cfg)
@@ -67,6 +67,9 @@ def narrate(shots, cfg, out, lead=0.12, gap=0.22, tail=1.5):
         g = tail if i == len(shots) - 1 else gap
         s["voice_start"] = round(t, 3)
         s["start"] = 0.0 if i == 0 else round(t - .08, 3)
+        if s.get("host", {}).get("meow"):
+            g = max(g, gap + meow)
+            s["meow_at"] = round(t + len(a) / SR + .12 - s["start"], 3)
         parts += [a, np.zeros(int(g * SR), np.float32)]
         t += len(a) / SR + g
     for a, b in zip(shots, shots[1:]):
@@ -88,26 +91,6 @@ def listen(path):
     w = WhisperModel("base.en", device="cpu", compute_type="int8", download_root=str(config.MODELS / "whisper"))
     segs, _ = w.transcribe(_for_listener(path), language="en", word_timestamps=True, beam_size=5, condition_on_previous_text=False)
     return [(x.word.strip(), float(x.start), float(x.end)) for s in segs for x in s.words]
-
-
-def lipsync(wav, words, fps, frames, start):
-    """Per-frame mouth openness and vowel for one shot, measured from the recording itself."""
-    x, sr = sf.read(wav, dtype="float32")
-    hop, out = sr / fps, []
-    peak = np.percentile(np.abs(x), 98) + 1e-6
-    for f in range(frames):
-        t = start + f / fps
-        i = int(t * sr)
-        seg = x[max(0, i - int(hop * .6)): i + int(hop * .6)]
-        op = float(np.sqrt(np.mean(seg ** 2)) / peak * 1.9) if len(seg) else 0.0
-        w = next((w for w in words if w["s"] - .02 <= t <= w["e"] + .02), None)
-        v = "A"
-        if w:
-            vow = re.findall(r"[aeiouy]+", w["w"].lower()) or ["a"]
-            g = vow[min(len(vow) - 1, int(len(vow) * max(0, t - w["s"]) / max(.05, w["e"] - w["s"])))]
-            v = "O" if g[0] in "ou" else "E" if g[0] in "eiy" else "A"
-        out.append([round(min(1.0, op), 2), v])
-    return out
 
 
 def key(w):

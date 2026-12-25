@@ -15,11 +15,12 @@ DEFAULTS = {
     "channel": "THE UNKNOWN FILES",
     "tagline": "One unbelievable fact at a time.",
     "ollama_url": "http://127.0.0.1:11434",
-    "model": "qwen2.5:7b-instruct",
+    "model": "qwen2.5:7b-instruct",          # research and checking
+    "writer_model": "qwen2.5:14b-instruct",  # story lines; slower, writes better
     "voice": "am_michael",
     "voice_speed": 1.05,
     "host_name": "Milo",
-    "host": True,               # Milo the black cat, who acts out and presents each story
+    "host": True,               # Milo the black cat, who acts out each story while a narrator tells it
     "engine": "cycles",         # cycles (CPU, reference look) or eevee (GPU; try it on the Mac)
     "render_width": 720,        # rendered size; the final file is always 1080x1920
     "samples": 10,

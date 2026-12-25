@@ -16,6 +16,12 @@ class LLM:
             raise PermissionError("ollama_url must point at this computer; hosted models are not allowed without your approval")
         self._open = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
 
+    def writer(self, model):
+        """The same local service with the stronger storytelling model, if it is installed."""
+        w = object.__new__(LLM)
+        w.url, w._open, w.model = self.url, self._open, model
+        return w if w.available() else self
+
     def available(self):
         try:
             with self._open(self.url + "/api/tags", timeout=3) as r:

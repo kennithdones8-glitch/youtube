@@ -1,7 +1,7 @@
 """Where the host stands in every set, what he wears, how he plays it, and how the camera frames him.
 
 Each entry: at, scale, yaw (degrees; 0 faces the camera, 90 faces screen right), look (what he studies), outfit, act (default action),
-cam (pos, target, lens) for acting shots, talk = overrides for shots where he speaks to the viewer, light = (key colour, rim colour, power).
+cam (pos, target, lens) for acting shots, front = overrides for shots where he faces the viewer, light = (key colour, rim colour, power).
 """
 import math
 
@@ -15,32 +15,32 @@ from host import Host
 WARM, COOL, SEA = (1, .80, .60), (.35, .72, .90), (.60, .95, .92)
 SETS = {
     "gears_macro": dict(at=(-.30, -2.75, -.57), scale=.66, yaw=30, look=(.6, -1.2, .2), outfit="none", act="point", cam=((.45, -6.6, 1.35), (.0, -1.6, .32), 40),
-                        talk=dict(at=(-.25, -3.0, -.57), yaw=4, cam=((.25, -6.0, .85), (-.08, -2.4, .28), 44)), light=(WARM, COOL, 1)),
+                        front=dict(at=(-.25, -3.0, -.57), yaw=4, cam=((.25, -6.0, .85), (-.08, -2.4, .28), 44)), light=(WARM, COOL, 1)),
     "shipwreck": dict(at=(-.95, -1.1, 1.0), scale=.80, yaw=34, look=(1.4, .6, .5), outfit="helmet", act="swim", cam=((-.7, -6.0, 1.7), (-.15, 1.0, 1.35), 30),
-                      talk=dict(at=(-.55, -2.0, .85), yaw=-6, cam=((-.55, -5.7, 1.65), (-.35, 0, 1.5), 34)), light=(SEA, SEA, 1.1)),
+                      front=dict(at=(-.55, -2.0, .85), yaw=-6, cam=((-.55, -5.7, 1.65), (-.35, 0, 1.5), 34)), light=(SEA, SEA, 1.1)),
     "museum_artifact": dict(at=(-1.72, -1.0, -.78), scale=1.12, yaw=36, look=(-.1, -.2, 1.7), outfit="none", act="lean_in", cam=((-.2, -7.4, 1.75), (-.55, 0, 1.12), 42),
-                            talk=dict(at=(-1.15, -1.75, -.78), yaw=-4, cam=((-.35, -6.4, 1.45), (-.62, 0, 1.18), 44)), light=(WARM, COOL, .8)),
+                            front=dict(at=(-1.15, -1.75, -.78), yaw=-4, cam=((-.35, -6.4, 1.45), (-.62, 0, 1.18), 44)), light=(WARM, COOL, .8)),
     "mechanism_assembly": dict(at=(-1.62, -1.5, -.30), scale=1.1, yaw=32, look=(0, 0, 1.6), outfit="none", act="point", cam=((-.1, -8.6, 2.1), (-.42, 0, 1.38), 40),
-                               talk=dict(at=(-1.05, -2.6, -.30), yaw=2, cam=((-.25, -7.7, 1.75), (-.45, 0, 1.45), 42)), light=(WARM, COOL, .8)),
-    "eclipse": dict(at=(-.26, -7.35, -1.02), scale=.50, yaw=26, look=(.6, -2, .9), outfit="helmet", act="float", cam=None, talk=dict(at=(-.14, -7.55, -.98), yaw=0), light=((1, .86, .70), (.45, .62, 1), 2.6)),
+                               front=dict(at=(-1.05, -2.6, -.30), yaw=2, cam=((-.25, -7.7, 1.75), (-.45, 0, 1.45), 42)), light=(WARM, COOL, .8)),
+    "eclipse": dict(at=(-.26, -7.35, -1.02), scale=.50, yaw=26, look=(.6, -2, .9), outfit="helmet", act="float", cam=None, front=dict(at=(-.14, -7.55, -.98), yaw=0), light=((1, .86, .70), (.45, .62, 1), 2.6)),
     "temple": dict(at=(-2.45, -5.1, None), scale=.80, yaw=38, look=(2.5, -2.5, 4.2), outfit="none", act="point", cam=((-3.0, -10.4, 1.9), (-.9, 4, 2.7), 33),
-                   talk=dict(at=(-2.55, -6.3, None), yaw=-8, cam=((-2.7, -10.4, 2.0), (-1.2, 4, 2.7), 31)), light=((1, .74, .50), (.65, .75, 1), .9)),
+                   front=dict(at=(-2.55, -6.3, None), yaw=-8, cam=((-2.7, -10.4, 2.0), (-1.2, 4, 2.7), 31)), light=((1, .74, .50), (.65, .75, 1), .9)),
     "ancient_ship": dict(at=(0, -2.2, 1.12), scale=.92, yaw=-22, look=(9, -12, 3.0), outfit="none", act="brace", ship=True, cam=((-2.2, -9.2, 3.6), (.75, -1.7, 2.45), 35),
-                         talk=dict(yaw=-52, cam=((-1.6, -7.8, 3.2), (.80, -1.8, 2.45), 38)), light=((.95, .90, .85), COOL, 1.6)),
+                         front=dict(yaw=-52, cam=((-1.6, -7.8, 3.2), (.80, -1.8, 2.45), 38)), light=((.95, .90, .85), COOL, 1.6)),
     "orrery": dict(at=(-.95, -4.9, -.1), scale=.80, yaw=34, look=(1.6, -2.5, .2), outfit="helmet", act="float", cam=((.2, -9.4, 3.3), (-.1, 0, .15), 33),
-                   talk=dict(at=(-.35, -5.3, .25), yaw=-3, cam=((.1, -9.0, 2.4), (-.1, 0, .55), 36)), light=(WARM, (.45, .65, 1), 1)),
+                   front=dict(at=(-.35, -5.3, .25), yaw=-3, cam=((.1, -9.0, 2.4), (-.1, 0, .55), 36)), light=(WARM, (.45, .65, 1), 1)),
     "dinosaur_valley": dict(at=(-1.15, -2.2, None), scale=.80, yaw=30, look=(3, -1.5, 2.6), outfit="none", act="point", cam=((-.7, -7.7, 1.75), (.25, 5, 2.55), 31),
-                            talk=dict(at=(-.95, -3.4, None), yaw=0, cam=((-.55, -7.6, 1.6), (.2, 5, 2.35), 34)), light=((1, .80, .56), (.65, .85, 1), .9)),
-    "white_stage": dict(at=(0, 0, 0), scale=1, yaw=0, look=(0, -8, 1.2), outfit="none", act="dance", cam=None, talk={}, light=((1, 1, 1), (1, 1, 1), 0)),
+                            front=dict(at=(-.95, -3.4, None), yaw=0, cam=((-.55, -7.6, 1.6), (.2, 5, 2.35), 34)), light=((1, .80, .56), (.65, .85, 1), .9)),
+    "white_stage": dict(at=(0, 0, 0), scale=1, yaw=0, look=(0, -8, 1.2), outfit="none", act="dance", cam=None, front={}, light=((1, 1, 1), (1, 1, 1), 0)),
     "map_flyover": dict(at=(-1.35, -1.75, -.06), scale=.80, yaw=36, look=(.3, -.8, .4), outfit="none", act="point", cam=((.35, -7.4, 4.0), (-.32, -.2, .55), 41),
-                        talk=dict(at=(-1.0, -2.3, -.06), yaw=2, cam=((.05, -7.2, 3.0), (-.25, -.4, .65), 38)), light=(WARM, COOL, .7)),
+                        front=dict(at=(-1.0, -2.3, -.06), yaw=2, cam=((.05, -7.2, 3.0), (-.25, -.4, .65), 38)), light=(WARM, COOL, .7)),
 }
 
 
 def _set(name, h):
     s = dict(SETS[name])
-    if h["talk"]:
-        s.update(s["talk"])
+    if h["front"]:
+        s.update(s["front"])
     return s
 
 
@@ -51,7 +51,7 @@ def frame(name, h):
         if s["cam"]:
             p, t, lens = s["cam"]
             at = s["at"]
-            st.FRAMING.update(pos=p, target=t, lens=lens, fstop=3.2, calm=.38 if h["talk"] else .5)
+            st.FRAMING.update(pos=p, target=t, lens=lens, fstop=3.2, calm=.38 if h["front"] else .5)
             if not s.get("ship") and at[2] is not None:
                 st.FRAMING["focus"] = (at[0], at[1], at[2] + 1.2 * s["scale"])
 
@@ -70,7 +70,7 @@ def enter(name, ctx, h):
     hero.root.location, hero.root.rotation_euler = (x, y, z), (0, 0, math.radians(s["yaw"]))
     if s.get("ship"):
         hero.root.parent = ctx.ship
-    action = h.get("action") or ("explain" if h["talk"] and s["act"] not in ("swim", "float", "brace") else s["act"])
+    action = s["act"] if s["act"] in ("swim", "float", "brace") else h.get("action") or s["act"]  # water, space and rough seas dictate how he moves
     key, rim, power = s["light"]
     bpy.context.view_layer.update()
     c = hero.root.matrix_world @ Vector((0, 0, 1.25))
@@ -82,4 +82,4 @@ def enter(name, ctx, h):
     b = st.light("AREA", c + (-to * 1.5 + side * 1.2 + Vector((0, 0, 1.0))) * k, c, 95 * power * k * k, rim, .8 * k)
     for o in (a, b):
         o.visible_glossy = o is a and s["outfit"] != "helmet"
-    hero.perform(ctx.frames, ctx.fps, action, h["talk"], s["look"], h.get("mood", "curious"), h.get("speech"), ctx.seed)
+    hero.perform(ctx.frames, ctx.fps, action, h["front"], s["look"], h.get("mood", "curious"), h.get("meow"), ctx.seed)

@@ -1,4 +1,4 @@
-"""Milo, the channel's host: a small black cartoon cat who acts out each story and talks to the viewer.
+"""Milo, the channel's host: a small black cartoon cat who acts out each story while a narrator tells it. He never speaks; he meows now and then.
 
 Built from code, so he looks identical in every video and carries no third-party licence.
 Proportions and face follow the channel owner's own drawing: a solid black block of a head whose top corners
@@ -249,7 +249,7 @@ class Host:
             self.lids.append(lid)
 
     def _mouth(self):
-        """Cat mouth: two soft curves falling away under the nose, opening to speak. Shape keys are the phoneme and emotion controls."""
+        """Cat mouth: two soft curves falling away under the nose, opening to meow. Shape keys are the phoneme and emotion controls."""
         inner, lipm, tongue = _flat("mouthin", (.80, .70, .70), .8), _plain("lips", (.004, .004, .005), .6), _flat("tongue", (.60, .27, .30), .8)
         N = 64
 
@@ -307,11 +307,11 @@ class Host:
             _ball("bolt", .020, brass, (.435 * math.cos(a), .435 * math.sin(a), .445), self.chest, 12)
 
     # ---------------------------------------------------------------- acting
-    def perform(self, frames, fps, action, talk, look, mood="curious", speech=None, seed=1, camera=None):
+    def perform(self, frames, fps, action, front, look, mood="curious", meow=None, seed=1):
         """Key the whole performance.
 
-        action: how the body plays the scene. talk: is he speaking to the viewer? look: world point he studies.
-        speech: per-frame (openness, vowel) pairs measured from the recorded narration.
+        action: how the body plays the scene. front: does he mostly face the viewer? look: world point he studies.
+        meow: second at which he meows, or None.
         """
         rnd = random.Random(seed)
         bpy.context.view_layer.update()
@@ -328,12 +328,12 @@ class Host:
         emph = 0.0
         for f in range(0, frames, 1):
             t = f / fps
-            op, vowel = speech[min(f, len(speech) - 1)] if speech else (0, "A")
-            emph += (op - emph) * .16
+            op = math.sin(math.pi * min(1, max(0, (t - meow) / .62))) ** .7 if meow is not None else 0
+            emph += (.35 * (1 + math.sin(t * 2.6 + ph)) - emph) * .10
             b1, b2 = math.sin(t * 2.1 + ph), math.sin(t * 1.3 + ph * 2)
-            # where is he looking?  talkers hold the lens but glance at the subject now and then
-            if talk:
-                at_cam = not (1.55 < (t + ph) % 4.6 < 2.35 and t > 1.0 and dur > 3)
+            # where is he looking?  facing the viewer he holds the lens but glances at the subject now and then
+            if front or op > 0:
+                at_cam = op > 0 or not (1.55 < (t + ph) % 4.6 < 2.35 and t > 1.0 and dur > 3)
             else:  # study it, share a look with the viewer, then back to it
                 at_cam = .46 * dur < t < .46 * dur + min(1.5, .34 * dur)
             bpy.context.scene.frame_set(f)
@@ -347,7 +347,7 @@ class Host:
             d = ((inv @ tgt) - hp).normalized()
             gaze = gaze.lerp(d, .16).normalized()
             yaw, pitch = math.atan2(gaze.x, -gaze.y), math.asin(max(-1, min(1, gaze.z)))
-            P = POSES[action](t, dur, b1, b2, emph, talk)
+            P = POSES[action](t, dur, b1, b2, emph, front)
             yaw = 0 if P.get("ahead") else max(-.80, min(.80, yaw))
             self.root_offset(P, f)
             k = lambda o, p, v: (setattr(o, p, v), o.keyframe_insert(p, frame=f))
@@ -355,7 +355,7 @@ class Host:
             k(self.hip, "location", Vector((0, 0, HIP + P.get("bob", 0))) + Vector(P.get("shift", (0, 0, 0))))
             k(self.hip, "rotation_euler", Euler(P.get("hip", (0, 0, 0))))
             k(self.chest, "rotation_euler", Euler((cr[0], cr[1], cr[2] + yaw * .22)))
-            nod = .055 * emph * math.sin(t * 7.3) + .05 * emph
+            nod = .02 * emph - .16 * op  # chin up for a meow
             k(self.head, "rotation_euler", Euler((-pitch * .62 - cr[0] * .8 - P.get("hip", (0, 0, 0))[0] * .8 + nod + P.get("nod", 0), .045 * b2 + P.get("tilt", 0) + .05 * emph * b1, yaw * .60)))
             k(self.neck, "scale", Vector((1, 1, 1 + .008 * b1)))
             k(self.tail, "rotation_euler", Euler((.10 + .10 * b1 + P.get("flow", 0), .10 * b2, 0)))
@@ -372,13 +372,10 @@ class Host:
                 k(e, "scale", Vector((.001, .001, .001)) if closed else Vector((1.13, 1, 1.24 * size * (1 - .5 * shut))))
                 k(lid, "scale", Vector((1, 1, 1)) if closed else Vector((.001, .001, .001)))
             w = dict.fromkeys(("A", "E", "O", "Smile", "Wow", "Worry"), 0.0)
-            speaking = speech is not None and talk
-            if speaking:
-                w[vowel] = min(1, op * 1.15)
-                w["Smile"] = (.35 if mood in ("curious", "happy") else .1) * (1 - op)
-            else:
-                w["Wow" if mood == "amazed" else "Worry" if mood == "worried" else "Smile"] = .75 if mood != "worried" else .9
-            w.update(P.get("mouth", {}))
+            w["Wow" if mood == "amazed" else "Worry" if mood == "worried" else "Smile"] = .75 if mood != "worried" else .9
+            if op > 0:
+                w = {**dict.fromkeys(w, 0.0), "A": min(1, 1.1 * op)}
+            w.update(P.get("mouth", {}) if not op else {})
             self._m = getattr(self, "_m", w)
             for q in w:  # lips ease between shapes instead of snapping
                 self._m[q] += (w[q] - self._m[q]) * .55
@@ -435,7 +432,7 @@ REST = lambda b1: ((.30, -.06, .02 + .006 * b1), (.5, .6, 0), .2, .45)
 FEET = {"footR": ((.12, .02, 0), 0), "footL": ((.13, -.04, 0), 0)}
 
 
-def explain(t, dur, b1, b2, e, talk):
+def explain(t, dur, b1, b2, e, front):
     """Talking to the viewer: open hands that beat with the voice."""
     a, w = _ease(t, .1, .7), math.sin(t * 3.4)
     return {**FEET, "chest": (.05 + .04 * e, .03 * b2, .05 * b1), "bob": .008 * b1, "shift": (.018 * b2, 0, 0),
@@ -443,7 +440,7 @@ def explain(t, dur, b1, b2, e, talk):
             "handL": ((.28 - .04 * w * e, -.08 - .16 * a * (e > .25 or a), .0 + (.10 + .13 * e - .04 * w) * a), (.7, .7, -.4), -.5, (.15, .2, .35))}
 
 
-def point(t, dur, b1, b2, e, talk):
+def point(t, dur, b1, b2, e, front):
     """Shows the viewer the subject with an outstretched arm (his left, screen right)."""
     a = _ease(t, .25, .8)
     return {**FEET, "chest": (.03, -.05 * a, .22 * a + .03 * b1), "bob": .008 * b1, "shift": (.03 * a, 0, 0),
@@ -451,7 +448,7 @@ def point(t, dur, b1, b2, e, talk):
             "handR": ((.27, -.12 - .10 * e, .02 + .15 * e), (.7, .7, -.3), 0, .5)}
 
 
-def lean_in(t, dur, b1, b2, e, talk):
+def lean_in(t, dur, b1, b2, e, front):
     """Bends close to study something, hand to chin."""
     a = _ease(t, .1, 1.0)
     return {**FEET, "footL": ((.13, -.16, 0), 0), "hip": (.22 * a, 0, 0), "chest": (.20 * a, .02 * b2, 0), "bob": -.035 * a + .006 * b1, "shift": (0, -.05 * a, 0),
@@ -459,7 +456,7 @@ def lean_in(t, dur, b1, b2, e, talk):
             "handL": ((.27, .02, .03), (.8, .7, 0), .2, .6)}
 
 
-def amazed(t, dur, b1, b2, e, talk):
+def amazed(t, dur, b1, b2, e, front):
     """A step back, both hands up: he cannot believe it."""
     a = _ease(t, .15, .5)
     j = .05 * math.exp(-((t - .38) / .12) ** 2)
@@ -467,25 +464,51 @@ def amazed(t, dur, b1, b2, e, talk):
             "handR": ((.33, -.13 - .06 * a, .05 + .42 * a + .02 * b1), (1, .3, -.7), .5, .05), "handL": ((.33, -.13 - .06 * a, .05 + .40 * a - .02 * b1), (1, .3, -.7), .5, .05)}
 
 
-def swim(t, dur, b1, b2, e, talk):
+def walk(t, dur, b1, b2, e, front):
+    """Trots into the scene on stubby legs, then shows what he found."""
+    go = min(1.7, .5 * dur)
+    q = min(1, t / go)
+    if q >= 1:
+        P = point(t - go, dur - go, b1, b2, e, front)
+        return P
+    s = math.sin(t * 13)
+    return {"move": (0, 1.15 * (1 - st.smooth(q)), 0), "bob": .035 * abs(s), "hip": (0, .07 * s, 0), "chest": (.05, 0, .06 * s),
+            "footR": ((.12, -.13 * s, .07 * max(0, math.cos(t * 13))), 0), "footL": ((.12, .13 * s, .07 * max(0, -math.cos(t * 13))), 0),
+            "arms": {"R": (-8 + 16 * s, 30 + 25 * s, 0), "L": (-8 - 16 * s, 30 - 25 * s, 0)}}
+
+
+def celebrate(t, dur, b1, b2, e, front):
+    """His happy dance: flapping, one full turn, flapping."""
+    n, a = t / BEAT, .38 * dur
+    P = {**FEET, "bob": -.018 + .036 * abs(math.sin(math.pi * n)), "tilt": .04 * math.sin(math.pi * n), "chest": (0, .05 * math.sin(math.pi * n), 0)}
+    flap = 54 + 30 * math.cos(TAU * n)
+    P["arms"] = {"R": (0, flap, 0), "L": (0, flap, 0)}
+    if t < a:
+        P["shut"], P["mouth"] = 1.0, {"A": .8, "Smile": 0, "Wow": 0, "Worry": 0}
+    elif t < a + 1.1:
+        P["body"], P["ahead"] = (0, 0, TAU * st.smooth((t - a) / 1.1)), True
+    return P
+
+
+def swim(t, dur, b1, b2, e, front):
     """Weightless: drifting, sculling hands, slow flutter kick."""
     k, s = math.sin(t * 3.1), math.sin(t * 2.0)
-    a = _ease(t, .8, 1.5) * (0 if talk else 1)
+    a = _ease(t, .8, 1.5) * (0 if front else 1)
     return {"move": (.05 * b2, 0, .10 * math.sin(t * 1.1)), "body": (.26, .06 * b2, 0), "chest": (.05, .04 * b1, 0), "flow": .7 + .25 * k,
             "handR": ((.40 + .05 * s, -.10 + .09 * s, .14 + .08 * k), (.4, .8, -.3), .5, .12),
             "handL": ((.40 - .05 * s + .16 * a, -.10 - .09 * s, .14 - .08 * k * (1 - a) + .24 * a), (.3, .7, -.6), .4, (1.3 * a + .1, .1, 1.3 * a + .1)),
             "footR": ((.11, .10 + .13 * k, .06 + .03 * k), .75), "footL": ((.11, .10 - .13 * k, .06 - .03 * k), .75)}
 
 
-def float_(t, dur, b1, b2, e, talk):
+def float_(t, dur, b1, b2, e, front):
     """Weightless in space: slower, looser than swimming."""
-    P = swim(t * .55, dur, b1, b2, e, talk)
+    P = swim(t * .55, dur, b1, b2, e, front)
     P["body"] = (.08, .16 * math.sin(t * .5), .10 * math.sin(t * .4))
     P["footR"], P["footL"] = ((.13, .05, .09), .4), ((.12, .14, .05), .6)
     return P
 
 
-def brace(t, dur, b1, b2, e, talk):
+def brace(t, dur, b1, b2, e, front):
     """On a pitching deck: wide stance, one hand on the hat."""
     r = math.sin(t * 1.25 + 1)
     return {"footR": ((.20, .04, 0), 0), "footL": ((.20, -.06, 0), 0), "bob": -.045 + .012 * b1, "shift": (.05 * r, 0, 0), "chest": (.10, .10 * r, 0), "flow": .5 + .3 * math.sin(t * 9),
@@ -497,7 +520,7 @@ MOVES = [((0, 78), (0, 78)), ((-6, 30), (-6, 30)), ((-4, -6), (0, 62)), ((4, 60)
          ((-14, -14), (0, 58)), ((0, 48), (-4, -10)), ((4, 84), (-10, 16)), ((8, -52), (-10, 6)), ((0, 56), (-6, -14)), ((-6, 6), (-8, 0))]
 
 
-def dance(t, dur, b1, b2, e, talk):
+def dance(t, dur, b1, b2, e, front):
     """The owner's reference: jump in, happy flapping with eyes shut, loose swinging arms, a full turn, then right up to the lens."""
     n = t / BEAT
     i, k = int(n), st.smooth((n % 1) / .55)
@@ -534,4 +557,4 @@ def dance(t, dur, b1, b2, e, talk):
     return P
 
 
-POSES = {"dance": dance, "explain": explain, "point": point, "lean_in": lean_in, "amazed": amazed, "swim": swim, "float": float_, "brace": brace}
+POSES = {"dance": dance, "walk": walk, "celebrate": celebrate, "explain": explain, "point": point, "lean_in": lean_in, "amazed": amazed, "swim": swim, "float": float_, "brace": brace}
