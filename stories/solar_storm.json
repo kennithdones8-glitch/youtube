@@ -1,0 +1,51 @@
+{
+ "topic": "The Carrington Event of 1859",
+ "music": "mystery",
+ "category": "Space and astronomy",
+ "angle": "In 1859 the Sun hit Earth so hard that miners cooked breakfast at midnight and telegraphs ran without batteries",
+ "title": "The Night the Sun Hit Earth",
+ "description": "In September 1859 an astronomer saw the Sun flash white. Hours later telegraphs threw sparks, gold miners woke up thinking it was morning, and messages were sent with the batteries unplugged. In 2012 it nearly happened again.",
+ "hashtags": ["Space", "CarringtonEvent", "SolarStorm", "Aurora", "Shorts"],
+ "sources": {
+  "wiki": {"kind": "encyclopedia", "title": "Carrington Event", "url": "https://en.wikipedia.org/wiki/Carrington_Event", "authors": "Wikipedia", "year": "2026"},
+  "history": {"kind": "news", "title": "A Perfect Solar Superstorm: The 1859 Carrington Event", "url": "https://www.history.com/articles/a-perfect-solar-superstorm-the-1859-carrington-event", "authors": "Christopher Klein, HISTORY", "year": "2025"},
+  "nasa": {"kind": "agency", "title": "Near Miss: The Solar Superstorm of July 2012", "url": "https://science.nasa.gov/science-research/planetary-science/23jul_superstorm/", "authors": "NASA Science", "year": "2014"}
+ },
+ "facts": {
+  "miners": {"text": "The aurora woke gold miners in the Rocky Mountains, who began to cook breakfast because they thought it was morning.", "quotes": {
+    "wiki": "so bright that the glow awakened gold miners, who were reported to have begun to prepare breakfast because they thought it was morning",
+    "history": "glowing so brightly that birds began to chirp and laborers started their daily chores, believing the sun ha"}},
+  "flare": {"text": "In September 1859 the astronomer Richard Carrington was sketching dark spots on the Sun when two patches of white light burst out. It was the first record of a solar flare.", "quotes": {
+    "history": "began to sketch a cluster of enormous dark spots that freckled its surface ... two patches of intensely bright and white light",
+    "wiki": "It was observed and recorded independently by British astronomers Richard Carrington and Richard Hodgson —the first records of a solar flare"}},
+  "cloud": {"text": "A giant cloud from the Sun travelled directly toward Earth. The trip usually takes days; this one took about 17 hours.", "quotes": {
+    "wiki": "a coronal mass ejection (CME) that traveled directly toward Earth, taking 17.6 hours ... Typical CMEs take several days to arrive at Earth"}},
+  "sparks": {"text": "That night telegraph machines threw sparks, shocked their operators and set paper on fire.", "quotes": {
+    "history": "sparks showering from telegraph machines, shocking operators and setting papers ablaze",
+    "nasa": "caused global telegraph lines to spark, setting fire to some telegraph offices"}},
+  "bright": {"text": "The sky was so bright that birds began to sing and people read newspapers by its light.", "quotes": {
+    "history": "glowing so brightly that birds began to chirp ... peruse the local newspapers",
+    "wiki": "people in the north-eastern United States could read a newspaper by the aurora's light"}},
+  "battery": {"text": "In Boston operators unplugged their batteries and still sent messages, using only the current from the aurora.", "quotes": {
+    "history": "They could unplug their batteries and still transmit messages to Portland, Maine, at 30- to 90-second intervals using only the auroral current",
+    "wiki": "Mine is disconnected, and we are working with the auroral current"}},
+  "miss": {"text": "In July 2012 a storm at least as strong tore through Earth's orbit. Earth was not there; it missed.", "quotes": {
+    "nasa": "tore through Earth orbit on July 23, 2012. Fortunately Earth wasn't there ... at least as strong as the 1859 Carrington event",
+    "wiki": "its trajectory narrowly missed Earth by a margin of roughly nine days"}},
+  "today": {"text": "A storm that strong today could cause widespread power blackouts.", "quotes": {
+    "nasa": "could cause widespread power blackouts, disabling everything that plugs into a wall socket",
+    "wiki": "has the potential to cause widespread electrical disruptions and blackouts"}}
+ },
+ "beats": [
+  {"line": "Why were gold miners cooking breakfast in the middle of the night?", "facts": ["miners"], "scene": "aurora_camp", "params": {"sky": "red"}, "emphasis": "middle of the night", "purpose": "eggs in the pan under a red sky"},
+  {"line": "In September 1859, Richard Carrington was drawing spots on the Sun, when two patches of white light burst out.", "facts": ["flare"], "scene": "observatory", "emphasis": "white light", "purpose": "the Sun's image on his board flashes"},
+  {"line": "It was a solar flare, the first ever recorded.", "facts": ["flare"], "scene": "sun_storm", "params": {"show": "flare"}, "emphasis": "first ever recorded", "purpose": "the Sun erupts",
+   "picture": {"paper": "nasa:GSFC_20171208_Archive_e000921", "figure": 1, "crop": [0.04, 0.05, 0.96, 0.94], "kind": "nasa", "word": "solar"}},
+  {"line": "Behind it, a giant cloud raced straight at Earth. That usually takes days. This took 17 hours.", "facts": ["cloud"], "scene": "sun_storm", "params": {"show": "cloud"}, "emphasis": "17 hours", "purpose": "the cloud reaches Earth"},
+  {"line": "Telegraph machines threw sparks, shocked their operators, and set paper on fire.", "facts": ["sparks"], "scene": "telegraph_office", "params": {"mode": "sparks"}, "emphasis": "threw sparks", "purpose": "instruments spit fire", "milo": {"mood": "worried"}},
+  {"line": "The sky was so bright that birds began to sing, and people read the newspaper by its light.", "facts": ["bright"], "scene": "aurora_town", "params": {"sky": "green"}, "emphasis": "so bright", "purpose": "main street at midnight", "milo": {"meow": true}},
+  {"line": "In Boston, operators unplugged their batteries, and messages still went through. They were running on the sky.", "facts": ["battery"], "scene": "telegraph_office", "params": {"mode": "aurora"}, "emphasis": "running on the sky", "purpose": "the key clicks with its battery unhooked"},
+  {"line": "In 2012, a storm just as strong tore through Earth's orbit. Luckily, Earth wasn't there.", "facts": ["miss"], "scene": "sun_storm", "params": {"show": "miss"}, "emphasis": "wasn't there", "purpose": "the cloud sweeps past"},
+  {"line": "If one hits today, whole cities could go dark. So, keep an eye on the Sun.", "facts": ["today"], "scene": "city_blackout", "emphasis": "go dark", "purpose": "districts switch off one by one", "milo": {"meow": true}}
+ ]
+}

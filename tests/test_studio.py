@@ -7,7 +7,7 @@ import time
 import numpy as np
 import pytest
 
-from ufiles import config, net, qc, research, server, sound, voice, writer
+from ufiles import config, net, pictures, qc, research, server, sound, voice, writer
 from ufiles.db import DB
 from ufiles.edit import groups
 from ufiles.llm import LLM
@@ -192,13 +192,28 @@ def test_dashboard_refuses_outsiders(studio):
     s.shutdown()
 
 
+def test_nasa_pictures_only_when_free_to_use(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA", tmp_path)
+    says = {"description": "Credit: NASA/SDO"}
+    monkeypatch.setattr(pictures, "_get", lambda u: json.dumps({"collection": {"items": [{"href": "http://images-assets.nasa.gov/image/A1/A1~orig.jpg"}] if "/asset/" in u else
+                        [{"data": [{"nasa_id": "A1", "title": "Sun", "date_created": "2014-10-24", **says}]}]}}).encode())
+    p = pictures.paper("nasa:A1")
+    assert p["reusable"] and p["figures"][0]["file"].startswith("https://") and pictures.credit(p) == "NASA, Sun"
+    says["description"] = "Copyright: a photographer"
+    assert not pictures.nasa("A1")["reusable"]
+    with pytest.raises(ValueError):
+        pictures.nasa("../x")
+
+
 def test_every_scene_is_described_and_staged():
     import re
     src = (config.ROOT / "blender" / "scenes.py").read_text()
     built = set(re.search(r"for f in \((.*?)\)\}", src)[1].split(", "))
     staged = set(re.findall(r'^    "(\w+)": dict\(at=', (config.ROOT / "blender" / "staging.py").read_text(), re.M))
-    for f in ("scenes_dino", "scenes_jelly", "scenes_wow", "scenes_dance"):
-        code = (config.ROOT / "blender" / f"{f}.py").read_text()
+    files = sorted((config.ROOT / "blender").glob("scenes_*.py"))
+    assert len(files) >= 5
+    for f in files:
+        code = f.read_text()
         built |= set(re.search(r"^ALL = \((.*?)\)", code, re.M)[1].split(", "))
         staged |= set(re.findall(r'^    "(\w+)": dict\(', code, re.M))
     assert built == set(config.CATALOG["templates"]) == staged

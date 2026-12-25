@@ -1,7 +1,8 @@
 """Real photographs from the research papers themselves, shown inside the film.
 
 Only papers whose own licence text is Creative Commons Attribution (or CC0) are accepted: those allow commercial reuse with
-credit. The credit is printed on the picture and in the video description.
+credit. "nasa:ID" takes a picture from NASA's own library, which is in the public domain unless it says otherwise.
+The credit is printed in the video description.
 """
 import json
 import re
@@ -11,7 +12,7 @@ from PIL import Image
 
 from . import config
 
-KINDS = {"photo": "THE REAL THING", "scan": "REAL X-RAY", "model": "SCIENTISTS' MODEL"}
+KINDS = {"photo": "THE REAL THING", "scan": "REAL X-RAY", "model": "SCIENTISTS' MODEL", "nasa": "REAL NASA PHOTO"}
 
 
 def _get(url):
@@ -23,12 +24,29 @@ def _plain(x):
     return " ".join(re.sub("<[^>]+>", " ", x).split())
 
 
+def nasa(nid):
+    if not re.fullmatch(r"[\w-]+", nid):
+        raise ValueError("That is not a NASA picture number")
+    i = json.loads(_get(f"https://images-api.nasa.gov/search?nasa_id={nid}&media_type=image"))["collection"]["items"]
+    m = next(x["data"][0] for x in i if x["data"][0]["nasa_id"] == nid)
+    says = " ".join(str(m.get(k, "")) for k in ("title", "description", "photographer", "secondary_creator"))
+    files = json.loads(_get(f"https://images-api.nasa.gov/asset/{nid}"))["collection"]["items"]
+    big = next(h for size in ("~large", "~orig", "~medium") for h in (x["href"] for x in files) if size in h and h.lower().endswith((".jpg", ".png")))
+    return {"pmc": "nasa:" + nid, "reusable": not re.search(r"copyright|\u00a9|\(c\)|all rights|courtesy|permission|\b(?:esa|jaxa|csa|getty|spacex|boeing)\b", says, re.I), "licence": "NASA media, public domain", "journal": "NASA Image and Video Library", "year": m.get("date_created", "")[:4],
+            "doi": "", "author": "NASA", "more": False, "figures": [{"file": big.replace("http://", "https://").replace(" ", "%20"), "caption": f"{m['title']}. {m.get('description', '')}"[:1500]}]}
+
+
 def paper(pmc):
     """Licence, authors and figures of an open-access paper, kept on disk after the first download."""
-    d = config.DATA / "pictures" / pmc
+    d = config.DATA / "pictures" / pmc.replace(":", "_")
     f = d / "paper.json"
     if f.exists():
         return json.loads(f.read_text())
+    if pmc.startswith("nasa:"):
+        p = nasa(pmc[5:])
+        d.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(p, indent=1))
+        return p
     t = _get(f"https://www.ebi.ac.uk/europepmc/webservices/rest/{pmc}/fullTextXML").decode("utf8", "ignore")
     lic = _plain(" ".join(re.findall(r"<license.*?</license>", t, re.S)))
     bad = re.search(r"non-?commercial|no-?deriv|by-nc|by-nd", lic, re.I)
@@ -44,6 +62,8 @@ def paper(pmc):
 
 
 def credit(p):
+    if p["pmc"].startswith("nasa:"):
+        return f"NASA, {p['figures'][0]['caption'].split('. ')[0]}"
     return f"{p['author']}{' et al.' if p['more'] else ''} {p['year']}, {p['journal']}, CC BY"
 
 
@@ -52,10 +72,12 @@ def figure(pmc, number):
     p = paper(pmc)
     if not p["reusable"]:
         raise RuntimeError(f"{pmc} does not allow reuse of its pictures")
-    f = config.DATA / "pictures" / pmc / f"fig{number}.img"
+    f = config.DATA / "pictures" / pmc.replace(":", "_") / f"fig{number}.img"
     if not f.exists():
         name = p["figures"][number - 1]["file"]
-        if p["doi"].startswith("10.1371/"):
+        if name.startswith("https://images-assets.nasa.gov/"):
+            url = name
+        elif p["doi"].startswith("10.1371/"):
             url = f"https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.{name.rsplit('.', 1)[0].removeprefix('journal.')}"
         elif p["doi"].startswith("10.1038/"):
             url = f"https://media.springernature.com/full/springer-static/image/art%3A10.1038%2F{p['doi'].split('/')[1]}/MediaObjects/{name}"
