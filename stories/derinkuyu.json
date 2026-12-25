@@ -1,0 +1,180 @@
+{
+ "topic": "Derinkuyu, the underground city found behind a wall in a house",
+ "music": "adventure",
+ "category": "Unsolved mysteries",
+ "angle": "A man fixing up his home keeps losing chickens into a crack, and behind it is an entire underground city",
+ "title": "His Chickens Kept Vanishing. Then He Found a City.",
+ "description": "In 1963, a man in the Turkish town of Derinkuyu opened up a wall in his home and found a passage to a huge underground city, 18 levels deep. The vanishing chickens are how local guides tell it. Who dug the first rooms is still debated.",
+ "hashtags": [
+  "Derinkuyu",
+  "Turkey",
+  "Archaeology",
+  "Mystery",
+  "Shorts"
+ ],
+ "sources": {
+  "bbc": {
+   "kind": "news",
+   "title": "Turkey's underground city of 20,000 people",
+   "url": "https://www.bbc.com/travel/article/20220810-derinkuyu-turkeys-underground-city-of-20000-people",
+   "authors": "BBC Travel",
+   "year": "2022"
+  },
+  "bigthink": {
+   "kind": "news",
+   "title": "Derinkuyu: Mysterious underground city in Turkey found in man's basement",
+   "url": "https://bigthink.com/strange-maps/derinkuyu-underground-city/",
+   "authors": "Big Think",
+   "year": "n.d."
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "Derinkuyu underground city",
+   "url": "https://en.wikipedia.org/wiki/Derinkuyu_underground_city",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "hens": {
+   "text": "As a local guide tells it, the city was rediscovered in 1963 by a man in Turkey who kept losing his chickens. While he was renovating his home they disappeared into a small crack.",
+   "quotes": {
+    "bbc": "in 1963 by an anonymous local who kept losing his chickens. While he was renovating his home, the poultry would disappear into a small crevasse created during the remodel"
+   }
+  },
+  "dig": {
+   "text": "He dug, and found a dark passage.",
+   "quotes": {
+    "bbc": "Upon closer investigation and some digging, the Turk unearthed a dark passageway"
+   }
+  },
+  "size": {
+   "text": "The city has 18 levels and goes about 280 feet deep.",
+   "quotes": {
+    "bigthink": "The subterranean city is up to 18 stories and 280 feet deep in places"
+   }
+  },
+  "people": {
+   "text": "Up to 20,000 people could hide there for months at a time.",
+   "quotes": {
+    "bbc": "could conceal the whereabouts of up to 20,000 inhabitants for months at a time"
+   }
+  },
+  "life": {
+   "text": "It had homes, food stores, stables for cattle, schools, wineries and a chapel.",
+   "quotes": {
+    "bbc": "underground dwellings, dry food storage, cattle stables, schools, wineries and even a chapel"
+   }
+  },
+  "door": {
+   "text": "Half-ton round boulders blocked the doors and could only be moved from the inside. A small hole in the middle let residents spear invaders.",
+   "quotes": {
+    "bbc": "half-ton circular boulders blocked doors between each of the 18 levels and were only moveable from the inside. Small, perfectly round holes in the centre of these hefty doors would have allowed residents to spear invaders"
+   }
+  },
+  "well": {
+   "text": "While the city lay undiscovered, people in the town drew water from its shafts, not knowing the hidden world their buckets passed through.",
+   "quotes": {
+    "bigthink": "Even as the underground city lay undiscovered, the local Turkish population of Derinkuyu used these to get their water, not knowing the hidden world their buckets passed through"
+   }
+  },
+  "who": {
+   "text": "Who created it remains a partial mystery.",
+   "quotes": {
+    "bbc": "whom to credit with Derinkuyu's creation remains a partial mystery"
+   }
+  },
+  "more": {
+   "text": "More than 200 smaller underground cities have been found in the region.",
+   "quotes": {
+    "bbc": "more than 200 small, separate underground cities that have also been discovered in the region"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "The story goes that in 1963, a man in Turkey kept losing his chickens.",
+   "facts": [
+    "hens"
+   ],
+   "scene": "der_house",
+   "emphasis": "losing his chickens",
+   "purpose": "hens vanish into a crack",
+   "params": {
+    "show": "chickens"
+   },
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "They were slipping through a crack in his home. So he started digging, and found a dark passage.",
+   "facts": [
+    "hens",
+    "dig"
+   ],
+   "scene": "der_house",
+   "emphasis": "a dark passage",
+   "purpose": "the wall is open",
+   "params": {
+    "show": "hole"
+   }
+  },
+  {
+   "line": "It led to an entire city. Eighteen levels, going 280 feet down.",
+   "facts": [
+    "size"
+   ],
+   "scene": "der_city",
+   "emphasis": "an entire city",
+   "purpose": "the city cut open"
+  },
+  {
+   "line": "Up to 20,000 people could hide in here for months, with cattle, schools, and even wineries.",
+   "facts": [
+    "people",
+    "life"
+   ],
+   "scene": "der_life",
+   "emphasis": "20,000 people",
+   "purpose": "life by lamplight"
+  },
+  {
+   "line": "If enemies came, they rolled half-ton stones across the doors. Those only opened from the inside.",
+   "facts": [
+    "door"
+   ],
+   "scene": "der_door",
+   "emphasis": "half-ton stones",
+   "purpose": "the stone rolls shut"
+  },
+  {
+   "line": "Later, the city was forgotten. People above still drew water from its wells, and had no idea what was down there.",
+   "facts": [
+    "well"
+   ],
+   "scene": "der_valley",
+   "emphasis": "no idea",
+   "purpose": "a bucket comes up",
+   "params": {
+    "show": "old"
+   }
+  },
+  {
+   "line": "Who dug it first is still a mystery. And more than 200 smaller ones have been found nearby.",
+   "facts": [
+    "who",
+    "more"
+   ],
+   "scene": "der_valley",
+   "emphasis": "more than 200",
+   "purpose": "balloons over the valley",
+   "params": {
+    "show": "balloons"
+   },
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
