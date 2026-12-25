@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import secrets
+import threading
 import time
 import urllib.parse
 import webbrowser
@@ -38,6 +39,10 @@ def _save(name, value):
 def _load(name):
     p = _file(name)
     return json.loads(p.read_text()) if p.exists() else None
+
+
+def has_client():
+    return _file("youtube_client.json").exists()
 
 
 def connected():
@@ -91,8 +96,16 @@ def posted_ok(jid):
 
 
 def add_client(path):
-    d = json.loads(open(path).read()).get("installed")
-    if not d or not d.get("client_id"):
+    add_client_text(open(path).read())
+
+
+def add_client_text(text):
+    try:
+        d = json.loads(text)["installed"]
+        good = bool(d["client_id"])
+    except (ValueError, KeyError, TypeError):
+        good = False
+    if not good:
         raise ValueError('Wrong file. In Google Cloud, create an OAuth client of the type "Desktop app" and download its JSON.')
     _save("youtube_client.json", {k: d.get(k, "") for k in ("client_id", "client_secret")})
 
@@ -141,6 +154,32 @@ def connect(db, opener=webbrowser.open, wait=300):
     db.log("YouTube connected" + (", may add videos" if can_post() else ", numbers only"))
 
 
+_signing_in = threading.Lock()
+
+
+def connecting():
+    return _signing_in.locked()
+
+
+def connect_soon(db):
+    """Sign in without holding up the dashboard. The outcome shows on the Analytics page."""
+    if not has_client():
+        raise ValueError("Add your Google client file first")
+    if not _signing_in.acquire(blocking=False):
+        raise ValueError("A sign-in is already open. Finish it in the Google tab.")
+
+    def go():
+        try:
+            db.set("youtube_error", None)
+            connect(db)
+            sync(db)
+        except Exception as e:  # shown to the owner instead of vanishing in a thread
+            db.set("youtube_error", str(e) or type(e).__name__)
+        finally:
+            _signing_in.release()
+    threading.Thread(target=go, daemon=True).start()
+
+
 def disconnect(db):
     _file("youtube_token.json").unlink(missing_ok=True)
     db.set("youtube_error", None)
@@ -174,6 +213,9 @@ def sync(db):
                            "watched_pct": d[0], "watched_sec": d[1], "subs": d[2], "engaged": d[3]})
         snap = {"channel": ch["snippet"]["title"], "subs": None if n.get("hiddenSubscriberCount") else int(n.get("subscriberCount", 0)), "views": int(n.get("viewCount", 0)), "count": int(n.get("videoCount", 0)),
                 "days": sorted(days.items()), "views28": sum(days.values()), "videos": videos, "synced": time.time()}
+        for k in ("subs", "views"):
+            if snap[k] is not None:
+                db.run("INSERT OR REPLACE INTO analytics VALUES('channel',?,?,?)", today.isoformat(), k, snap[k])
         for v in videos:
             for k in ("views", "likes", "watched_pct", "subs", "engaged"):
                 if v[k] is not None:

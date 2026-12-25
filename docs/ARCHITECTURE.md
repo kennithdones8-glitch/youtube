@@ -15,6 +15,8 @@ finished work, and rendering resumes from the last finished frame.
 | Quality check | Decodes the finished file and measures it | `qc.py` |
 | Approval | You decide, in the dashboard | `server.py` |
 
+Your own ideas, scripts and posting days live in the `plans` table (`planner.py`).
+
 Narration comes before animation because the length of each line sets the length of its shot and drives the host's mouth.
 
 ## How facts are kept honest
@@ -30,6 +32,7 @@ before approving.
 1. Write `my_scene(ctx)` in `blender/scenes.py` and add it to `SCENES`.
 2. Describe it in `src/ufiles/catalog.json` so the director can choose it.
 3. Give the host a place in `blender/staging.py`.
+4. Make its picture for the dashboard: `uv run python scripts/world_art.py my_scene`.
 
 A test fails if any of the three is missing.
 

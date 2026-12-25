@@ -181,7 +181,7 @@ def test_dashboard_refuses_outsiders(studio):
         return r.status, r.read()
     studio.llm = type("L", (), {"available": lambda self: False})()
     code, body = call("GET", "/api/state")
-    assert code == 200 and json.loads(body)["youtube"] == {"connected": False, "error": None, "can_post": False, "posting": False, "posting_error": None}
+    assert code == 200 and json.loads(body)["youtube"] == {"connected": False, "connecting": False, "error": None, "can_post": False, "posting": False, "posting_error": None}
     assert call("GET", "/api/state", {"Host": "evil.example"})[0] == 403
     assert call("POST", "/api/pause", {}, "{}")[0] == 403
     assert call("GET", "/media/x/../../t.db")[0] == 404

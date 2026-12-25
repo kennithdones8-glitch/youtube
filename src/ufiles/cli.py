@@ -31,7 +31,7 @@ def main(argv=None):
     b = s.add_parser("story", help="load a hand-directed story file; it waits for your OK before anything renders")
     b.add_argument("file")
     b.add_argument("--go", action="store_true", help="approve the script and put it in the queue")
-    yt = s.add_parser("youtube", help="read-only link to your channel's numbers")
+    yt = s.add_parser("youtube", help="link to your channel")
     yt.add_argument("do", choices=["connect", "sync", "disconnect"])
     yt.add_argument("file", nargs="?", help="connect: the client file downloaded from Google Cloud (first time only)")
     bn = s.add_parser("bench", help="time one frame in each renderer on this computer")
