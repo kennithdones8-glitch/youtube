@@ -102,7 +102,8 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"fly_geyser": (0, .10, 5.6), "drill_1916": (0, .10, 5.6), "cap_1964": (0, .10, 5.0), "dead_cone": (0, .10, 5.0), "quartz_heart": (.05, .10, 4.0),
+NEW = {"bay_trapped": (0, .10, 6.3), "bay_hut": (.05, .10, 5.0), "bay_ghost": (.10, .10, 5.6), "bay_floe": (0, .10, 6.3), "bay_deck": (.05, .10, 5.0), "bay_mirage": (0, .10, 8.0),
+       "fly_geyser": (0, .10, 5.6), "drill_1916": (0, .10, 5.6), "cap_1964": (0, .10, 5.0), "dead_cone": (0, .10, 5.0), "quartz_heart": (.05, .10, 4.0),
        "cicada_screen": (.10, .10, 3.2), "cicada_dark": (.05, .10, 4.0), "cicada_lamp": (.10, .10, 3.6), "cicada_world": (.05, .10, 4.0), "cicada_door": (.05, .10, 4.0),
        "argonne": (.0, .10, 4.0), "last_pigeon": (.10, .10, 3.2), "pigeon_flight": (.0, .10, 4.0), "pigeon_loft": (-.05, .10, 4.0), "pigeon_case": (.10, .10, 3.2),
        "oak_dig": (-.05, .10, 4.0), "pit_shaft": (.05, .10, 4.5), "stone_signs": (.10, .10, 3.2), "treasure_vault": (.10, .10, 3.2), "oak_today": (.05, .10, 5.0),

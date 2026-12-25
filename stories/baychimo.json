@@ -1,0 +1,191 @@
+{
+ "topic": "Baychimo, the ghost ship of the Arctic",
+ "music": "mystery",
+ "category": "Unexplained historical events",
+ "angle": "A real ghost ship: abandoned in 1931, it kept floating and being seen for 38 years with nobody aboard",
+ "title": "This Ship Sailed 38 Years With Nobody on Board",
+ "description": "In 1931 the steamship Baychimo was trapped in Arctic ice and abandoned. It didn't sink. People kept seeing it, and even boarding it, for decades. It was last reported in 1969 and has never been found.",
+ "hashtags": [
+  "GhostShip",
+  "Arctic",
+  "History",
+  "Mystery",
+  "Shorts"
+ ],
+ "sources": {
+  "uaf": {
+   "kind": "university",
+   "title": "Ghost ship artifacts emerge in museum",
+   "url": "https://www.gi.alaska.edu/alaska-science-forum/ghost-ship-artifacts-emerge-museum",
+   "authors": "Ned Rozell, Geophysical Institute, University of Alaska Fairbanks",
+   "year": "2016"
+  },
+  "nunatsiaq": {
+   "kind": "news",
+   "title": "Taissumani, July 26",
+   "url": "https://nunatsiaq.com/stories/article/65674taissumani_july_26/",
+   "authors": "Kenn Harper, Nunatsiaq News",
+   "year": "n.d."
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "SS Baychimo",
+   "url": "https://en.wikipedia.org/wiki/SS_Baychimo",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "trap": {
+   "text": "In October 1931 the Baychimo, a 230-foot cargo steamship carrying furs, was trapped by sea ice north of Alaska and abandoned.",
+   "quotes": {
+    "uaf": "Sea ice trapped the 230-foot cargo steamship during an early winter in October 1931 ... The captain and crew abandoned the ship, which carried furs"
+   }
+  },
+  "hut": {
+   "text": "The captain and 14 men built a wooden hut to keep watch on the ship. A great windstorm hit, and afterwards the ship was gone. They figured it had sunk.",
+   "quotes": {
+    "uaf": "the captain and 14 men built a wooden hut on the sea ice to keep track of the ship ... weathered a great windstorm in that shelter ... the Baychimo was gone ... figured the ship had sunk"
+   }
+  },
+  "back": {
+   "text": "It had not sunk. Iñupiat hunters saw it floating weeks later. A man travelling by dog sled later reported it sitting high on an ice floe.",
+   "quotes": {
+    "uaf": "Inupiat hunters saw the Baychimo floating near Skull Cliff",
+    "nunatsiaq": "a man travelling to Nome by dog sled reported finding her, sitting high atop an ice floe"
+   }
+  },
+  "board": {
+   "text": "In 1933 a writer went aboard. The main hold was open to the winds and still held sacks of ore and caribou skins.",
+   "quotes": {
+    "nunatsiaq": "She boarded the ship ... The main hold was open to the winds ... still contained sacks of mineral ore, caribou skins"
+   }
+  },
+  "mirage": {
+   "text": "The writer's last view of the ship was a mirage, with the ship upside down in the sky.",
+   "quotes": {
+    "nunatsiaq": "hanging upside down in the sky ... standing on her head in a mirage"
+   }
+  },
+  "last": {
+   "text": "The last recorded sighting was in 1969, 38 years after it was abandoned.",
+   "quotes": {
+    "nunatsiaq": "The last recorded sighting was in 1969",
+    "wiki": "38 years after she was abandoned"
+   }
+  },
+  "lost": {
+   "text": "It has never been found.",
+   "quotes": {
+    "wiki": "She has not yet been found"
+   }
+  },
+  "year": {
+   "text": "The writer's visit was in 1933.",
+   "quotes": {
+    "uaf": "In August 1933, the crew of the Trader",
+    "wiki": "author and botanist Isobel Wylie Hutchison"
+   }
+  },
+  "fifteen": {
+   "text": "15 of the crew stayed behind in the shelter.",
+   "quotes": {
+    "wiki": "Fifteen of the crew remained behind"
+   }
+  },
+  "flown": {
+   "text": "Aircraft took 22 of the crew away.",
+   "quotes": {
+    "wiki": "sent aircraft to retrieve 22 of the crew"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "This ship sailed the Arctic for 38 years, with nobody on board.",
+   "facts": [
+    "last",
+    "trap"
+   ],
+   "scene": "bay_ghost",
+   "emphasis": "nobody on board",
+   "purpose": "the dark ship slides past",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "In 1931, the Baychimo got stuck in the ice off Alaska, with a load of furs. Most of the crew left.",
+   "facts": [
+    "trap",
+    "flown"
+   ],
+   "scene": "bay_trapped",
+   "emphasis": "stuck in the ice",
+   "purpose": "the crew hauls away"
+  },
+  {
+   "line": "15 men stayed in a wooden hut, to watch the ship. Then a huge storm hit.",
+   "facts": [
+    "hut",
+    "fifteen"
+   ],
+   "scene": "bay_hut",
+   "emphasis": "a huge storm",
+   "purpose": "the hut in the blizzard"
+  },
+  {
+   "line": "When it cleared, the ship was gone. They figured it had sunk.",
+   "facts": [
+    "hut"
+   ],
+   "scene": "bay_hut",
+   "emphasis": "gone",
+   "purpose": "only a ridge of ice",
+   "params": {
+    "show": "gone"
+   }
+  },
+  {
+   "line": "It hadn't. Hunters saw it floating. Then a man with a dog sled found it, sitting high up on the ice.",
+   "facts": [
+    "back"
+   ],
+   "scene": "bay_floe",
+   "emphasis": "high up on the ice",
+   "purpose": "the ship on the floe"
+  },
+  {
+   "line": "In 1933, a writer climbed aboard. The hold was open to the wind, with caribou skins still inside.",
+   "facts": [
+    "board",
+    "year"
+   ],
+   "scene": "bay_deck",
+   "emphasis": "caribou skins",
+   "purpose": "the empty deck"
+  },
+  {
+   "line": "Her last look was a mirage. The ship, upside down in the sky.",
+   "facts": [
+    "mirage"
+   ],
+   "scene": "bay_mirage",
+   "emphasis": "upside down",
+   "purpose": "two ships, one on its head"
+  },
+  {
+   "line": "It was last seen in 1969. And nobody has ever found it.",
+   "facts": [
+    "last",
+    "lost"
+   ],
+   "scene": "bay_ghost",
+   "emphasis": "nobody has ever found it",
+   "purpose": "away under the northern lights",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
