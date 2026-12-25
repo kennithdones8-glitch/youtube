@@ -1,0 +1,157 @@
+{
+ "topic": "Acoustikitty: the CIA's spy cat, 1964-1967",
+ "music": "folk",
+ "category": "Unexplained historical events",
+ "angle": "The CIA really tried to turn a cat into a spy, and the cat did what cats do",
+ "title": "The CIA Tried to Turn a Cat Into a Spy",
+ "description": "From 1964 to 1967 the CIA worked on a cat that could listen in on secret conversations. The technology worked. The cat had other plans. And no, says the CIA, it was not hit by a taxi.",
+ "hashtags": [
+  "CIA",
+  "SpyCat",
+  "Cats",
+  "History",
+  "Shorts"
+ ],
+ "sources": {
+  "cia": {
+   "kind": "official",
+   "title": "Natural Spies: Animals in Espionage",
+   "url": "https://www.cia.gov/stories/story/natural-spies-animals-in-espionage/",
+   "authors": "Central Intelligence Agency",
+   "year": "2024"
+  },
+  "smith": {
+   "kind": "news",
+   "title": "The CIA Experimented On Animals in the 1960s Too. Just Ask 'Acoustic Kitty'",
+   "url": "https://www.smithsonianmag.com/history/the-cia-experimented-on-animals-in-the-1960s-too-just-ask-acoustic-kitty-180964313/",
+   "authors": "Kat Eschner, Smithsonian Magazine",
+   "year": "2017"
+  },
+  "hist": {
+   "kind": "news",
+   "title": "When the CIA Learned Cats Make Bad Spies",
+   "url": "https://www.history.com/news/cia-spy-cat-espionage-fail",
+   "authors": "Becky Little, History.com",
+   "year": "2018"
+  }
+ },
+ "facts": {
+  "plan": {
+   "text": "In the 1960s, beginning in 1964, the CIA tried to turn a cat into a spy that could listen to talks held in the open, such as on park benches, without anyone noticing.",
+   "quotes": {
+    "cia": "Beginning in 1964, CIA explored the idea of using a cat, wired with a microphone and transmitter, to monitor conversations held in the open ... such as on park benches ... could move close to the conversation without attracting any notice",
+    "hist": "attempted to turn into a spy"
+   }
+  },
+  "gadget": {
+   "text": "A microphone was put in one ear, a small transmitter under the skin, and an antenna was woven into its fur.",
+   "quotes": {
+    "cia": "a microphone was implanted in one ear, a very small transmitter was embedded under its loose skin, and an antenna was woven into its long fur"
+   }
+  },
+  "mind": {
+   "text": "The technology worked, but the cat had a mind of its own, was impossible to control and went wherever it felt like, as all cat owners know.",
+   "quotes": {
+    "cia": "The technology worked, but the problem was something all cat owners are quite familiar with ... the feline had a mind of its own and was impossible to control ... the cat went wherever it felt like and not to the places we wanted it to go"
+   }
+  },
+  "hungry": {
+   "text": "It wandered off when it was bored, distracted or hungry.",
+   "quotes": {
+    "smith": "She'd wander off when she got bored, distracted or hungry"
+   }
+  },
+  "taxi": {
+   "text": "A famous story says the cat was hit by a taxi on its first mission. The CIA says that is a myth that began as a former official's joke, and that the cat was unharmed.",
+   "quotes": {
+    "smith": "On that first trip out, though, the cat was hit and killed by a taxi",
+    "cia": "Another persistent myth is that the cat was killed during a field test, hit by a cab or a bus ... a former CIA official who in 1979 admitted his comments were meant to be a joke ... the cat was unharmed"
+   }
+  },
+  "ended": {
+   "text": "The program ended in 1967 without the cat ever being used on a real mission.",
+   "quotes": {
+    "cia": "the program was ended in 1967 without Acoustikitty ever being used operationally"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In the 1960s, the CIA tried to turn a cat into a spy. This is real.",
+   "facts": [
+    "plan"
+   ],
+   "scene": "spy_office",
+   "emphasis": "a cat into a spy",
+   "purpose": "men in suits and the new recruit"
+  },
+  {
+   "line": "The idea was simple. If spies are whispering on a park bench, nobody notices a cat.",
+   "facts": [
+    "plan"
+   ],
+   "scene": "park_bench",
+   "emphasis": "nobody notices a cat",
+   "purpose": "the grey cat listening beside the bench",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "So they put a microphone in its ear, a transmitter under its skin, and an antenna in its fur.",
+   "facts": [
+    "gadget"
+   ],
+   "scene": "cat_gadget",
+   "emphasis": "a microphone in its ear",
+   "purpose": "the see-through cat with its gear"
+  },
+  {
+   "line": "And the technology worked! There was just one problem.",
+   "facts": [
+    "mind"
+   ],
+   "scene": "spy_van",
+   "emphasis": "just one problem",
+   "purpose": "agents listening while the cat walks off outside"
+  },
+  {
+   "line": "It was a cat. It got bored. It got hungry. It went wherever it wanted.",
+   "facts": [
+    "mind",
+    "hungry"
+   ],
+   "scene": "cat_street",
+   "emphasis": "wherever it wanted",
+   "purpose": "the cat heading for the fish stall",
+   "params": {
+    "show": "stroll"
+   }
+  },
+  {
+   "line": "People say a taxi hit it on its first mission. But the CIA says that began as a joke, and the cat was fine.",
+   "facts": [
+    "taxi"
+   ],
+   "scene": "cat_street",
+   "emphasis": "the cat was fine",
+   "purpose": "the cat strolling past the stopped taxi",
+   "params": {
+    "show": "taxi"
+   }
+  },
+  {
+   "line": "In 1967, they gave up. The spy cat never did one real mission. Any cat owner could have told them that.",
+   "facts": [
+    "ended",
+    "mind"
+   ],
+   "scene": "cat_nap",
+   "emphasis": "never did one real mission",
+   "purpose": "the cat asleep on the spy machine",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}

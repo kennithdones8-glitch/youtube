@@ -102,7 +102,8 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"mine_break": (.0, .06, 2.2), "crystal_cave": (.0, .12, 2.4), "under_mountain": (.0, .10, 2.8), "ice_age": (.0, .08, 2.6), "crystal_sleepers": (.0, .12, 2.4),
+NEW = {"spy_office": (.0, .10, 2.2), "cat_gadget": (.0, .10, 2.4), "park_bench": (.0, .08, 2.4), "spy_van": (.0, .12, 2.4), "cat_street": (.0, .08, 2.6), "cat_nap": (.0, .12, 2.2),
+       "mine_break": (.0, .06, 2.2), "crystal_cave": (.0, .12, 2.4), "under_mountain": (.0, .10, 2.8), "ice_age": (.0, .08, 2.6), "crystal_sleepers": (.0, .12, 2.4),
        "news_street": (.0, .08, 2.4), "moon_valley": (.0, .12, 2.6), "giant_telescope": (.0, .10, 2.6), "news_office": (.0, .12, 2.2), "joke_desk": (.0, .12, 2.0), "real_moon": (.0, .06, 2.8),
        "ghost_ship": (.0, .08, 2.6), "harbor": (.0, .08, 2.4), "ship_cabin": (.0, .12, 2.0), "ship_hold": (.0, .12, 2.0), "ship_deck": (.0, .08, 2.4), "sea_monster": (.0, .08, 2.6), "lifeboat": (.0, .08, 2.4),
        "racetrack": (.0, .08, 2.6), "dust_devil": (.0, .08, 2.6), "gps_rocks": (.0, .08, 2.6), "frozen_playa": (.0, .08, 2.4), "rock_push": (.0, .08, 3.0),
