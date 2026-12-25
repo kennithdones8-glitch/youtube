@@ -12,6 +12,7 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402
 import dressing  # noqa: E402
+import look  # noqa: E402
 import scenes  # noqa: E402
 import staging  # noqa: E402
 import studio  # noqa: E402
@@ -23,7 +24,7 @@ def main(spec):
     r.resolution_x, r.resolution_y, r.resolution_percentage = spec["width"], spec["height"], 100  # framing depends on it
     frames = spec["frames"]
     ctx = SimpleNamespace(frames=frames, fps=spec["fps"], p=spec.get("params", {}), move=spec.get("move", "push_in"),
-                          amount=spec.get("amount", 1.0), seed=spec.get("seed", 1), picture=spec.get("picture"))
+                          amount=spec.get("amount", 1.0), seed=spec.get("seed", 1), picture=spec.get("picture"), only=(spec.get("only") or [0])[0])
     staging.frame(spec["template"], spec.get("host"))
     scenes.SCENES[spec["template"]](ctx)
     if spec.get("detail", True):
@@ -32,6 +33,8 @@ def main(spec):
         ctx.hero = staging.enter(spec["template"], ctx, spec["host"])
     if spec.get("picture"):
         dressing.exhibit(ctx, spec["picture"], getattr(ctx, "hero", None))
+    if spec.get("look"):
+        look.apply(spec["look"], spec["template"], ctx, staging.SETS[spec["template"]]["light"])
     r.fps = spec["fps"]
     r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.compression = "PNG", "RGB", 15
     r.use_persistent_data = True
