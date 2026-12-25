@@ -20,12 +20,13 @@ for f in kokoro-v1.0.onnx voices-v1.0.bin; do
   [ -s "models/$f" ] || { curl -fL --progress-bar "$base/$f" -o "models/$f.part" && mv "models/$f.part" "models/$f"; }
 done
 say "4/4  Writing model"
-if command -v ollama >/dev/null; then
+if [ -n "${SKIP_MODELS:-}" ]; then
+  echo "Downloading in the background."
+elif command -v ollama >/dev/null; then
   for m in qwen2.5:7b-instruct qwen2.5:14b-instruct; do  # 5 GB and 9 GB, downloaded once
     ollama list 2>/dev/null | grep -q "$m" || ollama pull "$m" || echo "Open the Ollama app, then run: ollama pull $m"
   done
 else
   echo "Install the free Ollama app from https://ollama.com/download, open it, then run this again."
 fi
-say "Checking"
-uv run ufiles doctor || true
+[ -n "${SKIP_MODELS:-}" ] || { say "Checking"; uv run ufiles doctor || true; }

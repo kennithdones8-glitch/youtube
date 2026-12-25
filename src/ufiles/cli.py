@@ -34,7 +34,10 @@ def main(argv=None):
     yt = s.add_parser("youtube", help="read-only link to your channel's numbers")
     yt.add_argument("do", choices=["connect", "sync", "disconnect"])
     yt.add_argument("file", nargs="?", help="connect: the client file downloaded from Google Cloud (first time only)")
-    s.add_parser("bench", help="time one frame in each renderer on this computer")
+    bn = s.add_parser("bench", help="time one frame in each renderer on this computer")
+    bn.add_argument("--pick", action="store_true", help="use the faster one from now on")
+    ap = s.add_parser("autopilot", help="keep writing scripts; every script and video still waits for your OK")
+    ap.add_argument("state", choices=["on", "off"])
     a = p.parse_args(argv)
     if a.cmd == "doctor":
         return doctor()
@@ -98,7 +101,10 @@ def main(argv=None):
         sf.write(out, voice.say(a.text, st.cfg), voice.SR)
         print(out)
     elif a.cmd == "bench":
-        bench(st)
+        bench(st, a.pick)
+    elif a.cmd == "autopilot":
+        st.db.set("autopilot", a.state == "on")
+        print("Autopilot is " + a.state + ". Nothing is made or posted without your OK.")
 
 
 def work(st, forever):
@@ -124,23 +130,34 @@ def work(st, forever):
         time.sleep(30)
 
 
-def bench(st):
-    import tempfile
-    from pathlib import Path
-    print("Rendering one 720x1280 frame of the shipwreck in each renderer...")
-    jid = "bench"
-    for e in ("cycles", "eevee"):
-        with tempfile.TemporaryDirectory() as d:
-            t = {}
-            sp = dict(template="shipwreck", params={}, move="track", amount=1, seed=7, frames=30, fps=30, step=1, width=720, height=1280, samples=st.cfg["samples"] if e == "cycles" else 24, engine=e, only=[14, 15], out=str(Path(d) / "f"), host=dict(talk=False, mood="curious"))
-            try:
-                st.blender(jid, sp, e, lambda x: t.update({x["frame"]: x["sec"]}))
-                sec = t[15]
-                n = 45 * st.cfg["fps"] / st.cfg["frame_step"]
-                print(f"  {e:<7} {sec:.1f}s a frame  ->  about {n * sec / 3600:.1f} hours for a 45-second video")
-            except RuntimeError as x:
-                print(f"  {e:<7} not usable here: {str(x)[-160:]}")
-    print('To switch, put {"engine": "eevee"} in config.json')
+def bench(st, pick=False):
+    """Times real frames in each renderer. pick: use the faster of the two that give the approved look."""
+    import shutil
+
+    from . import config
+    d, cfg, took = config.DATA / "bench", st.cfg, {}
+    shutil.rmtree(d, ignore_errors=True)
+    d.mkdir(parents=True)
+    print("Timing one real frame in each renderer. This takes a few minutes...", flush=True)
+    for e, name in (("cycles", "Processor"), ("cycles_gpu", "Graphics card"), ("eevee", "Graphics card, simpler light")):
+        t = {}
+        sp = dict(template="dance_canal", params={"dancers": "few", "time": "day"}, move="push_in", amount=1, seed=7, frames=30, fps=30, step=1, width=720, height=1280, samples=24 if e == "eevee" else cfg["samples"], engine=e,
+                  only=[14, 15], out=str(d / e), look=cfg["look"], host=dict(front=False, action=None, mood="curious", meow=None), cuts=[[0, "main"]])
+        try:
+            st.blender("bench", sp, e, lambda x: t.update({x["frame"]: x["sec"]}))
+            took[e] = t[15]  # the first frame also pays for loading
+            shutil.copy(d / e / "00015.png", d / f"{e}.png")
+            print(f"  {name:<30} {t[15]:6.1f}s a frame  ->  about {45 * cfg['fps'] / cfg['frame_step'] * t[15] / 3600:.1f} hours for a 45-second video", flush=True)
+        except (RuntimeError, KeyError) as x:
+            print(f"  {name:<30} not usable here ({str(x).strip().splitlines()[-1][-120:] if str(x).strip() else 'stopped'})", flush=True)
+    print(f"Pictures to compare: {d}")
+    if pick and "cycles" in took:
+        e = "cycles_gpu" if took.get("cycles_gpu", 1e9) < .9 * took["cycles"] else "cycles"
+        f = config.ROOT / "config.json"
+        own = json.loads(f.read_text()) if f.exists() else {}
+        f.write_text(json.dumps({**own, "engine": e}, indent=1) + "\n")
+        print("Using the " + ("graphics card." if e == "cycles_gpu" else "processor."))
+    return took
 
 
 def doctor():

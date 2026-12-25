@@ -19,6 +19,23 @@ import staging  # noqa: E402
 import studio  # noqa: E402
 
 
+def graphics_card():
+    """Switch Cycles to the graphics card. Returns its name, or None if this computer has none Blender can use."""
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("METAL", "OPTIX", "CUDA", "HIP", "ONEAPI"):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:  # not on this system
+            continue
+        prefs.get_devices()
+        cards = [d for d in prefs.devices if d.type == kind]
+        for d in prefs.devices:
+            d.use = d.type == kind
+        if cards:
+            return cards[0].name
+    return None
+
+
 def main(spec):
     scn = studio.reset(spec.get("seed", 1))
     r = scn.render
@@ -49,6 +66,11 @@ def main(spec):
         r.engine = "CYCLES"
         c = scn.cycles
         c.device, c.samples, c.use_adaptive_sampling = "CPU", spec["samples"], True
+        if spec.get("engine") == "cycles_gpu":
+            card = graphics_card()
+            if not card:
+                raise RuntimeError("No graphics card that Blender can use")
+            c.device = "GPU"
         c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
         c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces = 4, 2, 3, 16
         c.caustics_reflective = c.caustics_refractive = False

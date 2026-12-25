@@ -22,7 +22,7 @@ DEFAULTS = {
     "breath": 0.42,  # seconds between sentences
     "host_name": "Milo",
     "host": True,               # Milo the black cat, who acts out each story while a narrator tells it
-    "engine": "cycles",         # cycles (CPU, reference look) or eevee (GPU; try it on the Mac)
+    "engine": "cycles",         # cycles (processor), cycles_gpu (graphics card, same look) or eevee (graphics card, simpler light)
     "render_width": 720,        # rendered size; the final file is always 1080x1920
     "samples": 10,
     "look": "real",             # film lighting around the flat black cat; "" = the plain sets
