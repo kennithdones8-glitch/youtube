@@ -102,7 +102,8 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"cat_training": (.0, .12, 2.2), "rocket_launch": (.0, .08, 2.6), "space_capsule": (.0, .12, 2.0), "desert_landing": (.0, .08, 2.4), "quiet_room": (.0, .12, 1.8), "cat_stamps": (.0, .12, 2.6), "cat_statue": (.0, .12, 2.0),
+NEW = {"racetrack": (.0, .08, 2.6), "dust_devil": (.0, .08, 2.6), "gps_rocks": (.0, .08, 2.6), "frozen_playa": (.0, .08, 2.4), "rock_push": (.0, .08, 3.0),
+       "cat_training": (.0, .12, 2.2), "rocket_launch": (.0, .08, 2.6), "space_capsule": (.0, .12, 2.0), "desert_landing": (.0, .08, 2.4), "quiet_room": (.0, .12, 1.8), "cat_stamps": (.0, .12, 2.6), "cat_statue": (.0, .12, 2.0),
        "hydrophone": (.1, .10, 2.4), "listening_room": (.0, .12, 1.9), "deep_monster": (.15, .10, 2.6), "blue_whale": (.1, .10, 3.2), "ice_ship": (.0, .08, 2.8), "iceberg": (.0, .08, 3.0),
        "molasses_tank": (.0, .08, 2.6), "molasses_wave": (.0, .08, 2.4), "warning_office": (.0, .12, 1.8), "molasses_after": (.0, .08, 2.2), "summer_street": (.0, .08, 2.0),
        "emu_field": (.0, .08, 2.4), "emu_ambush": (.0, .08, 2.2), "gun_truck": (.0, .08, 2.6), "war_map": (.0, .12, 1.8), "parliament": (.0, .12, 2.0), "emu_victory": (.0, .08, 2.4),

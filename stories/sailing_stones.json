@@ -1,0 +1,201 @@
+{
+ "topic": "The sailing stones of Racetrack Playa, Death Valley",
+ "music": "mystery",
+ "category": "Strange natural phenomena",
+ "angle": "Rocks slide across a dry lake by themselves; two cousins happened to be standing there when it finally happened",
+ "title": "The Rocks That Move By Themselves",
+ "description": "In Death Valley, rocks slide across a dry lake and leave long trails behind them. For decades nobody saw it happen. Then, in December 2013, somebody did.",
+ "hashtags": [
+  "SailingStones",
+  "DeathValley",
+  "Mystery",
+  "Science",
+  "Shorts"
+ ],
+ "sources": {
+  "plos": {
+   "kind": "paper",
+   "title": "Sliding Rocks on Racetrack Playa, Death Valley National Park: First Observation of Rocks in Motion",
+   "url": "https://doi.org/10.1371/journal.pone.0105948",
+   "authors": "Norris et al., PLOS ONE",
+   "year": "2014"
+  },
+  "nps": {
+   "kind": "official",
+   "title": "The Racetrack",
+   "url": "https://www.nps.gov/deva/planyourvisit/the-racetrack.htm",
+   "authors": "U.S. National Park Service",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "move": {
+   "text": "On Racetrack Playa, a dry lake in Death Valley, hundreds of rocks move and leave trails. Some weigh as much as 320 kilograms (700 pounds). People had puzzled over it since the 1940s and movement had never been observed.",
+   "quotes": {
+    "nps": "some weighing as much as 320 kilograms (700 pounds)",
+    "plos": "have excited speculation about the movement mechanism since the 1940s ... has not been previously observed in action"
+   }
+  },
+  "ideas": {
+   "text": "Earlier explanations included hurricane-force winds, dust devils, slick films of algae and thick sheets of ice.",
+   "quotes": {
+    "nps": "had proposed hurricane-force winds, dust devils, slick algal films, or thick sheets of ice"
+   }
+  },
+  "gps": {
+   "text": "Researchers put 15 rocks fitted with GPS trackers on the lake, and a weather station. The rocks can sit for ten years or more without moving.",
+   "quotes": {
+    "nps": "fitting 15 rocks with custom-built, motion-activated GPS units ... Because the stones can sit for a decade or more without moving",
+    "plos": "15 GPS-instrumented rocks on the playa surface"
+   }
+  },
+  "pond": {
+   "text": "In December 2013 they arrived to find the dry lake covered by a shallow pond, no more than three inches deep. At night it freezes into thin window-pane ice.",
+   "quotes": {
+    "nps": "in December 2013 ... covered with a shallow pond no more than seven centimeters (three inches) deep ... the pond freezes to form sheets of \"windowpane\" ice"
+   }
+  },
+  "push": {
+   "text": "When the sun melts and breaks the ice, light winds push big floating sheets, and the ice pushes the rocks, which leave trails in the soft mud.",
+   "quotes": {
+    "nps": "The ice sheets shove rocks in front of them and the moving stones leave trails in the soft mud bed",
+    "plos": "begins to melt in late morning sun and breaks up under light winds"
+   }
+  },
+  "sixty": {
+   "text": "On December 20, 2013, more than 60 rocks moved. The speed is almost impossible to notice from a distance.",
+   "quotes": {
+    "plos": "The largest observed rock movement involved >60 rocks on December 20, 2013",
+    "nps": "a speed that is almost imperceptible at a distance"
+   }
+  },
+  "tourists": {
+   "text": "One of the researchers said tourists may have seen the rocks moving without realizing it.",
+   "quotes": {
+    "nps": "It's possible that tourists have actually seen this happening without realizing it"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In Death Valley, rocks move by themselves. And they leave trails behind them.",
+   "facts": [
+    "move"
+   ],
+   "scene": "racetrack",
+   "params": {
+    "show": "trails"
+   },
+   "emphasis": "move by themselves",
+   "purpose": "stones at the end of long trails in low gold light",
+   "picture": {
+    "paper": "PMC4146553",
+    "figure": 2,
+    "crop": [
+     0.004,
+     0.004,
+     0.996,
+     0.475
+    ],
+    "kind": "photo",
+    "word": "trails"
+   }
+  },
+  {
+   "line": "Some weigh 700 pounds. And nobody had ever seen one move.",
+   "facts": [
+    "move"
+   ],
+   "scene": "racetrack",
+   "params": {
+    "show": "giant"
+   },
+   "emphasis": "700 pounds",
+   "purpose": "one enormous stone",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "People blamed hurricane-force winds. Dust devils. Even slippery algae.",
+   "facts": [
+    "ideas"
+   ],
+   "scene": "dust_devil",
+   "emphasis": "Dust devils",
+   "purpose": "a dust devil crosses the lake"
+  },
+  {
+   "line": "So scientists put GPS trackers on 15 rocks, and waited. It could have taken ten years.",
+   "facts": [
+    "gps"
+   ],
+   "scene": "gps_rocks",
+   "emphasis": "GPS trackers",
+   "purpose": "tracked stones, a weather station, two people in chairs",
+   "picture": {
+    "paper": "PMC4146553",
+    "figure": 4,
+    "crop": [
+     0.0,
+     0.36,
+     1.0,
+     1.0
+    ],
+    "kind": "photo",
+    "word": "GPS"
+   }
+  },
+  {
+   "line": "Then, in December 2013, they got lucky. The dry lake had become a pond, three inches deep. And at night, it froze.",
+   "facts": [
+    "pond"
+   ],
+   "scene": "frozen_playa",
+   "params": {
+    "state": "night"
+   },
+   "emphasis": "it froze",
+   "purpose": "window-thin ice under the stars"
+  },
+  {
+   "line": "In the morning, the sun cracked the ice into huge, thin sheets. And a light wind began to push them.",
+   "facts": [
+    "push",
+    "pond"
+   ],
+   "scene": "frozen_playa",
+   "params": {
+    "state": "melt"
+   },
+   "emphasis": "cracked the ice",
+   "purpose": "the ice breaks and drifts, stones start to slide"
+  },
+  {
+   "line": "The ice pushed the rocks, and the rocks plowed through the soft mud. More than 60 of them, in one day.",
+   "facts": [
+    "push",
+    "sixty"
+   ],
+   "scene": "rock_push",
+   "emphasis": "The ice pushed the rocks",
+   "purpose": "a cutaway of mud, water, ice and a sliding stone"
+  },
+  {
+   "line": "It's so slow, you could be standing right there, and never notice.",
+   "facts": [
+    "sixty",
+    "tourists"
+   ],
+   "scene": "racetrack",
+   "params": {
+    "show": "night"
+   },
+   "emphasis": "never notice",
+   "purpose": "the trails under the Milky Way",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
