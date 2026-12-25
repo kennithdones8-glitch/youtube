@@ -1,0 +1,189 @@
+{
+ "topic": "The eel mystery: where do European eels come from?",
+ "music": "mystery",
+ "category": "Strange natural phenomena",
+ "angle": "Eels fooled Aristotle and Freud, and still nobody has watched one breed in the wild",
+ "title": "Nobody Has Ever Seen Where Eels Are Born",
+ "description": "Aristotle thought eels grew out of mud. A young Sigmund Freud dissected hundreds of them and gave up. We now think European eels swim thousands of kilometres to the Sargasso Sea to breed, but no one has ever seen them do it, or found an egg.",
+ "hashtags": [
+  "Eels",
+  "Ocean",
+  "Mystery",
+  "Science",
+  "Shorts"
+ ],
+ "sources": {
+  "wiki": {
+   "kind": "reference",
+   "title": "European eel",
+   "url": "https://en.wikipedia.org/wiki/European_eel",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "history": {
+   "kind": "reference",
+   "title": "Eel life history",
+   "url": "https://en.wikipedia.org/wiki/Eel_life_history",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "tracking": {
+   "kind": "paper",
+   "title": "First direct evidence of adult European eels migrating to their breeding place in the Sargasso Sea",
+   "url": "https://www.nature.com/articles/s41598-022-19248-8",
+   "authors": "Wright et al., Scientific Reports",
+   "year": "2022"
+  }
+ },
+ "facts": {
+  "mystery": {
+   "text": "The eel's life history was a mystery for thousands of years.",
+   "quotes": {
+    "wiki": "Their life history was a mystery for thousands of years, and mating in the wild has not yet been observed"
+   }
+  },
+  "mud": {
+   "text": "Aristotle speculated that eels came from earth worms, which he believed were formed of mud.",
+   "quotes": {
+    "history": "He speculated that they were born of \"earth worms\", which he believed were formed of mud"
+   }
+  },
+  "freud": {
+   "text": "In 1876 a young student, Sigmund Freud, was told to search for the eel's male organs. After dissecting hundreds of eels he had to concede failure.",
+   "quotes": {
+    "history": "Having dissected hundreds of eels, he had to concede failure"
+   }
+  },
+  "y1876": {
+   "text": "Freud got this task in 1876, as a university student.",
+   "quotes": {
+    "history": "In 1876, while he was still a young university student in Austria, Sigmund Freud was assigned the task of searching for the male sex organs of the eels"
+   }
+  },
+  "smaller": {
+   "text": "The farther out into the Atlantic Johannes Schmidt sailed, the smaller the baby eels were.",
+   "quotes": {
+    "history": "the farther out to sea in the Atlantic Ocean he went, the smaller the leptocephali were"
+   }
+  },
+  "smallest": {
+   "text": "In 1922 he reached the Sargasso Sea, where he caught the smallest eel larvae ever seen.",
+   "quotes": {
+    "history": "he sailed as far as the Sargasso Sea , south of Bermuda , where he caught the smallest eel-larvae that had ever been seen"
+   }
+  },
+  "distance": {
+   "text": "The journey from Europe to the Sargasso Sea is about 6,500 km (thousands of kilometres).",
+   "quotes": {
+    "wiki": "the 6,500 km (4,000 mi) journey from Europe to the Sargasso Sea"
+   }
+  },
+  "tags": {
+   "text": "In 2018 and 2019 scientists put satellite tags on 26 eels in the Azores and tracked some of them all the way to the Sargasso Sea.",
+   "quotes": {
+    "tracking": "We attached satellite tags to 26 eels ... provide the first direct evidence of adult European eels reaching their presumed breeding place in the Sargasso Sea"
+   }
+  },
+  "eggs": {
+   "text": "No eggs or spawning adults have ever been found there.",
+   "quotes": {
+    "tracking": "no eggs or spawning adults have ever been sampled there to confirm this"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "For thousands of years, nobody could figure out where eels come from.",
+   "facts": [
+    "mystery"
+   ],
+   "scene": "eel_river",
+   "emphasis": "where eels come from",
+   "purpose": "eels on a river bed",
+   "params": {
+    "show": "day"
+   },
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "Aristotle thought they came from the mud.",
+   "facts": [
+    "mud"
+   ],
+   "scene": "eel_greek",
+   "emphasis": "the mud",
+   "purpose": "out of the mud"
+  },
+  {
+   "line": "In 1876, a student named Sigmund Freud cut open hundreds of eels, trying to learn how they breed. He gave up.",
+   "facts": [
+    "freud",
+    "y1876"
+   ],
+   "scene": "eel_lab",
+   "emphasis": "He gave up",
+   "purpose": "the tired student"
+  },
+  {
+   "line": "Then, a scientist found tiny, see-through baby eels, out at sea. And the farther he sailed, the smaller they got.",
+   "facts": [
+    "smaller"
+   ],
+   "scene": "eel_sargasso",
+   "emphasis": "the smaller they got",
+   "purpose": "baby eels under the ship"
+  },
+  {
+   "line": "The trail led here. The Sargasso Sea, thousands of kilometres from Europe.",
+   "facts": [
+    "smallest",
+    "distance"
+   ],
+   "scene": "eel_map",
+   "emphasis": "The Sargasso Sea",
+   "purpose": "the route lights up"
+  },
+  {
+   "line": "So scientists put satellite tags on 26 eels. And some of them went all the way there.",
+   "facts": [
+    "tags"
+   ],
+   "scene": "eel_deep",
+   "emphasis": "all the way there",
+   "purpose": "the tagged eel",
+   "params": {
+    "show": "tag"
+   }
+  },
+  {
+   "line": "But to this day, no one has ever seen them breed there. No one has even found an egg.",
+   "facts": [
+    "mystery",
+    "eggs"
+   ],
+   "scene": "eel_deep",
+   "emphasis": "found an egg",
+   "purpose": "into the dark",
+   "params": {
+    "show": "dark"
+   }
+  },
+  {
+   "line": "Every year, they slip out to sea. And they keep their secret.",
+   "facts": [
+    "mystery"
+   ],
+   "scene": "eel_river",
+   "emphasis": "their secret",
+   "purpose": "silver eels leave",
+   "params": {
+    "show": "night"
+   },
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}

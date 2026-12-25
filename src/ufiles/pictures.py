@@ -76,7 +76,7 @@ def paper(pmc):
     names = re.findall(r"<surname>(.*?)</surname>", t.split("</contrib-group>")[0], re.S)
     p = {"pmc": pmc, "reusable": ok, "licence": lic[:600], "journal": one(r"<journal-title[^>]*>(.*?)</journal-title>"), "year": one(r"<pub-date.*?<year>(\d{4})</year>"),
          "doi": one(r'<article-id pub-id-type="doi">(.*?)</article-id>'), "author": _plain(names[0]) if names else "", "more": len(set(names)) > 1,
-         "figures": [{"file": (re.findall(r"https://binary\.pensoft\.net/fig/\d+", x) or re.findall(r'xlink:href="([^"]+)"', x) or [""])[0], "caption": _plain(x)[:1500]} for x in re.findall(r"<fig .*?</fig>", t, re.S)]}
+         "figures": [{"file": (re.findall(r"https://binary\.pensoft\.net/fig/\d+", x) or re.findall(r'<(?:inline-)?graphic[^>]*xlink:href="([^"]+)"', x) or [""])[0], "caption": _plain(x)[:1500]} for x in re.findall(r"<fig .*?</fig>", t, re.S)]}
     d.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(p, indent=1))
     return p

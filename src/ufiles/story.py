@@ -49,7 +49,10 @@ def load(st, path):
             s["recording"] = b["recording"]
         if b.get("picture"):
             p = b["picture"]
-            pictures.attach(s, p["paper"], p["figure"], p["crop"], p["kind"], p["word"])
+            try:
+                pictures.attach(s, p["paper"], p["figure"], p["crop"], p["kind"], p["word"])
+            except OSError as e:                                # a sleeping picture server should not stop a video
+                db.log(f"The real picture for beat {s['id']} could not be downloaded ({e}); the scene is shown without it. Load the story again to retry", jid, "script", "warn")
     changed = [n for n, o in (("script", script), ("storyboard", board)) if st.out(jid, n) != json.loads(json.dumps(o))]
     if changed:
         st.rewind(jid, "script")
