@@ -25,7 +25,10 @@ def hide(o):
     return o
 
 
-def swing(o, ctx, amp, speed, phase=0.0, axis=0, step=4, base=0.0):
+def swing(o, ctx, amp, speed, phase=0.0, axis=0, step=4, base=None):
+    """Rock an object about one axis. Turning about the upright axis keeps the way it already faces."""
+    if base is None:
+        base = o.rotation_euler[2] if axis == 2 else 0.0
     for f in range(0, ctx.frames + step, step):
         o.rotation_euler[axis] = base + amp * math.sin(f / ctx.fps * speed + phase)
         o.keyframe_insert("rotation_euler", index=axis, frame=f)

@@ -1,0 +1,176 @@
+{
+ "topic": "The Gävle goat, the Christmas goat that keeps getting burned",
+ "music": "folk",
+ "category": "Unexplained historical events",
+ "angle": "A Swedish town builds a giant straw goat every Christmas, and somebody keeps burning it down",
+ "title": "Every Christmas, Someone Burns This Giant Goat",
+ "description": "Since 1966 the Swedish town of Gävle has built a giant straw goat for Christmas. It has been burned about 30 times. Fences, cameras and guards have not always helped. Burning it is a crime, so please don't.",
+ "hashtags": [
+  "GavleGoat",
+  "Christmas",
+  "Sweden",
+  "History",
+  "Shorts"
+ ],
+ "sources": {
+  "wiki": {
+   "kind": "reference",
+   "title": "Gävle goat",
+   "url": "https://en.wikipedia.org/wiki/G%C3%A4vle_goat",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "sbs": {
+   "kind": "news",
+   "title": "Giant Christmas goat burned down in Sweden",
+   "url": "https://www.sbs.com.au/news/article/giant-christmas-goat-burned-down-in-sweden/kwi9nkjws",
+   "authors": "SBS News",
+   "year": "2016"
+  },
+  "euronews": {
+   "kind": "news",
+   "title": "Giant straw goat goes up in flames in Sweden",
+   "url": "https://www.euronews.com/2021/12/17/i-ll-be-bock-defiance-after-giant-straw-goat-goes-up-in-flames-in-sweden",
+   "authors": "Euronews with AFP",
+   "year": "2021"
+  }
+ },
+ "facts": {
+  "since": {
+   "text": "The giant straw goat has been part of the city's Christmas since 1966. It is 13 metres high, about 43 feet.",
+   "quotes": {
+    "euronews": "has featured in the city's Christmas celebrations since 1966. The 13-metre-high goat"
+   }
+  },
+  "first": {
+   "text": "In 1966 a 13-metre, about 43 feet, tall goat was put up in the square. On New Year's Eve it was burnt down.",
+   "quotes": {
+    "wiki": "On 1 December 1966, a 13-metre (43 ft) tall ... On New Year's Eve , the goat was burnt down"
+   }
+  },
+  "count": {
+   "text": "As of December 2026, 41 out of 60 goats have been destroyed or damaged in some way, 30 of them being burned.",
+   "quotes": {
+    "wiki": "41 out of 60 goats have been destroyed or damaged in some way , 30 of them being burned"
+   }
+  },
+  "cold": {
+   "text": "In 2003 security guards were posted. It was freezing, and while they sheltered in a nearby restaurant the goat was burned.",
+   "quotes": {
+    "wiki": "In 2003, while security guards were posted around the goat ... As the guards sheltered in a nearby restaurant to escape the cold, the goat was burned"
+   }
+  },
+  "santa": {
+   "text": "In 2005 the goat was burned by unknown vandals dressed as Santa and the gingerbread man, who shot a flaming arrow at it.",
+   "quotes": {
+    "wiki": "Burnt by unknown vandals dressed as Santa and the gingerbread man , by shooting a flaming arrow at the goat"
+   }
+  },
+  "toilet": {
+   "text": "In 2016 arsonists got in when a security guard went to the toilet.",
+   "quotes": {
+    "sbs": "the arsonists snuck into the exhibit area when a security guard went to the toilet"
+   }
+  },
+  "birds": {
+   "text": "In 2023 the goat was pecked to pieces by jackdaws, hungry birds, because the straw had more seeds in it than usual. Its frame was left.",
+   "quotes": {
+    "wiki": "Pecked to pieces by jackdaws (frame remained) Due to the straw used to construct the goat containing higher than usual amounts of seed"
+   }
+  },
+  "crime": {
+   "text": "Burning the goat is illegal.",
+   "quotes": {
+    "wiki": "Burning or otherwise destroying the goat is illegal"
+   }
+  },
+  "every": {
+   "text": "The goat is put up every year at the start of Advent.",
+   "quotes": {
+    "wiki": "The Gävle Goat is erected every year on the first day of Advent"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "Every Christmas, a town in Sweden builds a giant straw goat.",
+   "facts": [
+    "since"
+   ],
+   "scene": "goat_square",
+   "emphasis": "a giant straw goat",
+   "purpose": "the goat in the snow",
+   "params": {
+    "show": "whole"
+   },
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "And people keep burning it down. About 30 times so far.",
+   "facts": [
+    "count",
+    "crime"
+   ],
+   "scene": "goat_square",
+   "emphasis": "burning it down",
+   "purpose": "the same goat, alight",
+   "params": {
+    "show": "burning"
+   }
+  },
+  {
+   "line": "It started in 1966. The very first goat was 43 feet tall. It burned on New Year's Eve.",
+   "facts": [
+    "first"
+   ],
+   "scene": "goat_build",
+   "emphasis": "43 feet tall",
+   "purpose": "the head swings in"
+  },
+  {
+   "line": "In 2003, there were guards. But it was freezing, so they went inside to warm up. Guess what happened.",
+   "facts": [
+    "cold"
+   ],
+   "scene": "goat_cafe",
+   "emphasis": "Guess what happened",
+   "purpose": "fire in the window"
+  },
+  {
+   "line": "In 2005, it was shot with a flaming arrow, by people dressed as Santa and a gingerbread man. Nobody knows who they were.",
+   "facts": [
+    "santa"
+   ],
+   "scene": "goat_arrow",
+   "emphasis": "a flaming arrow",
+   "purpose": "Santa takes aim"
+  },
+  {
+   "line": "And in 2023, nobody burned it. Hungry birds pecked it to pieces, because the straw was full of seeds.",
+   "facts": [
+    "birds"
+   ],
+   "scene": "goat_birds",
+   "emphasis": "Hungry birds",
+   "purpose": "jackdaws at lunch"
+  },
+  {
+   "line": "It's a crime to burn the goat. But every year, the town builds another one.",
+   "facts": [
+    "crime",
+    "every"
+   ],
+   "scene": "goat_square",
+   "emphasis": "another one",
+   "purpose": "the goat stands again",
+   "params": {
+    "show": "whole"
+   },
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
