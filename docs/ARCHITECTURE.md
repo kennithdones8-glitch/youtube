@@ -47,3 +47,7 @@ and a script planner that works chapter by chapter.
 starts the dashboard and rolls back if the new version does not answer. Once a minute `keeper.py` looks after everything else: the writing
 model, stopped or stuck workers, second tries, disk space, posting and looking for updates. One part failing never stops the others.
 A missing internet connection or writing model puts a video on hold with growing waits; it does not count as a failure.
+
+## Several channels
+
+The first channel lives in `data/` with its settings in `config.json`. Every other one is a folder `data/channels/NAME/` with the same contents: `studio.db`, `config.json`, `jobs/`, `private/`. `config.use(name)` sets the channel in hand; `config.DATA`, `config.DB_PATH` and `config.CATEGORIES` follow it. Settings that belong to the computer (`config.MACHINE`: renderer, models) always come from the first `config.json`. One renderer and one writer serve all channels in turn (`cli.work`, `channels.Hub`). The page asks for `/c/NAME/api/...`; addresses without `/c/` mean the first channel.

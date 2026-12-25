@@ -1,19 +1,30 @@
-"""Paths and settings. Defaults are free and local; nothing here can enable a paid service."""
+"""Paths and settings. Defaults are free and local; nothing here can enable a paid service.
+
+One studio can run several channels. The first lives in data/ with its settings in config.json; every other one has its own
+folder in data/channels/. DATA, DB_PATH and CATEGORIES always mean the channel in hand, see use().
+"""
 import json
 import os
 import platform
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 ROOT = Path(os.environ.get("UFILES_HOME", Path(__file__).resolve().parents[2]))
-DATA = ROOT / "data"
+BASE = ROOT / "data"  # the first channel, and what all channels share
 MODELS = ROOT / "models"
 FONTS = ROOT / "assets" / "fonts"
-DB_PATH = DATA / "studio.db"
 CATALOG = json.loads((Path(__file__).parent / "catalog.json").read_text())
 
 DEFAULTS = {
     "channel": "UNKNOWN KITTY FILES",
     "tagline": "One unbelievable fact at a time.",
+    "color": "#ffb02e",         # the channel's colour, on this page and in its videos
+    "series": "FILE",           # the word before the number at the start of each video
+    "categories": ["World and geography", "Animals and wildlife", "Ancient civilizations", "History and forgotten events",
+                   "Science and discoveries", "Space and astronomy", "Archaeology and ancient technology", "Strange and unbelievable facts"],
+    "archived": False,          # put away: nothing is made or posted, everything is kept
+    "currency": "USD",
     "ollama_url": "http://127.0.0.1:11434",
     "model": "qwen2.5:7b-instruct",          # research and checking
     "writer_model": "qwen2.5:14b-instruct",  # story lines; slower, writes better
@@ -41,20 +52,56 @@ DEFAULTS = {
     "repair_limit": 2,
     "min_score": 80,
 }
-CATEGORIES = ["World and geography", "Animals and wildlife", "Ancient civilizations", "History and forgotten events",
-              "Science and discoveries", "Space and astronomy", "Archaeology and ancient technology", "Strange and unbelievable facts"]
+# what belongs to this computer rather than to one channel: every channel takes these from config.json
+MACHINE = ("ollama_url", "model", "writer_model", "engine", "render_width", "samples", "look", "crisp", "auto_samples", "camera_cuts", "frame_step", "fps", "stage_retries", "repair_limit", "min_score", "currency")
+_channel = ContextVar("channel", default=os.environ.get("UFILES_CHANNEL", ""))
+
+
+def here():
+    """The channel in hand; "" is the first one."""
+    return _channel.get()
+
+
+@contextmanager
+def use(slug):
+    t = _channel.set(slug)
+    try:
+        yield
+    finally:
+        _channel.reset(t)
+
+
+def folder(slug):
+    return BASE / "channels" / slug if slug else BASE
+
+
+def settings_file():
+    return folder(here()) / "config.json" if here() else ROOT / "config.json"
+
+
+def __getattr__(name):
+    if name == "DATA":
+        return folder(here())
+    if name == "DB_PATH":
+        return folder(here()) / "studio.db"
+    if name == "CATEGORIES":
+        return load()["categories"]
+    raise AttributeError(name)
+
+
+def _read(f):
+    user = json.loads(f.read_text()) if f.exists() else {}
+    unknown = set(user) - set(DEFAULTS)
+    if unknown:
+        raise ValueError(f"Unknown setting(s) in config.json: {', '.join(sorted(unknown))}")
+    return user
 
 
 def load():
-    cfg = dict(DEFAULTS)
-    f = ROOT / "config.json"
-    if f.exists():
-        user = json.loads(f.read_text())
-        unknown = set(user) - set(DEFAULTS)
-        if unknown:
-            raise ValueError(f"Unknown setting(s) in config.json: {', '.join(sorted(unknown))}")
-        cfg.update(user)
-    return cfg
+    first = _read(ROOT / "config.json")
+    if not here():
+        return {**DEFAULTS, **first}
+    return {**DEFAULTS, **{k: v for k, v in first.items() if k in MACHINE}, **_read(settings_file())}
 
 
 def blender_python():

@@ -131,13 +131,24 @@ def write(st):
 
     import psutil
 
-    from . import autopilot, keeper
+    from . import autopilot, channels, keeper
     from .server import _live
     if _live(st.db.get("writer")):
         return print("The writer is already working.")
     st.db.set("writer", f"{os.getpid()}:{psutil.Process().create_time()}")
-    while not st.db.get("paused") and not keeper.waiting(st.db) and (st.run(part="write") or (st.db.get("autopilot") and autopilot.top_up(st))):
+    hub, last = channels.Hub(st), {}
+    while not keeper.waiting(st.db) and _turn(hub, last, lambda s: s.run(part="write") or (s.db.get("autopilot") and not s.db.get("paused") and autopilot.top_up(s))):
         pass
+
+
+def _turn(hub, last, job):
+    """Give the channel that has waited longest a turn. True when one of them had something to do."""
+    for slug, s in sorted(hub.all(), key=lambda x: last.get(x[0], 0)):
+        with config.use(slug):
+            if job(s):
+                last[slug] = time.time()
+                return True
+    return False
 
 
 def work(st, forever):
@@ -146,20 +157,20 @@ def work(st, forever):
 
     import psutil
 
-    from . import autopilot, keeper
+    from . import autopilot, channels, keeper
     from .server import _live
     other = st.db.get("worker")
     if _live(other):
         return print("The studio is already working.")
     st.db.set("worker", f"{os.getpid()}:{psutil.Process().create_time()}")
-    st.recover()
+    hub, last = channels.Hub(st), {}
     while not keeper.waiting(st.db):  # an update goes in between two videos
         busy = _live(st.db.get("writer"))  # then the scripts are the writer's job
-        if st.run(part="make" if busy else None):
+        if _turn(hub, last, lambda s: s.run(part="make" if busy else None)):
             continue
-        if not (forever or st.db.get("autopilot")):
+        if not (forever or any(s.db.get("autopilot") for _, s in hub.all())):
             return
-        if not busy and not st.db.get("paused") and autopilot.top_up(st):
+        if not busy and _turn(hub, last, lambda s: s.db.get("autopilot") and not s.db.get("paused") and autopilot.top_up(s)):
             continue
         time.sleep(30)
 

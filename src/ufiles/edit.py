@@ -65,9 +65,11 @@ def card_image(words, hot, strong):
 
 def wordmark(size, name):
     """The channel name set as a case-file label: small line, big line, tab notch."""
-    a, _, b = name.partition(" ")
+    a, _, b = name.upper().partition(" ")
     if not b:
         a, b = "", name
+    while size > 40 and max(font("anton", size).getlength(b), font("archivo", int(size * .3)).getlength(a)) + size > W - 60:
+        size -= 6  # a long name is set smaller, never cut off
     f1, f2 = font("archivo", int(size * .30)), font("anton", size)
     w = int(f2.getlength(b)) + size
     im = Image.new("RGBA", (w, int(size * 2.1)), (0, 0, 0, 0))
@@ -85,10 +87,19 @@ def alpha(im, k):
     return im
 
 
-def label(number, title):
+def colour(c):
+    """The channel's own colour, used for everything written in the video."""
+    global AMBER
+    new = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    if new != tuple(AMBER):
+        AMBER = new
+        card_image.cache_clear()
+
+
+def label(number, title, series="FILE"):
     """Opening tag: the case-file stamp that replaces a channel intro."""
     f, g = font("archivo", 34), font("anton", 46)
-    a, b = f"FILE {number:03d}", title.upper()
+    a, b = f"{series} {number:03d}", title.upper()
     w = int(max(f.getlength(a), min(820, g.getlength(b)))) + 60
     im = Image.new("RGBA", (w, 132), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -184,12 +195,13 @@ def vignette():
 
 def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progress=lambda *_: None):
     fps, step = cfg["fps"], cfg["frame_step"]
+    colour(cfg["color"])
     cards, strong = groups(words), {}
     for s in shots:
         strong[s["id"]] = set(flat(s.get("emphasis") or "").split()) - {"the", "a", "of", "and"}
     total = round((shots[-1]["start"] + shots[-1]["duration"]) * fps)
     starts = [round(s["start"] * fps) for s in shots] + [total]
-    vig, mark, tag, end = vignette(), alpha(wordmark(34, cfg["channel"]), .72), label(number, subject), wordmark(150, cfg["channel"])
+    vig, mark, tag, end = vignette(), alpha(wordmark(34, cfg["channel"]), .72), label(number, subject, cfg["series"]), wordmark(150, cfg["channel"])
     tline = font("archivo", 40)
     tmp = Path(str(out) + ".part.mp4")
     enc = subprocess.Popen([config.ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", str(audio),
@@ -278,6 +290,7 @@ def master(x, sr, out):
 
 
 def cover(frame, title, cfg, out):
+    colour(cfg["color"])
     im = Image.open(frame).convert("RGB")
     im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS).crop((0, 0, W, H))
     g = Image.linear_gradient("L").resize((W, 900)).point(lambda v: int(v * .92))

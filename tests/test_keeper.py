@@ -17,6 +17,7 @@ from ufiles.pipeline import Studio, _placeless
 @pytest.fixture
 def st(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA", tmp_path)
+    monkeypatch.setattr(config, "BASE", tmp_path)
     monkeypatch.setattr(keeper, "_woke", {"at": 0.0, "last": 0.0})
     s = Studio(DB(tmp_path / "s.db"), dict(config.DEFAULTS), SimpleNamespace(available=lambda: False, url="http://127.0.0.1:1"))
     s.db.set("approved_stories", [line.split()[0] for line in (config.ROOT / "stories" / "approved.txt").read_text().splitlines()])

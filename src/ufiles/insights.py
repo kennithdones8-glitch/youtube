@@ -62,7 +62,7 @@ def set_rhythm(st, b):
 
 def save_settings(st, new):
     """Kept in config.json with the owner's other settings."""
-    f = config.ROOT / "config.json"
+    f = config.settings_file()
     own = json.loads(f.read_text()) if f.exists() else {}
     tmp = f.with_suffix(".part")
     tmp.write_text(json.dumps({**own, **new}, indent=1) + "\n")

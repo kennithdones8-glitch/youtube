@@ -312,6 +312,9 @@ class Studio:
     def do_narration(self, jid):
         from . import voice
         board, wav = self.out(jid, "storyboard"), self.folder(jid) / "narration.wav"
+        if not self.cfg["host"]:  # a channel without Milo: nobody on screen, nobody meowing
+            for s in board["shots"]:
+                s["host"] = {**(s.get("host") or {}), "on": False, "meow": False}
         sec = voice.narrate(board["shots"], self.cfg, wav)
         words, matched = voice.align(board["shots"], voice.listen(wav))
         (self.folder(jid) / "storyboard.json").write_text(json.dumps(board, indent=1))
