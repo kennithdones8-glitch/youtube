@@ -175,7 +175,7 @@ def work(st, forever):
         time.sleep(30)
 
 
-def bench(st, pick=False):
+def bench(st, pick=False, limit=300):
     """Times real frames in each renderer. pick: use the fastest from now on."""
     import shutil
 
@@ -189,7 +189,7 @@ def bench(st, pick=False):
         sp = dict(template="dance_canal", params={"dancers": "few", "time": "day"}, move="push_in", amount=1, seed=7, frames=30, fps=30, step=1, width=720, height=1280, samples=24 if e == "eevee" else cfg["samples"], engine=e,
                   only=[14, 15], out=str(d / e), look=cfg["look"], host=dict(front=False, action=None, mood="curious", meow=None), cuts=[[0, "main"]])
         try:
-            st.blender("bench", sp, e, lambda x: t.update({x["frame"]: x["sec"]}))
+            st.blender("bench", sp, e, lambda x: t.update({x["frame"]: x["sec"]}), limit=limit if took else 3 * limit)
             took[e] = t[15]  # the first frame also pays for loading
             shutil.copy(d / e / "00015.png", d / f"{e}.png")
             print(f"  {name:<30} {t[15]:6.1f}s a frame  ->  about {45 * cfg['fps'] / (1 if e == 'eevee' else 2) * t[15] / 3600:.1f} hours for a 45-second video", flush=True)

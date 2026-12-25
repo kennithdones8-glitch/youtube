@@ -8,7 +8,7 @@ rm -rf "/Applications/Unknown Kitty Files.app"
 launchctl setenv STUDIO_SNAP "$S/window.png"
 launchctl setenv STUDIO_JS "const o={title:document.title,h1:document.querySelector('h1')?.textContent,font:document.fonts.check('16px Host'),wide:document.documentElement.scrollWidth-innerWidth,secure:isSecureContext}; try{await navigator.clipboard.writeText('x');o.copy=1}catch(e){o.copy=String(e)} return JSON.stringify(o)"
 open "$HOME/Downloads/new/Unknown Kitty Files.app"
-for i in $(seq 240); do
+for i in $(seq 150); do
   sleep 10
   [ $i != 3 ] || screencapture -x "$S/installing.png"
   [ ! -s "$S/window.png" ] || break

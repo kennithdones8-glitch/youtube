@@ -193,7 +193,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
     func applicationShouldTerminate(_ a: NSApplication) -> NSApplication.TerminateReply {
         guard let p = setup, p.isRunning else { return .terminateNow }
         ask("The studio is still installing. Stop now? It carries on the next time you open it.", ["Keep installing", "Stop"]) { keep in
-            if !keep { p.terminate() }
+            if !keep { _ = self.run("/bin/sh", ["-c", "end() { for c in $(pgrep -P $1); do end $c; done; kill $1 2>/dev/null; }; end $0", String(p.processIdentifier)]) }  // and everything it started
             NSApp.reply(toApplicationShouldTerminate: !keep)
         }
         return .terminateLater
