@@ -9,6 +9,7 @@ import bpy
 from mathutils import Vector
 
 import studio as st
+import host
 from host import Host
 
 WARM, COOL, SEA = (1, .80, .60), (.35, .72, .90), (.60, .95, .92)
@@ -30,6 +31,7 @@ SETS = {
                    talk=dict(at=(-.35, -5.3, .25), yaw=-3, cam=((.1, -9.0, 2.4), (-.1, 0, .55), 36)), light=(WARM, (.45, .65, 1), 1)),
     "dinosaur_valley": dict(at=(-1.15, -2.2, None), scale=.80, yaw=30, look=(3, -1.5, 2.6), outfit="none", act="point", cam=((-.7, -7.7, 1.75), (.25, 5, 2.55), 31),
                             talk=dict(at=(-.95, -3.4, None), yaw=0, cam=((-.55, -7.6, 1.6), (.2, 5, 2.35), 34)), light=((1, .80, .56), (.65, .85, 1), .9)),
+    "white_stage": dict(at=(0, 0, 0), scale=1, yaw=0, look=(0, -8, 1.2), outfit="none", act="dance", cam=None, talk={}, light=((1, 1, 1), (1, 1, 1), 0)),
     "map_flyover": dict(at=(-1.35, -1.75, -.06), scale=.80, yaw=36, look=(.3, -.8, .4), outfit="none", act="point", cam=((.35, -7.4, 4.0), (-.32, -.2, .55), 41),
                         talk=dict(at=(-1.0, -2.3, -.06), yaw=2, cam=((.05, -7.2, 3.0), (-.25, -.4, .65), 38)), light=(WARM, COOL, .7)),
 }
@@ -61,6 +63,7 @@ def enter(name, ctx, h):
         bpy.context.view_layer.update()
         ok, hit, *_ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), (x, y, 60), (0, 0, -1))
         z = hit.z if ok else 0
+    host.CUTOUT[0] = name == "white_stage"
     hero = Host(s["outfit"])
     k = s["scale"]
     hero.root.scale = (k, k, k)

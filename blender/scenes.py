@@ -690,6 +690,36 @@ def dinosaur_valley(ctx):
     st.grade((.60, .47, .33), 9, 95, .80, .45, 1.3, .35)
 
 
+def white_stage(ctx):
+    """Plain white, like paper, with one soft grey shadow falling to the left. Everything on it reads as a cut-out."""
+    m, n, b = st.material("shadow")
+    b.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    b.inputs["Roughness"].default_value, b.inputs["Specular IOR Level"].default_value = 1, 0
+    n.link(n.add("ShaderNodeAttribute", attribute_name="shade").outputs["Color"], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 1
+    v, f, c = [], [], []
+    for i in range(41):  # a stretched head and shoulders lying on the floor
+        q = i / 40
+        x = -.12 - 2.4 * q
+        half = .20 + .34 * st.smooth((q - .10) / .25) - .20 * st.smooth((q - .88) / .12)
+        mid = .30 + 1.15 * q
+        g = .42 + .55 * st.smooth(q * 1.1)
+        for j in range(13):
+            w = 2 * j / 12 - 1
+            v.append((x, mid + half * w * 1.9, .001))
+            e = st.smooth((abs(w) - .72) / .28)
+            c.append(g + (1 - g) * max(e, st.smooth((q - .93) / .07)))
+    f = [(i * 13 + j, i * 13 + j + 1, (i + 1) * 13 + j + 1, (i + 1) * 13 + j) for i in range(40) for j in range(12)]
+    o = st.mesh_obj("shadow", v, f, m)
+    at = o.data.attributes.new("shade", "FLOAT_COLOR", "POINT")
+    for d, k in zip(at.data, c):
+        d.color = (k, k, k, 1)
+    st.world_color((1, 1, 1), 1.0)
+    bpy.context.scene.view_settings.view_transform = "Standard"
+    bpy.context.scene.view_settings.look = "None"
+    st.camera((0, -10.5, 1.45), (0, 0, .98), ctx.move, 0 if ctx.p.get("still") else ctx.amount * .4, ctx.frames, 88, (0, 0, 1), 16)
+
+
 def _clip(pts, lim):
     """Sutherland-Hodgman clip to a square, so continents don't become million-unit polygons."""
     for ax, sg in ((0, 1), (0, -1), (1, 1), (1, -1)):
@@ -708,4 +738,4 @@ def _clip(pts, lim):
     return pts
 
 
-SCENES = {f.__name__: f for f in (gears_macro, shipwreck, museum_artifact, mechanism_assembly, eclipse, temple, ancient_ship, orrery, map_flyover, dinosaur_valley)}
+SCENES = {f.__name__: f for f in (gears_macro, shipwreck, museum_artifact, mechanism_assembly, eclipse, temple, ancient_ship, orrery, map_flyover, dinosaur_valley, white_stage)}
