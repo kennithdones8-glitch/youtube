@@ -605,8 +605,8 @@ def goat_birds(ctx):
         hd = st.empty("dawhead", (0, -.22, .30 if not fly else .20), b)
         dr.ball("crown", .092, black, (0, 0, 0), hd, .95, 20)
         dr.ball("nape", .088, grey, (0, .045, -.012), hd, .95, 20)
-        st.lathe("bill", [(.030, 0), (.022, .05), (.006, .12), (0, .125)], beak, 12, hd).rotation_euler = (math.pi / 2 + .15, 0, 0)
-        hd.children[-1].location = (0, -.07, -.01)
+        o = st.lathe("bill", [(.030, 0), (.022, .05), (.006, .12), (0, .125)], beak, 12, hd)
+        o.rotation_euler, o.location = (math.pi / 2 + .15, 0, 0), (0, -.07, -.01)
         for sx in (-1, 1):
             dr.ball("dawiris", .016, eye, (sx * .070, -.045, .018), hd, 1, 10)
         st.mesh_obj("tail", [(-.05, .20, .12), (.05, .20, .12), (.085, .50, .04), (-.085, .50, .04)], [(0, 1, 2, 3)], black, False, b)

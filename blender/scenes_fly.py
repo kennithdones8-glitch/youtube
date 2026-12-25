@@ -285,8 +285,8 @@ def drill_1916(ctx):
     e = st.empty("derrick", (X, Y, 0))
     e.rotation_euler = (0, 0, .35)
     _derrick(e, wood)
-    st.lathe("sheave", [(.05, -.05), (.30, -.05), (.34, -.03), (.30, 0), (.34, .03), (.30, .05), (.05, .05)], iron, 36, e).location = (0, 0, 6.35)
-    e.children[-1].rotation_euler = (math.pi / 2, 0, 0)
+    o = st.lathe("sheave", [(.05, -.05), (.30, -.05), (.34, -.03), (.30, 0), (.34, .03), (.30, .05), (.05, .05)], iron, 36, e)
+    o.location, o.rotation_euler = (0, 0, 6.35), (math.pi / 2, 0, 0)
     st.tube("cable", [(.32, 0, 6.35), (.9, 0, 3.6), (1.5, 0, .8)], .016, iron, e)
     # engine-driven bull wheel and walking beam
     B = st.empty("bull", (1.55, 0, .75), e)

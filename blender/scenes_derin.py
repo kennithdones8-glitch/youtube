@@ -405,8 +405,7 @@ def _chimney(r, loc, H, w):
     for q in range(2):
         z = H * r.uniform(.18, .5)
         rad = w * ((1 - z / H / .86) ** .75 * .92 + .17)
-        st.lathe("dugwindow", [(0, .03), (.075, .03), (.09, 0), (0, 0)], dark, 14, e)
-        o = e.children[-1]
+        o = st.lathe("dugwindow", [(0, .03), (.075, .03), (.09, 0), (0, 0)], dark, 14, e)
         o.location, o.rotation_euler, o.scale = (r.uniform(-.3, .3) * rad, -rad * .97, z), (math.pi / 2, 0, 0), (1, 1.5, 1)
     return e
 
@@ -656,8 +655,8 @@ def der_valley(ctx):
     st.tube("crank", [(-1.05, 0, 0), (-1.08, .30, 0), (-1.28, .32, 0)], .024, _get("toolsteel", (.13, .13, .135), (.34, .34, .35), (.35, .6), 7, .3, metallic=.85), ax)
     rope = _get("ropehemp", (.20, .14, .07), (.42, .32, .18), (.85, .97), 20, .4)
     for i in range(9):
-        st.lathe("coil", [(.080, -.02), (.10, 0), (.080, .02)], rope, 20, ax).rotation_euler = (0, math.pi / 2, 0)
-        ax.children[-1].location = (-.18 + .045 * i, 0, 0)
+        o = st.lathe("coil", [(.080, -.02), (.10, 0), (.080, .02)], rope, 20, ax)
+        o.rotation_euler, o.location = (0, math.pi / 2, 0), (-.18 + .045 * i, 0, 0)
     B = st.lathe("wellpail", [(0, 0), (.15, 0), (.19, .30), (.205, .31), (.18, .30), (.14, .03), (0, .03)], wood, 26)
     R_ = st.box("wellrope", (.026, .026, 1), (0, 0, 0), rope, 0)
     z1 = h(X, Y) + 1.66

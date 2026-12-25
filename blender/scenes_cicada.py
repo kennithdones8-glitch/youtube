@@ -498,8 +498,8 @@ def cicada_door(ctx):
             st.box("band", (W / 2 - .04, .035, .07), (-s * W / 4, -.09, z), gold, .005, parent=e)
         for i in range(12):
             dr.ball("stud", .040, gold, (-s * (W / 2 - .10), -.09, .30 + i * .53), e, .6, 14)
-        st.lathe("knocker", [(.13, -.018), (.16, -.018), (.16, .018), (.13, .018), (.13, -.018)], gold, 32, e).location = (-s * (W / 2 - .36), -.13, 1.75)
-        e.children[-1].rotation_euler = (math.pi / 2, 0, 0)
+        o = st.lathe("knocker", [(.13, -.018), (.16, -.018), (.16, .018), (.13, .018), (.13, -.018)], gold, 32, e)
+        o.location, o.rotation_euler = (-s * (W / 2 - .36), -.13, 1.75), (math.pi / 2, 0, 0)
         # half of the insect on each leaf
         c = _cicada(ctx, (-s * W / 2, -.10, 3.10), (math.pi / 2, 0, 0), 1.15, gold, _get("doorwing", (.120, .070, .018), (.300, .190, .060), (.25, .4), 4, .3, metallic=.9), gold, e, False)
         c.scale = (1.15, 1.15, .26)

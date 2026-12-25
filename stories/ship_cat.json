@@ -1,0 +1,154 @@
+{
+ "topic": "Unsinkable Sam, the ship's cat said to have survived three sinkings",
+ "music": "folk",
+ "category": "Unexplained historical events",
+ "angle": "A cat is said to have survived three sinking warships in one year, but the evidence points to a sea story",
+ "title": "Did This Cat Really Survive 3 Sinking Ships?",
+ "description": "Oscar, also called Unsinkable Sam, is said to have survived the sinking of three warships in 1941. The last rescue was reported in newspapers at the time. The first two have no firm evidence, and photos said to show him are of different cats.",
+ "hashtags": [
+  "UnsinkableSam",
+  "Cats",
+  "History",
+  "WW2",
+  "Shorts"
+ ],
+ "sources": {
+  "wiki": {
+   "kind": "reference",
+   "title": "Unsinkable Sam",
+   "url": "https://en.wikipedia.org/wiki/Unsinkable_Sam",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "legion": {
+   "kind": "news",
+   "title": "In defence of cat ladies (and gentlemen): the tale of Unsinkable Sam and other seafaring felines",
+   "url": "https://legionmagazine.com/in-defence-of-cat-ladies-and-gentlemen-the-tale-of-unsinkable-sam-and-other-seafaring-felines",
+   "authors": "Legion Magazine",
+   "year": "n.d."
+  }
+ },
+ "facts": {
+  "said": {
+   "text": "The cat is said to have survived 3 sinkings: the first and then two more, 2 more.",
+   "quotes": {
+    "legion": "is said to have survived two more sinkings before he was retired"
+   }
+  },
+  "board": {
+   "text": "In 1941, hours after the German battleship Bismarck was sunk, Oscar was purportedly found floating on a board and picked up by a British destroyer, whose crew named him Oscar.",
+   "quotes": {
+    "wiki": "Hours later, Oscar was purportedly found floating on a board and picked from the water by the British destroyer HMS Cossack ... the crew of Cossack named their new mascot"
+   }
+  },
+  "second": {
+   "text": "In October 1941 the destroyer Cossack was hit by a torpedo and later sank. In the story, Oscar survived this too.",
+   "quotes": {
+    "wiki": "she was severely damaged by a torpedo ... however, Oscar survived this, too"
+   }
+  },
+  "third": {
+   "text": "The cat moved to the aircraft carrier Ark Royal, which was torpedoed on 14 November 1941. He was found clinging to a floating plank, angry but quite unharmed.",
+   "quotes": {
+    "wiki": "the cat was soon transferred to the aircraft carrier HMS Ark Royal ... clinging to a floating plank by the crew of a motor launch ... angry but quite unharmed"
+   }
+  },
+  "radio": {
+   "text": "In March 1942 he was on a radio programme broadcast from Derry, where Oscar made himself heard to millions of listeners.",
+   "quotes": {
+    "wiki": "In March, he was the focus of a program on Armed Forces Radio broadcast from Derry, where \"Oscar himself made himself heard to millions of listeners"
+   }
+  },
+  "papers": {
+   "text": "The Ark Royal rescue was in the news in 1941, but there is no firm evidence linking the cat to the first 2 ships, Bismarck or Cossack.",
+   "quotes": {
+    "wiki": "contemporary reports of the story were widely publicised in 1941 after the sinking of Ark Royal ... there is no firm evidence to link the cat to Bismarck or Cossack"
+   }
+  },
+  "photos": {
+   "text": "There are pictures of 2 different cats identified as Oscar.",
+   "quotes": {
+    "wiki": "there are pictures of two different cats identified as Oscar"
+   }
+  },
+  "story": {
+   "text": "Some authorities question whether it might be a sea story.",
+   "quotes": {
+    "wiki": "Some authorities question whether Oscar's biography might be a"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "They say this cat survived three sinking ships.",
+   "facts": [
+    "said"
+   ],
+   "scene": "sam_deck",
+   "emphasis": "three sinking ships",
+   "purpose": "the cat on his throne",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "The legend starts in 1941. A German battleship goes down, and British sailors find a cat floating on a board. They name him Oscar.",
+   "facts": [
+    "board"
+   ],
+   "scene": "sam_plank",
+   "emphasis": "floating on a board",
+   "purpose": "a destroyer comes up"
+  },
+  {
+   "line": "Months later, their ship is torpedoed. Oscar survives, and moves to an aircraft carrier.",
+   "facts": [
+    "second",
+    "third"
+   ],
+   "scene": "sam_deck",
+   "emphasis": "Oscar survives",
+   "purpose": "the crew loves him"
+  },
+  {
+   "line": "Then that sinks too. They find him on a plank again. Angry, but quite unharmed.",
+   "facts": [
+    "third"
+   ],
+   "scene": "sam_carrier",
+   "emphasis": "quite unharmed",
+   "purpose": "the carrier leans over"
+  },
+  {
+   "line": "He retires on land, and even goes on the radio, where millions hear him.",
+   "facts": [
+    "radio"
+   ],
+   "scene": "sam_radio",
+   "emphasis": "on the radio",
+   "purpose": "live on air",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "But is it true? The last rescue made the news. For the first two ships, there's no firm evidence. And his photos show two different cats.",
+   "facts": [
+    "papers",
+    "photos"
+   ],
+   "scene": "sam_files",
+   "emphasis": "two different cats",
+   "purpose": "the evidence"
+  },
+  {
+   "line": "So maybe it's just a great sea story. Milo still believes it.",
+   "facts": [
+    "story"
+   ],
+   "scene": "sam_plank",
+   "emphasis": "sea story",
+   "purpose": "one last look"
+  }
+ ]
+}
