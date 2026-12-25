@@ -1,0 +1,181 @@
+{
+ "topic": "Togo and the 1925 serum run",
+ "music": "adventure",
+ "category": "Unexplained historical events",
+ "angle": "The dog who ran the longest and most dangerous part of the 1925 serum run was forgotten, because the last dog got the statue",
+ "title": "The Wrong Dog Got the Statue",
+ "description": "In 1925, sled dogs raced medicine across Alaska to save the town of Nome. Balto got the statue. Togo, 12 years old, ran the longest and most dangerous part.",
+ "hashtags": [
+  "Togo",
+  "Balto",
+  "DogStory",
+  "History",
+  "Shorts"
+ ],
+ "sources": {
+  "nps": {
+   "kind": "official",
+   "title": "Togo",
+   "url": "https://www.nps.gov/people/togo.htm",
+   "authors": "U.S. National Park Service",
+   "year": "2023"
+  },
+  "hist": {
+   "kind": "news",
+   "title": "The Sled Dog Relay That Inspired the Iditarod",
+   "url": "https://www.history.com/articles/the-sled-dog-relay-that-inspired-the-iditarod",
+   "authors": "Christopher Klein, HISTORY",
+   "year": "2014"
+  },
+  "run": {
+   "kind": "reference",
+   "title": "1925 serum run to Nome",
+   "url": "https://en.wikipedia.org/wiki/1925_serum_run_to_Nome",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  },
+  "togo": {
+   "kind": "reference",
+   "title": "Togo (dog)",
+   "url": "https://en.wikipedia.org/wiki/Togo_(dog)",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "sick": {
+   "text": "In January 1925 a deadly sickness, diphtheria, was spreading in Nome, Alaska, and the town's medicine had expired. The sea was frozen, so ships could not come.",
+   "quotes": {
+    "run": "After discovering the hospital's entire batch of diphtheria antitoxin had expired ... An epidemic of diphtheria is almost inevitable here ... icebound and inaccessible by steamship"
+   }
+  },
+  "relay": {
+   "text": "20 dog drivers and about 150 dogs carried the medicine 674 miles.",
+   "quotes": {
+    "run": "by 20 mushers and about 150 sled dogs across 674 miles (1,085 km)"
+   }
+  },
+  "window": {
+   "text": "As a puppy, Togo was given away as a pet. He jumped through a window and ran miles back to the sled dogs.",
+   "quotes": {
+    "togo": "Togo jumped through the glass of a closed window and ran several miles back to his original master's kennel",
+    "nps": "escaped his adoptee's home by jumping through a window"
+   }
+  },
+  "far": {
+   "text": "At 12 years old, Togo led his team over 261 miles in all. Balto ran 55 miles. Togo's part was the longest and most dangerous.",
+   "quotes": {
+    "nps": "By the time Togo led his team over 261 miles ... he was 12 years old ... Balto ran 55 miles, while Togo's leg of the journey was the longest and most dangerous"
+   }
+  },
+  "ice": {
+   "text": "Togo's team took a shortcut across the frozen sea in a storm. While they slept, the ice they had just crossed blew out to sea.",
+   "quotes": {
+    "run": "brave the storm across the 20 miles (32 km) of exposed open ice of the Norton Sound ... While they slept, it had blown out to sea all the ice Seppala had just crossed"
+   }
+  },
+  "balto": {
+   "text": "Balto led the last team into Nome, so he became famous and got a statue in Central Park.",
+   "quotes": {
+    "run": "the lead sled dog on the final stretch into Nome, became the most famous canine celebrity of the era",
+    "hist": "Balto was present in December 1925 as a bronze statue of his likeness was unveiled in New York's Central Park"
+   }
+  },
+  "medal": {
+   "text": "Togo was given a gold medal by the explorer Roald Amundsen. His driver said he never had a better dog.",
+   "quotes": {
+    "togo": "Togo was awarded a gold medal by Roald Amundsen ... I never had a better dog than Togo"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "The wrong dog got the statue. In 1925, a deadly sickness hit Nome, Alaska, and the medicine there had expired.",
+   "facts": [
+    "sick",
+    "balto",
+    "far"
+   ],
+   "scene": "nome_street",
+   "emphasis": "The wrong dog",
+   "purpose": "the doctor in the snowbound street",
+   "params": {
+    "show": "doctor"
+   },
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "So 20 drivers and 150 dogs raced new medicine across 674 miles of snow.",
+   "facts": [
+    "relay"
+   ],
+   "scene": "serum_map",
+   "emphasis": "674 miles",
+   "purpose": "the route lights up on the map"
+  },
+  {
+   "line": "One of them was Togo. As a pup, he was given away as a pet. He jumped through a window and ran back.",
+   "facts": [
+    "window",
+    "far"
+   ],
+   "scene": "pup_window",
+   "emphasis": "through a window",
+   "purpose": "the pup bursts out in slow motion"
+  },
+  {
+   "line": "At 12 years old, he led his team across the frozen sea, in a storm.",
+   "facts": [
+    "far",
+    "ice"
+   ],
+   "scene": "ice_crossing",
+   "emphasis": "frozen sea",
+   "purpose": "Togo leads through the blizzard",
+   "params": {
+    "show": "run"
+   }
+  },
+  {
+   "line": "Hours later, the ice they had crossed was gone. Blown out to sea.",
+   "facts": [
+    "ice"
+   ],
+   "scene": "ice_crossing",
+   "emphasis": "was gone",
+   "purpose": "they look back at open water",
+   "params": {
+    "show": "gone"
+   }
+  },
+  {
+   "line": "But Balto ran the last 55 miles into town, so Balto got famous.",
+   "facts": [
+    "far",
+    "balto"
+   ],
+   "scene": "nome_street",
+   "emphasis": "Balto got famous",
+   "purpose": "Balto's team reaches Nome at dawn",
+   "params": {
+    "show": "arrive"
+   }
+  },
+  {
+   "line": "He got the statue in New York. Togo went 261 miles. He got a gold medal, and his driver said, I never had a better dog.",
+   "facts": [
+    "balto",
+    "far",
+    "medal"
+   ],
+   "scene": "balto_statue",
+   "emphasis": "261 miles",
+   "purpose": "Togo sits under Balto's statue",
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
