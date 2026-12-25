@@ -17,6 +17,7 @@ from . import autopilot, config, insights, planner, youtube
 from .pipeline import STAGES
 
 WEB = Path(__file__).parent / "web"
+WORLDS = config.ROOT / "assets" / "worlds"
 _worker = {"p": None}
 
 
@@ -49,7 +50,7 @@ def job_view(st, j, full=False):
     for s in stages:
         s["progress"] = json.loads(s["progress"]) if s["progress"] else None
     script = st.out(j["id"], "script") or {}
-    v = {"id": j["id"], "topic": j["title"], "category": j["category"], "status": j["status"], "created": j["created"], "repairs": j["repairs"], "stages": stages, "title": script.get("title"),
+    v = {"id": j["id"], "topic": j["title"], "category": j["category"], "status": j["status"], "created": j["created"], "repairs": j["repairs"], "stages": stages, "title": script.get("title"), "art": planner.art(st, j["id"]),
          "video": (d / "final.mp4").exists(), "cover": (d / "cover.jpg").exists(), "quality": json.loads(j["quality"]) if j["quality"] else None, "previews": [p.name for p in sorted((d / "previews").glob("S*.png"))]}
     if j["status"] == "script review":
         v["lines"] = [s["narration"] for s in (st.out(j["id"], "storyboard") or {}).get("shots", [])]
@@ -61,6 +62,13 @@ def job_view(st, j, full=False):
                  description=(d / "description.txt").read_text() if (d / "description.txt").exists() else None,
                  logs=db.q("SELECT ts,stage,level,message FROM logs WHERE job_id=? ORDER BY id DESC LIMIT 60", j["id"]), reviews=db.q("SELECT * FROM reviews WHERE job_id=? ORDER BY id DESC", j["id"]))
     return v
+
+
+def worlds():
+    """Every 3D set, with the words that call for it and the colour of its light."""
+    f = WORLDS / "tints.json"
+    tints = json.loads(f.read_text()) if f.exists() else {}
+    return [{"name": k, "shows": v["shows"], "words": v["keywords"], "tint": tints.get(k, "#3a2a16")} for k, v in config.CATALOG["templates"].items() if (WORLDS / f"{k}.jpg").exists()]
 
 
 def claims(db, topic):
@@ -212,6 +220,11 @@ class Handler(BaseHTTPRequestHandler):
         path = unquote(urlsplit(self.path).path)
         if path == "/api/state":
             return self.reply(state(self.st))
+        if path == "/api/worlds":
+            return self.reply(worlds())
+        m = re.fullmatch(r"/worlds/(\w+)\.jpg", path)
+        if m:
+            return self.file(WORLDS / f"{m[1]}.jpg")
         if path == "/api/summary":
             return self.reply(summary(self.st))
         m = re.fullmatch(r"/api/job/([\w-]+)", path)
@@ -229,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.file(config.FONTS / m[1])
         if path in ("/milo.png", "/favicon.ico"):
             return self.file(config.ROOT / "assets" / "channel" / "logo.png")
-        if path in ("/", "/app.js", "/theme.js", "/app.css"):
+        if path in ("/", "/app.js", "/app.css"):
             return self.file(WEB / (path[1:] or "index.html"))
         self.reply({"error": "Not found"}, 404)
 

@@ -170,3 +170,21 @@ def test_what_works_uses_only_posted_videos_with_real_numbers(st):
     st.db.set("youtube", {"videos": seen})
     w = insights.working(st)
     assert w["videos"] == 3 and w["category"] == [{"name": "Animals and wildlife", "videos": 1, "views": 900, "watched": 80}, {"name": CAT, "videos": 2, "views": 200, "watched": 50}]
+
+
+def test_every_world_has_its_picture_and_a_colour_white_text_can_sit_on():
+    ws = {w["name"]: w["tint"] for w in server.worlds()}
+    assert set(ws) == set(config.CATALOG["templates"]) - {"white_stage"}
+    for name, tint in ws.items():
+        c = [int(tint[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        lum = sum(k * (x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4) for k, x in zip((.2126, .7152, .0722), c))
+        assert 1.05 / (lum + .05) > 7, name
+
+
+def test_videos_carry_the_worlds_they_are_staged_in(st):
+    j = story.load(st, config.ROOT / "stories" / "wow_signal.json")
+    art = next(i for i in planner.items(st) if i["job"] == j)["art"]
+    assert "big_ear" in {a["world"] for a in art} and all(a["still"] is None for a in art)
+    (config.DATA / "jobs" / j / "previews").mkdir(parents=True)
+    (config.DATA / "jobs" / j / "previews" / "S01.png").write_bytes(b"x")
+    assert planner.art(st, j)[0]["still"] == "S01.png"

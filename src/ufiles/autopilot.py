@@ -75,9 +75,10 @@ def calendar(st, now=None):
     for u in up:  # what the owner pastes into YouTube
         f = config.DATA / "jobs" / u["job"] / "description.txt"
         u["description"] = f.read_text() if f.exists() else None
+        u["art"] = planner.art(st, u["job"])
         u["cover"] = f.with_name("cover.jpg").exists()
     return {"upcoming": sorted(up, key=lambda x: x["at"]), "next_slot": times[-1],
-            "posted": [{"job": p["job_id"], "title": p["title"], "at": p["posted"], "video": p["video_id"]} for p in posted]}
+            "posted": [{"job": p["job_id"], "title": p["title"], "at": p["posted"], "video": p["video_id"], "art": planner.art(st, p["job_id"])} for p in posted]}
 
 
 def video_id(url):

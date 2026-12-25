@@ -90,6 +90,13 @@ def taken(db):
     return [p["at"] for p in db.q("SELECT p.at FROM plans p LEFT JOIN jobs j ON j.id=p.job_id WHERE p.at IS NOT NULL AND (j.id IS NULL OR j.status<>'rejected') AND coalesce(p.job_id,'') NOT IN (SELECT job_id FROM posts)")]
 
 
+def art(st, jid):
+    """The worlds a video is staged in, in order, and its own stills once they are rendered."""
+    shots = (st.out(jid, "storyboard") or {}).get("shots", [])
+    own = {p.stem for p in (config.DATA / "jobs" / jid / "previews").glob("S*.png")}
+    return [{"world": s["template"], "still": s["id"] + ".png" if s["id"] in own else None} for s in shots]
+
+
 def items(st):
     """Everything not posted yet: ideas first, then videos in the works."""
     db = st.db
@@ -97,7 +104,7 @@ def items(st):
            for p in db.q("SELECT * FROM plans WHERE job_id IS NULL ORDER BY at IS NULL, at, created")]
     when = dates(db)
     for j in db.q("SELECT j.id, j.status, t.title, t.category FROM jobs j JOIN topics t ON t.id=j.topic_id WHERE j.status NOT IN ('rejected','cancelled') AND j.id NOT IN (SELECT job_id FROM posts) ORDER BY j.created"):
-        out.append({"id": None, "job": j["id"], "title": (st.out(j["id"], "script") or {}).get("title") or j["title"], "category": j["category"], "at": when.get(j["id"]), "cover": (config.DATA / "jobs" / j["id"] / "cover.jpg").exists(), "stage": STAGE.get(j["status"], "making")})
+        out.append({"id": None, "job": j["id"], "title": (st.out(j["id"], "script") or {}).get("title") or j["title"], "category": j["category"], "at": when.get(j["id"]), "art": art(st, j["id"]), "stage": STAGE.get(j["status"], "making")})
     return out
 
 

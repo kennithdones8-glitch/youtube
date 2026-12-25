@@ -17,13 +17,13 @@ Everything here is free. Steps 1 and 2 work from a phone or computer; step 3 nee
 
 ## 2. Post a video
 
-Approve it in the **Approval center**. It then appears in the **Planner** with a download button. Upload it in YouTube Studio, paste in the description from the video's page, and paste the link back into the planner.
+Approve it in the **Your OK**. It then appears in the **Planner** with a download button. Upload it in YouTube Studio, paste in the description from the video's page, and paste the link back into the planner.
 
 ## Plan what comes next
 
 The **Planner** is a month calendar. Choose a day, or **Plan a video**, and give the idea a title, a category and the surprise that makes it worth watching. Drag a video to move it to another day. Autopilot and **Make the next video** make your dated ideas first, earliest date first. Approved videos without a date take the next free posting slot. Switch to **Board** to see every video by stage, and change your posting days and time at the bottom of the page.
 
-**Ready to post** has the video, title and description to copy into YouTube Studio. The Overview shows the next two weeks, with empty posting days outlined, and a goal you set. Once three posted videos have their links added, Analytics compares your categories and opening styles.
+**Ready to post** has the video, title and description to copy into YouTube Studio. The **Now** page shows what goes out next as a reel of posters, with empty posting days left visible, and a goal you set. Each video is shown by the 3D world it is staged in; **Worlds** has them all. Once three posted videos have their links added, Analytics compares your categories and opening styles.
 
 You can write the script yourself in the idea: one line for each scene, 6 to 9 lines, 76 to 135 words. Your words are used exactly. Every script, yours or the studio's, can be edited while it waits for your OK. It cannot be approved until each line is linked to a verified fact.
 
@@ -47,4 +47,4 @@ The Homebase extension has a **Channel** panel. When the studio is open on the s
 
 ## Autopilot
 
-Turn it on in the dashboard's Overview. While the studio is open it finds stories, writes up to 5 scripts for you to read, and renders the ones you approve, until 10 videos are in the works. It never posts. If three videos in a row fail, it switches itself off.
+Turn it on in the dashboard's Now page. While the studio is open it finds stories, writes up to 5 scripts for you to read, and renders the ones you approve, until 10 videos are in the works. It never posts. If three videos in a row fail, it switches itself off.

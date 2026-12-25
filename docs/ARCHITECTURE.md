@@ -32,6 +32,7 @@ before approving.
 1. Write `my_scene(ctx)` in `blender/scenes.py` and add it to `SCENES`.
 2. Describe it in `src/ufiles/catalog.json` so the director can choose it.
 3. Give the host a place in `blender/staging.py`.
+4. Make its picture for the dashboard: `uv run python scripts/world_art.py my_scene`.
 
 A test fails if any of the three is missing.
 
