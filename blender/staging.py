@@ -28,6 +28,8 @@ SETS = {
                          talk=dict(yaw=-52, cam=((-1.6, -7.8, 3.2), (.80, -1.8, 2.45), 38)), light=((.95, .90, .85), COOL, 1.6)),
     "orrery": dict(at=(-.95, -4.9, -.1), scale=.80, yaw=34, look=(1.6, -2.5, .2), outfit="helmet", act="float", cam=((.2, -9.4, 3.3), (-.1, 0, .15), 33),
                    talk=dict(at=(-.35, -5.3, .25), yaw=-3, cam=((.1, -9.0, 2.4), (-.1, 0, .55), 36)), light=(WARM, (.45, .65, 1), 1)),
+    "dinosaur_valley": dict(at=(-1.15, -2.2, None), scale=.80, yaw=30, look=(3, -1.5, 2.6), outfit="explorer", act="point", cam=((-.7, -7.7, 1.75), (.25, 5, 2.55), 31),
+                            talk=dict(at=(-.95, -3.4, None), yaw=0, cam=((-.55, -7.6, 1.6), (.2, 5, 2.35), 34)), light=((1, .80, .56), (.65, .85, 1), .9)),
     "map_flyover": dict(at=(-1.35, -1.75, -.06), scale=.80, yaw=36, look=(.3, -.8, .4), outfit="explorer", act="point", cam=((.35, -7.4, 4.0), (-.32, -.2, .55), 41),
                         talk=dict(at=(-1.0, -2.3, -.06), yaw=2, cam=((.05, -7.2, 3.0), (-.25, -.4, .65), 38)), light=(WARM, COOL, .7)),
 }

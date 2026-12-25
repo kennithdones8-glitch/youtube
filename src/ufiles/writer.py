@@ -152,6 +152,8 @@ def storyboard(db, llm, topic, script, claims, job=None):
             p = {"place": coords[i][0], "lat": coords[i][1], "lon": coords[i][2], "span": 12}
         if name == "temple":
             p = {"time": "night" if prior or re.search(r"\b(night|star|stars|sky|moon)\b", line) else "sunset"}
+        if name == "dinosaur_valley":
+            p = {"animal": "sauropod" if re.search(r"\b(neck|sauropod\w*|plants?|herbivore\w*|giants?|largest|longest|diplodocus|brachiosaurus)\b", line) else "trex"}
         if name == "ancient_ship":
             p = {"mood": "storm" if prior or re.search(r"\b(storm|sank|wreck|shipwreck|lost)\b", line) else "calm"}
         trans = "cut" if i == 0 else {"eclipse": "dissolve", "orrery": "dissolve", "shipwreck": "dissolve", "mechanism_assembly": "flash"}.get(name, "whip" if i % 3 == 0 else "cut")

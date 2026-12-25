@@ -11,6 +11,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+import creature
 import studio as st
 from studio import TAU
 
@@ -614,6 +615,81 @@ def map_flyover(ctx):
     st.grade((.03, .08, .10), 11, 16, .7, .45, 1.3, .3)
 
 
+def fern(mat, r, size, fronds=11, rise=.9):
+    """Arching fronds with real leaflets, as one mesh."""
+    v, f = [], []
+    for i in range(fronds):
+        a, L = TAU * i / fronds + r.uniform(-.2, .2), size * r.uniform(.75, 1.15)
+        d, s = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        n = 15
+        for k in range(1, n):
+            t = k / n
+            p = d * L * t + Vector((0, 0, L * rise * (t - 1.15 * t * t)))
+            w = L * .30 * math.sin(math.pi * min(1, t * .92 + .08)) ** .8
+            for q in (-1, 1):
+                j = len(v)
+                tip = p + s * q * w + d * w * .35 - Vector((0, 0, w * .28))
+                v += [p - d * L * .028, p + d * L * .028, tip]
+                f.append((j, j + 1, j + 2))
+    return st.mesh_obj("fern", v, f, mat, False)
+
+
+def dinosaur_valley(ctx):
+    """Cretaceous river valley at dawn. `animal`: trex or sauropod."""
+    kind = ctx.p.get("animal", "trex")
+    r = random.Random(ctx.seed)
+
+    def h(x, y):
+        path = math.exp(-((x - .3) / 4.2) ** 2)
+        return (1 - path) * (.55 + .5 * st.fbm(x, y, 6, 4, 3)) + .06 * st.fbm(x, y, .8, 4, 7) + max(0, y - 16) * .10
+
+    soil = st.surface("soil", (.040, .030, .015), (.13, .105, .05), (.8, 1), 1.1, .9, 12)
+    st.terrain("ground", 70, 260, h, soil, (0, 14))
+    leaf, dark = st.surface("leaf", (.020, .055, .012), (.085, .16, .035), (.45, .7), 2.5, .2), st.surface("leaf2", (.012, .035, .012), (.045, .10, .03), (.5, .75), 2.5, .2)
+    for m in (leaf, dark):
+        b = m.node_tree.nodes["Principled BSDF"]
+        b.inputs["Transmission Weight"].default_value = .12
+    bark = st.surface("bark", (.030, .020, .012), (.12, .085, .055), (.8, 1), 3, 1, 9, bump_dist=.08)
+    kinds = [fern(leaf if i % 2 else dark, r, 1.0, 10 + i) for i in range(4)]
+    for k in kinds:
+        k.location = (0, -300, 0)
+
+    def put(x, y, s, z=None):
+        o = st.link(bpy.data.objects.new("fern", r.choice(kinds).data))
+        o.location, o.scale, o.rotation_euler = (x, y, h(x, y) - .03 if z is None else z), (s,) * 3, (r.uniform(-.12, .12), r.uniform(-.12, .12), r.uniform(0, 6))
+        return o
+
+    for _ in range(330):
+        x, y = r.uniform(-15, 15), r.uniform(-7.5, 26)
+        if abs(x - .3) < 3.1 + max(0, y) * .05 and y < 13:
+            if r.random() < .9 or abs(x) < 2.3:
+                continue
+        put(x, y, r.uniform(.6, 1.5))
+    for x, y, tall in [(-6.2, 5, 7), (6.8, 6.5, 8), (-8.5, 11, 9), (8.8, 13, 9), (-5.6, 17, 8), (12, 9, 10), (-12, 6, 10), (4.9, 20, 9), (-10, 20, 10)]:
+        z, lean = h(x, y), r.uniform(-.6, .6)
+        st.tube("treefern", [(x, y, z - .3), (x + lean * .2, y, z + tall * .35), (x + lean * .6, y, z + tall * .7), (x + lean, y, z + tall)], .27, bark, taper=lambda t: 1.15 - .5 * t)
+        for k in range(2):
+            put(x + lean, y, r.uniform(3.0, 3.7) * (1 - .3 * k), z + tall - .15 + .25 * k)
+    cone = st.surface("volcano", (.055, .050, .055), (.15, .13, .13), (.9, 1), .06, .8, .5)
+    st.terrain("volcano", 150, 120, lambda x, y: (lambda d: max(0, 34 * math.exp(-d / 17) - 6.5 - 5 * math.exp(-(d / 4) ** 2)) + .10 * max(0, 40 - d) * st.fbm(x, y, 9, 5, 2))(math.hypot(x + 16, y - 105)) - 2, cone, (-16, 105))
+    hidem = creature.hide("hide", (.075, .050, .026), (.22, .155, .080), (.38, .30, .19)) if kind == "trex" else creature.hide("hide", (.070, .080, .075), (.20, .21, .175), (.36, .34, .27), 1.6)
+    if kind == "trex":
+        cr = creature.trex(hidem)
+        cr.rig.location, cr.rig.rotation_euler = (1.0, 5.2, h(1.0, 5.2) - .02), (0, 0, math.radians(-28))
+        creature.roar(cr, ctx.frames, ctx.fps)
+    else:
+        for i, (x, y, rot, s) in enumerate(((1.6, 9.5, -52, 1.0), (-5.2, 19, -70, .9))):
+            cr = creature.sauropod(hidem)
+            cr.rig.location, cr.rig.rotation_euler, cr.rig.scale = (x, y, h(x, y) - .05), (0, 0, math.radians(rot)), (s,) * 3
+            creature.graze(cr, ctx.frames, ctx.fps, i * 2.0)
+    st.motes(260, ((-6, 6), (-5, 9), (0, 5)), .010, st.glow("pollen", (1, .82, .5), 1.3), ctx.frames, (.4, 0, .25))
+    st.world_sky(11, 150, .16, .5)
+    st.light("SUN", (-9, 5, 6), (0, 4, 1), 4.4, (1, .74, .46), .02)
+    st.light("AREA", (6, -6, 6), (0, 4, 2), 480, (.55, .75, .95), 6)
+    st.camera((-.9, -7.6, 1.7), (.5, 5, 2.55 if kind == "trex" else 3.4), ctx.move, ctx.amount, ctx.frames, 27, (.6, 3.0, 2.5), 5.6)
+    st.grade((.60, .47, .33), 9, 95, .80, .45, 1.3, .35)
+
+
 def _clip(pts, lim):
     """Sutherland-Hodgman clip to a square, so continents don't become million-unit polygons."""
     for ax, sg in ((0, 1), (0, -1), (1, 1), (1, -1)):
@@ -632,4 +708,4 @@ def _clip(pts, lim):
     return pts
 
 
-SCENES = {f.__name__: f for f in (gears_macro, shipwreck, museum_artifact, mechanism_assembly, eclipse, temple, ancient_ship, orrery, map_flyover)}
+SCENES = {f.__name__: f for f in (gears_macro, shipwreck, museum_artifact, mechanism_assembly, eclipse, temple, ancient_ship, orrery, map_flyover, dinosaur_valley)}

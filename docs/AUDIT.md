@@ -43,6 +43,6 @@ Checked against the published packages; **not yet run on the Mac itself**.
 
 ## Creative direction (chosen by the owner)
 
-- Host: **Milo**. Simple 3D cartoon, curious and brave. Acts out the story and talks to the viewer.
+- Host: **Milo the black cat**. Simple 3D cartoon, curious and brave. Acts out the story and talks to the viewer. The cat model is not built yet; the current host model is the earlier human explorer.
 - Feel: adventure movie, with big shots, dramatic music and a sense of discovery.
 - Subjects: animals and dinosaurs, ancient mysteries, space, weird true history.
