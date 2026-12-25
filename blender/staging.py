@@ -77,8 +77,9 @@ import scenes_cicada  # noqa: E402
 import scenes_fly  # noqa: E402
 import scenes_bay  # noqa: E402
 import scenes_falls  # noqa: E402
+import scenes_flame  # noqa: E402
 
-SETS.update({**scenes_jelly.SETS, **scenes_wow.SETS, **scenes_dance.SETS, **scenes_sun.SETS, **scenes_sky.SETS, **scenes_ice.SETS, **scenes_emu.SETS, **scenes_boston.SETS, **scenes_bloop.SETS, **scenes_astrocat.SETS, **scenes_stones.SETS, **scenes_ghost.SETS, **scenes_hoax.SETS, **scenes_crystal.SETS, **scenes_spycat.SETS, **scenes_storm.SETS, **scenes_race.SETS, **scenes_meat.SETS, **scenes_wojtek.SETS, **scenes_togo.SETS, **scenes_wave.SETS, **scenes_glass.SETS, **scenes_hell.SETS, **scenes_green.SETS, **scenes_oak.SETS, **scenes_pigeon.SETS, **scenes_cicada.SETS, **scenes_fly.SETS, **scenes_bay.SETS, **scenes_falls.SETS})
+SETS.update({**scenes_jelly.SETS, **scenes_wow.SETS, **scenes_dance.SETS, **scenes_sun.SETS, **scenes_sky.SETS, **scenes_ice.SETS, **scenes_emu.SETS, **scenes_boston.SETS, **scenes_bloop.SETS, **scenes_astrocat.SETS, **scenes_stones.SETS, **scenes_ghost.SETS, **scenes_hoax.SETS, **scenes_crystal.SETS, **scenes_spycat.SETS, **scenes_storm.SETS, **scenes_race.SETS, **scenes_meat.SETS, **scenes_wojtek.SETS, **scenes_togo.SETS, **scenes_wave.SETS, **scenes_glass.SETS, **scenes_hell.SETS, **scenes_green.SETS, **scenes_oak.SETS, **scenes_pigeon.SETS, **scenes_cicada.SETS, **scenes_fly.SETS, **scenes_bay.SETS, **scenes_falls.SETS, **scenes_flame.SETS})
 
 
 def _set(name, h):

@@ -1,0 +1,159 @@
+{
+ "topic": "Eternal Flame Falls, the fire behind a waterfall",
+ "music": "wonder",
+ "category": "Strange natural phenomena",
+ "angle": "A real flame burns behind a waterfall, and the rock that feeds it should be too cool to make the gas",
+ "title": "There's a Fire Burning Behind This Waterfall",
+ "description": "In a park in western New York, natural gas seeps out behind a small waterfall and burns there almost all year. When scientists traced the gas, the rock that feeds it turned out to be far too cool.",
+ "hashtags": [
+  "EternalFlameFalls",
+  "NewYork",
+  "Waterfall",
+  "Geology",
+  "Shorts"
+ ],
+ "sources": {
+  "livescience": {
+   "kind": "news",
+   "title": "World's 'Most Beautiful' Eternal Flame Reveals New Gas Source",
+   "url": "https://www.livescience.com/29510-eternal-flames-natural-gas-source.html",
+   "authors": "Douglas Main, Live Science",
+   "year": "2013"
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "Eternal Flame Falls",
+   "url": "https://en.wikipedia.org/wiki/Eternal_Flame_Falls",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "what": {
+   "text": "In a park in New York, a gas-fired flame shines through a waterfall.",
+   "quotes": {
+    "livescience": "A gas-fired flame shines through a waterfall at Chestnut Ridge Park in Erie County, N.Y"
+   }
+  },
+  "gas": {
+   "text": "A small hollow at the base of the waterfall gives off natural gas, which can be lit. The flame is visible nearly all year, but it can go out and must sometimes be lit again.",
+   "quotes": {
+    "wiki": "A small grotto at the waterfall's base emits natural gas ... visible nearly year round, although it can be extinguished and must occasionally be re-lit"
+   }
+  },
+  "many": {
+   "text": "It is one of a few hundred natural eternal flames around the world. A world expert called it the most beautiful in the world.",
+   "quotes": {
+    "livescience": "one of a few hundred \"natural\" eternal flames around the world ... calling it \"the most beautiful in the world,\""
+   }
+  },
+  "deep": {
+   "text": "The gas comes from shale about 1,300 feet below the surface, through faults in the rock.",
+   "quotes": {
+    "wiki": "Rhinestreet Shale approximately 400 meters (1,300 ft) below the surface ... opened faults in the shale , allowing the gas to reach the surface"
+   }
+  },
+  "hot": {
+   "text": "Shale normally has to be near the boiling point of water, or hotter, to make gas like this.",
+   "quotes": {
+    "livescience": "Temperatures have to be near the boiling point of water or hotter to break down the large carbon molecules in shale"
+   }
+  },
+  "tea": {
+   "text": "The rocks that feed this flame are only warm, like a cup of tea.",
+   "quotes": {
+    "livescience": "the rocks that feed the flame are only warm — \"like a cup of tea\""
+   }
+  },
+  "cat": {
+   "text": "The findings suggest some sort of catalyst is making the gas.",
+   "quotes": {
+    "livescience": "some sort of catalyst is creating gas from organic molecules in the shale"
+   }
+  },
+  "open": {
+   "text": "Extra processes may be making gas in this shale, but they have not been demonstrated yet.",
+   "quotes": {
+    "wiki": "additional, as yet un-demonstrated, processes can contribute to the creation of natural gas in shale"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "There's a real fire, burning behind this waterfall.",
+   "facts": [
+    "what",
+    "gas"
+   ],
+   "scene": "flame_falls",
+   "emphasis": "behind this waterfall",
+   "purpose": "the flame through the water",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "It's in a park in New York. Natural gas leaks out of a little cave, and the flame burns there almost all year.",
+   "facts": [
+    "what",
+    "gas"
+   ],
+   "scene": "flame_inside",
+   "emphasis": "almost all year",
+   "purpose": "inside the hollow"
+  },
+  {
+   "line": "There are a few hundred natural flames like this in the world. One expert called this one the most beautiful.",
+   "facts": [
+    "many"
+   ],
+   "scene": "flame_hill",
+   "emphasis": "the most beautiful",
+   "purpose": "a hillside of fire"
+  },
+  {
+   "line": "But here's the strange part. Scientists traced the gas to rock about 1,300 feet down.",
+   "facts": [
+    "deep"
+   ],
+   "scene": "flame_deep",
+   "emphasis": "1,300 feet down",
+   "purpose": "gas climbs the crack"
+  },
+  {
+   "line": "Rock like that usually has to be about as hot as boiling water to make gas. This rock is only warm. Like a cup of tea.",
+   "facts": [
+    "hot",
+    "tea"
+   ],
+   "scene": "flame_tea",
+   "emphasis": "a cup of tea",
+   "purpose": "the kettle and the cup"
+  },
+  {
+   "line": "So something else may be making the gas down there. Nobody has shown exactly what.",
+   "facts": [
+    "cat",
+    "open"
+   ],
+   "scene": "flame_deep",
+   "emphasis": "something else",
+   "purpose": "beads of gas in the dark"
+  },
+  {
+   "line": "And eternal? Not quite. Sometimes it goes out, and somebody has to light it again.",
+   "facts": [
+    "gas"
+   ],
+   "scene": "flame_falls",
+   "emphasis": "light it again",
+   "purpose": "the hollow lights the night",
+   "params": {
+    "show": "night"
+   },
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
