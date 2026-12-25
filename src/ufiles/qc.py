@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 from . import config
-from .research import numbers, quote_in, usable
+from .research import numbers, quote_in, BY_HAND, citable
 
 
 def flickers(m):
@@ -61,17 +61,20 @@ def inspect(db, topic_id, video, board, narration, edit, cfg):
         checks.append({"group": group, "name": name, "ok": bool(ok), "detail": detail, "critical": critical, "fix": None if ok else fix})
 
     # facts -------------------------------------------------------------
-    good = {c["id"]: c for c in usable(db, topic_id)}
+    good = {c["id"]: c for c in citable(db, topic_id)}
     srcs = {s["id"]: s for s in db.q("SELECT * FROM sources WHERE topic_id=?", topic_id)}
     loose = [s["id"] for s in shots if not s["fact_ids"] or any(i not in good for i in s["fact_ids"])]
     check("facts", "Every line cites a verified fact", not loose, "all lines" if not loose else "check " + ", ".join(loose), fix="script")
-    bad = [i for s in shots for i in s["fact_ids"] if i in good and not quote_in(good[i]["quote"], re.sub(r"\s*\[[\d, -]+\]", "", srcs[good[i]["source_id"]]["text"]))]
-    check("facts", "Quotes re-checked against sources", not bad, f"{len(good)} usable facts", fix="script")
+    hand = {i for s in shots for i in s["fact_ids"] if i in good and good[i]["note"] == BY_HAND and not srcs[good[i]["source_id"]]["text"]}
+    bad = [i for s in shots for i in s["fact_ids"] if i in good and i not in hand and not quote_in(good[i]["quote"], re.sub(r"\s*\[[\d, -]+\]", "", srcs[good[i]["source_id"]]["text"]))]
+    check("facts", "Quotes re-checked against sources", not bad, f"{len(good)} usable facts" + (f"; {len(hand)} could not be re-read" if hand else ""), fix="script")
+    if hand:  # said plainly instead of passed silently: the page text is not kept for these stories
+        check("facts", "Quotes re-read by the studio", False, f"{len(hand)} facts came with a hand-written story. Their quotes were copied from the linked pages; the studio did not read those pages itself", critical=False)
     wild = [s["id"] for s in shots if numbers(s["narration"]) - numbers(" ".join(good[i]["text"] + " " + good[i]["quote"] for i in s["fact_ids"] if i in good))]
     check("facts", "Every number appears in a source", not wild, "all numbers traced" if not wild else "check " + ", ".join(wild), fix="script")
     two = {i for s in shots for i in s["fact_ids"] if i in good and good[i]["status"] == "corroborated"}
     allu = {i for s in shots for i in s["fact_ids"]}
-    check("facts", "Independent second source", len(two) >= len(allu) / 3, f"{len(two)} of {len(allu)} facts have one; the rest rest on one published paper", critical=False)
+    check("facts", "Independent second source", len(two) >= len(allu) / 3, f"{len(two)} of {len(allu)} facts have one; the rest rest on one source", critical=False)
 
     # technical ---------------------------------------------------------
     info, luma, th = _look(video)

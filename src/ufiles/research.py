@@ -265,6 +265,15 @@ def usable(db, topic_id):
                    WHERE c.topic_id=? AND (c.status='corroborated' OR (c.status='single' AND s.kind='paper')) ORDER BY c.status, c.id""", topic_id)
 
 
+BY_HAND = "quotes copied from the sources by hand"
+
+
+def citable(db, topic_id):
+    """What a finished video may rest on: the usable claims, plus those that came with a hand-directed story."""
+    return db.q("""SELECT c.*, s.title source_title, s.url source_url, s.kind FROM claims c JOIN sources s ON s.id=c.source_id
+                   WHERE c.topic_id=? AND (c.status='corroborated' OR (c.status='single' AND (s.kind='paper' OR c.note=?))) ORDER BY c.status, c.id""", topic_id, BY_HAND)
+
+
 def research(db, llm, topic, job=None):
     sources = gather(db, topic)
     if not sources:
