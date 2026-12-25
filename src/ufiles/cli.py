@@ -20,7 +20,7 @@ def main(argv=None):
     m = s.add_parser("make", help="produce one video now")
     m.add_argument("--topic", type=int, help="topic number (default: the best available)")
     w = s.add_parser("work", help="run queued jobs")
-    w.add_argument("--forever", action="store_true", help="keep making videos up to the daily target")
+    w.add_argument("--forever", action="store_true", help="stay open and keep the stock of videos topped up")
     s.add_parser("status", help="show jobs")
     for name, h in (("pause", "stop all work safely"), ("resume", "carry on")):
         s.add_parser(name, help=h)
@@ -31,6 +31,9 @@ def main(argv=None):
     b = s.add_parser("story", help="load a hand-directed story file; it waits for your OK before anything renders")
     b.add_argument("file")
     b.add_argument("--go", action="store_true", help="approve the script and put it in the queue")
+    yt = s.add_parser("youtube", help="read-only link to your channel's numbers")
+    yt.add_argument("do", choices=["connect", "sync", "disconnect"])
+    yt.add_argument("file", nargs="?", help="connect: the client file downloaded from Google Cloud (first time only)")
     s.add_parser("bench", help="time one frame in each renderer on this computer")
     a = p.parse_args(argv)
     if a.cmd == "doctor":
@@ -69,10 +72,25 @@ def main(argv=None):
         jid = story.load(st, a.file)
         print(story.show(st, jid))
         if a.go:
-            st.set(jid, "queued")
+            st.review_script(jid, "approved")
             print("Approved. Run: ufiles work")
         else:
             print(f"Waiting for your OK. To approve: ufiles story {a.file} --go")
+    elif a.cmd == "youtube":
+        from . import youtube
+        try:
+            if a.do == "connect":
+                if a.file:
+                    youtube.add_client(a.file)
+                print("Your browser opens Google's sign-in page. It asks for view-only access.")
+                youtube.connect(st.db)
+            if a.do == "disconnect":
+                youtube.disconnect(st.db)
+            else:
+                y = youtube.sync(st.db)
+                print(f"{y['channel']}: {y['subs']} subscribers, {y['views']} views, {y['count']} videos")
+        except ValueError as e:
+            return print(e) or 1
     elif a.cmd == "say":
         import soundfile as sf
         from . import voice
@@ -84,26 +102,25 @@ def main(argv=None):
 
 
 def work(st, forever):
-    from .research import discover
+    """Runs the queue. With autopilot on it stays open, keeps a few scripts waiting for you, and renders the approved ones."""
+    import os
+
+    import psutil
+
+    from . import autopilot
+    from .server import _live
+    other = st.db.get("worker")
+    if _live(other):
+        return print("The studio is already working.")
+    st.db.set("worker", f"{os.getpid()}:{psutil.Process().create_time()}")
     st.recover()
     while True:
         if st.run():
             continue
-        if not forever:
+        if not (forever or st.db.get("autopilot")):
             return
-        today = time.mktime(time.localtime()[:3] + (0,) * 5 + (-1,))
-        made = st.db.one("SELECT count(*) n FROM jobs WHERE created>=?", today)["n"]
-        if not st.db.get("paused") and made < st.cfg["daily_target"]:
-            if st.db.one("SELECT count(*) n FROM topics WHERE status IN ('candidate','researched')")["n"] < 20 and st.llm.available():
-                cat = min(config.CATEGORIES, key=lambda c: st.db.one("SELECT count(*) n FROM topics WHERE category=?", c)["n"])
-                try:
-                    discover(st.db, st.llm, cat)
-                except Exception as e:  # a bad idea session must not stop production
-                    st.db.log(f"Topic search failed: {e}", level="warn")
-            t = st.next_topic()
-            if t:
-                st.create(t["id"])
-                continue
+        if not st.db.get("paused") and autopilot.top_up(st):
+            continue
         time.sleep(30)
 
 

@@ -19,7 +19,7 @@ def studio(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA", tmp_path)
     db = DB(tmp_path / "t.db")
     tid = db.run("INSERT INTO topics(title,category,query,scores,total) VALUES('Antikythera Mechanism','Archaeology and ancient technology','x','{}',50)")
-    st = Studio(db, dict(config.DEFAULTS), llm=object())
+    st = Studio(db, {**config.DEFAULTS, "approve_scripts": False}, llm=object())  # the approval step has its own test
     st.tid = tid
     return st
 
@@ -181,7 +181,7 @@ def test_dashboard_refuses_outsiders(studio):
         return r.status, r.read()
     studio.llm = type("L", (), {"available": lambda self: False})()
     code, body = call("GET", "/api/state")
-    assert code == 200 and json.loads(body)["analytics"] == []
+    assert code == 200 and json.loads(body)["youtube"] == {"connected": False, "error": None}
     assert call("GET", "/api/state", {"Host": "evil.example"})[0] == 403
     assert call("POST", "/api/pause", {}, "{}")[0] == 403
     assert call("GET", "/media/x/../../t.db")[0] == 404
@@ -243,3 +243,116 @@ def test_every_story_file_passes_the_fact_rules_and_waits_for_approval(tmp_path)
         assert st.claim() is None  # nothing renders until a person says yes
         assert story.load(st, f) == jid
         assert sum(x["host"]["meow"] for x in st.out(jid, "storyboard")["shots"]) == 2
+
+
+def test_no_script_is_recorded_before_a_person_approves_it(studio, monkeypatch):
+    ran = []
+    for s in STAGES:
+        monkeypatch.setattr(studio, "do_" + s, lambda j, s=s: ran.append(s) or {"passed": True, "score": 90, "checks": []}, raising=False)
+    t = studio.db.run("INSERT INTO topics(title,category) VALUES('x','History and forgotten events')")
+    studio.cfg["approve_scripts"] = True
+    j = studio.create(t)
+    studio.run(j)
+    status = lambda: studio.db.one("SELECT status FROM jobs WHERE id=?", j)["status"]  # noqa: E731
+    assert ran == ["research", "script", "storyboard"] and status() == "script review" and studio.claim() is None
+    studio.review_script(j, "rewrite")
+    studio.run(j)
+    assert status() == "script review" and "narration" not in ran
+    studio.review_script(j, "approved")
+    studio.run(j)
+    assert status() == "awaiting approval" and ran[-1] == "quality"
+    studio.rewind(j, "script")  # a rewritten script needs a new yes
+    studio.set(j, "queued")
+    studio.run(j)
+    assert status() == "script review"
+
+
+def test_autopilot_stops_at_its_limits(studio):
+    from types import SimpleNamespace
+
+    from ufiles import autopilot
+    studio.llm = SimpleNamespace(available=lambda: True)
+    for i in range(40):
+        studio.db.run("INSERT INTO topics(title,category,total,status) VALUES(?,'Space and astronomy',50,'candidate')", f"t{i}")
+    for _ in range(12):
+        j = autopilot.top_up(studio)
+        if j:
+            studio.set(j, "script review")
+    assert autopilot.counts(studio.db)["scripts"] == studio.cfg["scripts_ahead"]
+    studio.db.run("UPDATE jobs SET status='failed'")
+    studio.db.set("autopilot", True)
+    assert autopilot.top_up(studio) is None and studio.db.get("autopilot") is False
+
+
+def test_calendar_follows_the_posting_days(studio):
+    from datetime import datetime
+
+    from ufiles import autopilot
+    s = autopilot.slots(studio.cfg, datetime(2026, 12, 25, 18, 0), {datetime(2026, 12, 27).date()}, 3)  # a Friday, after posting time; Sunday taken
+    assert [x.strftime("%a %d %H:%M") for x in s] == ["Mon 28 17:00", "Wed 30 17:00", "Fri 01 17:00"]
+    assert autopilot.video_id("https://youtube.com/shorts/abcdefghijk?si=1") == "abcdefghijk"
+    with pytest.raises(ValueError):
+        autopilot.video_id("https://example.com/shorts/abcdefghijk")
+    t = studio.db.run("INSERT INTO topics(title,category) VALUES('x','y')")
+    j = studio.create(t)
+    with pytest.raises(ValueError):
+        autopilot.mark_posted(studio, j, "youtu.be/abcdefghijk")
+    studio.set(j, "approved")
+    assert [u["job"] for u in autopilot.calendar(studio)["upcoming"]] == [j]
+    autopilot.mark_posted(studio, j, "youtu.be/abcdefghijk")
+    assert autopilot.calendar(studio)["upcoming"] == [] and server.summary(studio)["stock"]["ready"] == 0
+
+
+def test_youtube_link_is_read_only_private_and_keeps_the_last_good_numbers(studio, monkeypatch, tmp_path):
+    import urllib.request
+
+    from ufiles import youtube
+    monkeypatch.setattr(config, "DATA", tmp_path / "d")
+    assert "upload" not in youtube.SCOPES and all(s.endswith(".readonly") for s in youtube.SCOPES.split())
+    with pytest.raises(PermissionError):
+        net.google(studio.db, "https://youtube.googleapis.com/youtube/v3/videos", "x", token="t", form={"a": 1})
+    with pytest.raises(PermissionError):
+        net.google(studio.db, "https://evil.example/", "x", token="t")
+    f = tmp_path / "c.json"
+    f.write_text(json.dumps({"installed": {"client_id": "cid", "client_secret": "SECRET1"}}))
+    youtube.add_client(f)
+
+    def ask(db, url, purpose, token=None, form=None):
+        if form:
+            if form["grant_type"] == "authorization_code":
+                assert form["code"] == "CODE" and form["code_verifier"]
+            return {"access_token": "SECRET2", "refresh_token": "SECRET3"}
+        assert token == "SECRET2"
+        if "/channels" in url:
+            return {"items": [{"snippet": {"title": "Test"}, "statistics": {"viewCount": "30", "subscriberCount": "4", "videoCount": "1"}, "contentDetails": {"relatedPlaylists": {"uploads": "UU"}}}]}
+        if "/playlistItems" in url:
+            return {"items": [{"contentDetails": {"videoId": "abcdefghijk"}}]}
+        if "/videos" in url:
+            return {"items": [{"id": "abcdefghijk", "snippet": {"title": "V", "publishedAt": "2026-12-01T00:00:00Z"}, "statistics": {"viewCount": "30"}}]}
+        return {"rows": [["abcdefghijk", 81.5, 40, 2, 20]] if "dimensions=video" in url else [["2026-12-20", 10], ["2026-12-21", 20]]}
+    monkeypatch.setattr(net, "google", ask)
+
+    def browser(url):  # plays the part of Google's page sending the owner back
+        from urllib.parse import parse_qs, urlsplit
+        q = parse_qs(urlsplit(url).query)
+        assert q["code_challenge_method"] == ["S256"]
+
+        def back():
+            for st in ("wrong", q["state"][0]):
+                try:
+                    urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"{q['redirect_uri'][0]}/?code=CODE&state={st}", timeout=5).read()
+                except urllib.error.HTTPError as e:
+                    assert st == "wrong" and e.code == 400
+        threading.Thread(target=back, daemon=True).start()
+    youtube.connect(studio.db, browser, 10)
+    assert (config.DATA / "private" / "youtube_token.json").stat().st_mode & 0o77 == 0
+    y = youtube.sync(studio.db)
+    assert y["views28"] == 30 and y["videos"][0]["watched_pct"] == 81.5 and y["videos"][0]["likes"] is None
+
+    def fail(*a, **k):
+        raise net.Offline("oauth2.googleapis.com: HTTP 400 invalid_grant")
+    monkeypatch.setattr(net, "google", fail)
+    with pytest.raises(ValueError, match="Connect again"):
+        youtube.sync(studio.db)
+    seen = json.dumps(server.summary(studio)) + json.dumps(studio.db.q("SELECT * FROM logs")) + json.dumps(studio.db.q("SELECT * FROM settings"))
+    assert server.summary(studio)["youtube"]["subs"] == 4 and "SECRET" not in seen

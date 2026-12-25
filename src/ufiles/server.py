@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -12,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 import psutil
 
-from . import config
+from . import autopilot, config, youtube
 from .pipeline import STAGES
 
 WEB = Path(__file__).parent / "web"
@@ -22,7 +23,7 @@ _worker = {"p": None}
 def worker_alive(db):
     if _worker["p"] and _worker["p"].poll() is None:
         return True
-    return any(_live(j["worker"]) for j in db.q("SELECT worker FROM jobs WHERE status='running'"))
+    return _live(db.get("worker")) or any(_live(j["worker"]) for j in db.q("SELECT worker FROM jobs WHERE status='running'"))
 
 
 def _live(w):
@@ -50,6 +51,8 @@ def job_view(st, j, full=False):
     script = st.out(j["id"], "script") or {}
     v = {"id": j["id"], "topic": j["title"], "category": j["category"], "status": j["status"], "created": j["created"], "repairs": j["repairs"], "stages": stages, "title": script.get("title"),
          "video": (d / "final.mp4").exists(), "cover": (d / "cover.jpg").exists(), "quality": json.loads(j["quality"]) if j["quality"] else None, "previews": [p.name for p in sorted((d / "previews").glob("S*.png"))]}
+    if j["status"] == "script review":
+        v["lines"] = [s["narration"] for s in (st.out(j["id"], "storyboard") or {}).get("shots", [])]
     if full:
         v.update(script=script, storyboard=(st.out(j["id"], "narration") or st.out(j["id"], "storyboard") or {}).get("shots"), claims=claims(db, j["topic_id"]),
                  description=(d / "description.txt").read_text() if (d / "description.txt").exists() else None,
@@ -71,17 +74,50 @@ def state(st):
     for t in topics:
         t["scores"] = json.loads(t["scores"] or "{}")
     vm, du = psutil.virtual_memory(), shutil.disk_usage(config.ROOT)
-    midnight = time.mktime(time.localtime()[:3] + (0,) * 5 + (-1,))
     return {"channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
-            "today": {"finished": db.one("SELECT count(*) n FROM stages WHERE name='quality' AND status='done' AND finished>=?", midnight)["n"], "target": st.cfg["daily_target"]},
+            "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
-            "analytics": db.q("SELECT * FROM analytics LIMIT 500"),
+            "youtube": yt(db),
             "health": {"cpu": psutil.cpu_percent(None), "cores": psutil.cpu_count(), "ram_used": vm.used, "ram": vm.total, "disk_free": du.free, "disk": du.total, "model": st.llm.available(), "model_name": st.cfg["model"],
                        "voice": (config.MODELS / "kokoro-v1.0.onnx").exists(), "blender": Path(config.blender_python()).exists(), "engine": st.cfg["engine"], "render_width": st.cfg["render_width"], "samples": st.cfg["samples"], "frame_step": st.cfg["frame_step"]}}
 
 
+def yt(db):
+    return {"connected": youtube.connected(), "error": db.get("youtube_error"), **(db.get("youtube") or {})}
+
+
+def summary(st):
+    """The short version other dashboards on this computer (Homebase) show. No sign-in details, no file paths."""
+    db = st.db
+    c, cal, y = autopilot.counts(db), autopilot.calendar(st), yt(db)
+    j = db.one("SELECT j.id, t.title FROM jobs j JOIN topics t ON t.id=j.topic_id WHERE j.status='running' LIMIT 1")
+    now = None
+    if j:
+        s = db.one("SELECT name, progress FROM stages WHERE job_id=? AND status='running'", j["id"])
+        now = {"title": (st.out(j["id"], "script") or {}).get("title") or j["title"], "stage": s and s["name"], "progress": json.loads(s["progress"]) if s and s["progress"] else None}
+    return {"version": 1, "channel": st.cfg["channel"], "autopilot": bool(db.get("autopilot")), "paused": bool(db.get("paused")), "working": worker_alive(db), "now": now, "stock": c,
+            "next": (cal["upcoming"] or [None])[0], "youtube": {k: y.get(k) for k in ("connected", "error", "subs", "views", "views28", "count", "days", "synced")} | {"top": sorted(y.get("videos") or [], key=lambda v: -v["views"])[:3]}}
+
+
 def act(st, name, b):
     db = st.db
+    if name == "autopilot":
+        db.set("autopilot", bool(b.get("on")))
+        db.log("Autopilot " + ("on" if b.get("on") else "off"))
+        if b.get("on"):
+            start_worker(db)
+        return {}
+    if name == "script":
+        st.review_script(b["job"], b["decision"])
+        if b["decision"] != "rejected":
+            start_worker(db)
+        return {}
+    if name == "posted":
+        autopilot.mark_posted(st, b["job"], str(b.get("url", "")))
+        return {}
+    if name == "sync":
+        youtube.sync(db)
+        return {}
     if name == "make":
         t = b.get("topic") or (st.next_topic() or {}).get("id")
         if not t:
@@ -138,6 +174,8 @@ class Handler(BaseHTTPRequestHandler):
         path = unquote(urlsplit(self.path).path)
         if path == "/api/state":
             return self.reply(state(self.st))
+        if path == "/api/summary":
+            return self.reply(summary(self.st))
         m = re.fullmatch(r"/api/job/([\w-]+)", path)
         if m:
             j = self.st.db.one("SELECT j.*, t.title, t.category FROM jobs j JOIN topics t ON t.id=j.topic_id WHERE j.id=?", m[1])
@@ -196,10 +234,24 @@ class Handler(BaseHTTPRequestHandler):
             self.reply({"error": str(e)}, 400)
 
 
+def caretaker(st):
+    """While the dashboard is open: restart production if autopilot is on, and refresh the channel numbers every few hours."""
+    while True:
+        try:
+            if st.db.get("autopilot") and not st.db.get("paused"):
+                start_worker(st.db)
+            if youtube.due(st.db):
+                youtube.sync(st.db)
+        except ValueError:
+            pass  # already recorded and shown on the Analytics page
+        time.sleep(60)
+
+
 def serve(st, port=8765):
     st.recover()
     Handler.st = st
     psutil.cpu_percent(None)
+    threading.Thread(target=caretaker, args=(st,), daemon=True).start()
     s = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     print(f"The Unknown Files studio: http://127.0.0.1:{port}  (Ctrl+C to close)")
     try:

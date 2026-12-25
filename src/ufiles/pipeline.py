@@ -101,6 +101,10 @@ class Studio:
                 if nxt is None:
                     break
                 self.check_pause(jid)
+                if nxt == "narration" and self.cfg["approve_scripts"] and not self.script_ok(jid):
+                    self.set(jid, "script review")
+                    self.db.log("Script ready; waiting for your OK before anything is recorded or rendered", jid, "script")
+                    return jid
                 if not self.stage(jid, nxt):
                     return jid
             q = self.out(jid, "quality")
@@ -301,6 +305,24 @@ class Studio:
         return r
 
     # ------------------------------------------------------------ decisions
+    def script_ok(self, jid):
+        """True if a person approved this script after it was last written."""
+        r = self.db.one("SELECT max(ts) t FROM reviews WHERE job_id=? AND decision='script approved'", jid)["t"]
+        return r is not None and r >= (self.db.one("SELECT finished FROM stages WHERE job_id=? AND name='storyboard'", jid)["finished"] or 0)
+
+    def review_script(self, jid, decision):
+        j = self.db.one("SELECT status FROM jobs WHERE id=?", jid)
+        if not j or j["status"] != "script review":
+            raise ValueError("This script is not waiting for a decision")
+        if decision not in ("approved", "rejected", "rewrite"):
+            raise ValueError("Unknown decision")
+        self.db.run("INSERT INTO reviews(ts,job_id,decision,note) VALUES(?,?,?,?)", time.time(), jid, "script " + decision, "")
+        if decision == "rejected":
+            self.db.run("UPDATE topics SET status='rejected' WHERE id=(SELECT topic_id FROM jobs WHERE id=?)", jid)
+        if decision == "rewrite":
+            self.rewind(jid, "script")
+        self.set(jid, "rejected" if decision == "rejected" else "queued")
+
     def review(self, jid, decision, note=""):
         j = self.db.one("SELECT status FROM jobs WHERE id=?", jid)
         if not j or j["status"] not in ("awaiting approval", "approved", "rejected"):

@@ -27,3 +27,4 @@ select,input{font:inherit;background:var(--deep);color:var(--bone);border:1px so
 details{margin:1rem 0}summary{cursor:pointer;font-weight:600;padding:.4rem 0}.empty{padding:2rem;border:1px dashed var(--line);border-radius:var(--r);max-width:60ch}
 #toast{position:fixed;bottom:1.2rem;left:50%;translate:-50% 0;background:var(--bone);color:var(--ink);padding:.7rem 1.2rem;border-radius:var(--r);font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
 @media(max-width:720px){.big{grid-template-columns:1fr}.big video{max-width:320px}.item{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+figure{margin:0;max-width:840px}figure svg{width:100%;display:block;overflow:visible}figure line{stroke:var(--line)}figure text{fill:var(--dim);font-size:13px}.b path{fill:var(--amber)}.b:hover path,.b:focus path{fill:var(--bone)}.b:focus{outline:0}ol{padding-left:1.4rem;max-width:68ch}

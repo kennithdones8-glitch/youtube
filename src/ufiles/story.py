@@ -48,7 +48,7 @@ def load(st, path):
     if changed:
         st.rewind(jid, "script")
         for n, o in (("research", {"claims": len(claims), "by_hand": True}), ("script", script), ("storyboard", board)):
-            db.run("UPDATE stages SET status='done', output=? WHERE job_id=? AND name=?", json.dumps(o), jid, n)
+            db.run("UPDATE stages SET status='done', finished=?, output=? WHERE job_id=? AND name=?", time.time(), json.dumps(o), jid, n)
         db.log(f"Story loaded from {Path(path).name}; waiting for the script to be approved", jid, "script")
     return jid
 

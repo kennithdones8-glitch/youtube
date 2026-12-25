@@ -21,7 +21,8 @@ Run these in Terminal from this folder, each starting with `uv run ufiles`:
 | `bench` | Times both renderers on this computer and estimates hours per video |
 | `discover` | Finds new topics |
 | `make` | Makes one video now |
-| `work --forever` | Keeps going up to the daily target |
+| `work --forever` | Stays open and keeps the stock of videos topped up |
+| `youtube connect FILE`, `youtube sync` | View-only link to your channel's numbers ([steps](docs/CHANNEL.md)) |
 | `status`, `pause`, `resume`, `retry JOB` | Control production |
 | `say "Antikythera"` | Lets you hear a pronunciation (fix it in `assets/pronunciation.json`) |
 
@@ -36,4 +37,4 @@ Create `config.json` with only what you want to change, for example:
 `render_width` 720 and `frame_step` 2 are the quick defaults: 15 real frames a second, smoothed to 30 and enlarged to
 1080x1920. Use 1080 and 1 for best quality; it takes several times longer.
 
-More: [how it works](docs/ARCHITECTURE.md), [audit and roadmap](docs/AUDIT.md), [fixing problems](docs/TROUBLESHOOTING.md).
+More: [channel, posting and analytics](docs/CHANNEL.md), [how it works](docs/ARCHITECTURE.md), [audit and roadmap](docs/AUDIT.md), [fixing problems](docs/TROUBLESHOOTING.md).

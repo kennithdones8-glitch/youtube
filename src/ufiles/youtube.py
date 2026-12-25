@@ -1,0 +1,147 @@
+"""Read-only link to the owner's YouTube channel. It can look at numbers; Google does not let this sign-in post, edit or delete.
+
+The sign-in lives in data/private/ (readable only by this computer user, never in git) and is never written to a log.
+"""
+import base64
+import hashlib
+import json
+import os
+import secrets
+import time
+import urllib.parse
+import webbrowser
+from datetime import date, timedelta
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+from . import config, net
+
+SCOPES = "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly"
+API, STATS, TOKEN = "https://youtube.googleapis.com/youtube/v3/", "https://youtubeanalytics.googleapis.com/v2/reports", "https://oauth2.googleapis.com/token"
+
+
+def _file(name):
+    return config.DATA / "private" / name
+
+
+def _save(name, value):
+    p = _file(name)
+    p.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    tmp = p.with_suffix(".part")
+    with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        json.dump(value, f)
+    os.replace(tmp, p)
+
+
+def _load(name):
+    p = _file(name)
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def connected():
+    return _file("youtube_token.json").exists()
+
+
+def add_client(path):
+    d = json.loads(open(path).read()).get("installed")
+    if not d or not d.get("client_id"):
+        raise ValueError('Wrong file. In Google Cloud, create an OAuth client of the type "Desktop app" and download its JSON.')
+    _save("youtube_client.json", {k: d.get(k, "") for k in ("client_id", "client_secret")})
+
+
+def connect(db, opener=webbrowser.open, wait=300):
+    """Opens Google's own sign-in page; the answer comes back to this computer only."""
+    c = _load("youtube_client.json")
+    if not c:
+        raise ValueError("Add your Google client file first: ufiles youtube connect PATH_TO_FILE")
+    verifier, state, got = secrets.token_urlsafe(64), secrets.token_urlsafe(24), {}
+
+    class Back(BaseHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def do_GET(self):
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query))
+            ok = secrets.compare_digest(q.get("state", ""), state)
+            if ok:
+                got.update(q)
+            body = b"Connected. You can close this tab." if ok and q.get("code") else b"Not connected. Go back to the studio and try again."
+            self.send_response(200 if ok else 400)
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(body)
+
+    s = HTTPServer(("127.0.0.1", 0), Back)
+    s.timeout = 1
+    back = f"http://127.0.0.1:{s.server_port}"
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    opener("https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode({"client_id": c["client_id"], "redirect_uri": back, "response_type": "code", "scope": SCOPES,
+           "state": state, "code_challenge": challenge, "code_challenge_method": "S256", "access_type": "offline", "prompt": "consent"}))
+    end = time.time() + wait
+    try:
+        while not got and time.time() < end:
+            s.handle_request()
+    finally:
+        s.server_close()
+    if not got.get("code"):
+        raise ValueError("Google sign-in was not finished")
+    t = net.google(db, TOKEN, "YouTube sign-in", form={**c, "code": got["code"], "code_verifier": verifier, "redirect_uri": back, "grant_type": "authorization_code"})
+    if not t.get("refresh_token"):
+        raise ValueError("Google did not give lasting access. Try connecting again.")
+    _save("youtube_token.json", {"refresh_token": t["refresh_token"]})
+    db.set("youtube_error", None)
+    db.log("YouTube connected, read-only")
+
+
+def disconnect(db):
+    _file("youtube_token.json").unlink(missing_ok=True)
+    db.set("youtube_error", None)
+    db.log("YouTube disconnected on this computer. To remove it at Google too: myaccount.google.com/connections")
+
+
+def sync(db):
+    """Fetch the channel's real numbers. On any failure the last good numbers stay, with their time."""
+    try:
+        c, t = _load("youtube_client.json"), _load("youtube_token.json")
+        if not (c and t):
+            raise ValueError("YouTube is not connected")
+        key = net.google(db, TOKEN, "YouTube sign-in", form={**c, **t, "grant_type": "refresh_token"})["access_token"]
+
+        def ask(base, purpose, **q):
+            return net.google(db, base + "?" + urllib.parse.urlencode(q), purpose, token=key)
+
+        ch = (ask(API + "channels", "YouTube channel", part="snippet,statistics,contentDetails", mine="true").get("items") or [None])[0]
+        if not ch:
+            raise ValueError("This Google account has no YouTube channel")
+        n = ch["statistics"]
+        ups = ask(API + "playlistItems", "YouTube videos", part="contentDetails", maxResults=50, playlistId=ch["contentDetails"]["relatedPlaylists"]["uploads"]).get("items", []) if int(n.get("videoCount", 0)) else []
+        ids = [u["contentDetails"]["videoId"] for u in ups]
+        items = ask(API + "videos", "YouTube videos", part="snippet,statistics", id=",".join(ids)).get("items", []) if ids else []
+        today = date.today()
+        base = dict(ids="channel==MINE", endDate=today.isoformat())
+        first = (today - timedelta(days=27)).isoformat()
+        days = {r[0]: r[1] for r in ask(STATS, "YouTube statistics", **base, startDate=first, dimensions="day", metrics="views", sort="day").get("rows") or []}
+        deep = {r[0]: r[1:] for r in ask(STATS, "YouTube statistics", **base, startDate="2020-01-01", dimensions="video", metrics="averageViewPercentage,averageViewDuration,subscribersGained,engagedViews", sort="-engagedViews", maxResults=200).get("rows") or []} if ids else {}
+        videos = []
+        for v in items:
+            d = deep.get(v["id"], [None] * 4)
+            videos.append({"id": v["id"], "title": v["snippet"]["title"], "published": v["snippet"]["publishedAt"], "views": int(v["statistics"].get("viewCount", 0)), "likes": int(v["statistics"]["likeCount"]) if "likeCount" in v["statistics"] else None,
+                           "watched_pct": d[0], "watched_sec": d[1], "subs": d[2], "engaged": d[3]})
+        snap = {"channel": ch["snippet"]["title"], "subs": None if n.get("hiddenSubscriberCount") else int(n.get("subscriberCount", 0)), "views": int(n.get("viewCount", 0)), "count": int(n.get("videoCount", 0)),
+                "days": sorted(days.items()), "views28": sum(days.values()), "videos": videos, "synced": time.time()}
+        for v in videos:
+            for k in ("views", "likes", "watched_pct", "subs", "engaged"):
+                if v[k] is not None:
+                    db.run("INSERT OR REPLACE INTO analytics VALUES(?,?,?,?)", v["id"], today.isoformat(), k, v[k])
+        db.set("youtube", snap)
+        db.set("youtube_error", None)
+        return snap
+    except (ValueError, KeyError, net.Offline) as e:
+        why = "Google no longer accepts the saved sign-in. Connect again." if "invalid_grant" in str(e) else str(e) or type(e).__name__
+        db.set("youtube_error", why)
+        db.set("youtube_tried", time.time())
+        raise ValueError(why) from None
+
+
+def due(db, hours=3):
+    s = db.get("youtube") or {}
+    return connected() and time.time() - max(s.get("synced", 0), db.get("youtube_tried", 0) or 0) > hours * 3600

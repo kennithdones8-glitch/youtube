@@ -27,7 +27,11 @@ DEFAULTS = {
     "samples": 10,
     "frame_step": 2,            # 2 = render 15 real frames a second and motion-interpolate to 30
     "fps": 30,
-    "daily_target": 2,
+    "approve_scripts": True,    # nothing is narrated or rendered until you approve its script
+    "scripts_ahead": 5,         # autopilot: how many scripts may wait for you at once
+    "stock_target": 10,         # autopilot: scripts + videos in the works or ready to post
+    "post_days": ["Mon", "Wed", "Fri", "Sun"],
+    "post_time": "17:00",       # this computer's local time
     "stage_retries": 2,
     "repair_limit": 2,
     "min_score": 80,
