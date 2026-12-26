@@ -696,7 +696,7 @@ def load(st, path):
     cats = st.cfg["categories"]
     t = db.run("INSERT INTO topics(title,category,angle,query,scores,total,origin,created) VALUES(?,?,?,?,?,?,?,?)", s["title"], s.get("category") if s.get("category") in cats else cats[0], s.get("angle") or s["description"], "", "{}", 90, "by hand", time.time())
     jid = st.create(t)
-    for n, o in (("research", {"claims": 0, "by_hand": True}), ("script", s), ("storyboard", direct(s, sum(map(ord, jid))))):
+    for n, o in (("research", {"claims": 0, "by_hand": True, "starter": True}), ("script", s), ("storyboard", direct(s, sum(map(ord, jid))))):
         db.run("UPDATE stages SET status='done', finished=?, output=? WHERE job_id=? AND name=?", time.time(), json.dumps(o), jid, n)
     st.set(jid, "script review")
     db.log(f"Story ready: {s['title']}; waiting for the script to be approved", jid, "script")

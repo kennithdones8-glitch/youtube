@@ -205,7 +205,7 @@ def original(st, n=10):
         first[(re.findall(r"[\w']+", (s.get("title") or "").lower()) or [""])[0]] += 1
         asks += "?" in (b.get("shots") or [{}])[0].get("narration", "")
         worlds.update({x.get("place") or x["template"] for x in b.get("shots", [])})
-        own += bool(s.get("by_owner") or res.get("by_hand"))
+        own += bool(s.get("by_owner") or res.get("by_hand") and not res.get("starter"))  # a story that came with the studio is not the owner's work
         cited += all(x.get("fact_ids") or x.get("recording") for x in b.get("shots", []))
     many, comic = max(3, round(k * .6)), st.cfg["format"] == "comedy"
     (word, w), (place, p) = first.most_common(1)[0], (worlds.most_common(1) or [("", 0)])[0]

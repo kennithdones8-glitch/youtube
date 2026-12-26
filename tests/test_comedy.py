@@ -64,6 +64,9 @@ def test_a_new_comedy_channel_opens_with_stories_that_fit_the_season(st):
     assert "driving_test" in names() and all(j["status"] == "script review" for j in st.db.q("SELECT status FROM jobs"))
     st.db.set("comedy_seen", None)
     assert "haunted_house" in comedy.starters(st, date(2027, 10, 5)) and "honest_moose" not in names()
+    for j in st.db.q("SELECT id FROM jobs"):
+        st.set(j["id"], "ready")
+    assert "You wrote, directed or changed 0 of the last" in json.dumps(money.page(st), default=str)  # they came with the studio
     assert comedy.starters(st, date(2027, 10, 6)) == []  # each is offered once
     assert comedy.starters(st, date(2028, 1, 3)) == ["honest_moose"]  # a season that runs over New Year
 
