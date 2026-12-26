@@ -65,7 +65,7 @@ def heart(kind, px=6):
 
 
 def hearts(im, shot, heads, k, fps):
-    """Everybody's health over their head. Hearts are lost one after another, a third into the shot."""
+    """Everybody's health over their head. Hearts are lost one after another, a third into the shot, or with the blink."""
     bars = []
     for who, (a, b) in (shot.get("hearts") or {}).items():
         if who in heads and heads[who]:
@@ -79,7 +79,8 @@ def hearts(im, shot, heads, k, fps):
         if i and bar[0] - bars[i - 1][0] < wide + 24:  # two bars never touch
             mid = min(max((bar[0] + bars[i - 1][0]) / 2, wide + 36), W - wide - 36)
             bars[i - 1][0], bar[0] = mid - wide / 2 - 12, mid + wide / 2 + 12
-    t = k / fps - .33 * shot["duration"]
+    late = any(m.get("act") == "blink" for m in shot.get("cast") or [])  # not before the blink that costs them
+    t = k / fps - (.72 if late else .33) * shot["duration"]
     for x, y, a, b in bars:
         y = max(190, y - 60)
         for j in range(10):
@@ -257,10 +258,12 @@ def blend(a, b, t, kind):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
-def vignette():
+def vignette(comic=False):
     y, x = np.mgrid[0:H, 0:W]
     v = 1 - .30 * np.clip(((x / W - .5) ** 2 * 1.5 + (y / H - .5) ** 2 * 1.6) * 1.9, 0, 1)
     v *= 1 - .22 * np.exp(-(((y - CAP_Y - 90) / 200.0) ** 2))  # quiet band behind captions
+    if comic:  # bright daylight: only a breath of shade in the corners
+        v = 1.13 * (1 - .10 * np.clip(((x / W - .5) ** 2 * 1.5 + (y / H - .5) ** 2 * 1.6) * 1.9, 0, 1))
     return (v[..., None] * 256).astype(np.uint16)
 
 
@@ -273,7 +276,7 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
         strong[s["id"]] = set(flat(s.get("emphasis") or "").split()) - {"the", "a", "of", "and"}
     total = round((shots[-1]["start"] + shots[-1]["duration"]) * fps)
     starts = [round(s["start"] * fps) for s in shots] + [total]
-    vig, mark, tag, end = vignette(), alpha(wordmark(34, cfg["channel"]), .72), label(number, subject, cfg["series"]), wordmark(150, cfg["channel"])
+    vig, mark, tag, end = vignette(comic), alpha(wordmark(34, cfg["channel"]), .72), label(number, subject, cfg["series"]), wordmark(150, cfg["channel"])
     tline = font("archivo", 40)
     tmp = Path(str(out) + ".part.mp4")
     enc = subprocess.Popen([config.ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", str(audio),
@@ -291,11 +294,11 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
                 f, t = clip.next(), (starts[i] + k) / fps
                 if prev and k < OVERLAP and s["transition"] != "cut":
                     f = blend(prev.next(), f, (k + 1) / (OVERLAP + 1), s["transition"])
-                im = Image.fromarray(((f.astype(np.uint16) * vig) >> 8).astype(np.uint8))
+                im = Image.fromarray(np.minimum((f.astype(np.uint32) * vig) >> 8, 255).astype(np.uint8))
                 remain = total / fps - t
                 if heads:
                     hearts(im, s, heads, k, fps)
-                im.paste(mark, (52, 150), mark) if 2.6 < t and remain > 1.5 else None
+                im.paste(mark, (52, 150), mark) if not heads and 2.6 < t and remain > 1.5 else None
                 if t < 2.6 and not comic:
                     a = min(1, t / .18) * min(1, (2.6 - t) / .3)
                     x = int(60 - 60 * (1 - min(1, t / .22)) ** 3)
