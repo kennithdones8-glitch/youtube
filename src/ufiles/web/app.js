@@ -500,6 +500,7 @@ document.addEventListener("click", async e => {
 for (const ev of ["pointerover", "focusin"]) document.addEventListener(ev, e => { const g = e.target.closest?.("[data-tip]"), t = g?.closest("figure").querySelector(".tip"); if (g && t) t.textContent = g.dataset.tip; });
 document.addEventListener("input", e => {
   if (e.target.id === "wq") return find();
+  if (e.target.name === "format") { const t = e.target.form.elements.topics; if (e.target.value === "comedy" && !t.value) t.value = "Friends\nFamily\nWork and school\nHolidays"; }
   const f = e.target.closest("[data-form]"); if (!f) return;
   dirty.add(f.dataset.form);
   if (f.dataset.form === "idea") { const v = f.elements, w = match(`${v.title.value} ${v.angle.value} ${v.draft.value}`, v.category.value), im = document.getElementById("pv"), src = `/worlds/${w.name}.jpg`; if (!im.src.endsWith(src)) im.src = src; document.getElementById("pt").textContent = v.title.value || "Your title"; document.getElementById("pw").textContent = `${!comic() && S.host ? "Milo would go here" : "It would play here"}: ${label(w.name).toLowerCase()}`; }

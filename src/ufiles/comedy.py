@@ -473,7 +473,7 @@ def ideas(st, category, n=6):
             continue
         v = {k: max(1, min(10, t[k])) for k in ("surprise", "relatable", "visual")}
         done.append(t["title"])
-        added.append(db.run("INSERT INTO topics(title,category,angle,query,scores,total,origin,created) VALUES(?,?,?,?,?,?,?,?)", t["title"][:90], category, bleep(t["angle"]), "", json.dumps(v), round(10 * sum(v.values()) / 3), "discovery", time.time()))
+        added.append(db.run("INSERT INTO topics(title,category,angle,query,scores,total,origin,created) VALUES(?,?,?,?,?,?,?,?)", t["title"][:90], category, bleep(t["angle"]), "", json.dumps(v), round(8 * sum(v.values()) / 3), "discovery", time.time()))
     return added
 
 
@@ -564,14 +564,31 @@ def edit(st, jid, b):
     return check(s)
 
 
+def in_season(a, b, today=None):
+    d = (today or date.today()).strftime("%m-%d")
+    return a <= d <= b if a <= b else d >= a or d <= b
+
+
+def stock(st, today=None):
+    """Hand-written premises: a small free model writes good lines, but thinks of weak ideas. Seasonal ones appear in their weeks and leave after them."""
+    db, cats = st.db, {c.lower(): c for c in st.cfg["categories"]}
+    have = {r["title"] for r in db.q("SELECT title FROM topics")}
+    for cat, title, angle, when_ in json.loads((STORIES / "premises.json").read_text()):
+        fits = not when_ or in_season(*when_.split(), today)
+        if title not in have and fits and cat.lower() in cats:
+            db.run("INSERT INTO topics(title,category,angle,query,scores,total,origin,created) VALUES(?,?,?,?,?,?,?,?)", title, cats[cat.lower()], angle, "", json.dumps({"surprise": 9, "visual": 9}), 100 if when_ else 90, "premise", time.time())
+        elif title in have and when_:
+            db.run("UPDATE topics SET status=? WHERE title=? AND origin='premise' AND status=?", *(("candidate", title, "resting") if fits else ("resting", title, "candidate")))
+
+
 def starters(st, today=None):
     """The hand-written stories that come with the studio, each offered once to every comedy channel."""
     seen, new = st.db.get("comedy_seen") or [], []
     order = [x for x in (STORIES / "order.txt").read_text().split() if x]
-    today = (today or date.today()).strftime("%m-%d")
+    stock(st, today)
     for name in reversed(order):  # the first in the list is loaded last, so it is the one on top
         a, b = json.loads((STORIES / f"{name}.json").read_text()).get("dates") or ("01-01", "12-31")
-        if name in seen or not (a <= today <= b if a <= b else today >= a or today <= b):  # a Halloween story waits for its season
+        if name in seen or not in_season(a, b, today):  # a Halloween story waits for its season
             continue
         load(st, STORIES / f"{name}.json")
         seen = [*seen, name]

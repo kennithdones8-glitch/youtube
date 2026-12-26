@@ -10,7 +10,7 @@ from test_channels import hub  # noqa: F401
 from ufiles import autopilot, channels, comedy, config, money, planner, qc, server
 
 NEW = {"channel": "Group Chat", "topics": "Friends\nFamily\nWork and school\nHolidays", "color": "#5fd6b4", "format": "comedy"}
-FILES = sorted(p.stem for p in comedy.STORIES.glob("*.json"))
+FILES = sorted(p.stem for p in comedy.STORIES.glob("*.json") if p.stem != "premises")
 
 
 @pytest.fixture
@@ -127,7 +127,18 @@ def test_new_ideas_follow_the_calendar_and_do_not_repeat(st):
         return {"ideas": [{"title": t, "angle": "x", "surprise": 9, "relatable": 30, "visual": 6} for t in ("He became the mayor", "He became the mayor!", "New one")]}
     st.llm = SimpleNamespace(ask=ask)
     assert len(comedy.ideas(st, "Friends")) == 2 and "My best friend took his driving test" in seen["p"]
-    assert max(t["total"] for t in st.db.q("SELECT total FROM topics WHERE origin='discovery'")) == 83
+    assert max(t["total"] for t in st.db.q("SELECT total FROM topics WHERE origin='discovery'")) == 67
+
+
+def test_the_stock_of_premises_follows_the_calendar(st):
+    left = lambda: {t["title"] for t in st.db.q("SELECT title FROM topics WHERE status='candidate'")}  # noqa: E731
+    comedy.stock(st, date(2027, 10, 5))
+    assert "He was in charge of the Halloween candy" in left() and "He got fired as an elf" not in left() and len(left()) > 25
+    comedy.stock(st, date(2027, 12, 1))
+    assert "He was in charge of the Halloween candy" not in left() and "He got fired as an elf" in left()
+    comedy.stock(st, date(2028, 10, 5))
+    n = st.db.one("SELECT count(*) n FROM topics WHERE title='He was in charge of the Halloween candy'")["n"]
+    assert "He was in charge of the Halloween candy" in left() and n == 1
 
 
 def test_sounds_music_and_mix_are_clean():
