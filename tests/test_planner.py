@@ -175,7 +175,7 @@ def test_what_works_uses_only_posted_videos_with_real_numbers(st):
 
 def test_every_world_has_its_picture_and_a_colour_white_text_can_sit_on():
     ws = {w["name"]: w["tint"] for w in server.worlds()}
-    assert set(ws) == set(config.CATALOG["templates"]) - {"white_stage"}
+    assert {w["name"] for w in server.worlds() if not w.get("comedy")} == set(config.CATALOG["templates"]) - {"white_stage"}
     for name, tint in ws.items():
         c = [int(tint[i:i + 2], 16) / 255 for i in (1, 3, 5)]
         lum = sum(k * (x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4) for k, x in zip((.2126, .7152, .0722), c))

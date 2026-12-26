@@ -1,0 +1,335 @@
+{
+ "title": "We went to a haunted house and it was not good",
+ "angle": "Moose reviews a haunted house while they walk through it. It was not a haunted house.",
+ "category": "Holidays",
+ "caption": "we still got candy tho",
+ "hashtags": [
+  "comedy",
+  "storytime",
+  "halloween",
+  "hauntedhouse",
+  "animation"
+ ],
+ "season": "halloween",
+ "scenes": [
+  {
+   "place": "street",
+   "night": true,
+   "people": [
+    "moose",
+    "jay"
+   ],
+   "mood": {
+    "jay": "nervous"
+   }
+  },
+  {
+   "place": "kitchen",
+   "night": true,
+   "people": [
+    "lady",
+    "moose",
+    "jay"
+   ],
+   "at": {
+    "lady": "center",
+    "moose": "left",
+    "jay": "right"
+   },
+   "mood": {
+    "lady": "shocked",
+    "jay": "nervous"
+   }
+  },
+  {
+   "place": "bedroom",
+   "night": true,
+   "people": [
+    "guy",
+    "moose"
+   ],
+   "at": {
+    "guy": "right",
+    "moose": "left"
+   },
+   "mood": {
+    "guy": "shocked"
+   }
+  },
+  {
+   "place": "street",
+   "night": true,
+   "people": [
+    "officer",
+    "moose",
+    "jay"
+   ],
+   "at": {
+    "jay": "back"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My best friend wanted to do a haunted house. I hate haunted houses. This was the worst one I've ever been to.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "cower",
+   "mood": "nervous"
+  },
+  {
+   "who": "moose",
+   "line": "No line, bro. It's kind of a hidden gem.",
+   "scene": 0,
+   "act": "point",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "There's a car in the driveway. And a baby seat.",
+   "scene": 0,
+   "act": "point",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "The details are insane.",
+   "scene": 0,
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "We walk in. No tickets, no music. Just a lady making soup.",
+   "scene": 1,
+   "aside": true,
+   "show": "lady",
+   "act": "hold",
+   "prop": "plate",
+   "mood": "shocked",
+   "cam": "wide"
+  },
+  {
+   "who": "lady",
+   "line": "Who the hell are you?",
+   "scene": 1,
+   "act": "point",
+   "mood": "shocked",
+   "cam": "close",
+   "hit": "sting"
+  },
+  {
+   "who": "moose",
+   "line": "Oh, she's good. She's really good.",
+   "scene": 1,
+   "act": "explain",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "lady",
+   "line": "Get out of my house!",
+   "scene": 1,
+   "act": "stomp",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "She throws a spoon at him. He claps.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "two",
+   "hit": "thud"
+  },
+  {
+   "who": "moose",
+   "line": "See, that's the theme. She's a ghost. She doesn't know it yet.",
+   "scene": 1,
+   "act": "lean",
+   "mood": "smug",
+   "cam": "two"
+  },
+  {
+   "who": "jay",
+   "line": "Moose, the soup is hot. Why is the soup hot?",
+   "scene": 1,
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "close",
+   "pause": 0.2
+  },
+  {
+   "who": "moose",
+   "line": "Budget.",
+   "scene": 1,
+   "mood": "deadpan",
+   "act": "still",
+   "cam": "close",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "He tries the soup. He gives her notes on the soup.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "prop": "plate",
+   "mood": "disgust",
+   "cam": "two"
+  },
+  {
+   "who": "jay",
+   "line": "Then we go upstairs, and there's a man asleep in the bed.",
+   "scene": 2,
+   "aside": true,
+   "show": "guy",
+   "act": "cower",
+   "mood": "shocked",
+   "cam": "wide"
+  },
+  {
+   "who": "guy",
+   "line": "Take whatever you want! Please!",
+   "scene": 2,
+   "act": "cower",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "I want you to believe in the character, man.",
+   "scene": 2,
+   "act": "explain",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "guy",
+   "line": "What?",
+   "scene": 2,
+   "mood": "nervous",
+   "act": "shrug",
+   "cam": "close",
+   "pause": 0.3
+  },
+  {
+   "who": "moose",
+   "line": "What does your character want?",
+   "scene": 2,
+   "act": "think",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "guy",
+   "line": "To live!",
+   "scene": 2,
+   "act": "cower",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Good. Use that.",
+   "scene": 2,
+   "act": "point",
+   "mood": "proud",
+   "cam": "close",
+   "hit": "ding"
+  },
+  {
+   "who": "moose",
+   "line": "Again. From the scream.",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "low",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.8
+  },
+  {
+   "who": "jay",
+   "line": "And this man screams so f***ing loud the neighbors turn their lights on.",
+   "scene": 2,
+   "aside": true,
+   "show": "guy",
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "There it is! That's the one!",
+   "scene": 2,
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "We get outside, and there's a cop.",
+   "scene": 3,
+   "aside": true,
+   "show": "officer",
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "low",
+   "hit": "whoosh"
+  },
+  {
+   "who": "officer",
+   "line": "Sir, the haunted house is across the street.",
+   "scene": 3,
+   "act": "point",
+   "mood": "deadpan",
+   "cam": "close",
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "Oh my god. We robbed those people.",
+   "scene": 3,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "hit": "scratch"
+  },
+  {
+   "who": "officer",
+   "line": "They're not pressing charges. They want to know if you're free next year.",
+   "scene": 3,
+   "act": "shrug",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Tell them to work on the soup.",
+   "scene": 3,
+   "act": "point",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.9
+  }
+ ],
+ "dates": [
+  "09-20",
+  "10-31"
+ ]
+}

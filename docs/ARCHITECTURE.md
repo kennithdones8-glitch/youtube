@@ -52,6 +52,15 @@ A missing internet connection or writing model puts a video on hold with growing
 
 The first channel lives in `data/` with its settings in `config.json`. Every other one is a folder `data/channels/NAME/` with the same contents: `studio.db`, `config.json`, `jobs/`, `private/`. `config.use(name)` sets the channel in hand; `config.DATA`, `config.DB_PATH` and `config.CATEGORIES` follow it. Settings that belong to the computer (`config.MACHINE`: renderer, models) always come from the first `config.json`. One renderer and one writer serve all channels in turn (`cli.work`, `channels.Hub`). The page asks for `/c/NAME/api/...`; addresses without `/c/` mean the first channel.
 
+## Comedy channels
+A channel with `"format": "comedy"` makes up stories for TikTok instead of researching facts for YouTube. It runs through the same eight stages, and `comedy.py` takes over where they differ:
+- **Script**: scenes, and lines with who speaks, what they do and feel, and a comic sound. The writing model fills a fixed form, gets its mistakes back, then punches the words up once. Starter stories live in `stories/comedy/`; `order.txt` lists them, and `dates` in a story keeps it for its season.
+- **Storyboard**: `direct()` turns every sentence or so into a cut and picks the camera. `blender/sitcom.py` films it with the cast (`people.py`) in the places (`places.py`).
+- **Voices**: every person has a free Kokoro voice with its own speed and pitch (`CAST`). A starred word such as `f***ing` is spoken as a harmless one and covered by a bleep, so the real word exists nowhere. Mouths follow the loudness of the sound.
+- **Checks**: whole story, bleeped words, several voices, not a repeat, and 61 to 120 seconds, because TikTok pays only for videos over a minute.
+
+To add a person, a place or a prop, add it to `people.CAST`, `places.PLACES` or `places.prop`, then to the same list in `comedy.py`, and put a picture in `assets/worlds` (`who_name.jpg`, `at_place.jpg`).
+
 ## The Mac app
 
 `mac/Studio.swift` is a window around the studio's page. It carries the whole studio as `studio.tar.gz` and, when none is installed, runs

@@ -23,6 +23,7 @@ DEFAULTS = {
     "series": "FILE",           # the word before the number at the start of each video
     "categories": ["World and geography", "Animals and wildlife", "Ancient civilizations", "History and forgotten events",
                    "Science and discoveries", "Space and astronomy", "Archaeology and ancient technology", "Strange and unbelievable facts"],
+    "format": "facts",         # what this channel makes: "facts" (true stories, checked) or "comedy" (made-up stories with a cast, for TikTok)
     "archived": False,          # put away: nothing is made or posted, everything is kept
     "currency": "USD",
     "ollama_url": "http://127.0.0.1:11434",

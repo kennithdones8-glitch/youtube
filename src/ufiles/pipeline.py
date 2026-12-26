@@ -13,7 +13,7 @@ from pathlib import Path
 
 import psutil
 
-from . import config, net, planner, qc, research, writer
+from . import comedy, config, net, planner, qc, research, writer
 from .db import DB
 from .llm import LLM, ModelUnavailable
 
@@ -283,6 +283,8 @@ class Studio:
 
     def do_research(self, jid):
         t = self.topic(jid)
+        if comedy.on(self.cfg):
+            return {"claims": 0, "made_up": True}  # a made-up story: there is nothing to look up
         have = research.usable(self.db, t["id"])
         if len(have) >= 6:
             return {"claims": len(have), "reused": True}
@@ -290,6 +292,9 @@ class Studio:
 
     def do_script(self, jid):
         t = self.topic(jid)
+        if comedy.on(self.cfg):
+            n = self.db.one("SELECT attempts FROM stages WHERE job_id=? AND name='script'", jid)["attempts"]
+            return comedy.own(self, jid) or comedy.write(self, t, seed=sum(map(ord, jid)) + 50 * n + self.db.one("SELECT count(*) n FROM reviews WHERE job_id=?", jid)["n"])
         mine = planner.own_script(self, jid, research.usable(self.db, t["id"]))
         if mine:
             self.db.log("Using your own script", jid, "script")
@@ -305,6 +310,8 @@ class Studio:
 
     def do_storyboard(self, jid):
         t = self.topic(jid)
+        if comedy.on(self.cfg):
+            return comedy.direct(self.out(jid, "script"), sum(map(ord, jid)))
         self.llm.writer(self.cfg["writer_model"]).unload()
         b = writer.storyboard(self.db, self.llm, t, self.out(jid, "script"), research.usable(self.db, t["id"]), jid)
         self.llm.unload()
@@ -313,6 +320,9 @@ class Studio:
     def do_narration(self, jid):
         from . import voice
         board, wav = self.out(jid, "storyboard"), self.folder(jid) / "narration.wav"
+        if comedy.on(self.cfg):
+            sec, words, matched, talk = comedy.perform(board["shots"], wav)
+            return {"seconds": sec, "shots": board["shots"], "words": words, "matched": matched, "talk": talk}
         if not self.cfg["host"]:  # a channel without Milo: nobody on screen, nobody meowing
             for s in board["shots"]:
                 s["host"] = {**(s.get("host") or {}), "on": False, "meow": False}
@@ -323,6 +333,8 @@ class Studio:
 
     def spec(self, jid, s, **kw):
         c = self.cfg
+        if s["template"] == "sitcom":
+            return comedy.spec(self, jid, s, **kw)
         w = c["render_width"]
         from .edit import OVERLAP
         n = round((s["start"] + s["duration"]) * c["fps"]) - round(s["start"] * c["fps"]) + OVERLAP + 2 * c["frame_step"]
@@ -378,15 +390,19 @@ class Studio:
         """One finished-look still per shot, checked before hours of rendering are spent."""
         shots, d = self.out(jid, "narration")["shots"], self.folder(jid) / "previews"
         shutil.rmtree(d, ignore_errors=True)
-        res, picked, auto = [], {}, self.cfg["auto_samples"] and self.cfg["engine"].startswith("cycles")
+        res, picked, tested, auto = [], {}, {}, self.cfg["auto_samples"] and self.cfg["engine"].startswith("cycles")
         for i, s in enumerate(shots):
             self.check_pause(jid)
             sp = {**self.spec(jid, s), "parts": None}
             at = int(sp["frames"] * .62)
-            self.blender(jid, {**sp, "only": [at], "out": str(d / s["id"]), **({"samples": TESTED, "try": LEAN[:2]} if auto else {})}, "preview-" + s["id"])
-            if auto:
+            place = (s.get("place"), s.get("night")) if s["template"] == "sitcom" else s["id"]  # thirty cuts in four places: each place is tested once
+            test = auto and place not in tested
+            self.blender(jid, {**sp, "only": [at], "out": str(d / s["id"]), **({"samples": TESTED, "try": LEAN[:2]} if test else {"samples": tested[place]} if auto else {})}, "preview-" + s["id"])
+            if test:
                 marks = {k: rough(d / s["id"] / f"try{k}.png", d / s["id"] / f"{at:05d}.png") for k in LEAN[:2]}
-                picked[s["id"]] = next((k for k in LEAN[:2] if marks[k] < CLEAN), LEAN[2])
+                tested[place] = next((k for k in LEAN[:2] if marks[k] < CLEAN), LEAN[2])
+            if auto:
+                picked[s["id"]] = tested[place]
             ok, m = qc.frame_ok(d / s["id"] / f"{at:05d}.png")
             if not ok:
                 raise RuntimeError(f"{s['id']} ({s['template']}) preview is too dark or empty: {m}")
@@ -439,6 +455,13 @@ class Studio:
         n, d, t = self.out(jid, "narration"), self.folder(jid), self.topic(jid)
         script = self.out(jid, "script")
         v, sr = sf.read(d / "narration.wav", dtype="float32")
+        if comedy.on(self.cfg):
+            x, ratio = comedy.mix(v, n["shots"], sum(map(ord, jid)), script.get("season"))
+            edit.master(x, sr, d / "mix.wav")
+            r = edit.assemble(n["shots"], n["words"], d / "frames", d / "mix.wav", d / "final.mp4", self.cfg, 0, t["title"], lambda a, b: (self.progress(jid, "edit", a, b), self.check_pause(jid)))
+            edit.cover(d / "previews" / f"{comedy.poster(n['shots'])}.png", script["title"], self.cfg, d / "cover.jpg")
+            (d / "description.txt").write_text(f"{script['description']} " + " ".join("#" + h for h in script["hashtags"]) + "\n")
+            return {**r, "voice_over_bed_db": round(ratio, 1), "video": "final.mp4", "cover": "cover.jpg"}
         photos = [pictures.window(s, n["words"])[0] for s in n["shots"] if s.get("picture")]
         x, ratio = sound.mix(v, n["shots"], sum(map(ord, jid)), sound.mood(t["category"], script.get("music")), photos)
         edit.master(x, sr, d / "mix.wav")

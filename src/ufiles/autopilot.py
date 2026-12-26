@@ -6,7 +6,7 @@ import re
 import time
 from datetime import datetime, timedelta
 
-from . import config, net, planner, youtube
+from . import comedy, config, net, planner, youtube
 
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
@@ -25,6 +25,8 @@ def wants_more(st):
 def top_up(st):
     """Start at most one new script. Returns the job id, or None when nothing should be started."""
     db = st.db
+    if comedy.on(st.cfg):
+        comedy.starters(st)  # stories that came with an update
     if not wants_more(st) or not st.llm.available():
         return None
     last = db.q("SELECT status FROM jobs ORDER BY created DESC LIMIT 3")
@@ -43,7 +45,7 @@ def top_up(st):
         from .research import discover
         cat = min(config.CATEGORIES, key=lambda c: db.one("SELECT count(*) n FROM topics WHERE category=?", c)["n"])
         try:
-            discover(db, st.llm, cat)
+            comedy.ideas(st, cat) if comedy.on(st.cfg) else discover(db, st.llm, cat)
         except Exception as e:  # a bad idea session must not stop production
             db.log(f"Topic search failed: {e}", level="warn")
     t = st.next_topic()
@@ -92,13 +94,20 @@ def video_id(url):
     return m[1]
 
 
+def tiktok_link(url):
+    m = re.fullmatch(r"(?:https?://)?((?:www\.|vm\.|vt\.|m\.)?tiktok\.com/[\w@./-]{2,120})/?(?:\?\S*)?", url.strip())
+    if not m:
+        raise ValueError("Paste the link TikTok gives you under Share, Copy link")
+    return "https://" + m[1]
+
+
 def mark_posted(st, jid, url):
-    v = video_id(url)
+    v = tiktok_link(url) if comedy.on(st.cfg) else video_id(url)
     j = st.db.one("SELECT status FROM jobs WHERE id=?", jid)
     if not j or j["status"] != "approved":
         raise ValueError("Only an approved video can be marked as posted")
     st.db.run("INSERT OR REPLACE INTO posts VALUES(?,?,?)", jid, time.time(), v)
-    st.db.log(f"Marked as posted: youtube.com/shorts/{v}", jid)
+    st.db.log(f"Marked as posted: {v if comedy.on(st.cfg) else 'youtube.com/shorts/' + v}", jid)
 
 
 

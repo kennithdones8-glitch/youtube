@@ -1,0 +1,295 @@
+{
+ "title": "My best friend quit lying for New Year's",
+ "angle": "Moose's resolution is to never lie again. He tells everyone the truth until he gets to the one secret Jay needs him to keep.",
+ "category": "Friends",
+ "caption": "his new year's resolution almost got me evicted 😭",
+ "hashtags": [
+  "comedy",
+  "storytime",
+  "newyear",
+  "bestfriend",
+  "animation"
+ ],
+ "season": "christmas",
+ "scenes": [
+  {
+   "place": "living_room",
+   "people": [
+    "moose",
+    "jay"
+   ]
+  },
+  {
+   "place": "burger",
+   "people": [
+    "boss",
+    "moose"
+   ],
+   "mood": {
+    "boss": "sad"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "lady",
+    "moose"
+   ],
+   "mood": {
+    "lady": "happy"
+   },
+   "holds": {
+    "lady": "baby"
+   }
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "mom",
+    "moose",
+    "jay"
+   ],
+   "mood": {
+    "mom": "neutral",
+    "jay": "nervous"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My best friend's New Year's resolution was to stop lying. Worst f***ing week of my life.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hips",
+   "mood": "proud"
+  },
+  {
+   "who": "moose",
+   "line": "From now on, bro, only truth.",
+   "scene": 0,
+   "act": "point",
+   "mood": "proud"
+  },
+  {
+   "who": "jay",
+   "line": "Okay. Do you like my haircut?",
+   "scene": 0,
+   "act": "shrug",
+   "mood": "happy",
+   "cam": "two"
+  },
+  {
+   "who": "moose",
+   "line": "No. It looks like it was a group project.",
+   "scene": 0,
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.45
+  },
+  {
+   "who": "jay",
+   "line": "Day one, he goes to work.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "wave",
+   "mood": "happy"
+  },
+  {
+   "who": "boss",
+   "line": "Moose, why were you late?",
+   "scene": 1,
+   "act": "crossed",
+   "mood": "sad"
+  },
+  {
+   "who": "moose",
+   "line": "I wasn't late. I was in the parking lot for an hour. I just didn't want to see you.",
+   "scene": 1,
+   "act": "explain",
+   "mood": "happy"
+  },
+  {
+   "who": "boss",
+   "line": "That is... the first honest thing anyone has said to me in nine years.",
+   "scene": 1,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close",
+   "pause": 0.2
+  },
+  {
+   "who": "jay",
+   "line": "He got a f***ing raise.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "cheer",
+   "mood": "happy",
+   "hit": "cash"
+  },
+  {
+   "who": "boss",
+   "line": "Also, the soup you hate? I hate it too.",
+   "scene": 1,
+   "act": "lean",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Day two, our neighbor walks up with her newborn.",
+   "scene": 2,
+   "aside": true,
+   "show": "lady",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "wide"
+  },
+  {
+   "who": "lady",
+   "line": "Isn't he beautiful?",
+   "scene": 2,
+   "mood": "happy",
+   "act": "hold",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Ma'am. That is a tiny landlord.",
+   "scene": 2,
+   "mood": "happy",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 1.1,
+   "show": "lady",
+   "act": "hold"
+  },
+  {
+   "who": "lady",
+   "line": "Oh my god. That's exactly who he looks like!",
+   "scene": 2,
+   "act": "laugh",
+   "mood": "happy"
+  },
+  {
+   "who": "jay",
+   "line": "They're having dinner Thursday. I have lived here six years and she calls me Jeff.",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "wave",
+   "mood": "smug"
+  },
+  {
+   "who": "jay",
+   "line": "Day three. My mom comes over, and I remember that Moose knows everything.",
+   "scene": 3,
+   "aside": true,
+   "show": "mom",
+   "act": "hips",
+   "mood": "neutral",
+   "hit": "sting"
+  },
+  {
+   "who": "mom",
+   "line": "So, Moose. How is my son doing?",
+   "scene": 3,
+   "act": "lean",
+   "mood": "smug"
+  },
+  {
+   "who": "jay",
+   "line": "He's leaving. He has a thing.",
+   "scene": 3,
+   "act": "wave",
+   "mood": "nervous"
+  },
+  {
+   "who": "moose",
+   "line": "I don't have a thing.",
+   "scene": 3,
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "mom",
+   "line": "Who broke my grandmother's vase?",
+   "scene": 3,
+   "act": "point",
+   "mood": "angry"
+  },
+  {
+   "who": "jay",
+   "line": "The dog!",
+   "scene": 3,
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "mom",
+   "line": "I asked Moose.",
+   "scene": 3,
+   "mood": "deadpan",
+   "act": "crossed",
+   "cam": "close",
+   "pause": 0.5
+  },
+  {
+   "who": "moose",
+   "line": "It was Jay. He was wearing your wig, singing, and he did a spin.",
+   "scene": 3,
+   "act": "explain",
+   "mood": "proud",
+   "hit": "glass"
+  },
+  {
+   "who": "mom",
+   "line": "My wig?",
+   "scene": 3,
+   "mood": "shocked",
+   "cam": "close",
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "I am grounded. I am twenty six years old.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "facepalm",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So that night I ask him. Bro, why couldn't you lie one time?",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "angry"
+  },
+  {
+   "who": "moose",
+   "line": "Oh, I quit that on day one. I just think you're funny when you're scared.",
+   "scene": 0,
+   "act": "laugh",
+   "mood": "evil",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.9
+  }
+ ],
+ "dates": [
+  "12-20",
+  "01-20"
+ ]
+}

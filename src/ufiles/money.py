@@ -17,6 +17,10 @@ TIERS = (
     {"id": "fans", "name": "Fan funding", "unlocks": "Memberships, Super Thanks and Shopping. Only in countries on YouTube's list, which includes the US and UK.", "subs": 500, "uploads": 3, "shorts": 3_000_000, "hours": 3000},
     {"id": "ads", "name": "Ad money", "unlocks": "A share of ads and YouTube Premium. Shorts creators keep 45% of what their views are allocated.", "subs": 1000, "uploads": 0, "shorts": 10_000_000, "hours": 4000},
 )
+# TikTok's Creator Rewards Program, read on 26 December 2026 at tiktok.com/support/faq_detail?id=7581821550694013452
+TIKTOK = {"id": "rewards", "name": "Creator Rewards", "unlocks": "TikTok pays for original videos of at least a minute, once each has 1,000 qualified views. It cannot be read automatically, so type your two numbers in under Analytics.", "subs": 10_000, "views30": 100_000}
+TIKTOK_CHECKS = {"age": "You are at least 18 and the account has your real date of birth", "personal": "It is a personal account, not a business account", "country": "Creator Rewards is available where you live", "strikes": "No Community Guidelines strikes on the account",
+                 "minute": "Every video is longer than a minute (the studio checks this)", "label": "You decided about TikTok's AI-generated switch: it is required for realistic scenes and encouraged for videos made with AI"}
 CHECKS = {"twostep": "2-Step Verification is on for the Google account", "country": "YouTube's partner program is available where you live", "strikes": "No active Community Guidelines strikes",
           "features": "Advanced features are switched on in YouTube Studio", "adsense": "An AdSense for YouTube account is linked, or you will make one when you apply", "terms": "After joining: the Shorts Monetization Module is accepted. Earlier views are never paid"}
 
@@ -69,7 +73,8 @@ def totals(db):
     return out
 
 
-def books(db):
+def books(db, other={}):
+    names = {**KINDS, **other}
     t, today = totals(db), date.today()
     months = [f"{(today.year * 12 + today.month - 1 - i) // 12}-{(today.year * 12 + today.month - 1 - i) % 12 + 1:02d}" for i in range(11, -1, -1)]
     by = {m: [0, 0] for m in months}
@@ -77,9 +82,9 @@ def books(db):
         if r["m"] in by:
             by[r["m"]][r["cost"]] += r["c"]
     views = (db.get("youtube") or {}).get("views")
-    return {**t, "months": [[m, *by[m]] for m in months], "kinds": [[KINDS[r["kind"]], r["c"]] for r in db.q("SELECT kind, sum(cents) c FROM money WHERE kind<>'cost' GROUP BY kind ORDER BY c DESC")],
+    return {**t, "months": [[m, *by[m]] for m in months], "kinds": [[names[r["kind"]], r["c"]] for r in db.q("SELECT kind, sum(cents) c FROM money WHERE kind<>'cost' GROUP BY kind ORDER BY c DESC")],
             "per1000": round(t["in"] * 1000 / views) if views and t["in"] else None, "entries": db.q("SELECT m.*, d.id deal FROM money m LEFT JOIN deals d ON d.money_id=m.id ORDER BY m.day DESC, m.id DESC LIMIT 200"),
-            "deals": db.q("SELECT * FROM deals ORDER BY status='paid', due IS NULL, due, id DESC"), "names": KINDS}
+            "deals": db.q("SELECT * FROM deals ORDER BY status='paid', due IS NULL, due, id DESC"), "names": names}
 
 
 def as_csv(db):
@@ -139,6 +144,35 @@ def _pace(db):
     return (r[-1]["value"] - r[0]["value"]) / n if n >= 7 else None
 
 
+def tiktok_numbers(db, b):
+    """TikTok gives small studios no way to read these, so the owner types them in. Every day's entry is kept for the chart."""
+    try:
+        new = {k: int(str(b.get(k) or "0").replace(",", "").replace(".", "")) for k in ("followers", "views30")}
+    except ValueError:
+        raise ValueError("Write both as whole numbers, such as 1250") from None
+    if min(new.values()) < 0 or max(new.values()) > 10**11:
+        raise ValueError("Write both as whole numbers, such as 1250")
+    old = db.get("tiktok") or {}
+    days = [d for d in old.get("days", []) if d[0] != date.today().isoformat()][-400:]
+    db.set("tiktok", {**new, "at": time.time(), "days": [*days, [date.today().isoformat(), new["followers"], new["views30"]]]})
+
+
+def rewards(db):
+    """How far a TikTok channel is from being paid."""
+    t = db.get("tiktok")
+    if not t:
+        return {"known": False, "tiers": [{**TIKTOK, "needs": [], "open": False}]}
+    needs = [{"what": "Followers", "have": t["followers"], "need": TIKTOK["subs"], "days": None}, {"what": "Video views in 30 days", "have": t["views30"], "need": TIKTOK["views30"], "daily": round(t["views30"] / 30), "aim": round(TIKTOK["views30"] / 30)}]
+    d = t["days"]
+    n = (date.fromisoformat(d[-1][0]) - date.fromisoformat(d[0][0])).days
+    pace = (d[-1][1] - d[0][1]) / n if n >= 7 else 0
+    if pace > 0 and t["followers"] < TIKTOK["subs"]:
+        needs[0]["days"] = round((TIKTOK["subs"] - t["followers"]) / pace)
+    for x in needs:
+        x["done"] = x["have"] >= x["need"]
+    return {"known": True, "tiers": [{**TIKTOK, "needs": needs, "open": all(x["done"] for x in needs)}]}
+
+
 def road(db):
     """How far the channel is from each of YouTube's two thresholds."""
     y, pace = db.get("youtube") or {}, _pace(db)
@@ -170,10 +204,10 @@ def original(st, n=10):
         s, b, res = st.out(r["id"], "script") or {}, st.out(r["id"], "storyboard") or {}, st.out(r["id"], "research") or {}
         first[(re.findall(r"[\w']+", (s.get("title") or "").lower()) or [""])[0]] += 1
         asks += "?" in (b.get("shots") or [{}])[0].get("narration", "")
-        worlds.update({x["template"] for x in b.get("shots", [])})
+        worlds.update({x.get("place") or x["template"] for x in b.get("shots", [])})
         own += bool(s.get("by_owner") or res.get("by_hand"))
         cited += all(x.get("fact_ids") or x.get("recording") for x in b.get("shots", []))
-    many = max(3, round(k * .6))
+    many, comic = max(3, round(k * .6)), st.cfg["format"] == "comedy"
     (word, w), (place, p) = first.most_common(1)[0], (worlds.most_common(1) or [("", 0)])[0]
     signs = [
         {"ok": asks <= many, "text": "The openings vary." if asks <= many else f"{asks} of the last {k} videos open with a question. Start some with a fact or in the middle of the action."},
@@ -182,16 +216,19 @@ def original(st, n=10):
         {"ok": cited == k, "text": "Every line rests on a checked source." if cited == k else f"{k - cited} of the last {k} videos have a line without a source."},
         {"ok": own * 3 >= k, "text": f"You wrote, directed or changed {own} of the last {k} scripts." + ("" if own * 3 >= k else " Put your own words into more of them: it is the clearest sign of a person behind the channel.")},
     ]
+    if comic:  # no facts to cite; places come back in every sitcom, so that sign needs more videos to mean anything
+        signs = [s for s in signs if "source" not in s["text"] and "question" not in s["text"] and "openings" not in s["text"] and (k >= 6 or "scene" not in s["text"])]
     return {"videos": k, "signs": signs}
 
 
 def page(st):
     db = st.db
     done = db.get("pay_checks") or {}
-    return {"road": road(db), "original": original(st), "books": books(db), "checks": [{"id": k, "text": v, "on": bool(done.get(k))} for k, v in CHECKS.items()], "currency": st.cfg["currency"]}
+    tt = st.cfg["format"] == "comedy"
+    return {"road": rewards(db) if tt else road(db), "original": original(st), "books": books(db, {"ads": "TikTok Creator Rewards"} if tt else {}), "checks": [{"id": k, "text": v, "on": bool(done.get(k))} for k, v in (TIKTOK_CHECKS if tt else CHECKS).items()], "currency": st.cfg["currency"]}
 
 
 def tick(db, key, on):
-    if key not in CHECKS:
+    if key not in CHECKS and key not in TIKTOK_CHECKS:
         raise ValueError("Unknown item")
     db.set("pay_checks", {**(db.get("pay_checks") or {}), key: bool(on)})

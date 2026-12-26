@@ -1,0 +1,295 @@
+{
+ "title": "Never do a group project with my best friend",
+ "angle": "Moose had one job in the group project. He presents something else entirely, and it works far too well.",
+ "category": "Work and school",
+ "caption": "she gave him an A. HER.",
+ "hashtags": [
+  "comedy",
+  "storytime",
+  "school",
+  "groupproject",
+  "animation"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "classroom",
+   "people": [
+    "teacher",
+    "moose",
+    "nia",
+    "jay"
+   ],
+   "board": "VOLCANO DAY",
+   "at": {
+    "jay": "seat1"
+   },
+   "mood": {
+    "jay": "nervous"
+   }
+  },
+  {
+   "place": "bedroom",
+   "people": [
+    "nia",
+    "jay"
+   ],
+   "night": true
+  },
+  {
+   "place": "classroom",
+   "people": [
+    "moose",
+    "teacher",
+    "jay",
+    "nia"
+   ],
+   "board": "GARY",
+   "at": {
+    "moose": "right",
+    "teacher": "left",
+    "jay": "seat2",
+    "nia": "seat3"
+   },
+   "mood": {
+    "teacher": "neutral",
+    "jay": "nervous"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "We had a group project on volcanoes. Four weeks. My best friend had one job.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "wave",
+   "mood": "happy"
+  },
+  {
+   "who": "teacher",
+   "line": "This is half of your grade. Half. I am looking at you, Moose.",
+   "scene": 0,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "I'm gonna make you cry, Ms. Hart.",
+   "scene": 0,
+   "act": "point",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "teacher",
+   "line": "You already do.",
+   "scene": 0,
+   "mood": "sad",
+   "act": "idle",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.9
+  },
+  {
+   "who": "jay",
+   "line": "Me and Nia did everything. We built the volcano. We wrote nineteen pages.",
+   "scene": 1,
+   "aside": true,
+   "show": "nia",
+   "act": "hold",
+   "prop": "paper",
+   "mood": "deadpan"
+  },
+  {
+   "who": "jay",
+   "line": "My eyebrows are fake now, because of that volcano.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "point",
+   "mood": "sad",
+   "cam": "close",
+   "hit": "thud"
+  },
+  {
+   "who": "nia",
+   "line": "Did he send his part?",
+   "scene": 1,
+   "act": "phone",
+   "prop": "phone",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "He sent a thumbs up. And a picture of a goose.",
+   "scene": 1,
+   "act": "phone",
+   "prop": "phone",
+   "mood": "nervous",
+   "cam": "close",
+   "hit": "ding"
+  },
+  {
+   "who": "nia",
+   "line": "We're gonna f***ing fail.",
+   "scene": 1,
+   "act": "facepalm",
+   "mood": "sad",
+   "cam": "close",
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "The big day. Moose walks up in front of the whole class. No notes.",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "wave",
+   "mood": "proud"
+  },
+  {
+   "who": "moose",
+   "line": "Good morning. This is Gary.",
+   "scene": 2,
+   "act": "explain",
+   "mood": "proud",
+   "cam": "low"
+  },
+  {
+   "who": "jay",
+   "line": "Gary is the goose. There are sixty slides about Gary.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "hit": "scratch"
+  },
+  {
+   "who": "nia",
+   "line": "I'm switching schools.",
+   "scene": 2,
+   "act": "facepalm",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Gary lost his wife in the spring. Every day he waits by the pond.",
+   "scene": 2,
+   "act": "explain",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "teacher",
+   "line": "Moose. What does this have to do with volcanoes?",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Pressure, Ms. Hart. He's holding it all in.",
+   "scene": 2,
+   "act": "lean",
+   "mood": "sad",
+   "cam": "close",
+   "pause": 0.6
+  },
+  {
+   "who": "jay",
+   "line": "Nobody's breathing. A kid in the back goes, oh sh*t.",
+   "scene": 2,
+   "aside": true,
+   "show": "teacher",
+   "act": "cower",
+   "mood": "sad",
+   "cam": "two"
+  },
+  {
+   "who": "teacher",
+   "line": "Does he... does he find somebody?",
+   "scene": 2,
+   "act": "cower",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "I'll be honest, now I need to know too.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "lean",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Next slide.",
+   "scene": 2,
+   "act": "point",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "ding",
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "It's Gary. And a duck named Linda. In little matching hats.",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "The whole room starts screaming. The principal is hugging the janitor.",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "cheer",
+   "mood": "proud",
+   "cam": "wide"
+  },
+  {
+   "who": "teacher",
+   "line": "A plus. Get out. I need to call my husband.",
+   "scene": 2,
+   "act": "point",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So we all got an A. Right? No.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "teacher",
+   "line": "You two get a D. Your volcano had no heart.",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

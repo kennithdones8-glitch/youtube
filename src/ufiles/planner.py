@@ -8,7 +8,7 @@ import math
 import re
 import time
 
-from . import config, research, writer
+from . import comedy, config, research, writer
 
 STAGE = {"queued": "making", "running": "making", "paused": "making", "script review": "script", "awaiting approval": "review", "approved": "ready", "failed": "failed"}
 
@@ -94,6 +94,8 @@ def art(st, jid):
     """The worlds a video is staged in, in order, and its own stills once they are rendered."""
     shots = (st.out(jid, "storyboard") or {}).get("shots", [])
     own = {p.stem for p in (config.DATA / "jobs" / jid / "previews").glob("S*.png")}
+    if comedy.on(st.cfg):  # a face for a close-up, the place for everything else
+        return [{"world": ("who_" + s["camera"]["on"]) if s["camera"]["kind"] in ("close", "low") else "at_" + s["place"], "still": s["id"] + ".png" if s["id"] in own else None} for s in shots]
     return [{"world": s["template"], "still": s["id"] + ".png" if s["id"] in own else None} for s in shots]
 
 
@@ -120,6 +122,9 @@ def _plain(problems):
 
 def shape(draft):
     """What can be checked before any research: length, number of lines, the hook, cliches, repeats."""
+    if comedy.on(config.load()):
+        n = len(draft.split())
+        return [] if comedy.WORDS[0] <= n <= comedy.WORDS[1] + 40 else [f"It has {n} words. A story over a minute needs {comedy.WORDS[0]} to {comedy.WORDS[1]}."]
     ls = lines(draft)
     return _plain(writer.problems({"beats": [{"line": x, "fact_ids": [i]} for i, x in enumerate(ls)]}, [{"id": i, "text": x, "quote": ""} for i, x in enumerate(ls)]))
 
@@ -178,6 +183,8 @@ def allowed(st, jid, script):
 
 def issues(st, jid):
     s = st.out(jid, "script")
+    if comedy.on(st.cfg):
+        return comedy.check(s) if s else []
     return _plain(writer.problems(s, allowed(st, jid, s))) if s and s.get("by_owner") else []
 
 
@@ -186,6 +193,8 @@ def edit_script(st, jid, b):
     j = st.db.one("SELECT status FROM jobs WHERE id=?", jid)
     if not j or j["status"] != "script review":
         raise ValueError("A script can be changed only while it is waiting for your OK")
+    if comedy.on(st.cfg):
+        return comedy.edit(st, jid, b)
     s, board = st.out(jid, "script"), st.out(jid, "storyboard")
     new, title = b.get("beats"), _text(b.get("title"), 100)
     if not title:

@@ -3,7 +3,7 @@ import json
 import re
 from datetime import date
 
-from . import autopilot, config, money, youtube
+from . import autopilot, comedy, config, money, youtube
 from .db import DB
 
 VOICES = {"am_michael": "Michael, warm American", "am_fenrir": "Fenrir, deep American", "am_puck": "Puck, lively American", "af_heart": "Heart, soft American", "af_bella": "Bella, bright American",
@@ -64,6 +64,8 @@ def _clean(b, new):
         if b["color"] not in COLORS:
             raise ValueError("Choose a colour from the list")
         out["color"] = b["color"]
+    if new and b.get("format") == "comedy":
+        out["format"] = "comedy"
     if "host" in b:
         out["host"] = bool(b["host"])
     return out
@@ -85,7 +87,11 @@ def create(hub, b):
     d = config.folder(slug)
     d.mkdir(parents=True)
     (d / "config.json").write_text(json.dumps({"tagline": "", "series": "EPISODE", "host": False, "approve_scripts": True, **keep, **new}, indent=1) + "\n")
-    hub.get(slug).db.log(f"Channel created: {new['channel']}")
+    st = hub.get(slug)
+    st.db.log(f"Channel created: {new['channel']}")
+    if comedy.on(new):
+        with config.use(slug):
+            comedy.starters(st)  # stories to read straight away
     return slug
 
 
@@ -109,6 +115,6 @@ def brief(slug, st):
     with config.use(slug):
         db, y, c = st.db, st.db.get("youtube") or {}, autopilot.counts(st.db)
         m = money.totals(db)
-        return {"slug": slug or "main", "name": st.cfg["channel"], "color": st.cfg["color"], "archived": st.cfg["archived"], "autopilot": bool(db.get("autopilot")), "paused": bool(db.get("paused")), "now": doing_now(st), "stock": c,
+        return {"slug": slug or "main", "name": st.cfg["channel"], "format": st.cfg["format"], "tiktok": db.get("tiktok"), "color": st.cfg["color"], "archived": st.cfg["archived"], "autopilot": bool(db.get("autopilot")), "paused": bool(db.get("paused")), "now": doing_now(st), "stock": c,
                 "connected": youtube.connected(), "synced": y.get("synced"), "subs": y.get("subs"), "views28": y.get("views28"), "month": m["month"], "total": m["total"],
                 "next": None if st.cfg["archived"] else (autopilot.calendar(st)["upcoming"] or [None])[0], "today": date.today().isoformat()}
