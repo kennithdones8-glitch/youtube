@@ -116,11 +116,16 @@ def build(spec):
     hidden = set()
     if kind in ("close", "low"):  # whoever would stand in front of the lens steps out of this cut
         a, b = Vector((pos.x, pos.y)), Vector(spots[on][:2])
-        for w, s in spots.items():
-            v, ray = Vector(s[:2]) - a, b - a
-            along = v.dot(ray) / ray.length
-            if w != on and along < ray.length - .25 and abs(v.x * ray.y - v.y * ray.x) / ray.length < .95:
-                hidden.add(w)
+
+        def blocks(at):
+            v, ray = Vector(at) - a, b - a
+            return v.dot(ray) / ray.length < ray.length - .25 and abs(v.x * ray.y - v.y * ray.x) / ray.length < .95
+        hidden = {w for w, s in spots.items() if w != on and blocks(s[:2])}
+        taken = [Vector(s[:2]) for w, s in spots.items() if w not in hidden and s[3] is not None]
+        for x, y, objs in info.get("sets", ()):  # and so do empty desks and chairs
+            if blocks((x, y)) and all((Vector((x, y)) - q).length > .3 for q in taken):
+                for o in objs:
+                    o.hide_render = True
     # the people
     things = {"monitor": info.get("monitor"), "camera": None}
     for i, m in enumerate(spec["cast"]):

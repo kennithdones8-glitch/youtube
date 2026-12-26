@@ -290,18 +290,20 @@ def classroom(c):
     bpy.data.objects["clock"].location = (2.0, 2.5, 3.7)
     for a, L in ((.5, .19), (2.4, .14)):
         st.tube("hand", [(2.0, 2.42, 3.7), (2.0 + L * math.cos(a), 2.42, 3.7 + L * math.sin(a))], .014, paint(BLACK))
-    marks = {}
+    marks, sets = {}, []
     for i, (x, y) in enumerate(((-1.35, -.75), (0.05, -.75), (1.45, -.75), (-2.3, .75), (2.4, .75))):
+        old = set(bpy.data.objects)
         box("desktop", (1.0, .62, .07), (x, y - .55, .92), paint((.66, .38, .15), .4), .03)
         for q in (-1, 1):
             st.tube("deskleg", [(x + q * .42, y - .75, 0), (x + q * .42, y - .75, .88), (x + q * .42, y - .35, .88), (x + q * .42, y - .35, 0)], .025, paint(STEEL, .3))
         chair(x, y, 0, ((.10, .35, .55), (.80, .35, .06), (.55, .08, .12), (.14, .42, .16), (.45, .18, .5))[i], h=.60)
+        sets.append((x, y, [o for o in bpy.data.objects if o not in old]))
         if i < 3:
             marks[f"seat{i + 1}"] = (x, y - .05, 0, .60)
         else:
             marks[f"seat{i + 1}"] = (x, y - .05, 0, .60)
     marks.update({"left": (-1.6, .95, 24, None), "right": (1.3, 1.05, -24, None), "center": (-.1, 1.2, 0, None), "back": (.8, 1.6, -10, None), "far": (2.4, 1.5, -24, None), "front": (0, -2.3, 0, None), "teacher": (.75, 1.35, -14, None), "floor": (2.5, -1.3, -25, None)})
-    return dict(marks=marks, wide=((0, -7.9, 2.15), (0, 0, 1.18), 44), tree=(-3.3, 1.8), hang=(2.42, 3.75), gifts=(-3.0, 1.0))
+    return dict(marks=marks, sets=sets, wide=((0, -7.9, 2.15), (0, 0, 1.18), 44), tree=(-3.3, 1.8), hang=(2.42, 3.75), gifts=(-3.0, 1.0))
 
 
 def store(c):
