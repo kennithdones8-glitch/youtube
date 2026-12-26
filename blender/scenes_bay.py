@@ -239,6 +239,50 @@ def bay_trapped(ctx):
     st.grade((.80, .66, .58), 22, 120, .22, .5, 1.0, .02)
 
 
+def _roofsnow(w, d, mat, parent, s, nx=90, ny=46):
+    """A night's snow lying on one side of a roof: even and thick, rounded over at the eaves, with a wavy edge."""
+    v = []
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            x, y = (i / nx - .5) * w, (j / ny - .5) * d
+            edge = min(w / 2 - abs(x), d / 2 - s * y) / .13          # how far in from the gables and the eaves; the ridge stays full
+            up = math.sqrt(max(0, 1 - (1 - min(1, edge)) ** 2))
+            out = .05 * st.fbm(x, s * 9, 2.2, 3, 4) * st.smooth((s * y / d - .2) / .3)
+            v.append((x, y + s * out, -.02 + up * (.15 + .07 * st.fbm(x, y + s * 4, 1.5, 4, 11))))
+    n = nx + 1
+    f = [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(ny) for i in range(nx)]
+    return st.mesh_obj("roofsnow", v, f, mat, True, parent)
+
+
+def _skin(name, mat, path, x0, w, seed, k=30):
+    """A caribou skin, flat and stiff with cold: a ragged hide with four leg flaps, laid along path, a list of (y, z)."""
+    seg = [math.dist(a, b) for a, b in zip(path, path[1:])]
+    L = sum(seg)
+
+    def at(t):
+        t *= L
+        for (a, b), g in zip(zip(path, path[1:]), seg):
+            if t <= g or b is path[-1]:
+                q = min(1, t / g)
+                return a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q
+            t -= g
+    N, v = k * 2, []
+    for j in range(N + 1):
+        t = j / N
+        half = .33 * (st.smooth(t / .10) * st.smooth((1 - t) / .10)) ** .5 + .05 + .19 * (_bump(t, 0, .17, 0, .075) + _bump(t, 0, .84, 0, .075))
+        for i in range(k + 1):
+            a = i / k * 2 - 1
+            half_ = half * w * (1 + .16 * st.fbm(t * 5, a > 0, 2.1, 4, seed))
+            m = [at(max(0, min(1, t + h))) for h in (-.03, 0, .03)]          # soft folds, not sharp ones
+            y, z = (sum(q[c] for q in m) / 3 for c in (0, 1))
+            v.append((x0 + a * half_ + .06 * st.fbm(t * 3, 0, 1.3, 2, seed), y, z + .055 * st.fbm(a * 2, t * 4, 1.6, 4, seed) - .03 * a * a))
+    n = k + 1
+    o = st.mesh_obj(name, v, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(N) for i in range(k)], mat, True)
+    q = o.modifiers.new("thick", "SOLIDIFY")
+    q.thickness, q.offset = .035, 1
+    return o
+
+
 def _hut(e, door=.9):
     wood, snow = gs._planks("hutplank", (.085, .058, .038), (.240, .175, .120), .30), bpy.data.materials.get("snow") or ice._snow()
     board = _get("hutboard", (.110, .076, .048), (.300, .220, .150), (.85, .97), 2, .5, 14)
@@ -265,8 +309,8 @@ def _hut(e, door=.9):
     o.parent.rotation_euler = (0, 0, door)
     for s in (-1, 1):
         st.box("roof", (W + .4, 1.45, .08), (0, s * .62, 2.08), wood, .01, (-s * .50, 0, 0), e)
-        q = dr.ball("roofsnow", 1, snow, (0, s * .62, 2.20), e, 1, 30)
-        q.scale, q.rotation_euler = (1.55, .72, .15), (-s * .50, 0, 0)
+        q = _roofsnow(W + .46, 1.50, snow, e, s)
+        q.location, q.rotation_euler = (0, s * .62, 2.12), (-s * .50, 0, 0)
     for x in (-W / 2, W / 2):
         st.mesh_obj("gable", [(x, -D / 2, 1.78), (x, D / 2, 1.78), (x, 0, 2.38)], [(0, 1, 2)], board, False, e)
     st.tube("stovepipe", [(.85, .35, 1.9), (.85, .35, 2.5), (.85, .35, 2.95)], .075, _get("signiron", (.008, .008, .009), (.028, .028, .030), (.35, .6), 6, .4, metallic=.4), e)
@@ -304,7 +348,7 @@ def bay_hut(ctx):
         for i in range(520):
             y = r.uniform(-4.5, 13)
             z0, sp, ph, k = r.uniform(.05, 6.5), r.uniform(9, 15), r.random(), r.uniform(.4, 1.1)
-            if abs(y + 6.5) < 2.4 and z0 > 1:
+            if y < -1.6:                                      # none between the lens and Milo: up close one looks like a stick across his face
                 continue
             o = dr.copy(streak, (0, y, z0), (0, .16, 0), k)
             o.visible_shadow = False
@@ -339,7 +383,7 @@ def bay_hut(ctx):
     else:
         for i, (x, y, yaw, arms) in enumerate(((.0, 5.2, 2.8, ((.4, .5), (.4, .5))), (-.95, 5.9, 2.9, ((2.3, .5), (.4, .6))), (-2.0, 5.0, 2.6, ((.5, 1.0), (.5, 1.0))))):
             _crew(ctx, (x, y, h(x, y)), yaw, i, .94, arms)
-        _funnelsmoke(ctx, r, (2.0, 3.2, 3.3), (.5, .1), 9, (.42, .42, .44))
+        _funnelsmoke(ctx, r, (2.77, 3.21, 3.08), (.5, .1), 16, (.42, .42, .44))
         st.light("SUN", (6, 2.0, 2.7), (0, 4, .5), 3.0, (1, .72, .50), .02)
         st.light("AREA", (-4.6, -4.8, 4.8), (.4, .6, .8), 260, (.66, .80, 1), 3).visible_glossy = False
         st.grade((.88, .72, .66), 24, 120, .30, .5, 1.0, .0)
@@ -475,7 +519,7 @@ def bay_deck(ctx):
     for s in (-1, 1):                                         # hatch coaming and what is left in the hold
         st.box("coaming", (2.7, .12, .55), (HX, HY + s * 1.06, .22), rust, .015)
         st.box("coaming", (.12, 2.2, .55), (HX + s * 1.31, HY, .22), rust, .015)
-        q = dr.ball("sill", 1, snow, (HX, HY + s * 1.06, .50), None, 1, 24)
+        q = dr.ball("sill", 1, snow, (HX, HY + s * 1.06, .50 if s > 0 else .445), None, 1, 24)
         q.scale = (1.3, .10, .06)
     st.box("holdfloor", (2.6, 2.2, .1), (HX, HY, -1.0), plank, 0)
     for s in (-1, 1):
@@ -483,9 +527,11 @@ def bay_deck(ctx):
         st.box("holdwall", (.06, 2.1, 1.1), (HX + s * 1.27, HY, -.5), rust, 0)
     fur = [_get("furpile%d" % i, a, b, (.9, 1), 7, 1.0, 38) for i, (a, b) in enumerate((((.070, .042, .024), (.240, .155, .090)), ((.200, .160, .120), (.460, .390, .310)), ((.040, .036, .036), (.140, .125, .120))))]
     sack = _get("oresack", (.180, .135, .080), (.400, .315, .205), (.85, .97), 4, .7, 26)
-    for i in range(15):
-        o = dr.ball("fur", 1, fur[i % 3], (HX + r.uniform(-.85, .85), HY + r.uniform(-.1, .8), -.62 + .075 * i * .8), None, 1, 24)
-        o.scale, o.rotation_euler = (r.uniform(.34, .60), r.uniform(.24, .42), .085), (r.uniform(-.2, .2), r.uniform(-.2, .2), r.uniform(0, 6))
+    for i in range(9):                                        # what the writer found: caribou skins, stacked in the hold and hanging over its edge
+        z, x = -.30 + .065 * i, HX + r.uniform(-.45, .45)
+        _skin("skin", fur[i % 3], [(HY - .75, z), (HY, z + .05), (HY + .85, z + .02)], x, r.uniform(1.1, 1.5), i)
+    for i, (x, w, low) in enumerate(((-.62, 1.05, .02), (.38, 1.2, .10))):
+        _skin("skin", fur[(1, 0)[i]], [(HY + .30, .30), (HY - .80, .42), (HY - 1.00, .57), (HY - 1.15, .56), (HY - 1.20, .40), (HY - 1.24, low + .06), (HY - 1.42, low)], HX + x, w, 20 + i)
     for i, (x, y, z) in enumerate(((-.75, -.55, -.62), (-.2, -.62, -.60), (.4, -.58, -.62), (.9, -.45, -.60), (-.45, -.55, -.22), (.12, -.60, -.20), (.72, -.52, -.22))):
         o = dr.ball("sack", 1, sack, (HX + x, HY + y, z), None, 1, 24)
         o.scale, o.rotation_euler = (.32, .24, .24), (0, r.uniform(-.2, .2), r.uniform(-.4, .4))
