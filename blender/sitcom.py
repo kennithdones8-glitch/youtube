@@ -16,10 +16,11 @@ def _light(info, night, ctx):
         st.world_color((.50, .70, .95), .75)
         st.light("SUN", (-4, -6, 7), (0, 0, 0), 3.4, (1, .90, .74), .05)
     elif not out:
-        st.world_color((.20, .22, .34) if night else (.78, .82, .92), .24 if night else .28)
+        st.world_color((.20, .22, .34) if night else (.62, .70, .95), .22 if night else .28)
+    # one warm lamp, low and from the side, so faces have a bright and a dark half and shadows are long; cool light fills the rest
     k = .62 if out and not night else 1
-    warm = (1, .80, .58) if not night else (1, .74, .50)
-    for loc, to, e, c, size in (((-3.6, -5.2, 4.7), (0, 0, 1.2), 400 * k, warm, 1.5), ((4.2, -4.6, 2.8), (0, 0, 1.2), 60 * k, (.55, .70, 1), 3), ((-2.4, 1.3, 4.6), (0, -.9, 1.3), 300, (1, .80, .55), 1.0), ((2.4, 1.3, 4.6), (0, -.9, 1.3), 330, (.62, .80, 1), 1.0)):
+    warm = (1, .76, .53) if not night else (1, .68, .44)
+    for loc, to, e, c, size in (((-4.6, -4.4, 3.5), (.3, .2, 1.1), 620 * k, warm, .8), ((4.4, -4.4, 2.2), (0, 0, 1.2), 150 * k, (.62, .70, 1), 3.5), ((2.6, 1.4, 4.4), (0, -.9, 1.3), 80, (1, .78, .56), .9), ((-2.6, 1.3, 4.4), (0, -.9, 1.3), 70, (.50, .66, 1), 1.0)):
         o = st.light("AREA", loc, to, e * (.62 if info.get("inside_car") else 1), c, size)
         o.visible_glossy = size > 2
         if loc[1] > 0:
@@ -58,7 +59,7 @@ def build(spec):
         k = size[who]
         if who == "biscuit":
             return Vector((x, y - .3, .98 + (seat or 0) + lift))
-        big = people.CAST[who].get("big", 1)
+        big = people.CAST[who].get("big", .93)
         base = (seat / k + .10) if seat is not None else .72
         return Vector((x, y - .2 * k, (base + .06 + .60 + .37 * big) * k + lift))
 
@@ -171,6 +172,6 @@ def build(spec):
     st.grade(bloom=.22, threshold=1.6, exposure=-.22)
     scn.view_settings.look = "None"
     scn.view_settings.view_transform = "Khronos PBR Neutral"  # keeps the toy colours full
-    scn.view_settings.exposure = -.5  # deep colours, and whites that keep their shape
+    scn.view_settings.exposure = -.15  # deep colours, and whites that keep their shape
     scn.frame_set(0)
     return cam

@@ -13,13 +13,13 @@ import studio as st
 from studio import TAU
 
 P = 2.35  # how square the heads are: 2 = ball
-SKIN = {"deep": (.115, .043, .020), "brown": (.27, .115, .050), "tan": (.50, .25, .125), "light": (.78, .46, .30), "pink": (.86, .52, .38)}
+SKIN = {"deep": (.185, .074, .036), "brown": (.37, .165, .078), "tan": (.50, .25, .125), "light": (.78, .46, .30), "pink": (.86, .52, .38)}
 EYES = {"brown": (.20, .075, .022), "green": (.09, .24, .07), "blue": (.08, .22, .42), "hazel": (.30, .17, .04), "grey": (.20, .27, .32)}
 HAIR = {"black": (.012, .009, .009), "dark": (.045, .020, .010), "brown": (.13, .050, .018), "ginger": (.52, .13, .022), "blond": (.75, .45, .12), "grey": (.40, .39, .40)}
 
 CAST = {
     "jay": dict(skin="brown", hair="black", style="twists", top=("hoodie", (.90, .43, .02)), legs=(.035, .055, .12), shoes=(.88, .86, .80), glasses=True, size=1.0),
-    "moose": dict(eyes="blue", skin="light", hair="ginger", style="mop", top=("track", (.045, .30, .27)), legs=(.045, .30, .27), shoes=(.92, .20, .06), stache=True, band=(.92, .20, .06), freckles=True, size=1.06, wide=1.22),
+    "moose": dict(eyes="blue", skin="light", hair="ginger", style="mop", top=("track", (.045, .30, .27)), legs=(.045, .30, .27), shoes=(.92, .20, .06), stache=True, freckles=True, size=1.06, wide=1.22),
     "nia": dict(eyes="hazel", skin="deep", hair="dark", style="buns", top=("jacket", (.30, .12, .55)), legs=(.02, .02, .03), shoes=(.95, .75, .10), lashes=True, size=.96),
     "pip": dict(eyes="hazel", skin="brown", hair="black", style="puffs", top=("overalls", (.85, .10, .16)), legs=(.05, .17, .48), shoes=(.95, .80, .20), lashes=True, gap=True, size=.70, big=1.12),
     "mom": dict(skin="brown", hair="dark", style="bob", top=("cardigan", (.05, .36, .22)), legs=(.33, .20, .11), shoes=(.75, .15, .12), lashes=True, size=1.02),
@@ -55,15 +55,13 @@ def cloth(name, c):
     m = bpy.data.materials.get(name)
     if m:
         return m
-    m = plastic(name, c, .82, 0, .35)
+    m = plastic(name, c, .72, 0, .12)
     n = st.Nodes(m.node_tree)
     b = m.node_tree.nodes["Principled BSDF"]
     co = n.add("ShaderNodeTexCoord").outputs["Object"]
-    f = n.add("ShaderNodeTexNoise", {"Vector": co, "Scale": 60, "Detail": 3}).outputs[0]
     fold = n.add("ShaderNodeTexNoise", {"Vector": co, "Scale": 5.5, "Detail": 1.5, "Distortion": .8}).outputs[0]
-    soft = n.add("ShaderNodeBump", {"Height": fold, "Strength": .55, "Distance": .035}).outputs[0]
-    n.link(n.add("ShaderNodeBump", {"Height": f, "Strength": .28, "Distance": .01, "Normal": soft}).outputs[0], b.inputs["Normal"])
-    n.link(n.add("ShaderNodeMixRGB", {"Fac": f, "Color1": (*(v * .72 for v in c), 1), "Color2": (*(min(1, v * 1.25) for v in c), 1)}).outputs[0], b.inputs["Base Color"])
+    soft = n.add("ShaderNodeBump", {"Height": fold, "Strength": .30, "Distance": .03}).outputs[0]
+    n.link(soft, b.inputs["Normal"])
     return m
 
 
@@ -72,15 +70,15 @@ def skin(who, c, freckles=False):
     name = "skin_" + who
     if name in bpy.data.materials:
         return bpy.data.materials[name]
-    m = plastic(name, c, .46, .10, 0, .22)
+    m = plastic(name, c, .58, .03, 0, .18)
     n, b = st.Nodes(m.node_tree), m.node_tree.nodes["Principled BSDF"]
     b.inputs["Subsurface Scale"].default_value = .09
     co = n.add("ShaderNodeTexCoord").outputs["Object"]
     fine = n.add("ShaderNodeTexNoise", {"Vector": co, "Scale": 5, "Detail": 4}).outputs[0]
     warm = tuple(min(1, x * k) for x, k in zip(c, (1.12, .80, .74)))
-    n.link(n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: fine, 1: .35, 2: .75, 3: 0, 4: .30}).outputs[0], "Color1": (*c, 1), "Color2": (*warm, 1)}).outputs[0], b.inputs["Base Color"])
+    n.link(n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: fine, 1: .35, 2: .75, 3: 0, 4: .12}).outputs[0], "Color1": (*c, 1), "Color2": (*warm, 1)}).outputs[0], b.inputs["Base Color"])
     pores = n.add("ShaderNodeTexNoise", {"Vector": co, "Scale": 70, "Detail": 2}).outputs[0]
-    n.link(n.add("ShaderNodeBump", {"Height": pores, "Strength": .06, "Distance": .01}).outputs[0], b.inputs["Normal"])
+    n.link(n.add("ShaderNodeBump", {"Height": pores, "Strength": .02, "Distance": .01}).outputs[0], b.inputs["Normal"])
     return m
 
 
@@ -94,7 +92,7 @@ def face_skin(who, c):
     n, b = st.Nodes(m.node_tree), m.node_tree.nodes["Principled BSDF"]
     co = n.add("ShaderNodeTexCoord").outputs["Object"]
     base, red = b.inputs["Base Color"].links[0].from_socket, tuple(min(1, x * k) for x, k in zip(c, (1.25, .50, .46)))
-    for spot, size, k in (((-.27, -.36, -.10), .17, .34), ((.27, -.36, -.10), .17, .34), ((0, -.44, -.07), .11, .20)):
+    for spot, size, k in (((-.29, -.34, -.12), .16, .45), ((.29, -.34, -.12), .16, .45), ((0, -.44, -.07), .10, .25)):
         d = n.add("ShaderNodeVectorMath", {0: co, 1: spot}, operation="DISTANCE").outputs["Value"]
         base = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: d, 1: size, 2: .02, 3: 0, 4: k}, interpolation_type="SMOOTHSTEP").outputs[0], "Color1": base, "Color2": (*red, 1)}).outputs[0]
     n.link(base, b.inputs["Base Color"])
@@ -115,10 +113,10 @@ def iris(name, c):
     rad = math_("DIVIDE", math_("SQRT", math_("ADD", math_("MULTIPLY", x, x), math_("MULTIPLY", z, z))), wide)
     ray = n.add("ShaderNodeTexNoise", {"Vector": n.add("ShaderNodeCombineXYZ", {0: math_("MULTIPLY", math_("ARCTAN2", z, x), 5.0), 1: math_("MULTIPLY", rad, 9.0)}).outputs[0], "Scale": 2.2, "Detail": 2}).outputs[0]
     lit = math_("ADD", math_("MULTIPLY", ray, .9), math_("MULTIPLY", z, -6.5))
-    col = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: lit, 1: .15, 2: .85}).outputs[0], "Color1": (*(v * .35 for v in c), 1), "Color2": (*(min(1, v * 1.9 + .04) for v in c), 1)}).outputs[0]
-    col = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: rad, 1: .060, 2: .080}).outputs[0], "Color1": col, "Color2": (.012, .008, .008, 1)}).outputs[0]
-    col = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: rad, 1: .044, 2: .040}).outputs[0], "Color1": col, "Color2": (.003, .003, .004, 1)}).outputs[0]
-    white = n.add("ShaderNodeMapRange", {0: rad, 1: .081, 2: .085}).outputs[0]
+    col = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: lit, 1: .15, 2: .85}).outputs[0], "Color1": (*(v * .16 for v in c), 1), "Color2": (*(min(1, v * .85 + .01) for v in c), 1)}).outputs[0]
+    col = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: rad, 1: .080, 2: .088}).outputs[0], "Color1": col, "Color2": (.012, .008, .008, 1)}).outputs[0]
+    col = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: rad, 1: .060, 2: .054}).outputs[0], "Color1": col, "Color2": (.003, .003, .004, 1)}).outputs[0]
+    white = n.add("ShaderNodeMapRange", {0: rad, 1: .091, 2: .095}).outputs[0]
     white = math_("MAXIMUM", white, math_("GREATER_THAN", s.outputs[1], 0.0))
     n.link(n.add("ShaderNodeMixRGB", {"Fac": white, "Color1": col, "Color2": (.90, .88, .85, 1)}).outputs[0], b.inputs["Base Color"])
     return m
@@ -139,56 +137,35 @@ def strand(name, c, rough=.38):
     return m
 
 
-def fur(o, mat, count, length, flow=(0, 0, -1), lift=.35, thick=.0032, curl=0.0, wild=.18, clump=.5, keep=None, seed=1):
-    """Grow strands on a shape. flow: which way they are combed; lift: how far they stand off; keep: where they may grow."""
-    me = o.data if o.type == "MESH" else bpy.data.meshes.new_from_object(o)  # tubes are curves
-    me.calc_loop_triangles()
-    co = np.array([v.co[:] for v in me.vertices])
-    tri = np.array([q.vertices[:] for q in me.loop_triangles])
-    rnd = np.random.default_rng(seed)
-    A, B, C = co[tri[:, 0]], co[tri[:, 1]], co[tri[:, 2]]
-    nrm = np.cross(B - A, C - A)
-    area = np.linalg.norm(nrm, axis=1)
-    nrm /= np.maximum(area, 1e-9)[:, None]
-    mid = (A + B + C) / 3
-    if (nrm * (mid - co.mean(0))).sum() < 0:
-        nrm = -nrm
-    i = rnd.choice(len(tri), count, p=area / area.sum())
-    u, v = rnd.random(count), rnd.random(count)
-    u, v = np.where(u + v > 1, 1 - u, u), np.where(u + v > 1, 1 - v, v)
-    root, N = A[i] + (B - A)[i] * u[:, None] + (C - A)[i] * v[:, None], nrm[i]
-    if keep:
-        ok = np.array([keep(Vector(q)) for q in root])
-        root, N = root[ok], N[ok]
-    n, k = len(root), 6
-    if not n:
-        return None
-    F = np.array([flow(Vector(q)) for q in root]) if callable(flow) else np.tile(np.array(flow, float), (n, 1))
-    F = F - N * (F * N).sum(1)[:, None]
-    F /= np.maximum(np.linalg.norm(F, axis=1), 1e-6)[:, None]
-    # neighbours lean the same way, which makes locks
-    cell = np.floor(root / max(.02, length * .32)).astype(int)
-    h = (cell[:, 0] * 73856093 ^ cell[:, 1] * 19349663 ^ cell[:, 2] * 83492791) & 0xffff
-    lock = np.random.default_rng(seed + 7).normal(size=(65536, 3))[h]
-    D = F * (1 - lift) + N * lift + (lock * clump + rnd.normal(size=(n, 3)) * (1 - clump)) * wild
-    D /= np.linalg.norm(D, axis=1)[:, None]
-    side = np.cross(D, N)
-    side /= np.maximum(np.linalg.norm(side, axis=1), 1e-6)[:, None]
-    L = length * rnd.uniform(.65, 1.1, n)
-    s = np.linspace(0, 1, k)
-    ph = (h % 97) / 97 * TAU
-    P_ = root[:, None] - N[:, None] * .004 + D[:, None] * (L[:, None] * s)[..., None] - N[:, None] * (L[:, None] * min(.22, 1.2 * lift) * s ** 2)[..., None]
-    if curl:
-        a = ph[:, None] + s * TAU * 1.15
-        P_ += curl * (side[:, None] * (np.sin(a) * s ** .7)[..., None] + N[:, None] * ((1 - np.cos(a)) * .5 * s ** .7)[..., None])
-    hc = bpy.data.hair_curves.new("fur")
-    hc.add_curves([k] * n)
-    hc.attributes["position"].data.foreach_set("vector", P_.astype(np.float32).ravel())
-    rad = hc.attributes.get("radius") or hc.attributes.new("radius", "FLOAT", "POINT")
-    rad.data.foreach_set("value", np.tile(thick * (1 - .75 * s ** 2), n).astype(np.float32))
-    hc.materials.append(mat)
-    h_ = st.link(bpy.data.objects.new("fur", hc), o)
-    return h_
+def clay(name, c):
+    """Hair as a sculptor makes it: smooth, one colour, a soft shine."""
+    return plastic(name, c, .50, .06)
+
+
+def lock(pts, nrm, w, thick, mat, parent, grooves=4, shape=None, deep=.16, name="lock_"):
+    """One swept lock of modelled hair along a path: a wide, flat form with grooves in it, full at the root and closing at the tip."""
+    n, K = 22, 26 + 6 * grooves
+    P_, N = [Vector(p) for p in pts], [Vector(q) for q in nrm]
+
+    def at(L, s):  # a smooth curve through the points
+        x = s * (len(L) - 1)
+        i = min(int(x), len(L) - 2)
+        u, q = x - i, [L[max(0, min(len(L) - 1, i + d))] for d in (-1, 0, 1, 2)]
+        return .5 * (2 * q[1] + (q[2] - q[0]) * u + (2 * q[0] - 5 * q[1] + 4 * q[2] - q[3]) * u * u + (3 * q[1] - q[0] - 3 * q[2] + q[3]) * u ** 3)
+    shape = shape or (lambda s: min(1, .62 + 1.3 * s) * max(0, 1 - max(0, (s - .45) / .56) ** 2.2) ** .62)
+    v = []
+    for j in range(n):
+        s = j / (n - 1)
+        c, a = at(P_, s), at(N, s).normalized()
+        d = (at(P_, min(1, s + .02)) - at(P_, max(0, s - .02))).normalized()
+        b, k = d.cross(a).normalized(), max(.02, shape(s))
+        for i in range(K):
+            q = TAU * i / K
+            x, up = math.cos(q), math.sin(q)
+            h = thick * k ** .7 * (abs(up) ** .8) * (1 - deep * (1 - math.cos(math.pi * (grooves + 1) * (x + 1))) * min(1, 3 * s + .3)) if up > 0 else .55 * thick * k * up
+            v.append(c + b * (w * k * x) + a * h)
+    f = [(j * K + i, j * K + (i + 1) % K, (j + 1) * K + (i + 1) % K, (j + 1) * K + i) for j in range(n - 1) for i in range(K)] + [tuple(range(K)), tuple(range((n - 1) * K, n * K))]
+    return st.mesh_obj(name, v, f, mat, parent=parent)
 
 
 def ball(name, r, mat, loc=(0, 0, 0), parent=None, seg=32, p=2.0):
@@ -257,7 +234,7 @@ def _key(o, path, v, f):
 class Person:
     def __init__(self, who, extra=None):
         c = self.c = {**CAST[who], **(extra or {})}
-        self.who, self.w, self.big = who, c.get("wide", 1), c.get("big", 1)
+        self.who, self.w, self.big = who, c.get("wide", 1), c.get("big", .93)
         self.root = st.empty("person_" + who)
         self.root.scale = (c["size"],) * 3
         self.skin = skin(c["skin"], SKIN[c["skin"]])
@@ -270,34 +247,74 @@ class Person:
         self.extras()
         self.groom()
 
+    def on_head(self, p, k=1.0):
+        """The point of the skull (made k times larger) in the direction of p."""
+        a, b, c = self.R
+        p = Vector(p)
+        return p * (k * (abs(p.x / a) ** P + abs(p.y / b) ** P + abs(p.z / c) ** P) ** (-1 / P))
+
     def groom(self):
-        """Strands on everything that is hair, and a soft nap on the clothes. Hair under a hat stays flat."""
-        c, hc = self.c, HAIR[self.c["hair"]]
-        hm, seed = strand("strand_" + c["hair"], hc), sum(map(ord, self.who))
-        back = lambda p: Vector((p.x * 1.6, p.y + .55, -.35 - .6 * abs(p.x)))  # noqa: E731  combed away from the forehead
-        away = lambda p: Vector((p.x * 1.2, .1, -.9))  # noqa: E731
-        for k, o in enumerate(list(self.head.children_recursive)):
-            kind, s = o.name.split(".")[0], seed + k
-            if kind == "haircap" and not c.get("hat"):
-                long_ = c["style"] in ("bob", "long")
-                tight = c["style"] in ("twists", "buzz", "puffs", "buns")
-                fur(o, hm, 9000 if tight else 34000 if long_ else 14000, .035 if tight else .16 if long_ else .10, away if long_ else back, .20 if tight else .05 if long_ else .10, .0021 if long_ else .0030, .006 if tight else 0, .30 if tight else .06 if long_ else .12, seed=s)
-            elif kind == "lock":
-                fur(o, hm, 2600, .11, lambda p: Vector((p.x, -.2, -p.z * .5)) + Vector((.6, 0, .2)), .22, .0036, .026, .22, .75, seed=s)
-            elif kind == "twist":
-                fur(o, hm, 420, .034, (.5, .5, .4), .30, .0032, .010, .4, .3, seed=s)
-            elif kind in ("puff", "bun"):
-                fur(o, hm, 700 if kind == "puff" else 5000, .045 if kind == "puff" else .05, (.4, .2, .6), .55 if kind == "puff" else .12, .0030, .016 if kind == "puff" else 0, .45, .3, seed=s)
-            elif kind in ("side", "part", "back"):
-                fur(o, hm, 9000, .20, lambda p: Vector((p.x * .2, 0, -1)), .07, .0021, 0, .05, .8, seed=s, keep=lambda p, low=min(v[2] for v in o.bound_box): p.z > low + .05)
-            elif kind == "tuft":
-                fur(o, hm, 1100, .07, (.2, .4, -.5), .45, .0030, .018, .4, .5, seed=s)
-            elif kind == "browhair":
-                fur(o, hm, 700, .038, (.8 if o.parent is self.brow[1] else -.8, 0, .35), .22, .0030, 0, .16, .6, seed=s)
-            elif kind == "stache":
-                fur(o, hm, 1500, .058, lambda p, q=1 if o.location.x > 0 else -1: Vector((q, 0, -.65)), .22, .0032, 0, .16, .7, seed=s)
-            elif kind in ("brim", "pom"):
-                fur(o, strand("fluff_white", (.93, .92, .90), .6), 5000, .05, (.3, .3, .4), .7, .0024, .012, .5, .3, seed=s)
+        """Sculpted hair: broad grooved locks that sweep from a parting to the hairline."""
+        c, h, rnd = self.c, self.head, random.Random("hair" + self.who)
+        m = clay("clay_" + c["hair"], HAIR[c["hair"]])
+        for o in h.children_recursive:
+            if o.type in ("MESH", "CURVE") and o.data.materials and o.data.materials[0] == self.hairm:
+                o.data.materials[0] = m
+        style, hat = c["style"], c.get("hat")
+
+        def sweep(start, end, w, thick, vol, side=0.0, flip=0.0, low=1.0, **k):
+            a, b, pts, nrm = Vector(start), Vector(end), [], []
+            for i in range(9):
+                s = i / 8
+                p = a.lerp(b, s) + Vector((0, 0, .10 * math.sin(math.pi * s)))
+                p += Vector((-p.y, p.x, 0)) * side * math.sin(math.pi * s * .9)
+                q = self.on_head(p, low + (vol - low) * math.sin(math.pi * min(1, .22 + .86 * s)) ** .8 + flip * max(0, s - .7) ** 2 * 11)
+                pts.append(q)
+                nrm.append(Vector((p.x, p.y, p.z)).normalized())
+            if hat:  # only what comes out from under the hat
+                keep = [i for i, q in enumerate(pts) if q.z < .30]
+                if len(keep) < 4:
+                    return
+                pts, nrm = pts[keep[0]:], nrm[keep[0]:]
+            lock(pts, nrm, w * rnd.uniform(.92, 1.08), thick, m, h, **k)
+
+        ring = lambda deg, z: (.46 * math.sin(math.radians(deg)), .43 * math.cos(math.radians(deg)), z)  # noqa: E731  0 = back of the head, 180 = nose
+        if style in ("mop", "fringe"):  # a side parting; the big side goes up and over
+            px = -.17
+            for deg, z, w, vol in ((8, -.20, .15, 1.13), (45, -.20, .15, 1.15), (80, -.12, .14, 1.17), (108, -.03, .13, 1.19), (128, .10, .125, 1.23), (142, .20, .12, 1.27)):
+                sweep((px, .22 * math.cos(math.radians(deg)) - .04, .42), ring(deg, z), w, .085, vol, .10, .045, 1.05)
+            for deg, z, w, vol in ((-30, -.20, .14, 1.12), (-66, -.18, .13, 1.12), (-98, -.07, .12, 1.13), (-124, .07, .105, 1.14), (-144, .20, .08, 1.13)):
+                sweep((px, .22 * math.cos(math.radians(deg)) - .04, .42), ring(deg, z), w, .07, vol, -.05, .03, 1.05)
+            for deg, z, w in ((62, .20, .12), (100, .27, .115), (134, .31, .10)):  # a second layer on top
+                sweep((px + .04, .16 * math.cos(math.radians(deg)), .44), ring(deg, z), w, .075, 1.27, .16, .06, 1.14)
+        elif style in ("bob", "long"):  # a middle parting, long smooth sides that turn in at the jaw
+            z0 = -.36 if style == "bob" else -.62
+            for q in (-1, 1):
+                for deg, z, w, vol in ((14, z0, .15, 1.14), (45, z0, .15, 1.17), (76, z0 + .01, .14, 1.20), (104, z0 + .03, .125, 1.16), (124, z0 + .12, .10, 1.11)):
+                    a, b, pts, nrm = Vector((q * .01, .24 * math.cos(math.radians(deg)) - .06, .44)), Vector(ring(q * deg, .02)), [], []
+                    for i in range(6):
+                        s = i / 5
+                        p = a.lerp(b, s) + Vector((0, 0, .06 * math.sin(math.pi * s)))
+                        pts.append(self.on_head(p, 1.05 + (vol - 1.05) * math.sin(math.pi / 2 * min(1, s * 1.3)))) 
+                        nrm.append(p.normalized())
+                    out, end = Vector((b.x, b.y, 0)).normalized(), pts[-1]
+                    for s in (.4, .75, 1):
+                        pts.append(Vector((end.x, end.y, end.z + (z - end.z) * s)) + out * (.035 * math.sin(math.pi * s) - .07 * s ** 3))
+                        nrm.append(out + Vector((0, 0, -.7 * s ** 3)))
+                    if hat:
+                        keep = next(i for i, p in enumerate(pts) if p.z < .30)
+                        pts, nrm = pts[keep:], nrm[keep:]
+                    lock(pts, nrm, w * rnd.uniform(.94, 1.06), .075, m, h, 3, lambda s: min(1, .5 + 1.6 * s) * max(0, 1 - max(0, (s - .72) / .285) ** 2.6) ** .5)
+        elif style in ("puffs", "buns"):  # combed back tight into the puffs, row by row
+            to = (.36, .06, .36) if style == "puffs" else (.22, .06, .46)
+            for q in (-1, 1):
+                for deg, z in ((8, -.20), (38, -.20), (68, -.14), (98, .0), (122, .13), (143, .225), (162, .265), (177, .275)):
+                    a, b = Vector((q * to[0], to[1], to[2])), Vector(ring(q * deg, z))
+                    lock([self.on_head(a.lerp(b, i / 6) + Vector((0, 0, .05 * math.sin(math.pi * i / 6))), 1.035) for i in range(7)], [a.lerp(b, i / 6).normalized() for i in range(7)], .078, .034, m, h, 2, lambda s: .45 + .55 * min(1, 1.6 * s) if s < .9 else 1 - 5 * (s - .9))
+        if c.get("stache"):
+            for q in (-1, 1):
+                pts = [(q * x, self.fy(q * x, z) - d, z) for x, z, d in ((.004, -.142, .016), (.05, -.136, .024), (.10, -.150, .020), (.150, -.178, .012), (.178, -.168, .006))]
+                lock(pts, [(q * .2, -1, .15)] * 5, .036, .036, m, h, 3, name="stache_")
 
     # ------------------------------------------------ body
     def body(self, kind, col):
@@ -324,13 +341,16 @@ class Person:
             ball("pocket", (.185 * w, .06, .10), self.top, (0, front(0) + .045, -.02), self.chest, 28, 4)
         if kind in ("track", "jacket"):
             st.tube("zip", [(0, front(.4) + .02, .50), (0, front(.3) - .012, .30), (0, front(.1) - .01, .1), (0, front(0) + .02, -.12)], .012, white, self.chest)
-        if kind == "jacket":
-            t = plastic("tee", (.92, .90, .85), .7)
-            ball("tee", (.13, .05, .24), t, (0, front(.3) + .035, .28), self.chest)
+        cream = plastic("cream", (.90, .80, .62), .75, 0)
+        if kind in ("jacket", "cardigan"):
+            st.tube("neckline", [(.158 * w * math.cos(a), .02 + .145 * math.sin(a), .545 + .02 * math.sin(a)) for a in (TAU * k / 16 for k in range(18))], .044, cream, self.chest)
         if kind == "cardigan":
-            ball("blouse", (.12, .05, .30), plastic("cream", (.92, .84, .68), .7), (0, front(.3) + .03, .25), self.chest)
-            for z in (.05, -.04):
-                ball("button", .020, white, (.03, front(z) - .008, z), self.chest, 12)
+            for z in (.38, .27, .16):
+                ball("button", .019, cream, (0, front(z) - .010, z), self.chest, 12)
+        if kind in ("jacket", "cardigan"):
+            o.data.materials.append(cream)
+            for f in o.data.polygons:
+                f.material_index = int(.035 < f.center.z < .105)
         if kind == "overalls":
             den = self.legm
             ball("bib", (.21, .055, .19), den, (0, front(.2) + .035, .16), self.chest, p=3.5)
@@ -384,20 +404,22 @@ class Person:
         for q in (-1, 1):
             e = ball("ear", (.060, .078, .100), self.skin, (q * .455, .03, -.05), self.head, 20)
             e.rotation_euler = (0, q * .15, 0)
-        ball("nose", (.052, .050, .042), self.skin, (0, self.fy(0, -.075) - .020, -.075), self.head, 20)
+        nose = plastic("nose_" + self.c["skin"], tuple(min(1, x * k) for x, k in zip(SKIN[self.c["skin"]], (1.10, .74, .70))), .55, .05, 0, .18)
+        ball("nose", (.070, .066, .062), nose, (0, self.fy(0, -.085) - .026, -.085), self.head, 20)
+        lidline = plastic("lidline", (.085, .018, .014), .6, 0)
         ball_, glint = iris("iris_" + self.c.get("eyes", "brown"), EYES[self.c.get("eyes", "brown")]), st.glow("glint", (1, 1, 1), 2.2) if not bpy.data.materials.get("glint") else bpy.data.materials["glint"]
         lidm = self.skin
         self.eye, self.lid, self.low, self.brow = {}, {}, {}, {}
         for q in (-1, 1):
-            x, z, r = q * .158, .055, .138
+            x, z, r = q * .172, .050, .150
             hold = st.empty("eyehold", (x, self.fy(x, z) + .072, z), self.head)
             hold.rotation_euler.z = q * .16
-            hold.scale = (1, .86, 1.10)
+            hold.scale = (1, .84, 1.06)
             e = self.eye[q] = st.empty("gaze", parent=hold)
             d = ball("eyeball", r, ball_, (0, 0, 0), e, 48)
             d["iris"] = 1.0
-            ball("glint", (.021, .007, .021), glint, (-.028, -r + .004, .034), e, 14).visible_shadow = False
-            ball("glint", (.009, .005, .009), glint, (.026, -r + .001, -.030), e, 10).visible_shadow = False
+            ball("glint", (.015, .006, .020), glint, (-.030, -r + .005, .040), e, 14).visible_shadow = False
+            ball("glint", (.006, .004, .006), glint, (.022, -r + .002, -.024), e, 10).visible_shadow = False
             self.pup = getattr(self, "pup", {})
             self.pup[q] = d
             for name, up in (("lid", 1), ("low", -1)):  # half shells that turn over the eye
@@ -409,16 +431,18 @@ class Person:
                 m = o.modifiers.new("t", "SOLIDIFY")
                 m.thickness, m.offset = .010, 1
                 getattr(self, name)[q] = o
+                if up > 0:  # the dark line where the lid ends
+                    st.tube("lidline", [(R * 1.02 * math.cos(a), R * 1.02 * math.sin(a), .001) for a in (math.radians(-172 + 164 * k / 14) for k in range(15))], .0062, lidline, o)
                 if up > 0 and self.c.get("lashes"):
-                    lash = plastic("lash", (.01, .008, .008), .5)
-                    st.tube("lash", [(R * 1.03 * math.cos(a), R * 1.03 * math.sin(a), .002) for a in (math.radians(-160 + 140 * k / 10) for k in range(11))], .011, lash, o)
-                    for k in range(2):
+                    lash = lidline
+                    st.tube("lash", [(R * 1.03 * math.cos(a), R * 1.03 * math.sin(a), .002) for a in (math.radians(-160 + 140 * k / 10) for k in range(11))], .0095, lash, o)
+                    for k in range(1):
                         a = math.radians(-22 - 20 * k) if q > 0 else math.radians(-158 + 20 * k)
-                        st.tube("lash", [(R * math.cos(a), R * math.sin(a), 0), (R * 1.30 * math.cos(a), R * 1.30 * math.sin(a), .03)], .009, lash, o)
+                        st.tube("lash", [(R * math.cos(a), R * math.sin(a), 0), (R * 1.22 * math.cos(a), R * 1.22 * math.sin(a), .03)], .0075, lash, o)
             b = self.brow[q] = st.empty("brow", (x, self.fy(x, .235) - .012, .235), self.head)
-            fat = .024 if self.c.get("lashes") else .034
-            bw = [( q * t, self.fy(x + q * t, .235) - self.fy(x, .235), .030 - 3.0 * t * t) for t in (-.115, -.06, 0, .06, .115)]
-            st.tube("browhair", bw, fat, self.hairm, b, lambda u: .62 + .5 * math.sin(math.pi * min(1, u + .12)))
+            fat = .022 if self.c.get("lashes") else .032
+            bx = [q * u for u in (-.105, -.05, .01, .07, .118)]
+            lock([(u, self.fy(x + u, .235) - self.fy(x, .235), z) for u, z in zip(bx, (-.012, .012, .022, .012, -.020))], [(0, -1, .2)] * 5, fat, .026, clay("brow_" + self.c["hair"], tuple(v * .8 for v in HAIR[self.c["hair"]])), b, 1, lambda s: min(1, .72 + 1.2 * s) * max(0, 1 - max(0, (s - .3) / .72) ** 2) ** .5, .08, "browhair")
         self.mouth()
         for q in (-1, 1):
             x = q * .275
@@ -429,9 +453,9 @@ class Person:
 
     def mouth(self):
         N, Z = 48, -.225
-        inner, tongue, teeth, lip = plastic("mouthin", (.10, .008, .010), .6, 0), plastic("tongue", (.75, .14, .14), .45), plastic("teeth", (.93, .91, .86), .25, .4), plastic("lip_" + self.c["skin"], tuple(x * .42 for x in SKIN[self.c["skin"]]), .55)
+        inner, tongue, teeth, lip = plastic("mouthin", (.10, .008, .010), .6, 0), plastic("tongue", (.75, .14, .14), .45), plastic("teeth", (.93, .91, .86), .25, .4), plastic("lip_" + self.c["skin"], tuple(x * .12 + y for x, y in zip(SKIN[self.c["skin"]], (.035, .004, .008))), .6, 0)
         # width, how far the top goes up, how far the bottom goes down, curve
-        S = {"Basis": (.080, .003, .003, 0), "A": (.098, .028, .100, 0), "E": (.128, .026, .048, .008), "O": (.056, .046, .062, 0), "Smile": (.112, .003, .003, .040), "Frown": (.092, .003, .003, -.036)}
+        S = {"Basis": (.080, .003, .003, 0), "A": (.098, .028, .100, 0), "E": (.128, .026, .048, .008), "O": (.056, .046, .062, 0), "Smile": (.120, .004, .012, .044), "Frown": (.092, .003, .003, -.036)}
 
         def ring(k, grow=0.0, push=.004):
             w, up, dn, cu = S[k]
@@ -511,22 +535,16 @@ class Person:
                     ball("tuft", (.095, .095, .10), m, p, h, 16)
         elif style == "twists":
             cap(1.03, .30, -.20)
-            for i in range(64):
-                ph, th = math.acos(1 - .74 * (i + .5) / 64), i * 2.39996
+            for i in range(46):
+                ph, th = math.acos(1 - .74 * (i + .5) / 46), i * 2.39996
                 if ph > .80 and math.cos(th) < -.35:
                     continue
                 p = on(th, ph, 1.07)
                 d = Vector((p.x * .7, p.y * .7 + .04, p.z + .12)).normalized()
-                o = capsule("twist", .046, .036, .085, m, h, 12)
+                o = capsule("twist", .070, .060, .060, m, h, 18)
                 o.rotation_mode, o.location, o.rotation_quaternion = "QUATERNION", p + d * .075, (-d + Vector((rnd.uniform(-.25, .25), rnd.uniform(-.25, .25), 0))).to_track_quat("-Z", "Y")
         elif style in ("mop", "fringe"):
-            cap(1.08, .27, -.20, -.02)
-            for i, (x, z, r, rot) in enumerate(((-.27, .27, .125, .55), (-.12, .315, .14, .25), (.05, .325, .15, -.12), (.21, .29, .135, -.5), (.33, .22, .10, -.8), (-.36, .19, .09, .9))):
-                o = ball("lock", (r, .085, r * .62), m, (x, self.fy(x, min(z, .32)) + .025, z), h, 20)
-                o.rotation_euler = (.35, rot, 0)
-            if style == "mop":
-                for i, (x, y, z) in enumerate(((.02, -.06, .47), (-.16, .02, .45), (.18, .04, .44), (0, .16, .45), (-.08, -.16, .455))):
-                    ball("lock", (.15, .15, .10), m, (x, y, z), h, 20).rotation_euler = (.2 * i, .3 * (i % 2), 0)
+            cap(1.045, .375, -.20, -.04)
         elif style in ("puffs", "buns"):
             cap(1.045, .285, -.22)
             up, r = ((.35, .06, .33), .185) if style == "puffs" else ((.25, .06, .46), .145)
@@ -545,30 +563,19 @@ class Person:
                 o = st.lathe("scrunch", [(.075, -.03), (.115, 0), (.075, .03)], band, 20, h)
                 o.location, o.rotation_mode, o.rotation_quaternion = p * .90, "QUATERNION", p.to_track_quat("Z", "Y")
         elif style in ("bob", "long"):
-            cap(1.10, .29, -.33 if style == "bob" else -.40, -.12)
-            for q in (-1, 1):
-                for k in range(3):
-                    L = .32 if style == "bob" else .58
-                    o = capsule("side", .115, .085 if style == "bob" else .07, L, m, h, 18)
-                    o.location, o.rotation_euler = (q * (.40 - .02 * k), -.10 + .16 * k, .12), (0, q * -.06, 0)
-                o = ball("part", (.21, .10, .09), m, (q * .17, self.fy(q * .17, .29) + .03, .315), h, 24)
-                o.rotation_euler = (.3, q * .48, 0)
+            cap(1.045, .375, -.30, -.12)
             if style == "long":
-                ball("back", (.40, .20, .50), m, (0, .24, -.25), h, 28)
+                ball("back", (.40, .20, .50), m, (0, .20, -.25), h, 28)
 
     def extras(self):
         c, h = self.c, self.head
         if c.get("glasses"):
             m = plastic("frames_" + self.who, (.012, .010, .012), .28, .5)
             for q in (-1, 1):
-                x, z = q * .158, .055
-                st.tube("rim", [(x + .162 * math.cos(t), self.fy(x, z) - .072 + .10 * (q * .162 * math.cos(t)) , z + .160 * math.sin(t)) for t in (TAU * i / 24 for i in range(26))], .0135, m, h)
-                st.tube("temple", [(q * .318, self.fy(.158, z) - .05, z + .03), (q * .44, -.12, z + .03), (q * .47, .05, z)], .012, m, h)
+                x, z = q * .176, .050
+                st.tube("rim", [(x + .168 * math.cos(t), self.fy(x, z) - .080 + .14 * (q * .168 * math.cos(t)), z + .168 * math.sin(t)) for t in (TAU * i / 24 for i in range(26))], .0135, m, h)
+                st.tube("temple", [(q * .342, self.fy(.172, z) - .05, z + .03), (q * .44, -.12, z + .03), (q * .47, .05, z)], .012, m, h)
             st.tube("bridge", [(-.02, self.fy(0, .06) - .055, .075), (0, self.fy(0, .06) - .065, .085), (.02, self.fy(0, .06) - .055, .075)], .013, m, h)
-        if c.get("stache"):
-            for q in (-1, 1):
-                o = ball("stache", (.075, .030, .026), self.hairm, (q * .058, self.fy(.06, -.145) - .014, -.146), h, 20)
-                o.rotation_euler = (0, q * .28, q * .15)
         if c.get("band") and not c.get("hat"):
             m = cloth("band_" + self.who, c["band"])
             pts = []
@@ -666,10 +673,10 @@ class Person:
                 self.pup[q]["iris"] = k
                 self.pup[q].keyframe_insert('["iris"]', frame=f)
                 # the shells turn about x: 0 = hidden behind, 1 = closed
-                _key(self.lid[q], "rotation_euler", Euler((math.radians(-52 + 74 * up), 0 if shut > .5 else -q * m[1] * .55 * min(1, up * 3), 0)), f)
+                _key(self.lid[q], "rotation_euler", Euler((math.radians(-44 + 66 * up), 0 if shut > .5 else -q * m[1] * .55 * min(1, up * 3), 0)), f)
                 _key(self.low[q], "rotation_euler", Euler((math.radians(60 - 74 * max(m[3], .25 * shut)), 0, 0)), f)
                 bh, bt = m[0] + .35 * emph + Q.get("brow", 0), m[1]
-                _key(self.brow[q], "location", Vector((q * (.158 - .012 * max(0, bt)), self.fy(.158, .235 + .05 * bh) - .014, .238 + .055 * bh)), f)
+                _key(self.brow[q], "location", Vector((q * (.172 - .012 * max(0, bt)), self.fy(.172, .245 + .05 * bh) - .014, .250 + .050 * bh)), f)
                 _key(self.brow[q], "rotation_euler", Euler((0, -q * bt * .95, 0)), f)
             # the mouth: opening follows the voice, its shape wanders between vowels
             v = .5 + .5 * math.sin(t * 11 + ph) if loud > .05 else 0
