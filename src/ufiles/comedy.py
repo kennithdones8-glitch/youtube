@@ -313,7 +313,7 @@ def spec(st, jid, s, **kw):
     talk = nar["talk"][a:a + n] or [0]
     cast = [{**{k: v for k, v in m.items() if k != "speaks"}, **({"talk": talk} if m.get("speaks") else {})} for m in s["cast"]]
     w = c["render_width"]
-    step = 1 if any(m["act"] in ("backflip", "spin", "fall", "dribble", "shoot") for m in cast) else c["frame_step"]  # too fast to fill in the frames between
+    step = 1 if any(m["act"] in ("backflip", "spin", "fall", "dribble", "shoot", "dance", "wave") for m in cast) else c["frame_step"]  # too fast to fill in the frames between
     samples = ((st.out(jid, "previews") or {}).get("samples") or {}).get(s["id"], c["samples"])
     samples = min(samples, 3)  # smooth clay needs no more: half the time of six, and nobody can tell them apart (compared side by side)
     return {"template": "sitcom", "place": s["place"], "night": s["night"], "season": s["season"], "params": s["params"], "item": s.get("item"), "cast": cast, "camera": s["camera"], "hearts": s.get("hearts"), "seed": s["seed"], "frames": n, "fps": fps, "step": step,

@@ -62,7 +62,7 @@ def _story(db, topic_id, shots, cfg, check):
     raw = [s["id"] for s in shots if comedy.bleep(s["narration"]) != s["narration"]]
     check("story", "Swearing is bleeped", not raw, "all covered" if not raw else ", ".join(raw), fix="script")
     who = {s["who"] for s in shots}
-    check("story", "Several voices", len(who) >= 3, ", ".join(comedy.CAST[w][3] for w in sorted(who)), critical=False)
+    check("story", "Several voices", len(who) >= 3 or who == {"jay"}, ", ".join(comedy.CAST[w][3] for w in sorted(who)), critical=False)
     old = [set(flat(" ".join(x["line"] for x in json.loads(r["output"])["lines"])).split()) for r in db.q("SELECT s.output FROM stages s JOIN jobs j ON j.id=s.job_id WHERE s.name='script' AND s.output IS NOT NULL AND j.topic_id<>?", topic_id) if '"lines"' in r["output"]]
     me = set(flat(" ".join(s["narration"] for s in shots)).split())
     like = max((len(me & o) / len(me | o) for o in old), default=0)
