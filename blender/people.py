@@ -20,7 +20,7 @@ HAIR = {"black": (.012, .009, .009), "dark": (.045, .020, .010), "brown": (.13, 
 
 CAST = {
     "jay": dict(skin="brown", hair="black", style="twists", top=("hoodie", (.90, .43, .02)), legs=(.035, .055, .12), shoes=(.88, .86, .80), glasses=True, size=1.0),
-    "moose": dict(eyes="blue", skin="light", hair="ginger", style="mop", top=("track", (.045, .30, .27)), legs=(.50, .33, .17), shoes=(.92, .20, .06), stache=True, freckles=True, size=1.06, wide=1.22),
+    "moose": dict(skin="light", hair="brown", style="mop", top=("hoodie", (.045, .30, .27)), legs=(.035, .05, .10), shoes=(.88, .86, .80), size=1.02),
     "nia": dict(eyes="hazel", skin="deep", hair="dark", style="buns", top=("jacket", (.30, .12, .55)), legs=(.02, .02, .03), shoes=(.95, .75, .10), lashes=True, size=.96),
     "pip": dict(eyes="hazel", skin="brown", hair="black", style="puffs", top=("overalls", (.85, .10, .16)), legs=(.05, .17, .48), shoes=(.95, .80, .20), lashes=True, gap=True, size=.72, big=.92),
     "mom": dict(skin="brown", hair="dark", style="bob", top=("cardigan", (.05, .36, .22)), legs=(.33, .20, .11), shoes=(.75, .15, .12), lashes=True, size=1.02),

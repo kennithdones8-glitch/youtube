@@ -622,6 +622,10 @@ def gym(c):
         for s in (0, 1):
             p, q = (a, b) if s else (b, a)
             st.tube("net", [(.28 * math.cos(p), 2.16 + .28 * math.sin(p), 3.0), (.22 * math.cos((p + q) / 2), 2.16 + .22 * math.sin((p + q) / 2), 2.78), (.17 * math.cos(q), 2.16 + .17 * math.sin(q), 2.58)], .008, line)
+    if c.get("finish"):  # a finish line, taped on by somebody who means it
+        for i in range(22):
+            for j in range(2):
+                box("tape", (.25, .16, .012), (-2.625 + .25 * i, .82 + .16 * j, .012), paint(WHITE if (i + j) % 2 else BLACK, .5), 0)
     if c.get("court"):
         stands(c)
     # benches in steps on both sides

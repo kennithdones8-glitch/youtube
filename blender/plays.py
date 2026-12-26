@@ -13,6 +13,8 @@ import studio as st
 HOOP = Vector((0, 2.16, 3.02))
 SIDE = math.radians(90)  # the way to the lens
 KINDS = ("drive", "three", "far", "miss", "cross", "dunk")
+RACES = ("race", "drop", "back", "steal")  # two people and a finish line, no ball
+LINE = .9  # where it lies on the floor
 TAU = 2 * math.pi
 
 
@@ -194,3 +196,69 @@ class Play:
             return mid + .2 + (1.15 - mid - .2) * u, h + .55 * u, 3.1 + .3 * u
         u = _k(t, self.go, self.go + .92 * self.fly)  # from very far away: the picture goes with the ball
         return mid + (1.45 - mid) * u, h + .95 * u + .7 * math.sin(math.pi * u), 3.0 + .3 * u
+
+
+class Race:
+    """A race that somebody (by) runs and somebody else (on) mostly does not."""
+    go, ball = 9e9, None
+
+    def __init__(self, kind, by, on, size, dur, seed=1):
+        self.kind, self.by, self.on, self.d = kind, by, on, max(.9, dur)
+
+    def way(self, who, t):
+        u, turn, back = min(1, t / self.d), math.radians(140), math.radians(34)
+        if self.kind == "race":  # off they go, one of them faster than the other
+            return (.35, -5.6 + 5.0 * u, 0, turn) if who == self.by else (-.55, -5.6 + .62 * min(t, 4) + .06 * t, 0, turn - .2)
+        if self.kind == "drop":  # nearly there, and then a noise behind him
+            if who == self.by:
+                k = _k(t, .55, .95)
+                return .35, -1.0 + 1.1 * _k(t, 0, .8), 0, turn + (back - turn) * k
+            return -.1, -2.45 + .35 * _k(t, 0, .5), 0, turn - .65 * _k(t, .15, .55)
+        if self.kind == "back":
+            if who == self.by:
+                k = _k(t, 0, min(1.3, self.d * .7))
+                return .15 - .55 * k, .1 - 1.55 * k, 0, back
+            return -.1, -2.1, 0, turn - .65
+        if who == self.by:  # still down on one knee, watching it happen
+            return -.45, -1.45, 0, back + (turn - back) * _k(t, .75, 1.25)
+        k = max(0, min(1, (t - .75) / max(1.2, self.d - .95)))
+        return -.1 + .45 * min(1, k * 3), -2.1 + 3.55 * k, 0, turn - .65 * (1 - _k(t, .3, .8))
+
+    def pose(self, who, t):
+        s = math.sin(t * 9)
+        down = {"tilt": -1.50, "jump": .20, "handR": (.30, -.40, .06), "handL": (.62, -.05, .40), "head": (-.12, 0, .16 * math.sin(t * 5))}
+        stroll = {"walk": t * 6.2, "handR": (.36, -.05 - .12 * math.sin(t * 6.2), -.12), "handL": (.36, -.05 + .12 * math.sin(t * 6.2), -.12), "chest": (-.05, 0, 0)}
+        sprint = {"walk": t * 15, "handR": (.34, -.22 - .22 * math.sin(t * 15), .22), "handL": (.34, -.22 + .22 * math.sin(t * 15), .22), "chest": (.24, 0, .10 * math.sin(t * 15)), "head": (-.14, 0, 0), "squat": .07}
+        if self.kind == "race":
+            return sprint if who == self.by else stroll
+        if self.kind == "drop":
+            if who == self.by:
+                k = _k(t, .6, .9)
+                return {**sprint, "walk": t * 15 if t < .75 else 0, "handR": _mix(sprint["handR"], (.36, -.10, -.10), k), "handL": _mix(sprint["handL"], (.36, -.10, -.10), k), "chest": (.24 * (1 - k), 0, 0), "wide": t > .7}
+            f = max(0, min(1, (t - .35) / .45)) ** 1.8
+            return {**down, "walk": t * 6.2 if f < .02 else 0, "tilt": -1.50 * f, "jump": .20 * f, "handR": _mix((.36, -.1, -.1), down["handR"], f), "handL": _mix((.36, -.1, -.1), down["handL"], f)}
+        if self.kind == "back":
+            if who == self.on:
+                return down
+            k = _k(t, min(1.1, self.d * .6), min(1.5, self.d * .85))
+            return {**sprint, "walk": t * 15 if k < .1 else 0, "squat": .07 + .36 * k, "handR": _mix(sprint["handR"], (.30, -.52, .10), k), "handL": _mix(sprint["handL"], (.30, -.40, .30), k), "wide": 1}
+        if who == self.by:
+            k = _k(t, .9, 1.5)
+            return {"squat": .43 * (1 - k), "handR": _mix((.30, -.52, .10), (.62, -.20, .34), k), "handL": _mix((.30, -.40, .30), (.62, -.20, .34), k), "wide": 1, "walk": 0, "head": (-.05, 0, 0)}
+        f = 1 - _k(t, .1, .72)
+        return {**stroll, "walk": t * 6.2 if f < .02 else 0, "tilt": -1.50 * f, "jump": .20 * f, "handR": _mix(stroll["handR"], down["handR"], f), "handL": _mix(stroll["handL"], down["handL"], f)}
+
+    def camera(self, t):
+        a, b = self.way(self.by, t)[1], self.way(self.on, t)[1]
+        if self.kind == "race":
+            gap = abs(a - b)
+            return (a + b) / 2 + .1, 1.45 + .10 * max(0, gap - 2), max(2.9, min(5.0, gap + 1.8))
+        if self.kind == "drop":
+            return -1.0, 1.35, 4.2
+        if self.kind == "back":
+            return (a + b) / 2 - .1, 1.25, max(2.9, abs(a - b) + 1.9)
+        return max(-1.6, (a + b) / 2 + .1), 1.35, max(3.0, abs(a - b) + 1.7)
+
+
+def play(kind, *a, **k):
+    return (Race if kind in RACES else Play)(kind, *a, **k)

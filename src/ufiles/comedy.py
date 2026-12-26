@@ -51,7 +51,7 @@ WARDROBE = {"jay": ((.90, .43, .02), (.12, .24, .52), (.62, .10, .08), (.78, .76
             "pip": ((.85, .10, .16), (.95, .62, .10), (.20, .50, .30), (.55, .25, .60)), "mom": ((.05, .36, .22), (.62, .14, .20), (.14, .28, .50), (.72, .42, .10))}
 ONCE = ("backflip", "fall", "faint", "enter", "leave", "spin", "shoot")  # done once, not again in every cut of a long line
 # basketball that is really played (blender/plays.py), and the seconds each needs until the ball has landed
-PLAYS = {"drive": 1.5, "three": 2.5, "far": 2.9, "miss": 2.4, "cross": 2.0, "dunk": 2.1}
+PLAYS = {"drive": 1.5, "three": 2.5, "far": 2.9, "miss": 2.4, "cross": 2.0, "dunk": 2.1, "race": 2.6, "drop": 1.5, "back": 1.6, "steal": 3.2}
 SEASONS = ("", "christmas", "halloween", "birthday")
 SHORT, LONG = 61, 120  # seconds: over a minute, because TikTok pays only for videos longer than that
 WORDS = (205, 300)
@@ -248,7 +248,7 @@ def direct(s, seed=1):
                 cam["kind"] = kind = "wide"
             if x["mood"] == "angry" and who == star:
                 cam["shake"] = True
-            shots.append({"id": f"S{len(shots) + 1:02d}", "template": "sitcom", "place": c["place"], "night": bool(c.get("night")), "season": s["season"], "params": {k2: c[k2] for k2 in ("broken", "board", "sign", "fans", "cop") if c.get(k2)}, "item": c.get("item"),
+            shots.append({"id": f"S{len(shots) + 1:02d}", "template": "sitcom", "place": c["place"], "night": bool(c.get("night")), "season": s["season"], "params": {k2: c[k2] for k2 in ("broken", "board", "sign", "fans", "cop", "finish") if c.get(k2)}, "item": c.get("item"),
                           "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "play": play, "how": x.get("how"), "voice": x.get("voice"), "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
                           "hearts": x.get("hearts") if k == len(parts) - 1 else {w: [v[0], v[0]] for w, v in (x.get("hearts") or {}).items()}, "emphasis": "", "fact_ids": [], "transition": "cut", "sfx": None, "seed": seed + len(shots), "host": {"on": False, "meow": False}})
             last_scene, last_kind = x["scene"], kind

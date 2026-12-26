@@ -67,7 +67,7 @@ def build(spec):
     game = None
     if spec.get("play") and spec["place"] == "gym":
         g = spec["play"]
-        game = plays.Play(g["kind"], g["by"], g["on"], size, n / fps, spec.get("seed", 1))
+        game = plays.play(g["kind"], g["by"], g["on"], size, n / fps, spec.get("seed", 1))
         for i, m in enumerate(m for m in spec["cast"] if m["who"] not in (g["by"], g["on"])):  # everybody else stays off the court
             spots[m["who"]] = (-2.75, 1.1 - 1.25 * i, math.radians(82), None, 0)
         for w in (g["by"], g["on"]):
@@ -210,7 +210,7 @@ def build(spec):
             more["front"] = plays.SIDE
             if who in (game.by, game.on):
                 more.update(path=lambda t, w=who: game.way(w, t), pose=lambda t, w=who: game.pose(w, t))
-            look = lambda f, w=who: (plays.HOOP if w == game.by and game.kind != "cross" else face_of(game.by, f / fps) if w == game.on and f / fps < game.go else game.ball(f / fps))  # noqa: E731
+            look = (lambda f, w=who: face_of(game.on if w != game.on else game.by, f / fps)) if not game.ball else lambda f, w=who: (plays.HOOP if w == game.by and game.kind != "cross" else face_of(game.by, f / fps) if w == game.on and f / fps < game.go else game.ball(f / fps))  # noqa: E731
         p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), m.get("act", "idle"), look, m.get("talk"), seed=spec.get("seed", 1) + i, tears=bool(m.get("tears")), **more)
         if lift:
             for fc in p.root.animation_data.action.fcurves:
@@ -244,7 +244,7 @@ def build(spec):
                 o.rotation_euler.x = math.pi if one else 0
             if m["prop"] == "phone":
                 o.rotation_euler.z = math.pi if m.get("show") else 0
-    if game:
+    if game and game.ball:
         o = places.prop("basketball")
         for f in range(n):
             o.location, o.rotation_euler = game.ball(f / fps), (f * .22, 0, .4)

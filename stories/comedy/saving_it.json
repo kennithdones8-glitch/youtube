@@ -1,0 +1,438 @@
+{
+ "title": "My homeboy thinks he's the fastest kid in school",
+ "angle": "Jay races his homeboy for a chicken sandwich. His homeboy keeps saving it for the end.",
+ "category": "Friends",
+ "style": "",
+ "caption": "he said he was SAVING IT 😭",
+ "hashtags": [
+  "homeboy",
+  "comedy",
+  "school",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "jay",
+    "moose",
+    "coach"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "coach": "back"
+   },
+   "finish": true,
+   "fans": true,
+   "board": "RACE DAY",
+   "sign": "00   00"
+  },
+  {
+   "place": "gym",
+   "people": [
+    "jay",
+    "moose",
+    "coach"
+   ],
+   "at": {
+    "jay": "far",
+    "moose": "left",
+    "coach": "back"
+   },
+   "finish": true,
+   "fans": true,
+   "board": "RACE DAY",
+   "sign": "00   00"
+  },
+  {
+   "place": "burger",
+   "people": [
+    "jay",
+    "moose",
+    "boss"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "boss": "till"
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "jay",
+    "moose",
+    "coach"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "coach": "back"
+   },
+   "finish": true,
+   "fans": true,
+   "board": "RACE DAY",
+   "sign": "00   00"
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My homeboy's been telling everybody he's the fastest motherf***er in this whole school.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "flex",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "facepalm",
+     "angry"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "I don't run, bro. I glide.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Bro, you got out of breath in the f***ing lunch line!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I bet him a chicken sandwich, and now the whole f***ing gym showed up.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "wave",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "crossed",
+     "angry"
+    ],
+    "coach": [
+     "still",
+     "deadpan"
+    ]
+   },
+   "hit": "crowd"
+  },
+  {
+   "who": "jay",
+   "line": "And this dude's over there doing some kind of dance.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "dance",
+   "mood": "dazed",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "What the f*** is that?",
+   "scene": 1,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "I'm loading my legs.",
+   "scene": 1,
+   "act": "stare",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "Coach blows the whistle, and I take the f*** off!",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "run",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "play": {
+    "kind": "race",
+    "by": "jay",
+    "on": "moose"
+   },
+   "react": {
+    "coach": [
+     "cheer",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "I look back, and this motherf***er is walking.",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "walk",
+   "mood": "smug",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "hit": "scratch",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "Bro! Run!",
+   "scene": 2,
+   "act": "headgrab",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Nah. I'm saving it.",
+   "scene": 2,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Saving it for what? The gym is eighty f***ing feet long!",
+   "scene": 2,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I'm two steps from the line. Easiest sandwich of my f***ing life.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "run",
+   "mood": "proud",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend"
+  },
+  {
+   "who": "jay",
+   "line": "And then I just hear, boom.",
+   "scene": 4,
+   "aside": true,
+   "show": "jay",
+   "act": "run",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "play": {
+    "kind": "drop",
+    "by": "jay",
+    "on": "moose"
+   },
+   "react": {
+    "coach": [
+     "headgrab",
+     "shocked"
+    ]
+   },
+   "hit": "thud",
+   "late": true
+  },
+  {
+   "who": "moose",
+   "line": "My leg! Bro, my leg! Tell my mom I love her!",
+   "scene": 4,
+   "act": "down",
+   "mood": "sad",
+   "cam": "full",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Oh, shit. So I run all the way back, 'cause I'm a good f***ing friend.",
+   "scene": 4,
+   "aside": true,
+   "show": "jay",
+   "act": "run",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "play": {
+    "kind": "back",
+    "by": "jay",
+    "on": "moose"
+   },
+   "react": {
+    "coach": [
+     "headgrab",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Bro, are you good? You want me to call somebody?",
+   "scene": 4,
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Hey. Which way's the finish line?",
+   "scene": 4,
+   "act": "down",
+   "mood": "evil",
+   "cam": "full",
+   "react": {
+    "jay": [
+     "still",
+     "nervous"
+    ]
+   },
+   "hit": "sting",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "What?",
+   "scene": 4,
+   "act": "still",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And he gets up, and he walks across the f***ing line!",
+   "scene": 4,
+   "aside": true,
+   "show": "moose",
+   "act": "walk",
+   "mood": "smug",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "play": {
+    "kind": "steal",
+    "by": "jay",
+    "on": "moose"
+   },
+   "react": {
+    "coach": [
+     "cheer",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "He walked! He f***ing walked!",
+   "scene": 4,
+   "act": "headgrab",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Told you I was saving it.",
+   "scene": 4,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "So now I'm in line, buying this dude a six dollar chicken sandwich with my own f***ing money.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "hold",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "money",
+   "react": {
+    "moose": [
+     "still",
+     "smug"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "And this motherf***er's just standing there. Holding it.",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "prop": "burger"
+  },
+  {
+   "who": "jay",
+   "line": "Bro, you're not even gonna eat it?",
+   "scene": 3,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "I'm saving it.",
+   "scene": 3,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "burger",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}
