@@ -246,6 +246,8 @@ class Person:
         self.skin = skin(c["skin"], SKIN[c["skin"]])
         self.hairm = plastic("hair_" + c["hair"], HAIR[c["hair"]], .55, .12)
         kind, col = c["top"]
+        if self.c.get("gown"):
+            self.c["legs"] = self.c["gown"]
         self.top, self.legm, self.shoe = cloth(f"top_{who}", col), cloth(f"legs_{who}", c["legs"]), plastic(f"shoe_{who}", c["shoes"], .42)
         self.body(kind, col)
         self.face()
@@ -379,6 +381,12 @@ class Person:
             st.tube("chain", [(q * .110, front(.4) + y, z) for q, y, z in ((-1, .06, .53), (-.8, -.012, .44), (-.35, -.016, .36), (0, -.018, .335), (.35, -.016, .36), (.8, -.012, .44), (1, .06, .53))], .013, m, self.chest)
             if self.c.get("whistle"):
                 ball("whistle", (.040, .026, .030), plastic("steelbit", (.75, .76, .78), .25, .4), (0, front(.3) - .034, .30), self.chest, 18, 3)
+        if self.c.get("gown"):  # a long dress, down to the shoes
+            g, n = cloth("gown_" + self.who, self.c["gown"]), HIP - .07
+            st.lathe("gown", [(.235 * w, .06), (.262 * w, -.02), (.30 * w, -.22), (.37 * w, -n * .7), (.43 * w, -n), (.40 * w, -n)], g, 48, self.hip).scale.y = .80
+            for k in range(20):  # the seam at the bottom
+                a = TAU * k / 20
+                ball("lace", (.055, .045, .035), g, (.425 * w * math.cos(a), .80 * .425 * w * math.sin(a), -n + .01), self.hip, 14)
         if self.c.get("apron"):
             a = plastic("apron", self.c["apron"], .75)
             ball("apron", (.215 * w, .030, .30), a, (0, front(.1) - .002, .09), self.chest, p=3.5)

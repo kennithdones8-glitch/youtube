@@ -20,7 +20,7 @@ from . import config
 
 MODEL, REVISION = "Qwen/Qwen3-TTS-12Hz-1.7B-Base", "fd4b254389122332181a7c3db7f27e918eec64e3"
 ENV = config.ROOT / ".voice-env"
-CLIPS = config.ROOT / "assets" / "voices"  # who.flac, and what is said in it in said.json
+CLIPS = config.ROOT / "assets" / "voices"  # who.flac, and in said.json what is said in it and how high they speak
 NEED = 12e9  # free disk for the program and the voices
 VOICES = {
     "jay": "Young man, about 24, American, smooth low-mid voice, naturally funny, relaxed, sounds like a friend talking into his phone at 2 am. Understated, dry, quick, mumbles slightly. Completely natural, no acting, no announcer.",
@@ -122,7 +122,7 @@ def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
     lines, items, out = json.loads((CLIPS / "said.json").read_text()), [], []
     for g in breaths(shots):
         who, text = shots[g[0]].get("voice") or shots[g[0]]["who"], " ".join(said(shots[i]["narration"], loud) for i in g)
-        items.append({"text": text, "clip": str(CLIPS / f"{who}.flac"), "said": lines[who], "out": str(folder / (key(who, text) + ".wav"))})
+        items.append({"text": text, "clip": str(CLIPS / f"{who}.flac"), "said": lines[who]["said"], "pitch": lines[who]["pitch"], "out": str(folder / (key(who, text) + ".wav"))})
         out += [items[-1]["out"]] + [None] * (len(g) - 1)
     todo = {x["out"]: x for x in items if not Path(x["out"]).exists()}
     n = [len(items) - sum(x["out"] in todo for x in items)]

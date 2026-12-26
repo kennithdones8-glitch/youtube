@@ -288,10 +288,14 @@ def perform(shots, out, lead=.05, tail=.55, waves=None, loud=False):
         mood = next((m["mood"] for m in s["cast"] if m["who"] == s["who"]), None)
         a = takes[i] if takes else _line(s["narration"], s["who"], mood, loud)
         a = a * (.12 / max(1e-4, float(np.sqrt(np.mean(a[np.abs(a) > .01] ** 2)))))
-        s["voice_start"], s["start"] = round(t, 3), 0.0 if i == 0 else round(t - .05, 3)
+        s["start"] = 0.0 if i == 0 else round(t - .05, 3)
         last = i
         while takes and last + 1 < len(shots) and takes[last + 1] is None:
             last += 1
+        n, at = sum(len(x["narration"].split()) for x in shots[i:last + 1]), t
+        for x in shots[i:last + 1]:  # a guess, until the words are heard
+            x["duration"] = len(a) / SR * len(x["narration"].split()) / n
+            x["voice_start"], at = round(at, 3), at + x["duration"]
         same = last + 1 < len(shots) and shots[last + 1]["line"] == s["line"]
         if last > i:
             s["pause"] = shots[last]["pause"]
