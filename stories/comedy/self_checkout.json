@@ -1,0 +1,316 @@
+{
+ "title": "Moose got banned from self-checkout",
+ "angle": "Moose fights with a machine at the supermarket. Then people start asking him for help.",
+ "category": "Friends",
+ "caption": "he doesn't even work there 😭",
+ "hashtags": [
+  "comedy",
+  "storytime",
+  "animation",
+  "bestfriend",
+  "work"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "store",
+   "people": [
+    "moose",
+    "jay"
+   ],
+   "at": {
+    "moose": "left",
+    "jay": "right"
+   },
+   "sign": "SELF CHECKOUT"
+  },
+  {
+   "place": "store",
+   "people": [
+    "moose",
+    "lady",
+    "jay"
+   ],
+   "at": {
+    "moose": "left",
+    "lady": "right",
+    "jay": "back"
+   },
+   "sign": "SELF CHECKOUT"
+  },
+  {
+   "place": "store",
+   "people": [
+    "boss",
+    "moose"
+   ],
+   "at": {
+    "boss": "right",
+    "moose": "left"
+   },
+   "sign": "SELF CHECKOUT"
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "moose",
+    "jay"
+   ],
+   "at": {
+    "moose": "left",
+    "jay": "right"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My best friend is banned from self-checkout. He also runs self-checkout. Let me explain.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, tired, stating a fact",
+   "react": {
+    "jay": [
+     "facepalm",
+     "sad"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "We're buying one single onion. And the machine goes, unexpected item in the bagging area.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "stare",
+   "mood": "shocked",
+   "cam": "close",
+   "how": "flat"
+  },
+  {
+   "who": "moose",
+   "line": "It's an onion. You just met it.",
+   "scene": 0,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Bro, don't talk to it.",
+   "scene": 0,
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "two"
+  },
+  {
+   "who": "moose",
+   "line": "No, it's calling me a liar. In front of people.",
+   "scene": 0,
+   "act": "stomp",
+   "mood": "angry",
+   "cam": "close",
+   "hit": "thud",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "He argues with this machine for forty f***ing minutes. And he wins. It prints an apology. I didn't know they could do that.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "flex",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "amazed, talking faster",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Then this lady walks up to him.",
+   "scene": 1,
+   "aside": true,
+   "show": "lady",
+   "act": "enter",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "ominous",
+   "react": {
+    "moose": [
+     "idle",
+     "happy"
+    ],
+    "jay": [
+     "still",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "lady",
+   "line": "Sorry, do you work here? This thing keeps yelling at me.",
+   "scene": 1,
+   "act": "shrug",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Spiritually, yes. Step aside, ma'am.",
+   "scene": 1,
+   "act": "lean",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "He helps her. He helps the guy behind her. There's a line now. Not for the machines. For Moose.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "dance",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "quick list, giving up",
+   "react": {
+    "lady": [
+     "cheer",
+     "happy"
+    ],
+    "jay": [
+     "facepalm",
+     "sad"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "So the manager comes out. I'm thinking, finally, this is where he goes to jail.",
+   "scene": 2,
+   "aside": true,
+   "show": "boss",
+   "act": "enter",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "relieved",
+   "react": {
+    "moose": [
+     "still",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "boss",
+   "line": "Who told you to stand here?",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "The onion.",
+   "scene": 2,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.6
+  },
+  {
+   "who": "jay",
+   "line": "I want to be clear. He was wearing pajama pants. With ducks on them.",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "wide",
+   "react": {
+    "boss": [
+     "still",
+     "deadpan"
+    ]
+   },
+   "how": "flat, needs people to know this"
+  },
+  {
+   "who": "boss",
+   "line": "You start Monday.",
+   "scene": 2,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close",
+   "pause": 0.4,
+   "hit": "ding",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "He has a vest. He has dental. He's banned from using the machines himself, because they're scared of him.",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "bitter list",
+   "react": {
+    "jay": [
+     "crossed",
+     "sad"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "I have applied to that store six times. I went to college for this.",
+   "scene": 3,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Yeah, I saw. I do the hiring now.",
+   "scene": 3,
+   "act": "lean",
+   "mood": "happy",
+   "cam": "close",
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "So did I get it?",
+   "scene": 3,
+   "act": "shrug",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Bro. Unexpected item.",
+   "scene": 3,
+   "act": "wave",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

@@ -1,0 +1,298 @@
+{
+ "title": "She texted me just the letter k",
+ "angle": "Jay's crush answers with one letter. His friends hold an emergency meeting about it.",
+ "category": "Dating",
+ "caption": "we had a WHITEBOARD 💀",
+ "hashtags": [
+  "comedy",
+  "dating",
+  "storytime",
+  "animation",
+  "relatable"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "bedroom",
+   "people": [
+    "jay"
+   ],
+   "at": {
+    "jay": "center"
+   },
+   "night": true
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "nia",
+    "moose",
+    "jay"
+   ],
+   "at": {
+    "nia": "left",
+    "moose": "right",
+    "jay": "back"
+   },
+   "night": true
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "mom",
+    "jay"
+   ],
+   "at": {
+    "mom": "left",
+    "jay": "right"
+   },
+   "night": true
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "moose",
+    "nia",
+    "jay"
+   ],
+   "at": {
+    "moose": "left",
+    "nia": "right",
+    "jay": "back"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "I told my crush I had a really good time last night. And she texted back one letter. K.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "phone",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "quiet, in shock",
+   "prop": "phone"
+  },
+  {
+   "who": "jay",
+   "line": "So obviously I called an emergency f***ing meeting.",
+   "scene": 1,
+   "aside": true,
+   "show": "nia",
+   "act": "enter",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "as if this is the only normal thing to do",
+   "react": {
+    "moose": [
+     "idle",
+     "nervous"
+    ],
+    "jay": [
+     "cower",
+     "sad"
+    ]
+   }
+  },
+  {
+   "who": "nia",
+   "line": "Capital K or small k?",
+   "scene": 1,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Small.",
+   "scene": 1,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close",
+   "pause": 0.4
+  },
+  {
+   "who": "moose",
+   "line": "Let me see it. Okay. Okay. Did she use a period?",
+   "scene": 1,
+   "act": "lean",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "No period.",
+   "scene": 1,
+   "act": "idle",
+   "mood": "nervous",
+   "cam": "close",
+   "pause": 0.3
+  },
+  {
+   "who": "moose",
+   "line": "Oh, he's dead.",
+   "scene": 1,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "hit": "thud",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "We made a timeline. Moose called a guy he knows who's been divorced three times. We had him on speaker like an expert.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "close",
+   "how": "quick, sees nothing wrong with this",
+   "prop": "phone"
+  },
+  {
+   "who": "moose",
+   "line": "He says buy her a boat.",
+   "scene": 1,
+   "act": "point",
+   "mood": "proud",
+   "cam": "close",
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "He's been divorced three times, why are we listening to him?",
+   "scene": 1,
+   "act": "shrug",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "It's two in the morning. I have written forty-one answers. Then my mom walks in.",
+   "scene": 2,
+   "aside": true,
+   "show": "mom",
+   "act": "enter",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "exhausted",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "mom",
+   "line": "Did you try, hi, how was your day?",
+   "scene": 2,
+   "act": "hips",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Mom, please, this is serious.",
+   "scene": 2,
+   "act": "facepalm",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "By four, we have it. One perfect sentence. Everybody signs off on it. Nia cried a little. I press send. And we wait.",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "building up, like landing on the moon",
+   "react": {
+    "nia": [
+     "idle",
+     "sad"
+    ],
+    "jay": [
+     "phone",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Three dots. They go away. They come back. Moose is holding my hand.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "stare",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "very slow and tense",
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "And she writes: oh my god, sorry, I sat on my phone. I've been asleep since nine.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "shocked",
+   "cam": "close",
+   "how": "flat, reading it out",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.6
+  },
+  {
+   "who": "nia",
+   "line": "So wait, what did we send her?",
+   "scene": 3,
+   "act": "crossed",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "A poem. At four in the morning. And a picture of a really big boat.",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "shrug",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "quiet, full of regret",
+   "react": {
+    "nia": [
+     "facepalm",
+     "sad"
+    ],
+    "jay": [
+     "headgrab",
+     "shocked"
+    ]
+   },
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "And she just answered. You want to know what she said? K. Capital.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "faint",
+   "mood": "sad",
+   "cam": "full",
+   "how": "defeated, almost whispering",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

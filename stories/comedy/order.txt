@@ -1,5 +1,9 @@
 last_slice
 you_too
+quiet_game
+run_club
+letter_k
+self_checkout
 honest_moose
 driving_test
 pip_bank

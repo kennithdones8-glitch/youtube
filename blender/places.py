@@ -397,7 +397,7 @@ def store(c):
     words(c.get("sign") or "AISLE 7", .40, (0, 1.33, 4.05), paint(WHITE, .5))
     for q in (-1, 1):
         st.tube("chain", [(q * .7, 1.4, 4.35), (q * .7, 1.4, 5.6)], .015, paint(STEEL, .3))
-    return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (-.6, .7, 10, None), "far": (1.4, .6, -20, None), "front": (0, -2.0, 0, None), "floor": (.05, -1.5, -6, None)},
+    return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (.02, .45, 0, None), "far": (1.4, .6, -20, None), "front": (0, -2.0, 0, None), "floor": (.05, -1.5, -6, None)},
                 wide=((0, -7.4, 1.80), (0, 0, 1.10), 45), tree=(-2.3, 1.0), hang=(1.7, 3.35), gifts=(-1.7, .6))
 
 
