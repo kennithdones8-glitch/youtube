@@ -186,7 +186,7 @@ def test_approved_stories_are_queued_once_with_the_first_one_first(st):
     keeper.approved_stories(st)
     n = st.db.one("SELECT count(*) n FROM jobs WHERE status='queued'")["n"]
     top = st.db.one("SELECT t.title FROM jobs j JOIN topics t ON t.id=j.topic_id WHERE j.status='queued' ORDER BY j.priority DESC, j.created LIMIT 1")["title"]
-    assert n == 9 and top == json.loads((config.ROOT / "stories" / "deinocheirus.json").read_text())["topic"]
+    assert n == 11 and top == json.loads((config.ROOT / "stories" / "deinocheirus.json").read_text())["topic"]
     keeper.approved_stories(st)
     assert st.db.one("SELECT count(*) n FROM jobs")["n"] == n
 
