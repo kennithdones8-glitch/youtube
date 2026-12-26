@@ -294,7 +294,7 @@ class Studio:
         t = self.topic(jid)
         if comedy.on(self.cfg):
             n = self.db.one("SELECT attempts FROM stages WHERE job_id=? AND name='script'", jid)["attempts"]
-            return comedy.own(self, jid) or comedy.write(self, t, seed=sum(map(ord, jid)) + 50 * n + self.db.one("SELECT count(*) n FROM reviews WHERE job_id=?", jid)["n"])
+            return comedy.own(self, jid) or comedy.write(self, {**t, "job": jid}, seed=sum(map(ord, jid)) + 50 * n + self.db.one("SELECT count(*) n FROM reviews WHERE job_id=?", jid)["n"])
         mine = planner.own_script(self, jid, research.usable(self.db, t["id"]))
         if mine:
             self.db.log("Using your own script", jid, "script")

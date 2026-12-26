@@ -101,22 +101,43 @@ def test_the_owner_can_write_a_whole_story(st):
     assert planner.shape("Moose: too short")[0].startswith("It has 3 words")
 
 
-def test_the_writer_asks_again_and_never_lets_a_raw_word_through(st):
-    good = story()
-    good["lines"][0]["line"] = "This fucking guy took his test five times and I went with him, because I am a very good friend."
-    asked = []
+PREMISE = {"title": "My best friend got a job at the zoo", "category": "Friends", "angle": "He opens the doors. The monkeys vote. The mayor quits. Twist: he was only there to use the bathroom."}
+
+
+def pen(st, moment):
+    """A stand-in for the writing model."""
+    n = [0]
 
     def ask(prompt, form, *a, **k):
-        asked.append(prompt)
-        if len(asked) == 1:
-            return {**json.loads(json.dumps(good)), "lines": good["lines"][:3]}
-        if "Punch it up" in prompt:
-            return {"lines": ["Too few"]}
-        return json.loads(json.dumps(good))
-    pen = SimpleNamespace(ask=ask, unload=lambda: None)
-    st.llm = SimpleNamespace(writer=lambda m: pen, unload=lambda: None, available=lambda: True)
-    s = comedy.write(st, {"title": "A", "angle": "B"})
-    assert "Too short" in asked[1] and s["lines"][0]["line"].startswith("This f***ing guy") and comedy.check(s) == []
+        if "moments" in form["properties"]:
+            return {"moments": [{"place": p, "people": ["moose", w]} for p, w in (("street", "nia"), ("street", "guy"), ("store", "lady"), ("kitchen", "mom"))]}
+        n[0] += 1
+        return {"lines": moment(n[0], prompt)}
+    p = SimpleNamespace(ask=ask, unload=lambda: None)
+    st.llm = SimpleNamespace(writer=lambda m: p, unload=lambda: None, available=lambda: True)
+    return n
+
+
+def talk(n):
+    return [{"who": w, "telling": i == 0, "line": f"{pre}{' '.join(f'word{n}x{i}y{k}' for k in range(13))}.", "feels": "smug"} for i, (w, pre) in enumerate((("jay", ""), ("moose", "Moose: "), ("nia", "What the fuck, "), ("moose", "")))]
+
+
+def test_a_story_is_built_moment_by_moment_around_a_fixed_hook_and_twist(st):
+    pen(st, lambda n, p: talk(n))
+    s = comedy.write(st, PREMISE)
+    said = [x["line"] for x in s["lines"]]
+    assert said[0] == "My best friend got a job at the zoo." and said[-1] == "He was only there to use the bathroom." and s["lines"][-1]["hit"] == "womp"
+    assert not any(x.startswith("Moose:") or "fuck" in x for x in said) and any("f***" in x for x in said)
+    assert [c["place"] for c in s["scenes"]] == ["street", "store", "kitchen"] and s["scenes"][0]["people"] == ["moose", "nia", "guy"] and s["description"] in comedy.CAPTIONS and comedy.called("My sister hires Moose and Ms. Hart") == ["pip", "moose", "teacher"]
+    assert comedy.direct(s, 1)["shots"]
+
+
+def test_a_model_that_goes_in_circles_is_asked_again_and_then_refused(st):
+    n = pen(st, lambda n, p: [{"who": "pip", "telling": False, "line": "Can I go, can I go?", "feels": "sad"}] * 5)
+    with pytest.raises(RuntimeError, match="did not come out right"):
+        comedy.write(st, PREMISE)
+    assert n[0] == 16  # four tries for each of four moments
+    assert comedy.dull({"lines": [{"who": "pip", "aside": False, "line": "Can I go now?"}, {"who": "pip", "aside": False, "line": "Can I go now, please?"}]})[0] == "It says the same thing twice."
 
 
 def test_new_ideas_follow_the_calendar_and_do_not_repeat(st):
@@ -124,8 +145,8 @@ def test_new_ideas_follow_the_calendar_and_do_not_repeat(st):
 
     def ask(prompt, *a, **k):
         seen["p"] = prompt
-        return {"ideas": [{"title": t, "angle": "x", "surprise": 9, "relatable": 30, "visual": 6} for t in ("He became the mayor", "He became the mayor!", "New one")]}
-    st.llm = SimpleNamespace(ask=ask)
+        return {"ideas": [{"title": t, "angle": "It gets worse. Twist: it does not.", "surprise": 9, "relatable": 30, "visual": 6} for t in ("He became the mayor", "He became the mayor!", "New one")]}
+    st.llm = SimpleNamespace(writer=lambda m: SimpleNamespace(ask=ask))
     assert len(comedy.ideas(st, "Friends")) == 2 and "My best friend took his driving test" in seen["p"]
     assert max(t["total"] for t in st.db.q("SELECT total FROM topics WHERE origin='discovery'")) == 67
 

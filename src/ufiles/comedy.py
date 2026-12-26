@@ -464,12 +464,15 @@ def ideas(st, category, n=6):
     done = [t["title"] for t in db.q("SELECT title FROM topics ORDER BY id DESC LIMIT 60")]
     soon = when()
     season = f"Coming up: {soon[0][0]}, in {soon[0][1]} days. At least two ideas must be about that.\n" if soon else ""
-    r = st.llm.ask(f"{FORMULA}\n\nThe cast: " + "; ".join(f"{v[3]}: {v[4]}" for v in CAST.values()) + f"\nPlaces: {', '.join(PLACES.values())}\n\nKind of story: {category}\n{season}Already used, do not repeat: {'; '.join(done) or 'nothing'}\n\n"
-                   f"Give {n} ideas for 80-second stories. title: at most 8 words, the way a friend would text it. angle: two sentences: what goes wrong, and the twist. Score surprise, relatable and visual from 1 to 10, honestly.",
+    pick = random.Random(time.time()).sample(json.loads((STORIES / "premises.json").read_text()), 3)
+    example = " / ".join(f"{x[1]}: {x[2]}" for x in pick)
+    pen = st.llm.writer(st.cfg["writer_model"])
+    r = pen.ask(f"{FORMULA}\n\nThe cast: " + "; ".join(f"{v[3]}: {v[4]}" for v in CAST.values()) + f"\nPlaces: {', '.join(PLACES.values())}\n\nKind of story: {category}\n{season}Already used, do not repeat: {'; '.join(done) or 'nothing'}\n\n"
+                   f"Give {n} ideas for 80-second stories. title: at most 8 words, the way a friend would text it. angle: exactly three short sentences for three things that happen, each worse than the one before, and then a sentence that begins with \"Twist:\" and turns it around. For example: {example}. Score surprise, relatable and visual from 1 to 10, honestly.",
                    obj(ideas=arr(obj(title=STR, angle=STR, surprise=INT, relatable=INT, visual=INT), 3, n)), "You write short comedy for TikTok. You are specific, quick and never explain a joke.", .9, seed=int(time.time()) % 9999)
     added = []
     for t in r["ideas"]:
-        if flat(t["title"]) in [flat(x) for x in done]:
+        if any(same(t["title"], x) for x in done) or "Twist:" not in t["angle"]:
             continue
         v = {k: max(1, min(10, t[k])) for k in ("surprise", "relatable", "visual")}
         done.append(t["title"])
@@ -477,44 +480,132 @@ def ideas(st, category, n=6):
     return added
 
 
+# how a feeling is acted, so the writer only has to say what somebody feels
+PLAY = {"neutral": ("explain", "idle", "lean"), "happy": ("wave", "explain", "cheer"), "angry": ("point", "stomp", "crossed"), "smug": ("lean", "hips", "point"), "sad": ("facepalm", "idle", "cower"), "shocked": ("headgrab", "cower"),
+        "deadpan": ("crossed", "still", "facepalm"), "nervous": ("cower", "shrug", "explain"), "evil": ("lean", "hips", "laugh"), "disgust": ("crossed", "shrug"), "proud": ("hips", "cheer", "point")}
+CAPTIONS = ("i can't take him anywhere 😭", "why is it always my friends", "he was so serious about it too", "i need new people in my life", "nobody in my life is normal", "and he would do it again 💀", "i still think about this", "please tell me i'm not the only one", "send this to the friend who would do this",
+            "every group has one", "i have not known peace since", "the ending still gets me", "tag the moose in your life", "this is why i stay home")
+ENDS = {"shocked": "scratch", "deadpan": "crickets", "angry": "thud", "happy": "ding", "proud": "ding", "smug": "drum", "sad": "womp", "nervous": "drum", "evil": "sting"}
+
+
+def beats(angle):
+    """A premise as the moments of its story: what happens, step by step, and the twist."""
+    body, _, twist = angle.partition("Twist:")
+    steps = sentences(body)
+    while len(steps) > 4:  # the shortest neighbours share a moment
+        k = min(range(len(steps) - 1), key=lambda n: len(steps[n]) + len(steps[n + 1]))
+        steps[k:k + 2] = [steps[k] + " " + steps[k + 1]]
+    return steps, twist.strip()
+
+
+def called(text):
+    """The people a premise talks about, in the order they come up."""
+    t, names = flat(text).split(), {"moose": "moose", "friend": "moose", "nia": "nia", "pip": "pip", "sister": "pip", "mom": "mom", "hart": "teacher", "teacher": "teacher", "boss": "boss", "jay": "jay"}
+    return list(dict.fromkeys(names[w] for w in t if w in names))
+
+
+def same(a, b):
+    """Is this the same line again, give or take a word?"""
+    a, b = set(flat(a).split()), set(flat(b).split())
+    return bool(a and b) and len(a & b) / min(len(a), len(b)) > .75 and min(len(a), len(b)) > 2 or a == b
+
+
+def _sample(who_lines):
+    return "\n".join(f"{x['who']}{' (telling)' if x.get('aside') else ''}: {x['line']}" for x in who_lines)
+
+
 def write(st, topic, seed=11):
-    """A whole story for one premise. It is written, then punched up once by the same pen."""
-    from .llm import STR, INT, arr, obj
+    """A story written one moment at a time. A small model loses the thread of a whole script, but can be funny for five lines."""
+    from .llm import STR, arr, obj
     pen = st.llm.writer(st.cfg["writer_model"])
     if pen is not st.llm:
         st.llm.unload()
+    rnd = random.Random(seed)
     enum = lambda v: {"type": "string", "enum": list(v)}  # noqa: E731
-    yes = {"type": "boolean"}
-    form = obj(title=STR, caption=STR, hashtags=arr(STR, 3, 5), season=enum(SEASONS), scenes=arr(obj(place=enum(PLACES), night=yes, people=arr(enum(CAST), 1, 4)), 1, 4),
-               lines=arr(obj(who=enum([k for k in CAST if k != "biscuit"]), line=STR, scene=INT, aside=yes, show=enum(CAST), act=enum(ACTS), mood=enum(MOODS), hit=enum(("none", *HITS))), 14, 34))
-    example = json.loads((STORIES / "driving_test.json").read_text())
-    ex = "\n".join(f"{x['who']}{' (telling it)' if x.get('aside') else ''}: {x['line']}" for x in example["lines"])
-    ask = (f"{FORMULA}\n\nThe cast: " + "; ".join(f"{k} = {v[3]}: {v[4]}" for k, v in CAST.items()) + "\nPlaces: " + "; ".join(f"{k} = {v}" for k, v in PLACES.items()) +
-           f"\n\nA story that works, for its rhythm only. Do not reuse its joke:\n{ex}\n\nNow write this one: {topic['title']}\nIdea: {topic['angle']}\n\n"
-           f"Between 225 and 275 spoken words in 20 to 32 lines. aside = true when Jay tells it over the pictures, false when someone speaks inside the scene. scene counts from 0. show = who the camera is on. act and mood are what that person does. hit = a comic sound, on at most six lines, otherwise none. "
-           "title: at most 8 words. caption: what a teenager would write under the video, lower case, no hashtags.")
-    out, bad = None, []
-    for k in range(4):
-        r = pen.ask(ask + (f"\n\nYour last try had problems: {' '.join(bad)} Fix them." if bad else ""), form, "You write short comedy for TikTok. You are specific, quick and never explain a joke.", .85, seed=seed + k, max_tokens=5000)
-        r = tidy(r)
-        bad = check(r)
-        if not bad:
-            out = r
-            break
-        st.db.log("Rewriting: " + " ".join(bad), stage="script")
-    if not out:
-        raise RuntimeError("The story did not come out right: " + " ".join(bad))
-    try:  # one more pass over the words only: sharper reactions, a better last line
-        lines = "\n".join(f"{i}. {x['who']}: {x['line']}" for i, x in enumerate(out["lines"]))
-        r = pen.ask(f"{FORMULA}\n\nHere is a draft:\n{lines}\n\nPunch it up. Keep who says what and the number of lines. Cut filler words, make reactions funnier and more specific, and make the last line a real twist. Return all {len(out['lines'])} lines in order.",
-                    obj(lines=arr(STR, len(out["lines"]), len(out["lines"]))), "You are the comedian who fixes other people's scripts.", .8, seed=seed + 7, max_tokens=3000)
-        better = tidy(json.loads(json.dumps({**out, "lines": [{**x, "line": re.sub(r"^\s*\d+\.\s*|^\s*\w+:\s*", "", y)} for x, y in zip(out["lines"], r["lines"])]})))
-        if len(r["lines"]) == len(out["lines"]) and not check(better):
-            out = better
-    except (ValueError, KeyError) as e:
-        st.db.log(f"The second pass was skipped: {e}", stage="script")
+    steps, twist = beats(topic["angle"])
+    if not twist:
+        twist = steps.pop() if len(steps) > 1 else "It turns out that Jay is the one who pays for it."
+    parts = [("The opening. " + steps[0]) if steps else "The opening."] + steps[1:] + ["The ending: what leads up to the last line."]
+    hook, twist = topic["title"].rstrip(".!?") + ("?" if topic["title"].endswith("?") else "."), bleep(twist[:1].upper() + twist[1:]).strip()
+    ms = "You write short comedy for TikTok. You are specific, quick and never explain a joke."
+    text = flat(topic["title"] + " " + topic["angle"])
+    season = next((k for k, w in (("halloween", ("halloween", "haunted", "costume")), ("christmas", ("christmas", "santa", "elf", "gifts", "resolution", "january")), ("birthday", ("birthday",))) if any(x in text.split() for x in w)), "")
+    cast = "; ".join(f"{k} = {v[3]}: {v[4]}" for k, v in CAST.items() if k != "biscuit")
+    plan = pen.ask(f"Story: {topic['title']}\n" + "\n".join(f"{i + 1}. {x}" for i, x in enumerate(parts)) + f"\n\nPeople: {cast}\nPlaces: " + "; ".join(f"{k} = {v}" for k, v in PLACES.items()) +
+                   f"\n\nFor each of the {len(parts)} moments, choose the place it happens in and the two or three people who are there. jay is the storyteller and does not have to be there. Use boss, teacher, officer, lady, guy or kid when a stranger is needed.",
+                   obj(moments=arr(obj(place=enum(PLACES), people=arr(enum([k for k in CAST if k != "biscuit"]), 2, 3)), len(parts), len(parts))), ms, .3, seed=seed)["moments"]
+    ex = json.loads((STORIES / "driving_test.json").read_text())["lines"]
+    head = (f"{FORMULA}\n\nThe people: {cast}\n\nThis is how a moment sounds. Learn the rhythm, never copy the words:\n{_sample(ex[3:9])}\n\nAnd an ending:\n{_sample(ex[-6:])}\n\n"
+            f"The story you are writing: {topic['title']}\nWhat happens in all of it: {topic['angle']}\n")
+    people = [k for k in called(topic["title"] + " " + topic["angle"]) if k not in ("jay", "biscuit")] or ["moose"]
+    scenes, size = [], lambda ls: sum(len(x["line"].split()) for x in ls)
+    lines = [{"who": "jay", "line": hook, "scene": 0, "aside": True, "mood": "proud", "act": "hips"}]
+    for n, (part, m) in enumerate(zip(parts, plan)):
+        named = [k for k in people if k in called(part)] or people[:1]  # who the premise names is there; the model only fills the room
+        folks, last = list(dict.fromkeys([*named, *m["people"]]))[:3], n == len(parts) - 1
+        speak = list(dict.fromkeys([*folks, "jay"]))
+        form = obj(lines=arr(obj(who=enum(speak), telling={"type": "boolean"}, line=STR, feels=enum(MOODS)), 2, 7))
+        w = max(28, (242 - len(twist.split()) - size(lines)) // (len(parts) - n))  # a short moment is made up for by the next ones
+        best = []
+        for k in range(4):
+            more = f"\nThis moment so far:\n{_sample(best)}\nGo on with 2 to 4 more lines, about {max(12, w - size(best))} words. Something new happens or somebody answers; nothing is said twice." if best else ""
+            r = pen.ask(head + (f"\nSo far:\n{_sample(lines[-14:])}\n" if lines else "") + f"\nNow write only moment {n + 1} of {len(parts)}: {part}\nWhere: {PLACES[m['place']]}. There: {', '.join(CAST[f][3] for f in folks)}.\n"
+                        f"4 to 7 lines, about {w} words together. {"Jay has just said the first line; go on from there. " if n == 0 else "The first line is jay telling (telling = true) what happens. "}After that people talk to each other (telling = false), and they disagree. Every line says something new and concrete. "
+                        + (f"The last line of the story is already written, so stop just before it and do not say it: {twist} " if last else "Stop before the next moment. Do not give the ending away. ") + "Write only the words that are said, without names in front." + more,
+                        form, ms, min(1.0, .75 + .08 * k), seed=seed * 7 + 31 * n + k, max_tokens=700)
+            for x in r["lines"]:
+                s = re.sub(r"^\s*(?:\((?:telling)\)|[\w .]{2,14}(?: \(telling\))?:)\s*", "", " ".join(x["line"].split())).strip("\"“” ")
+                if len(s.split()) and not any(same(s, y["line"]) for y in lines + best) and not any(same(s, y["line"]) for y in ex) and not same(s, twist):
+                    best.append({"who": x["who"], "line": bleep(s)[:260], "scene": n, "aside": bool(x["telling"]) and x["who"] == "jay", "mood": x["feels"]})
+            if len(best) >= 3 and size(best) >= .85 * w:
+                break
+        while len(best) > 3 and size(best) > 1.5 * w:
+            best.pop()
+        if best and n and best[0]["who"] == "jay":
+            best[0]["aside"] = True
+        subject = next((f for f in folks if f != "jay" and CAST[f][3].split()[-1].lower() in flat(part)), next((f for f in folks if f != "jay"), folks[0]))
+        if n == 0:
+            lines[0]["show"] = subject if subject in folks else None
+        if last:
+            best.append({"who": "jay", "line": twist, "scene": n, "aside": True, "mood": "smug"})
+        for q, x in enumerate(best):
+            star = subject if x["aside"] else x["who"]
+            x["show"], x["act"] = (star if star in folks else None), rnd.choice(PLAY[x["mood"]])
+            if q == len(best) - 1:
+                x.update(hit="womp" if last else ENDS.get(x["mood"]), late=True, pause=.9 if last else .4)
+        lines += best
+        scenes.append({"place": m["place"], "people": folks, "night": False})
+        st.progress(topic["job"], "script", n + 1, len(parts)) if topic.get("job") else None
+    joined = []  # moments that follow each other in one place are one scene
+    for n, c in enumerate(scenes):
+        old = joined[-1] if joined and joined[-1]["place"] == c["place"] and len(set(joined[-1]["people"]) | set(c["people"])) <= 3 else None
+        if old:
+            old["people"] = list(dict.fromkeys(old["people"] + c["people"]))
+        else:
+            joined.append(c)
+        for x in lines:
+            if x["scene"] == n and "done" not in x:
+                x["scene"], x["done"] = len(joined) - 1, True
+    for x in lines:
+        x.pop("done", None)
+    cap = rnd.choice(CAPTIONS)
     pen.unload()
-    return finish(out)
+    s = finish({"title": topic["title"], "caption": cap[:120], "hashtags": ["comedy", "storytime", "animation", *re.sub(r"\band\b", "", topic.get("category") or "").lower().split()[:1]], "season": season, "scenes": joined, "lines": lines})
+    if bad := check(s) + dull(s):
+        raise RuntimeError("The story did not come out right: " + " ".join(bad))
+    return s
+
+
+def dull(s):
+    """What a machine gets wrong and a person does not: loops, no storyteller, one room, one voice."""
+    ls, bad = [x["line"] for x in s["lines"]], []
+    if any(same(a, b) for i, a in enumerate(ls) for b in ls[i + 1:]):
+        bad.append("It says the same thing twice.")
+    if not .08 <= sum(x["aside"] for x in s["lines"]) / len(ls) <= .7:
+        bad.append("Jay has to tell it, and the others have to talk.")
+    if len({x["who"] for x in s["lines"]}) < 3:
+        bad.append("Fewer than three people speak.")
+    return bad
 
 
 def own(st, jid):
