@@ -331,3 +331,13 @@ def test_every_switch_on_the_settings_page_is_connected():
     wired = re.search(r'\["script-check"[^\]]*\]', js)[0]
     for name in re.findall(r'(?<!\.)toggle\("([\w-]+)"', js):
         assert f'"{name}"' in wired or f'd.do === "{name}"' in js, name
+
+
+def test_new_people_moves_and_a_slipping_accent():
+    s = comedy.finish(json.loads((comedy.STORIES / "fake_british.json").read_text()))
+    shots = comedy.direct(s, 3)["shots"]
+    assert {x["voice"] for x in shots if x["who"] == "ollie"} == {None, "guy"}  # he is only British until he whispers
+    game = comedy.direct(comedy.finish(json.loads((comedy.STORIES / "wrong_jersey.json").read_text())), 3)["shots"]
+    acts = [m["act"] for x in game for m in x["cast"]]
+    assert "dribble" in acts and acts.count("shoot") == 1
+    assert all((config.ROOT / "assets" / "worlds" / f"{n}.jpg").exists() for n in [f"at_{k}" for k in comedy.PLACES] + [f"who_{k}" for k in comedy.CAST])

@@ -137,6 +137,9 @@ def wordmark(size, name):
     a, _, b = name.upper().partition(" ")
     if not b:
         a, b = "", name
+    lead = ""
+    if len(a) < 4 and a:  # "BRO" on its own line would be too small to read: the whole name goes on the big line, its first word in the channel's colour
+        lead, a, b = a + " ", "", f"{a} {b}"
     while size > 40 and max(font("anton", size).getlength(b), font("archivo", int(size * .3)).getlength(a)) + size > W - 60:
         size -= 6  # a long name is set smaller, never cut off
     f1, f2 = font("archivo", int(size * .30)), font("anton", size)
@@ -145,6 +148,8 @@ def wordmark(size, name):
     d = ImageDraw.Draw(im)
     d.text((size * .5, 0), a, font=f1, fill=(*AMBER, 255))
     d.text((size * .5, size * .28), b, font=f2, fill=(*BONE, 255))
+    if lead:
+        d.text((size * .5, size * .28), lead, font=f2, fill=(*AMBER, 255))
     y = int(size * 1.68)
     d.polygon([(size * .5, y), (size * 1.5, y), (size * 1.62, y + size * .09), (w - size * .5, y + size * .09), (w - size * .5, y + size * .13), (size * .5, y + size * .13)], fill=(*AMBER, 255))
     return im

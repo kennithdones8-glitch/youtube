@@ -175,7 +175,14 @@ def build(spec):
                         k.co.y += lift
                         k.handle_left.y += lift
                         k.handle_right.y += lift
-        if m.get("prop"):
+        if m.get("act") in ("dribble", "shoot"):
+            o = places.prop("basketball")
+            o.parent, o.scale = p.root, (1.0, 1.0, 1.0)
+            for f in range(n):
+                o.location, o.rotation_euler = people.ball_at(m["act"], f / fps), (f * .22, 0, .4)
+                o.keyframe_insert("location", frame=f)
+                o.keyframe_insert("rotation_euler", frame=f)
+        elif m.get("prop"):
             o = places.prop(m["prop"])
             o.parent = p.chest
             one = m["prop"] in ("phone", "mic", "cup", "burger", "money", "slice")

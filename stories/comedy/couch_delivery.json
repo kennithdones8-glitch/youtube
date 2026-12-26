@@ -1,0 +1,279 @@
+{
+ "title": "My best friend ordered his own remote",
+ "angle": "Moose is too lazy to stand up, so he pays a delivery driver to bring him things from his own living room.",
+ "category": "Friends",
+ "caption": "he tipped him 5 stars from the COUCH 💀",
+ "hashtags": [
+  "comedy",
+  "lazy",
+  "roommate",
+  "storytime",
+  "animation"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "living_room",
+   "people": [
+    "moose",
+    "jay"
+   ],
+   "at": {
+    "moose": "seat2",
+    "jay": "far"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "moose",
+    "tony",
+    "jay"
+   ],
+   "at": {
+    "moose": "seat2",
+    "tony": "left",
+    "jay": "right"
+   }
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "tony",
+    "jay"
+   ],
+   "at": {
+    "tony": "left",
+    "jay": "right"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My best friend has not stood up since Tuesday. I need you to understand that it is now Sunday.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "idle",
+   "mood": "dazed",
+   "cam": "wide",
+   "how": "dry, very tired",
+   "react": {
+    "jay": [
+     "crossed",
+     "sad"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Can you pass me the remote?",
+   "scene": 0,
+   "act": "idle",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "It's right there. It's touching your foot.",
+   "scene": 0,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Yeah, but that's so far, though.",
+   "scene": 0,
+   "act": "idle",
+   "mood": "dazed",
+   "cam": "close",
+   "how": "slow, sad about it",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "So I say no. I'm teaching him a lesson. I hide the snacks. I go sit down. And the doorbell rings.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "crossed",
+   "mood": "proud",
+   "cam": "close",
+   "how": "proud of himself",
+   "hit": "ding",
+   "late": true
+  },
+  {
+   "who": "tony",
+   "line": "Yo, I got a delivery for Moose. Pickup is, uh. The living room. Drop-off is the living room.",
+   "scene": 1,
+   "act": "enter",
+   "mood": "neutral",
+   "cam": "wide",
+   "how": "reading it off his phone, confused",
+   "react": {
+    "moose": [
+     "wave",
+     "happy"
+    ],
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "He walks four feet. He picks up the remote. He puts it in Moose's hand.",
+   "scene": 1,
+   "aside": true,
+   "show": "tony",
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "full",
+   "how": "slow, every step hurts him",
+   "prop": "box"
+  },
+  {
+   "who": "moose",
+   "line": "Can you also press the button?",
+   "scene": 1,
+   "act": "idle",
+   "mood": "dazed",
+   "cam": "close",
+   "how": "slow, polite",
+   "pause": 0.3
+  },
+  {
+   "who": "tony",
+   "line": "You have a good night, boss. Watch the step.",
+   "scene": 1,
+   "act": "wave",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "There is no f***ing step! We live on the ground floor!",
+   "scene": 1,
+   "act": "headgrab",
+   "mood": "angry",
+   "cam": "close",
+   "hit": "thud",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "He orders him six more times. A blanket. A sock. One single grape. At midnight he has him turn off a lamp.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "idle",
+   "mood": "smug",
+   "cam": "wide",
+   "how": "tired list",
+   "react": {
+    "tony": [
+     "walk",
+     "deadpan"
+    ],
+    "jay": [
+     "facepalm",
+     "sad"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "So I go to Tony. And I say, man, don't you feel bad taking his money?",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "reasonable, concerned",
+   "react": {
+    "tony": [
+     "lean",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "tony",
+   "line": "His money? Nah, kid, the card says Jay. Who the hell is Jay?",
+   "scene": 2,
+   "act": "shrug",
+   "mood": "neutral",
+   "cam": "close",
+   "hit": "cash",
+   "late": true,
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "I'm Jay.",
+   "scene": 2,
+   "act": "still",
+   "mood": "shocked",
+   "cam": "close",
+   "how": "very quiet",
+   "pause": 0.4
+  },
+  {
+   "who": "tony",
+   "line": "Oh, no way! You're a great tipper.",
+   "scene": 2,
+   "act": "point",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "Four hundred dollars. I run in there. I'm gonna make him stand up. I'm gonna throw him out of this house.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "stomp",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "furious, fast, building up",
+   "react": {
+    "moose": [
+     "idle",
+     "dazed"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Okay. That's fair. I'll go.",
+   "scene": 0,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close",
+   "how": "calm, a bit hurt",
+   "pause": 0.5
+  },
+  {
+   "who": "moose",
+   "line": "Tony! Carry me!",
+   "scene": 0,
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "close",
+   "how": "calling to the next room, cheerful",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

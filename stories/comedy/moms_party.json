@@ -1,0 +1,287 @@
+{
+ "title": "We threw a party and my mom ruined it",
+ "angle": "Jay and Moose throw the party of the year while Mom is away. Nobody comes, and then they find out where everybody is.",
+ "category": "Friends",
+ "caption": "she had a FOG MACHINE 😭",
+ "hashtags": [
+  "comedy",
+  "houseparty",
+  "mom",
+  "storytime",
+  "animation"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "living_room",
+   "people": [
+    "moose",
+    "jay"
+   ],
+   "at": {
+    "moose": "left",
+    "jay": "right"
+   },
+   "night": true
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "tony",
+    "moose",
+    "jay"
+   ],
+   "at": {
+    "tony": "left",
+    "moose": "back",
+    "jay": "right"
+   },
+   "night": true
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "moose": "left",
+    "jay": "right"
+   },
+   "night": true
+  },
+  {
+   "place": "street",
+   "people": [
+    "mom",
+    "jay",
+    "lady"
+   ],
+   "at": {
+    "mom": "left",
+    "jay": "right",
+    "lady": "back"
+   },
+   "night": true,
+   "wear": {
+    "mom": {
+     "glasses": true
+    }
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "We threw the biggest party of the year at my house. Two people came. It was us.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "dance",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, sad, stating a fact",
+   "react": {
+    "jay": [
+     "still",
+     "sad"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "My mom was gone for the weekend. We had lights. We had a playlist. We had a sign. Moose bought ninety hot dogs.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close",
+   "how": "list, proud and then less proud"
+  },
+  {
+   "who": "moose",
+   "line": "They're just late.",
+   "scene": 0,
+   "act": "wave",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "It's eleven thirty. We said seven.",
+   "scene": 0,
+   "act": "crossed",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Cool people are late, bro. These people must be so f***ing cool.",
+   "scene": 0,
+   "act": "explain",
+   "mood": "proud",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.6
+  },
+  {
+   "who": "jay",
+   "line": "Then the doorbell rings! Finally! And it's the pizza guy.",
+   "scene": 1,
+   "aside": true,
+   "show": "tony",
+   "act": "enter",
+   "mood": "neutral",
+   "cam": "wide",
+   "how": "excited, then crushed",
+   "react": {
+    "moose": [
+     "cheer",
+     "happy"
+    ],
+    "jay": [
+     "cheer",
+     "happy"
+    ]
+   },
+   "hit": "ding"
+  },
+  {
+   "who": "tony",
+   "line": "Yo. Forty pizzas. Who died?",
+   "scene": 1,
+   "act": "idle",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "It's a party.",
+   "scene": 1,
+   "act": "shrug",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "tony",
+   "line": "Nah, kid. I just came from a party. This is a dentist's office.",
+   "scene": 1,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "moose",
+   "line": "Wait. What party?",
+   "scene": 1,
+   "act": "lean",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So we follow the music. Two streets over. There's a line outside. There's a guy with a list. There's a f***ing horse.",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "sneak",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "slow, amazed, louder on horse",
+   "react": {
+    "jay": [
+     "walk",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Everybody I ever invited is in there. My barber is in there. My gym teacher is in there. My ex is on a table.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "how": "hurt, list getting worse"
+  },
+  {
+   "who": "moose",
+   "line": "Bro. This is the best party I've ever seen. Whose house is this?",
+   "scene": 2,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "two"
+  },
+  {
+   "who": "jay",
+   "line": "And the door opens. And there's all this fog. And out of the fog, in sunglasses, comes my mom.",
+   "scene": 3,
+   "aside": true,
+   "show": "mom",
+   "act": "enter",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "slow, like describing a legend",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ],
+    "lady": [
+     "cheer",
+     "happy"
+    ]
+   },
+   "hit": "sting"
+  },
+  {
+   "who": "mom",
+   "line": "Are you two on the list?",
+   "scene": 3,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close",
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "Mom, you said you were at a church retreat!",
+   "scene": 3,
+   "act": "point",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "mom",
+   "line": "And you said you were studying.",
+   "scene": 3,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "She didn't let us in. She took the hot dogs, though.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "facepalm",
+   "mood": "sad",
+   "cam": "close",
+   "how": "flat, defeated",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

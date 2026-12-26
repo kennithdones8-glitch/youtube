@@ -1,0 +1,296 @@
+{
+ "title": "We ate my nana's brownies",
+ "angle": "Jay and Moose find a plate of brownies at Nana's house and become sure that they were not normal brownies.",
+ "category": "Family",
+ "caption": "i called 911 on a sandwich 💀",
+ "hashtags": [
+  "comedy",
+  "storytime",
+  "grandma",
+  "animation",
+  "bestfriend"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "kitchen",
+   "people": [
+    "moose",
+    "jay"
+   ],
+   "at": {
+    "moose": "left",
+    "jay": "right"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "moose",
+    "jay"
+   ],
+   "at": {
+    "moose": "left",
+    "jay": "right"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "nana",
+    "moose",
+    "jay"
+   ],
+   "at": {
+    "nana": "left",
+    "moose": "back",
+    "jay": "right"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My nana makes brownies, and my cousin told us she makes two kinds.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "calm, ominous on two kinds",
+   "prop": "brownie",
+   "react": {
+    "jay": [
+     "idle",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "He told us this after we ate eleven of them.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "shocked",
+   "cam": "close",
+   "how": "flat, dread",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "moose",
+   "line": "Bro. I can hear the fridge.",
+   "scene": 0,
+   "act": "stare",
+   "mood": "dazed",
+   "cam": "close",
+   "how": "very slow, amazed"
+  },
+  {
+   "who": "jay",
+   "line": "Everybody can hear the fridge, Moose. That's what a fridge does.",
+   "scene": 0,
+   "act": "headgrab",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "No. I can hear what it wants.",
+   "scene": 0,
+   "act": "lean",
+   "mood": "dazed",
+   "cam": "close",
+   "how": "very slow, whispering, completely serious",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.6
+  },
+  {
+   "who": "jay",
+   "line": "Twenty minutes later, he's on the rug, apologizing to it. For the shoes.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "fall",
+   "mood": "sad",
+   "cam": "full",
+   "how": "tired, stating facts",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "I'm not better. I called 911 and I said, my hands are too far away.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "phone",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "ashamed, quick",
+   "prop": "phone"
+  },
+  {
+   "who": "moose",
+   "line": "What did they say?",
+   "scene": 1,
+   "act": "idle",
+   "mood": "dazed",
+   "cam": "two",
+   "how": "slow, hopeful"
+  },
+  {
+   "who": "jay",
+   "line": "They said, how old are you? And I said, bro, I don't f***ing know.",
+   "scene": 1,
+   "act": "cower",
+   "mood": "sad",
+   "cam": "close",
+   "how": "close to tears",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "moose",
+   "line": "Do you think dogs know they're dogs?",
+   "scene": 1,
+   "act": "think",
+   "mood": "dazed",
+   "cam": "close",
+   "how": "very slow, worried about it",
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "We write our wills on a napkin. He leaves me his mustache. I leave him my debt.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "sad",
+   "cam": "wide",
+   "how": "serious, touched",
+   "prop": "paper",
+   "react": {
+    "jay": [
+     "faint",
+     "sad"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "And then the door opens. It's nana.",
+   "scene": 2,
+   "aside": true,
+   "show": "nana",
+   "act": "enter",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "whispering in fear",
+   "react": {
+    "moose": [
+     "cower",
+     "shocked"
+    ],
+    "jay": [
+     "cower",
+     "nervous"
+    ]
+   },
+   "hit": "sting"
+  },
+  {
+   "who": "nana",
+   "line": "Baby, why is there a man hugging my lamp?",
+   "scene": 2,
+   "act": "idle",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Nana, we ate the brownies. The special ones. I can't feel my face.",
+   "scene": 2,
+   "act": "cower",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "nana",
+   "line": "Those are just brownies, sugar. That's the recipe on the box. I added walnuts.",
+   "scene": 2,
+   "act": "shrug",
+   "mood": "neutral",
+   "cam": "close",
+   "how": "sweet, slightly confused",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.8
+  },
+  {
+   "who": "jay",
+   "line": "So we were not high. We were just stupid. For three whole hours. With confidence.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "deadpan",
+   "cam": "close",
+   "how": "flat, dead inside",
+   "pause": 0.4
+  },
+  {
+   "who": "moose",
+   "line": "So where are the other ones?",
+   "scene": 2,
+   "act": "idle",
+   "mood": "nervous",
+   "cam": "two"
+  },
+  {
+   "who": "jay",
+   "line": "And nana looks in her purse. And she looks at the clock. And she starts to laugh.",
+   "scene": 2,
+   "aside": true,
+   "show": "nana",
+   "act": "laugh",
+   "mood": "dazed",
+   "cam": "wide",
+   "how": "slow, understanding it bit by bit",
+   "react": {
+    "jay": [
+     "stare",
+     "nervous"
+    ],
+    "moose": [
+     "stare",
+     "nervous"
+    ]
+   },
+   "pause": 0.4
+  },
+  {
+   "who": "nana",
+   "line": "Oh. That's why church was so good.",
+   "scene": 2,
+   "act": "lean",
+   "mood": "dazed",
+   "cam": "close",
+   "how": "slow, dreamy, very happy",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

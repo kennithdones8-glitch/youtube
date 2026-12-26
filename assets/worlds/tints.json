@@ -9,6 +9,8 @@
  "at_burger": "#8f2820",
  "at_car": "#902625",
  "at_classroom": "#67462f",
+ "at_gym": "#68462c",
+ "at_hallway": "#594b3a",
  "at_kitchen": "#654730",
  "at_living_room": "#6f4323",
  "at_store": "#674631",
@@ -266,14 +268,18 @@
  "wave_surf": "#4d5028",
  "who_biscuit": "#664632",
  "who_boss": "#6d432b",
+ "who_coach": "#90281c",
  "who_guy": "#714222",
  "who_jay": "#71421c",
  "who_kid": "#6c442b",
  "who_lady": "#81372a",
  "who_mom": "#724221",
  "who_moose": "#734120",
+ "who_nana": "#724123",
  "who_nia": "#892f1e",
  "who_officer": "#89301e",
+ "who_ollie": "#6d4429",
  "who_pip": "#8a2f1e",
- "who_teacher": "#89301e"
+ "who_teacher": "#89301e",
+ "who_tony": "#90281c"
 }

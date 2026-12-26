@@ -30,22 +30,26 @@ CAST = {
     "lady": ("af_jessica", 1.12, 0, "A lady", "any woman who happens to be there"),
     "kid": ("af_bella", 1.05, 5, "A kid", "any small boy"),
     "officer": ("am_adam", 1.05, -2, "The officer", "a police officer or examiner: very calm"),
+    "coach": ("am_onyx", 1.12, -1, "Coach Dale", "the basketball coach from Texas: calls everybody son, compares everything to cattle"),
+    "ollie": ("bm_george", 1.06, 1, "Ollie", "the exchange student from London: polite, dry, horrified by everything"),
+    "tony": ("am_michael", 1.14, 0, "Tony", "from Brooklyn: drives, delivers, sells, and gives advice nobody asked for"),
+    "nana": ("bf_emma", 1.0, -1, "Nana", "Jay and Pip's grandmother from Louisiana: sweet, slow, and the most dangerous person in the room"),
     "biscuit": (None, 1, 0, "Biscuit", "Jay's dog: never speaks, always judges"),
 }
-PLACES = {"living_room": "Jay's living room", "bedroom": "Jay's bedroom with his gaming desk", "kitchen": "the kitchen", "burger": "Big Bun, a burger place", "classroom": "a classroom", "store": "a supermarket", "street": "the street in front of Jay's house", "car": "a car"}
+PLACES = {"living_room": "Jay's living room", "bedroom": "Jay's bedroom with his gaming desk", "kitchen": "the kitchen", "burger": "Big Bun, a burger place", "classroom": "a classroom", "store": "a supermarket", "street": "the street in front of Jay's house", "car": "a car", "gym": "the school gym with a basketball hoop", "hallway": "a school hallway with lockers"}
 WHERE = {"living_room": ["roommate", "party", "gift", "couch", "movie", "santa", "dog", "resolution"], "bedroom": ["game", "gaming", "controller", "sleep", "night", "monitor", "phone", "text"], "kitchen": ["mom", "cook", "dinner", "food", "thanksgiving", "family", "recipe"],
          "burger": ["job", "boss", "work", "restaurant", "customer", "hired", "fired", "manager"], "classroom": ["school", "teacher", "test", "homework", "class", "project", "principal"], "store": ["shopping", "store", "buy", "black friday", "sale", "money"],
-         "street": ["neighbor", "police", "halloween", "dog", "house", "delivery"], "car": ["drive", "driving", "car", "road", "trip", "uber"]}
-ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "faint", "flex", "sneak", "enter", "leave", "score")
-ROOM = ("dance", "spin", "backflip", "fall", "faint", "sneak", "enter", "leave", "walk", "run")  # what nobody can do in a chair or behind a counter
-MOODS = ("neutral", "happy", "angry", "smug", "sad", "shocked", "deadpan", "nervous", "evil", "disgust", "proud")
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", *(f"score{n}" for n in range(11)))
+         "street": ["neighbor", "police", "halloween", "dog", "house", "delivery"], "car": ["drive", "driving", "car", "road", "trip", "uber"], "gym": ["basketball", "coach", "sport", "sports", "team", "workout", "dunk"], "hallway": ["locker", "hallway", "crush", "late"]}
+ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot")
+ROOM = ("dance", "spin", "backflip", "fall", "faint", "sneak", "enter", "leave", "walk", "run", "dribble", "shoot")  # what nobody can do in a chair or behind a counter
+MOODS = ("neutral", "happy", "angry", "smug", "sad", "shocked", "deadpan", "nervous", "evil", "disgust", "proud", "dazed")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "basketball", "brownie", *(f"score{n}" for n in range(11)))
 HITS = ("pop", "whoosh", "boing", "ding", "glass", "thud", "womp", "scratch", "crickets", "drum", "cash", "sting")
-SELF = {"jay": "nervous", "moose": "happy", "nia": "deadpan", "pip": "happy", "mom": "neutral", "boss": "sad", "teacher": "deadpan", "officer": "deadpan", "biscuit": "deadpan"}
+SELF = {"jay": "nervous", "moose": "happy", "nia": "deadpan", "pip": "happy", "mom": "neutral", "boss": "sad", "teacher": "deadpan", "officer": "deadpan", "coach": "proud", "ollie": "nervous", "tony": "smug", "nana": "happy", "biscuit": "deadpan"}
 # what people wear changes from story to story; their faces, hair and glasses never do
 WARDROBE = {"jay": ((.90, .43, .02), (.12, .24, .52), (.62, .10, .08), (.78, .76, .70)), "moose": ((.045, .30, .27), (.55, .09, .06), (.80, .46, .05), (.16, .18, .40)), "nia": ((.30, .12, .55), (.05, .30, .30), (.75, .22, .10), (.80, .28, .42)),
             "pip": ((.85, .10, .16), (.95, .62, .10), (.20, .50, .30), (.55, .25, .60)), "mom": ((.05, .36, .22), (.62, .14, .20), (.14, .28, .50), (.72, .42, .10))}
-ONCE = ("backflip", "fall", "faint", "enter", "leave", "spin")  # done once, not again in every cut of a long line
+ONCE = ("backflip", "fall", "faint", "enter", "leave", "spin", "shoot")  # done once, not again in every cut of a long line
 SEASONS = ("", "christmas", "halloween", "birthday")
 SHORT, LONG = 61, 120  # seconds: over a minute, because TikTok pays only for videos longer than that
 WORDS = (205, 300)
@@ -140,6 +144,7 @@ def tidy(s):
         x["show"] = x.get("show") if x.get("show") in folks else None
         x["hit"] = ok(x.get("hit"), HITS, None)
         x["prop"] = ok(x.get("prop"), THINGS, None)
+        x["voice"] = x.get("voice") if x.get("voice") in CAST and x["voice"] != "biscuit" else None  # said in another voice: a fake accent that slips
         x["react"] = {k: [ok(v[0], ACTS, "still"), ok(v[1], MOODS, "neutral")] for k, v in (x.get("react") or {}).items() if k in folks and isinstance(v, (list, tuple)) and len(v) == 2}
     return s
 
@@ -198,7 +203,7 @@ def direct(s, seed=1):
                 if p == star and x.get("look"):
                     look = x["look"]
                 if act in ROOM and (c["place"] == "car" or at[p].startswith("seat") or at[p] in ("behind", "till")):
-                    act = {"dance": "cheer", "spin": "cheer", "backflip": "cheer", "fall": "cower", "faint": "facepalm"}.get(act, "idle")
+                    act = {"dance": "cheer", "spin": "cheer", "backflip": "cheer", "fall": "cower", "faint": "facepalm", "shoot": "cheer"}.get(act, "idle")
                 m = {"who": p, "at": at[p], "act": act, "mood": mood, "look": look, **({"wears": outfit[p]} if p in outfit else {}), **((c.get("wear") or {}).get(p) or {})}
                 if p == x.get("tears"):
                     m["tears"] = True
@@ -226,7 +231,7 @@ def direct(s, seed=1):
             if x["mood"] == "angry" and who == star:
                 cam["shake"] = True
             shots.append({"id": f"S{len(shots) + 1:02d}", "template": "sitcom", "place": c["place"], "night": bool(c.get("night")), "season": s["season"], "params": {k2: c[k2] for k2 in ("broken", "board", "sign") if c.get(k2)}, "item": c.get("item"),
-                          "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "how": x.get("how"), "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
+                          "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "how": x.get("how"), "voice": x.get("voice"), "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
                           "hearts": x.get("hearts") if k == len(parts) - 1 else {w: [v[0], v[0]] for w, v in (x.get("hearts") or {}).items()}, "emphasis": "", "fact_ids": [], "transition": "cut", "sfx": None, "seed": seed + len(shots), "host": {"on": False, "meow": False}})
             last_scene, last_kind = x["scene"], kind
     return {"shots": shots}
@@ -308,8 +313,9 @@ def spec(st, jid, s, **kw):
     talk = nar["talk"][a:a + n] or [0]
     cast = [{**{k: v for k, v in m.items() if k != "speaks"}, **({"talk": talk} if m.get("speaks") else {})} for m in s["cast"]]
     w = c["render_width"]
-    step = 1 if any(m["act"] in ("backflip", "spin", "fall") for m in cast) else c["frame_step"]  # too fast to fill in the frames between
+    step = 1 if any(m["act"] in ("backflip", "spin", "fall", "dribble", "shoot") for m in cast) else c["frame_step"]  # too fast to fill in the frames between
     samples = ((st.out(jid, "previews") or {}).get("samples") or {}).get(s["id"], c["samples"])
+    samples = min(samples, 3)  # smooth clay needs no more: half the time of six, and nobody can tell them apart (compared side by side)
     return {"template": "sitcom", "place": s["place"], "night": s["night"], "season": s["season"], "params": s["params"], "item": s.get("item"), "cast": cast, "camera": s["camera"], "hearts": s.get("hearts"), "seed": s["seed"], "frames": n, "fps": fps, "step": step,
             "width": w, "height": w * 16 // 9, "samples": samples, "engine": c["engine"], "cuts": [[0, "main"]], "parts": parts(n, [[0, "main"]], step, w, samples, s["start"] < .5, c["crisp"]), **kw}
 
@@ -578,10 +584,10 @@ def turn(st, topics):
 # now and then the whole body joins in; a face can only do so much
 LEAP = {"happy": ("dance", "spin"), "proud": ("flex", "spin", "dance"), "smug": ("flex", "dance"), "shocked": ("faint", "fall"), "sad": ("faint",), "evil": ("sneak",), "nervous": ("sneak",)}
 PLAY = {"neutral": ("explain", "idle", "lean"), "happy": ("wave", "explain", "cheer"), "angry": ("point", "stomp", "crossed"), "smug": ("lean", "hips", "point"), "sad": ("facepalm", "idle", "cower"), "shocked": ("headgrab", "cower"),
-        "deadpan": ("crossed", "still", "facepalm"), "nervous": ("cower", "shrug", "explain"), "evil": ("lean", "hips", "laugh"), "disgust": ("crossed", "shrug"), "proud": ("hips", "cheer", "point")}
+        "deadpan": ("crossed", "still", "facepalm"), "nervous": ("cower", "shrug", "explain"), "evil": ("lean", "hips", "laugh"), "disgust": ("crossed", "shrug"), "proud": ("hips", "cheer", "point"), "dazed": ("still", "idle", "think")}
 CAPTIONS = ("i can't take him anywhere 😭", "why is it always my friends", "he was so serious about it too", "i need new people in my life", "nobody in my life is normal", "and he would do it again 💀", "i still think about this", "please tell me i'm not the only one", "send this to the friend who would do this",
             "every group has one", "i have not known peace since", "the ending still gets me", "tag the moose in your life", "this is why i stay home")
-ENDS = {"shocked": "scratch", "deadpan": "crickets", "angry": "thud", "happy": "ding", "proud": "ding", "smug": "drum", "sad": "womp", "nervous": "drum", "evil": "sting"}
+ENDS = {"shocked": "scratch", "deadpan": "crickets", "angry": "thud", "happy": "ding", "proud": "ding", "smug": "drum", "sad": "womp", "nervous": "drum", "evil": "sting", "dazed": "crickets"}
 
 
 def beats(angle):
@@ -596,7 +602,7 @@ def beats(angle):
 
 def called(text):
     """The people a premise talks about, in the order they come up."""
-    t, names = flat(text).split(), {"moose": "moose", "friend": "moose", "nia": "nia", "pip": "pip", "sister": "pip", "mom": "mom", "hart": "teacher", "teacher": "teacher", "boss": "boss", "jay": "jay"}
+    t, names = flat(text).split(), {"moose": "moose", "friend": "moose", "nia": "nia", "pip": "pip", "sister": "pip", "mom": "mom", "hart": "teacher", "teacher": "teacher", "boss": "boss", "jay": "jay", "coach": "coach", "ollie": "ollie", "tony": "tony", "nana": "nana", "grandma": "nana"}
     return list(dict.fromkeys(names[w] for w in t if w in names))
 
 

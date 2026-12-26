@@ -1,0 +1,305 @@
+{
+ "title": "My best friend has been British since Monday",
+ "angle": "Moose fakes an accent to impress a girl. Then the real exchange student from London walks in.",
+ "category": "Work and school",
+ "caption": "he said 'innit' to a police officer 😭",
+ "hashtags": [
+  "comedy",
+  "accent",
+  "school",
+  "storytime",
+  "animation"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "hallway",
+   "people": [
+    "moose",
+    "jay"
+   ],
+   "at": {
+    "moose": "left",
+    "jay": "right"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "moose",
+    "lady",
+    "jay"
+   ],
+   "at": {
+    "moose": "left",
+    "lady": "right",
+    "jay": "back"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "moose",
+    "ollie",
+    "jay"
+   ],
+   "at": {
+    "moose": "left",
+    "ollie": "right",
+    "jay": "back"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "ollie",
+    "jay"
+   ],
+   "at": {
+    "ollie": "left",
+    "jay": "right"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My best friend has been British since Monday. He's from Ohio.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, tired, stating a fact",
+   "react": {
+    "jay": [
+     "facepalm",
+     "sad"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Oh, hello, guv'nor. Lovely bit of weather, innit?",
+   "scene": 0,
+   "act": "wave",
+   "mood": "proud",
+   "cam": "close",
+   "how": "doing a terrible, over the top fake British accent, very proud of it"
+  },
+  {
+   "who": "jay",
+   "line": "Why are you talking like a chimney?",
+   "scene": 0,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "That's how they talk. I've seen three movies about it.",
+   "scene": 0,
+   "act": "explain",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Girls love it, bro. Shut up. She's coming.",
+   "scene": 0,
+   "act": "sneak",
+   "mood": "nervous",
+   "cam": "full",
+   "how": "whispering, quick"
+  },
+  {
+   "who": "jay",
+   "line": "And the worst part is, it works.",
+   "scene": 1,
+   "aside": true,
+   "show": "lady",
+   "act": "enter",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "bitter",
+   "react": {
+    "moose": [
+     "lean",
+     "smug"
+    ],
+    "jay": [
+     "still",
+     "sad"
+    ]
+   }
+  },
+  {
+   "who": "lady",
+   "line": "Oh my god, where in England are you from?",
+   "scene": 1,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "The, uh. The big clock. Near the clock.",
+   "scene": 1,
+   "act": "think",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "terrible fake British accent, unsure, panicking a little",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "And she f***ing loves it. They have a date. He told her he knows a duke. He has to keep this up until he's dead.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "dance",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "fast, in disbelief",
+   "react": {
+    "lady": [
+     "laugh",
+     "happy"
+    ],
+    "jay": [
+     "headgrab",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "And then on Thursday, we get an exchange student. From London.",
+   "scene": 2,
+   "aside": true,
+   "show": "ollie",
+   "act": "enter",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "enjoying this very much",
+   "react": {
+    "moose": [
+     "still",
+     "shocked"
+    ],
+    "jay": [
+     "cheer",
+     "happy"
+    ]
+   },
+   "hit": "sting"
+  },
+  {
+   "who": "ollie",
+   "line": "Hiya. They said there was another British guy here. Which part are you from, mate?",
+   "scene": 2,
+   "act": "wave",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Cheerio, my good crumpet.",
+   "scene": 2,
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "terrible fake British accent, terrified",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.7
+  },
+  {
+   "who": "jay",
+   "line": "Ollie just stares at him. Ten seconds. I'm so happy. This is better than my birthday.",
+   "scene": 2,
+   "aside": true,
+   "show": "ollie",
+   "act": "stare",
+   "mood": "deadpan",
+   "cam": "close",
+   "how": "quiet, delighted"
+  },
+  {
+   "who": "ollie",
+   "line": "Right. Yeah. Proper London, that. Brilliant.",
+   "scene": 2,
+   "act": "idle",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "quick, nervous, avoiding the subject",
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "And he walks away, really fast. So I follow him.",
+   "scene": 3,
+   "aside": true,
+   "show": "ollie",
+   "act": "walk",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "suspicious",
+   "react": {
+    "jay": [
+     "sneak",
+     "evil"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Dude. You know he's faking, right?",
+   "scene": 3,
+   "act": "point",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "ollie",
+   "line": "Bro, please don't say anything. I'm from Cleveland.",
+   "scene": 3,
+   "act": "cower",
+   "mood": "sad",
+   "cam": "close",
+   "how": "whispering, panicking, ordinary American accent",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.6,
+   "voice": "guy"
+  },
+  {
+   "who": "ollie",
+   "line": "I've been doing this since September. My girlfriend bought me a teapot. I hate tea so much.",
+   "scene": 3,
+   "act": "facepalm",
+   "mood": "sad",
+   "cam": "close",
+   "how": "whispering, close to tears, ordinary American accent",
+   "pause": 0.3,
+   "voice": "guy"
+  },
+  {
+   "who": "jay",
+   "line": "So I looked him in the eyes, and I promised not to tell. And anyway. I've been Australian since Friday.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "shrug",
+   "mood": "smug",
+   "cam": "close",
+   "how": "casual, no shame at all",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

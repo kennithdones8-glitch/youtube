@@ -34,7 +34,7 @@ def render(name, folder, seed):
     return Path(folder) / name / "00060.png"
 
 
-TWO = {"kitchen": ("mom", "jay"), "burger": ("boss", "moose"), "classroom": ("teacher", "jay"), "store": ("moose", "nia"), "street": ("moose", "pip"), "car": ("moose", "jay"), "bedroom": ("jay", "moose"), "living_room": ("moose", "jay")}
+TWO = {"kitchen": ("mom", "jay"), "burger": ("boss", "moose"), "classroom": ("teacher", "jay"), "store": ("moose", "nia"), "street": ("moose", "pip"), "car": ("moose", "jay"), "bedroom": ("jay", "moose"), "living_room": ("moose", "jay"), "gym": ("coach", "moose"), "hallway": ("ollie", "nia")}
 
 
 def comic(name, folder, seed):

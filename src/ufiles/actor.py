@@ -32,13 +32,17 @@ VOICES = {
     "lady": "Woman, about 30, American, relaxed friendly voice, sounds like a real neighbor at the door. Completely natural, no acting.",
     "kid": "Boy, about ten, American, low energy, matter of fact, talks like a tired adult. Real child, natural, no acting, not cute, not a cartoon.",
     "officer": "Man, about 45, American, low slow calm voice, sounds like a real police officer near the end of his shift. Completely natural, no acting.",
+    "coach": "Man, about 55, from Texas, thick warm Texan drawl, low gravelly voice, slow and sure of himself, sounds like a real high school coach leaning on a truck. Completely natural, no acting, no announcer.",
+    "ollie": "Young man, about 22, from London, natural modern British accent, polite, dry, quiet, a little worried, sounds like a real student talking to a flatmate. Completely natural, no acting, not posh.",
+    "tony": "Man, about 35, from Brooklyn, strong New York accent, quick, casual, a little hoarse, sounds like a real driver talking over his shoulder. Completely natural, no acting, no announcer.",
+    "nana": "Woman, about 70, from Louisiana, soft Southern accent, slow, warm, a little raspy, sounds like a real grandmother on her porch. Completely natural, no acting.",
 }
 HOW = {"neutral": "matter of fact, relaxed", "happy": "cheerful and completely unashamed, smiling", "angry": "really angry, raising the voice", "smug": "pleased with himself or herself, a small laugh in the voice", "sad": "quiet and hurt, voice close to breaking",
-       "shocked": "cannot believe it, almost yelling", "deadpan": "flat, instant, brutally honest, no emotion at all", "nervous": "panicking, too fast, trying to sound normal", "evil": "low and slow, enjoying it, almost whispering", "disgust": "grossed out", "proud": "very proud, as if this were a great achievement"}
+       "shocked": "cannot believe it, almost yelling", "deadpan": "flat, instant, brutally honest, no emotion at all", "nervous": "panicking, too fast, trying to sound normal", "evil": "low and slow, enjoying it, almost whispering", "disgust": "grossed out", "proud": "very proud, as if this were a great achievement", "dazed": "very slow, dreamy, long pauses, amazed by ordinary things"}
 # Everybody but the storyteller talks like a real person in the room: loud, theatrical voices were tried, and they were cringe.
 CALM = {"neutral": "casual, matter of fact", "happy": "in a good mood, laughing a little, not loud", "angry": "annoyed, talking fast, like arguing with friends for real", "smug": "casual, sure of himself or herself, as if this is obvious", "sad": "quiet, a little hurt, not crying",
-        "shocked": "in disbelief, talking fast, half laughing", "deadpan": "flat, quick, not even looking up", "nervous": "a bit too quick, trying to sound normal", "evil": "quiet, calm, slightly amused", "disgust": "dry, put off", "proud": "pleased, a quick laugh, not loud"}
-PACE = {"sad": 2.7, "evil": 2.8, "deadpan": 3.2}  # words a second; everything else is quicker
+        "shocked": "in disbelief, talking fast, half laughing", "deadpan": "flat, quick, not even looking up", "nervous": "a bit too quick, trying to sound normal", "evil": "quiet, calm, slightly amused", "disgust": "dry, put off", "proud": "pleased, a quick laugh, not loud", "dazed": "very slow and relaxed, dreamy, amazed by ordinary things"}
+PACE = {"sad": 2.7, "evil": 2.8, "deadpan": 3.2, "dazed": 2.5}  # words a second; everything else is quicker
 
 
 def key(who, text, how):
@@ -115,7 +119,7 @@ def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
     items = []
     for s in shots:
         text, how = said(s["narration"], loud), direction(s)
-        items.append({"text": text, "how": f"{VOICES[s['who']]} Right now: {how}.", "out": str(folder / (key(s["who"], text, how) + ".wav"))})
+        items.append({"text": text, "how": f"{VOICES[s.get('voice') or s['who']]} Right now: {how}.", "out": str(folder / (key(s.get("voice") or s["who"], text, how) + ".wav"))})
     todo = {x["out"]: x for x in items if not Path(x["out"]).exists()}
     n = [len(items) - sum(x["out"] in todo for x in items)]
 

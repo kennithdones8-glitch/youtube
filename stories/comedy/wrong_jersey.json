@@ -1,0 +1,372 @@
+{
+ "title": "I joined the basketball team by accident",
+ "angle": "Jay only wanted the bathroom. The coach needed a fifth player.",
+ "category": "Work and school",
+ "caption": "the jersey said KEVIN 😭",
+ "hashtags": [
+  "comedy",
+  "basketball",
+  "school",
+  "storytime",
+  "animation"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "gym",
+   "people": [
+    "coach",
+    "jay"
+   ],
+   "at": {
+    "coach": "left",
+    "jay": "right"
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "jay",
+    "coach",
+    "guy"
+   ],
+   "at": {
+    "jay": "left",
+    "coach": "right",
+    "guy": "back"
+   },
+   "wear": {
+    "jay": {
+     "top": [
+      "shirt",
+      [
+       0.62,
+       0.06,
+       0.05
+      ]
+     ]
+    },
+    "guy": {
+     "stache": true
+    }
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "jay",
+    "coach"
+   ],
+   "at": {
+    "jay": "left",
+    "coach": "right"
+   },
+   "wear": {
+    "jay": {
+     "top": [
+      "shirt",
+      [
+       0.62,
+       0.06,
+       0.05
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "guy",
+    "jay"
+   ],
+   "at": {
+    "guy": "left",
+    "jay": "right"
+   },
+   "sign": "BATHROOM",
+   "wear": {
+    "jay": {
+     "top": [
+      "shirt",
+      [
+       0.62,
+       0.06,
+       0.05
+      ]
+     ]
+    },
+    "guy": {
+     "top": [
+      "shirt",
+      [
+       0.62,
+       0.06,
+       0.05
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "I'm on the basketball team now. I only went in there to use the bathroom.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "flat, still in shock",
+   "react": {
+    "coach": [
+     "hips",
+     "proud"
+    ]
+   }
+  },
+  {
+   "who": "coach",
+   "line": "Son. You tall?",
+   "scene": 0,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "No, sir.",
+   "scene": 0,
+   "act": "shrug",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "coach",
+   "line": "You're breathing. That's more than I got. Get in there.",
+   "scene": 0,
+   "act": "point",
+   "mood": "proud",
+   "cam": "close",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "He hands me a jersey. It says Kevin. We're losing by fifty-six f***ing points.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "quick, panicking",
+   "react": {
+    "coach": [
+     "cheer",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "I'm dribbling. I don't know where I'm going. And I really, really have to pee.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "dribble",
+   "mood": "nervous",
+   "cam": "full",
+   "how": "tense, quick, whining a little"
+  },
+  {
+   "who": "jay",
+   "line": "And there's this guy guarding me who has a full beard and a baby. He has a baby. She's in the stands. She's booing me.",
+   "scene": 1,
+   "aside": true,
+   "show": "guy",
+   "act": "crossed",
+   "mood": "evil",
+   "cam": "wide",
+   "how": "quick, deeply unfair",
+   "react": {
+    "jay": [
+     "dribble",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "So coach calls a time-out, and gives us the speech.",
+   "scene": 2,
+   "aside": true,
+   "show": "coach",
+   "act": "enter",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "coach",
+   "line": "Back home in Texas, we had a cow named Linda. Blind in both eyes. Three legs.",
+   "scene": 2,
+   "act": "explain",
+   "mood": "proud",
+   "cam": "close",
+   "how": "slow, serious, like the most important speech of his life"
+  },
+  {
+   "who": "coach",
+   "line": "And every single morning, Linda got up.",
+   "scene": 2,
+   "act": "lean",
+   "mood": "proud",
+   "cam": "close",
+   "how": "soft, moved by his own story",
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "What happened to Linda?",
+   "scene": 2,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close",
+   "how": "quiet, honestly moved"
+  },
+  {
+   "who": "coach",
+   "line": "We ate her, son.",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close",
+   "how": "flat, matter of fact",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.8
+  },
+  {
+   "who": "jay",
+   "line": "So now I'm crying, I have the ball, there's one second left.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "dribble",
+   "mood": "sad",
+   "cam": "full",
+   "how": "building up, fast"
+  },
+  {
+   "who": "jay",
+   "line": "And I just throw it.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "shoot",
+   "mood": "sad",
+   "cam": "full",
+   "how": "quick, giving up",
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "It goes in! Everybody screams! They're carrying me around! They're yelling, Kevin! Kevin!",
+   "scene": 1,
+   "aside": true,
+   "show": "coach",
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "amazed, happy for once in his life",
+   "react": {
+    "jay": [
+     "cheer",
+     "shocked"
+    ],
+    "guy": [
+     "cheer",
+     "happy"
+    ]
+   },
+   "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "We still lost by fifty-four.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "deadpan",
+   "cam": "close",
+   "how": "flat",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "And finally, I get to the bathroom. The door's locked. And a tiny voice in there goes, is the game over?",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "stare",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "slow, suspicious",
+   "react": {
+    "guy": [
+     "still",
+     "nervous"
+    ]
+   },
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "Kevin? Is that you?",
+   "scene": 3,
+   "act": "lean",
+   "mood": "shocked",
+   "cam": "close",
+   "pause": 0.5
+  },
+  {
+   "who": "guy",
+   "line": "Please. Tell coach I moved to Canada.",
+   "scene": 3,
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "whispering, scared",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "He's still in there. It's been four games. I'm the captain. And I never got to pee.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "facepalm",
+   "mood": "sad",
+   "cam": "close",
+   "how": "defeated, almost whispering",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

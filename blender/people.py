@@ -30,11 +30,16 @@ CAST = {
     "lady": dict(eyes="green", skin="light", hair="blond", style="long", top=("shirt", (.86, .32, .36)), legs=(.06, .09, .20), shoes=(.9, .9, .88), lashes=True, size=.97),
     "kid": dict(skin="light", hair="brown", style="mop", top=("shirt", (.25, .58, .20)), legs=(.12, .16, .28), shoes=(.85, .25, .12), freckles=True, size=.72, big=.92),
     "officer": dict(skin="deep", hair="black", style="buzz", top=("shirt", (.045, .085, .22)), legs=(.03, .045, .10), shoes=(.02, .02, .02), badge=True, hat="police", size=1.05, wide=1.1),
+    "coach": dict(eyes="blue", skin="pink", hair="grey", style="buzz", top=("shirt", (.62, .06, .05)), legs=(.40, .30, .18), shoes=(.86, .86, .84), stache=True, hat="cap", hatcol=(.62, .06, .05), whistle=True, size=1.04, wide=1.24),
+    "ollie": dict(eyes="green", skin="light", hair="brown", style="fringe", top=("cardigan", (.05, .10, .24)), legs=(.36, .29, .20), shoes=(.20, .09, .04), freckles=True, size=1.0),
+    "tony": dict(skin="tan", hair="black", style="fringe", top=("track", (.70, .06, .05)), legs=(.03, .03, .04), shoes=(.90, .90, .88), stache=True, chain=True, size=1.0, wide=1.14),
+    "nana": dict(eyes="hazel", skin="brown", hair="grey", style="buns", top=("cardigan", (.46, .16, .42)), legs=(.12, .10, .16), shoes=(.80, .72, .66), glasses=True, lashes=True, size=.90),
 }
 MOODS = {  # brow height, brow tilt (+ = angry), upper lid, lower lid, mouth curve, pupil size
     "neutral": (0, 0, .16, 0, .15, 1), "happy": (.35, -.08, .10, .22, .9, 1.04), "angry": (-.55, .42, .26, .10, -.7, .88), "smug": (.1, .16, .42, .12, .65, .95),
     "sad": (.25, -.40, .30, 0, -.75, 1.08), "shocked": (1.0, -.10, -.04, 0, -.15, .74), "deadpan": (-.12, 0, .46, .06, -.08, .95), "nervous": (.55, -.32, .02, .05, -.35, .82),
     "evil": (-.35, .50, .30, .18, 1.0, .90), "disgust": (-.25, .24, .36, .24, -.85, .92), "proud": (.45, .02, .34, .10, .8, 1),
+    "dazed": (.40, -.16, .60, .20, .45, 1.22),
 }
 
 
@@ -368,6 +373,12 @@ class Person:
             ball("tie", (.052, .018, .20), t, (0, front(.3) - .006, .29), self.chest, 20, 2.4)
         if self.c.get("badge"):
             ball("badge", (.042, .018, .048), plastic("goldclip", (.95, .60, .08), .3), (.13 * w, front(.3) - .004, .38), self.chest, 12)
+        if self.c.get("whistle") or self.c.get("chain"):
+            gold = plastic("goldclip", (.95, .60, .08), .3)
+            m = gold if self.c.get("chain") else plastic("lanyard", (.03, .03, .04), .6)
+            st.tube("chain", [(q * .110, front(.4) + y, z) for q, y, z in ((-1, .06, .53), (-.8, -.012, .44), (-.35, -.016, .36), (0, -.018, .335), (.35, -.016, .36), (.8, -.012, .44), (1, .06, .53))], .013, m, self.chest)
+            if self.c.get("whistle"):
+                ball("whistle", (.040, .026, .030), plastic("steelbit", (.75, .76, .78), .25, .4), (0, front(.3) - .034, .30), self.chest, 18, 3)
         if self.c.get("apron"):
             a = plastic("apron", self.c["apron"], .75)
             ball("apron", (.215 * w, .030, .30), a, (0, front(.1) - .002, .09), self.chest, p=3.5)
@@ -935,10 +946,32 @@ def _score(t, d, b1, b2, e):  # a card comes up with a number on it
     return {"handR": (.19, -.42, z, 1, .1, -.6), "handL": (.19, -.42, z, 1, .1, -.6), "head": (.03, .05 * b2, 0)}
 
 
+def _dribble(t, d, b1, b2, e):  # low and loose, one hand on the ball
+    k = abs(math.cos(t * 9.4))  # 1 = the ball is in the hand
+    return {"handR": (.40, -.40, -.06 + .16 * k), "handL": (.42, -.24, .16), "squat": .10, "chest": (.14, 0, .06 * b2), "head": (-.08, 0, 0), "sway": .05 * math.sin(t * 4.7), "stance": .05}
+
+
+def _shoot(t, d, b1, b2, e):  # down, up, and the wrist stays there
+    a, k = ease(t, .10, .45), ease(t, .50, .78)
+    j = max(0, math.sin(math.pi * max(0, min(1, (t - .50) / .60))))
+    return {"handR": mix(mix(REST, (.14, -.40, .22), a), (.56, -.24, 1.12), k), "handL": mix(mix(REST, (.14, -.40, .22), a), (.52, -.26, .62), k), "squat": .22 * a * (1 - ease(t, .45, .6)) + .10 * ease(t, 1.05, 1.15) * (1 - ease(t, 1.15, 1.4)), "jump": .34 * j, "head": (-.16 * k, 0, 0), "eyes": (0, .12 * k)}
+
+
+def ball_at(act, t):
+    """Where the basketball is, seen from the chest (dribble) or from the floor between the feet (shoot)."""
+    if act == "dribble":
+        k = abs(math.cos(t * 9.4))
+        return Vector((-.44, -.50, .17 + (HIP - .17) * k ** .7 * .92))
+    a, k, u = ease(t, .10, .45), ease(t, .50, .78), max(0, t - .74)
+    if u:  # leaves the hand, and gravity does the rest
+        return Vector((-.56 + .5 * u, -.42 - .5 * u, 2.62 + 4.6 * u - 2.6 * u * u))
+    return Vector((-.02 - .54 * k, -.52 + .10 * k, mix((HIP + .16 - .20 * a,), (2.50,), k)[0]))
+
+
 def _still(t, d, b1, b2, e):
     return {}
 
 
 ACTS = {k[1:]: v for k, v in list(globals().items()) if k.startswith("_") and k[1:] in
-        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "faint", "flex", "sneak", "enter", "leave", "score")}
-BIG = ("dance", "spin", "backflip", "fall", "faint", "flex", "sneak", "enter", "leave", "walk", "run", "cheer")  # moves that need the whole body in the picture
+        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot")}
+BIG = ("dance", "spin", "backflip", "fall", "faint", "flex", "sneak", "enter", "leave", "walk", "run", "cheer", "dribble", "shoot")  # moves that need the whole body in the picture
