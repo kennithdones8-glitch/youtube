@@ -281,6 +281,10 @@ def test_hearts_are_lost_one_after_another_and_bars_stay_apart():
     from PIL import Image
     from ufiles import edit
     shot, heads = {"duration": 3, "hearts": {"moose": [10, 4], "jay": [10, 10]}}, {"moose": [[.40, .3]] * 90, "jay": [[.55, .3]] * 90}
-    red = lambda k: sum(p[:3] == (232, 36, 48) for p in (im := Image.new("RGB", (1080, 1920)), edit.hearts(im, shot, heads, k, 30))[0].getdata())  # noqa: E731
+
+    def red(k):
+        im = Image.new("RGB", (1080, 1920))
+        edit.hearts(im, shot, heads, k, 30)
+        return int((np.asarray(im) == (232, 36, 48)).all(-1).sum())
     a, b = red(0), red(89)
     assert a > 0 and abs(b / a - .7) < .02
