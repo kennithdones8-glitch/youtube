@@ -18,12 +18,12 @@
    "people": [
     "moose",
     "pip",
-    "jay"
+    "biscuit"
    ],
    "at": {
     "moose": "left",
     "pip": "right",
-    "jay": "back"
+    "biscuit": "floor"
    }
   },
   {
@@ -64,6 +64,17 @@
     "jay": "left",
     "biscuit": "floor"
    }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "moose",
+    "pip"
+   ],
+   "at": {
+    "moose": "left",
+    "pip": "right"
+   }
   }
  ],
  "lines": [
@@ -80,10 +91,6 @@
     "pip": [
      "stare",
      "evil"
-    ],
-    "jay": [
-     "facepalm",
-     "sad"
     ]
    },
    "hearts": {
@@ -242,7 +249,7 @@
   {
    "who": "jay",
    "line": "Round two. Whoever makes my mom cry first. Moose tells her about his childhood dog. Pip just looks at her and goes:",
-   "scene": 2,
+   "scene": 4,
    "aside": true,
    "show": "pip",
    "act": "idle",
@@ -259,7 +266,7 @@
   {
    "who": "pip",
    "line": "I called my teacher mommy today. She hugs me more.",
-   "scene": 2,
+   "scene": 4,
    "act": "cower",
    "mood": "sad",
    "cam": "close",
@@ -287,7 +294,7 @@
   {
    "who": "moose",
    "line": "No! She's f***ing acting! Look at her! She's smiling!",
-   "scene": 2,
+   "scene": 4,
    "act": "point",
    "mood": "shocked",
    "cam": "wide",
@@ -312,7 +319,7 @@
   {
    "who": "pip",
    "line": "Any last words, big guy?",
-   "scene": 2,
+   "scene": 4,
    "act": "lean",
    "mood": "evil",
    "cam": "close",
@@ -323,7 +330,7 @@
   {
    "who": "jay",
    "line": "Round three was arm wrestling. I'm not going to describe it. He's twenty-six years old.",
-   "scene": 2,
+   "scene": 4,
    "aside": true,
    "show": "moose",
    "act": "fall",
@@ -352,7 +359,7 @@
   {
    "who": "pip",
    "line": "Now, where is my beautiful slice?",
-   "scene": 2,
+   "scene": 4,
    "act": "hips",
    "mood": "proud",
    "cam": "close",
@@ -365,7 +372,7 @@
    "aside": true,
    "show": "biscuit",
    "mood": "deadpan",
-   "cam": "close",
+   "cam": "wide",
    "hit": "crickets",
    "late": true,
    "pause": 0.7,

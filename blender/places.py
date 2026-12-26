@@ -210,8 +210,8 @@ def living_room(c):
     seat = sofa(.1, 1.35, (.62, .12, .09))
     lamp(2.35, 1.6)
     plant(-2.75, 1.5, 1.2)
-    return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (-1.9, .3, 18, None), "far": (2.0, .2, -22, None), "front": (0, -2.0, 0, None),
-                       "seat1": (-.85, 1.10, 0, seat), "seat2": (.1, 1.10, 0, seat), "seat3": (1.05, 1.10, 0, seat), "floor": (1.55, -1.1, -20, None)},
+    return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (.02, .30, 0, None), "far": (1.75, .2, -22, None), "front": (0, -2.0, 0, None),
+                       "seat1": (-.85, 1.10, 0, seat), "seat2": (.1, 1.10, 0, seat), "seat3": (1.05, 1.10, 0, seat), "floor": (.05, -1.45, -6, None)},
                 wide=((0, -7.4, 1.75), (0, 0, 1.08), 45), tree=(-2.35, .6), hang=(2.42, 3.75), gifts=(-1.9, -.1))
 
 
@@ -258,7 +258,7 @@ def bedroom(c):
     box("headboard", (2.1, .14, 1.2), (2.35, 2.42, .7), paint(WOOD, .5), .06)
     st.lathe("rug", [(1e-4, .02), (1.5, .02), (1.54, .0)], soft((.80, .46, .14)), 64).location = (-.2, -.9, 0)
     return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (-.2, .5, 10, None), "far": (1.0, .1, -20, None), "front": (0, -2.0, 0, None),
-                       "seat1": (-1.0, .80, 30, .64), "seat2": (1.75, -.35, -15, .74), "seat3": (2.5, -.35, -20, .74), "floor": (.4, -1.3, -10, None)},
+                       "seat1": (-1.0, .80, 30, .64), "seat2": (1.75, -.35, -15, .74), "seat3": (2.5, -.35, -20, .74), "floor": (.05, -1.45, -6, None)},
                 wide=((0, -7.4, 1.80), (-.05, 0, 1.08), 45), tree=(.75, 1.9), hang=(2.42, 3.75), gifts=(.6, 1.2), monitor=(-1.75, 1.95, 1.66))
 
 
@@ -283,7 +283,7 @@ def kitchen(c):
     st.lathe("kettle", [(1e-4, 0), (.18, 0), (.20, .12), (.13, .30), (.03, .34), (1e-4, .36)], paint((.85, .55, .06), .3, .5)).location = (.75, 2.05, 1.12)
     table(0, .1, 2.2, 1.0, 1.0)
     return dict(marks={"left": (-.82, -1.15, 28, None), "right": (.82, -1.15, -28, None), "center": (0, .85, 0, None), "back": (-.9, 1.0, 14, None), "far": (1.35, .95, -14, None), "front": (0, -1.9, 0, None),
-                       "seat1": (-.6, .55, 5, .66), "seat2": (.6, .55, -5, .66), "seat3": (0, .55, 0, .66), "floor": (1.9, -1.4, -25, None)},
+                       "seat1": (-.6, .55, 5, .66), "seat2": (.6, .55, -5, .66), "seat3": (0, .55, 0, .66), "floor": (.05, -1.75, -6, None)},
                 wide=((0, -7.6, 1.95), (0, 0, 1.08), 42), tree=(-3.1, .4), hang=(2.42, 4.0), gifts=(-2.6, -.4), top=(0, -.15, 1.05))
 
 
@@ -311,7 +311,7 @@ def burger(c):
     for i in range(3):
         st.lathe("cup", [(1e-4, 0), (.085, 0), (.115, .30), (.125, .31), (1e-4, .33)], w).location = (-1.75 + .32 * i, .35, 1.21)
     return dict(marks={"left": (-.85, -.95, 26, None), "right": (.85, -.95, -26, None), "center": (0, -1.0, 0, None), "back": (-.35, 1.15, 0, None), "far": (1.25, 1.15, -6, None), "front": (0, -2.1, 0, None),
-                       "behind": (0, 1.15, 0, None), "till": (1.2, 1.15, -8, None), "floor": (1.9, -1.5, -25, None)}, high={"behind": .22, "till": .22, "back": .22, "far": .22},
+                       "behind": (0, 1.15, 0, None), "till": (1.2, 1.15, -8, None), "floor": (.05, -1.65, -6, None)}, high={"behind": .22, "till": .22, "back": .22, "far": .22},
                 wide=((0, -7.6, 2.0), (0, 0, 1.36), 42), tree=(-2.75, -.6), hang=(2.42, 4.9), gifts=(-2.2, -1.2), top=(0, .1, 1.21))
 
 
@@ -397,7 +397,7 @@ def store(c):
     words(c.get("sign") or "AISLE 7", .40, (0, 1.33, 4.05), paint(WHITE, .5))
     for q in (-1, 1):
         st.tube("chain", [(q * .7, 1.4, 4.35), (q * .7, 1.4, 5.6)], .015, paint(STEEL, .3))
-    return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (-.6, .7, 10, None), "far": (1.4, .6, -20, None), "front": (0, -2.0, 0, None), "floor": (1.7, -1.2, -20, None)},
+    return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (-.6, .7, 10, None), "far": (1.4, .6, -20, None), "front": (0, -2.0, 0, None), "floor": (.05, -1.5, -6, None)},
                 wide=((0, -7.4, 1.80), (0, 0, 1.10), 45), tree=(-2.3, 1.0), hang=(1.7, 3.35), gifts=(-1.7, .6))
 
 
@@ -436,7 +436,7 @@ def street(c):
     ball("mailbox", (.20, .34, .17), paint(BLUE, .35, .4), (2.75, .25, 1.12), seg=24, p=3)
     if night:
         st.world_color((.012, .02, .07), 1.0)
-    return dict(marks={"left": (-.82, -.85, 28, None), "right": (.82, -.85, -28, None), "center": (0, -.9, 0, None), "back": (-1.6, 1.0, 14, None), "far": (1.8, .9, -20, None), "front": (0, -2.0, 0, None), "door": (.6, 3.25, 0, None), "floor": (1.7, -1.2, -20, None)},
+    return dict(marks={"left": (-.82, -.85, 28, None), "right": (.82, -.85, -28, None), "center": (0, -.9, 0, None), "back": (.02, .45, 0, None), "far": (1.8, .9, -20, None), "front": (0, -2.0, 0, None), "door": (.6, 3.25, 0, None), "floor": (.05, -1.5, -6, None)},
                 wide=((0, -7.8, 1.65), (0, 0, 1.12), 44), tree=(-2.2, 1.6), hang=(3.80, 3.5), gifts=(-1.7, 1.1), outside=True)
 
 

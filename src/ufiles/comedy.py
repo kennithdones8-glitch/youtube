@@ -45,6 +45,7 @@ SELF = {"jay": "nervous", "moose": "happy", "nia": "deadpan", "pip": "happy", "m
 # what people wear changes from story to story; their faces, hair and glasses never do
 WARDROBE = {"jay": ((.90, .43, .02), (.12, .24, .52), (.62, .10, .08), (.78, .76, .70)), "moose": ((.045, .30, .27), (.55, .09, .06), (.80, .46, .05), (.16, .18, .40)), "nia": ((.30, .12, .55), (.05, .30, .30), (.75, .22, .10), (.80, .28, .42)),
             "pip": ((.85, .10, .16), (.95, .62, .10), (.20, .50, .30), (.55, .25, .60)), "mom": ((.05, .36, .22), (.62, .14, .20), (.14, .28, .50), (.72, .42, .10))}
+ONCE = ("backflip", "fall", "faint", "enter", "leave", "spin")  # done once, not again in every cut of a long line
 SEASONS = ("", "christmas", "halloween", "birthday")
 SHORT, LONG = 61, 120  # seconds: over a minute, because TikTok pays only for videos longer than that
 WORDS = (205, 300)
@@ -156,7 +157,7 @@ def seats(place, folks):
         return {**dict(zip(t, ("teacher", "right"))), **dict(zip([p for p in folks if p not in t], ("seat2", "seat3", "seat1")))}
     dog = [p for p in folks if p == "biscuit"]
     rest = [p for p in folks if p != "biscuit"]
-    if len(rest) == 1:
+    if len(rest) == 1 and not dog:
         return {**dict(zip(rest, ("center",))), **dict(zip(dog, ("floor",)))}
     return {**dict(zip(rest, ("left", "right", "back", "far"))), **dict(zip(dog, ("floor",)))}
 
@@ -188,6 +189,8 @@ def direct(s, seed=1):
                     act, mood = x["react"][p]
                 if p == star:
                     act, mood = x["act"] or ("explain" if p == who and k % 2 else "idle"), x["mood"] or mood
+                if k and act in ONCE:
+                    act = "idle"
                 if p == who and not aside and p != star:
                     act = "idle"
                 if p == who and (aside or x.get("look") == "camera"):
@@ -207,7 +210,7 @@ def direct(s, seed=1):
                 if p == who and (not aside or p == star):
                     m["speaks"] = True
                 cast.append(m)
-            kind = x.get("cam") if k == 0 or x.get("cam") in ("wide", "full") else None
+            kind = x.get("cam") if k == 0 or x["act"] in ROOM and x["act"] not in ONCE else None
             if not kind:
                 if x["scene"] != last_scene:
                     kind = "wide"
