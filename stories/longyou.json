@@ -1,0 +1,186 @@
+{
+ "topic": "The Longyou Caves, China",
+ "music": "mystery",
+ "category": "Archaeological discoveries",
+ "angle": "A villager pumped a pond dry and found one of 24 giant hand-cut caves nobody can explain",
+ "title": "He Drained a Pond and Found a Giant Cave",
+ "description": "In 1992, a man in Longyou County, China, talked his neighbors into pumping a pond dry. Underneath was a giant cave, cut by hand about 2,000 years ago. Accounts differ on exactly who did the pumping. Nobody knows for certain who dug the caves, or why.",
+ "hashtags": [
+  "LongyouCaves",
+  "China",
+  "Archaeology",
+  "Mystery",
+  "Shorts"
+ ],
+ "sources": {
+  "amusing": {
+   "kind": "news",
+   "title": "The Mystery of The Longyou Caves",
+   "url": "https://www.amusingplanet.com/2017/07/the-mystery-of-longyou-caves.html",
+   "authors": "Kaushik Patowary, Amusing Planet",
+   "year": "2017"
+  },
+  "heritage": {
+   "kind": "news",
+   "title": "The Mystery of the Longyou Caves",
+   "url": "https://www.heritagedaily.com/2020/08/the-mystery-of-the-longyou-caves/134874",
+   "authors": "Mark Milligan, HeritageDaily",
+   "year": "2020"
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "Longyou Caves",
+   "url": "https://en.wikipedia.org/wiki/Longyou_Caves",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "pump": {
+   "text": "In 1992 Wu Anai, near the village of Shiyan Beicun in China, began to pump water out of a pond.",
+   "quotes": {
+    "amusing": "In 1992, a strangely curious man named Wu Anai, near the Chinese village of Shiyan Beicun in Longyou County, based on a hunch, began to pump water out of a pond in his village"
+   }
+  },
+  "lore": {
+   "text": "Local lore said the pond was infinitely deep. He did not believe it.",
+   "quotes": {
+    "amusing": "Anai believed the pond was not natural, nor was it infinitely deep as the local lore went"
+   }
+  },
+  "days": {
+   "text": "After 17 days of pumping, the flooded entrance to a man-made cave was revealed.",
+   "quotes": {
+    "amusing": "After 17 days of pumping, the water level fell enough to reveal the flooded entrance to an ancient, man-made cave"
+   }
+  },
+  "count": {
+   "text": "24 caves were found in all: the first one (1) and 23 more.",
+   "quotes": {
+    "heritage": "Longyou Caves is a complex of 24 artificial caves",
+    "amusing": "A total of 24 hand-dug caves were eventually discovered"
+   }
+  },
+  "tall": {
+   "text": "The ceilings reach up to 30 meters high.",
+   "quotes": {
+    "wiki": "with ceiling heights of up to 30 m (98 ft)",
+    "amusing": "ceilings that reaches heights of up to 30 meters"
+   }
+  },
+  "lines": {
+   "text": "Ceilings, walls and pillars are all finished with bands of parallel chisel marks.",
+   "quotes": {
+    "wiki": "The ceiling, wall, and pillar surfaces are all finished in the same manner"
+   }
+  },
+  "rock": {
+   "text": "By a rough estimate, nearly 1 million (one million) cubic meters of rock were removed.",
+   "quotes": {
+    "amusing": "A rough estimate reveals that nearly a million cubic meters of rock were removed to create the caves"
+   }
+  },
+  "norecord": {
+   "text": "Their construction is not recorded in any historical documents.",
+   "quotes": {
+    "wiki": "their construction is not recorded in any historical documents",
+    "amusing": "no documents whatsoever have been found"
+   }
+  },
+  "pots": {
+   "text": "Clay pots in the silt date to between 206 BC and AD 23, so the caves are around 2,000 years old.",
+   "quotes": {
+    "heritage": "suggests the caves were constructed earlier and date from around 2,000 years ago"
+   }
+  },
+  "why": {
+   "text": "Guesses include quarries, a mausoleum and military encampments. None has been proved.",
+   "quotes": {
+    "heritage": "speculation that they were ancient quarries, a mausoleum, underground storage, Taoist dwellings, reservoirs, secluded military encampments"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 1992, a man in China decided to pump his village pond dry.",
+   "facts": [
+    "pump"
+   ],
+   "scene": "ly_pond",
+   "emphasis": "pump his village pond dry",
+   "purpose": "the strange idea",
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "Locals said it had no bottom. He didn't believe it. After 17 days, a doorway came up out of the water.",
+   "facts": [
+    "lore",
+    "days"
+   ],
+   "scene": "ly_door",
+   "emphasis": "a doorway",
+   "purpose": "the secret under the pond"
+  },
+  {
+   "line": "It led to a giant cave, dug by hand. And soon, they found 23 more.",
+   "facts": [
+    "days",
+    "count"
+   ],
+   "scene": "ly_cave",
+   "emphasis": "a giant cave",
+   "purpose": "the great hall",
+   "params": {
+    "show": "found"
+   }
+  },
+  {
+   "line": "Some ceilings are 30 meters high. And every wall and pillar is covered in neat chisel lines.",
+   "facts": [
+    "tall",
+    "lines"
+   ],
+   "scene": "ly_carve",
+   "emphasis": "chisel lines",
+   "purpose": "carving by lamplight"
+  },
+  {
+   "line": "By one rough estimate, they dug out nearly a million cubic meters of rock. Yet no record says who did it.",
+   "facts": [
+    "rock",
+    "norecord"
+   ],
+   "scene": "ly_hill",
+   "emphasis": "no record",
+   "purpose": "the hill cut open"
+  },
+  {
+   "line": "Clay pots in the mud are about 2,000 years old. So was it a quarry? A tomb? A hidden army camp?",
+   "facts": [
+    "pots",
+    "why"
+   ],
+   "scene": "ly_pots",
+   "emphasis": "2,000 years old",
+   "purpose": "the guesses"
+  },
+  {
+   "line": "Nobody knows for sure. But for years, all of it was hiding under a pond with no bottom.",
+   "facts": [
+    "why",
+    "lore"
+   ],
+   "scene": "ly_cave",
+   "emphasis": "Nobody knows",
+   "purpose": "the cave today",
+   "params": {
+    "show": "today"
+   },
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}

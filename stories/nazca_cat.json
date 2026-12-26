@@ -1,0 +1,185 @@
+{
+ "topic": "The Nazca cat, Peru",
+ "music": "wonder",
+ "category": "Archaeological discoveries",
+ "angle": "A giant cat about 2,000 years old was hiding on a hillside in Peru until 2020",
+ "title": "A Giant Cat Hid on This Hill for 2,000 Years",
+ "description": "In 2020, a team working at Peru's Nazca Lines found a 37 meter long cat drawn on a hillside. It was about 2,000 years old and almost gone. This is how it was made, how it was found, and why there are more out there.",
+ "hashtags": [
+  "NazcaLines",
+  "Peru",
+  "Archaeology",
+  "Cats",
+  "Shorts"
+ ],
+ "sources": {
+  "guardian": {
+   "kind": "news",
+   "title": "Huge cat found etched into desert among Nazca Lines in Peru",
+   "url": "https://www.theguardian.com/world/2020/oct/18/huge-cat-found-etched-desert-nazca-lines-peru",
+   "authors": "Sam Jones, The Guardian",
+   "year": "2020"
+  },
+  "bbc": {
+   "kind": "news",
+   "title": "Large 2,000-year-old cat discovered in Peru's Nazca lines",
+   "url": "https://www.bbc.com/news/world-latin-america-54593295",
+   "authors": "BBC News",
+   "year": "2020"
+  },
+  "wiki": {
+   "kind": "reference",
+   "title": "Nazca lines",
+   "url": "https://en.wikipedia.org/wiki/Nazca_lines",
+   "authors": "Wikipedia contributors",
+   "year": "2026"
+  }
+ },
+ "facts": {
+  "found": {
+   "text": "In 2020, during work to improve access to a hill at the Nazca Lines in Peru, a giant cat was found on a hillside.",
+   "quotes": {
+    "guardian": "emerged during work to improve access to one of the hills that provides a natural vantage point",
+    "bbc": "The cat then went unnoticed until plans were recently drawn up for a new path leading to an observation platform"
+   }
+  },
+  "size": {
+   "text": "The cat is 37 meters long.",
+   "quotes": {
+    "guardian": "It said the cat was 37 metres long"
+   }
+  },
+  "age": {
+   "text": "The cat was made between 200 BC and 100 BC, so it is more than 2,000 years old.",
+   "quotes": {
+    "guardian": "dated to between 200BC and 100BC"
+   }
+  },
+  "faded": {
+   "text": "It was scarcely visible and about to disappear, because the steep slope was wearing away. It has been cleaned.",
+   "quotes": {
+    "guardian": "The figure was scarcely visible and was about to disappear because it’s situated on quite a steep slope"
+   }
+  },
+  "lines": {
+   "text": "The Nazca Lines are hundreds of shapes and animals.",
+   "quotes": {
+    "guardian": "which are made up of hundreds of geometric and zoomorphic images"
+   }
+  },
+  "made": {
+   "text": "They were made by removing the top layer of reddish-brown pebbles to show the pale ground underneath.",
+   "quotes": {
+    "wiki": "They were made by removing the top layer of reddish-brown ferric oxide –coated pebbles to reveal a yellow-grey subsoil"
+   }
+  },
+  "older": {
+   "text": "The cat is from the Paracas era, before the Nazca culture that made most of the figures.",
+   "quotes": {
+    "bbc": "the cat pre-dates the Nazca culture - which created most of the figures from 200 to 700 AD"
+   }
+  },
+  "cloth": {
+   "text": "Archaeologists know its age from comparing it with Paracas textiles, which show similar cats.",
+   "quotes": {
+    "guardian": "Paracas textiles, for example, show birds, cats and people that are easily comparable to these geoglyphs"
+   }
+  },
+  "ai": {
+   "text": "In 2024, a team using artificial intelligence announced 303 previously unknown figures.",
+   "quotes": {
+    "wiki": "used artificial intelligence (AI) to discover 303 previously unknown geoglyphs"
+   }
+  },
+  "why": {
+   "text": "Scholars differ on what the drawings were for.",
+   "quotes": {
+    "wiki": "Scholars differ in interpreting the purpose of the designs"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "In 2020, a team in Peru found a giant cat on a hillside.",
+   "facts": [
+    "found"
+   ],
+   "scene": "nz_hill",
+   "emphasis": "a giant cat",
+   "purpose": "the faint cat",
+   "params": {
+    "show": "faint"
+   },
+   "milo": {
+    "meow": true
+   }
+  },
+  {
+   "line": "It was 37 meters long, more than 2,000 years old, and so worn that it was about to disappear. So they cleaned it.",
+   "facts": [
+    "size",
+    "age",
+    "faded"
+   ],
+   "scene": "nz_hill",
+   "emphasis": "about to disappear",
+   "purpose": "cleaning the lines",
+   "params": {
+    "show": "clean"
+   }
+  },
+  {
+   "line": "It belongs to the Nazca Lines. Hundreds of giant drawings, spread across the desert.",
+   "facts": [
+    "lines"
+   ],
+   "scene": "nz_plain",
+   "emphasis": "Nazca Lines",
+   "purpose": "the whole plain"
+  },
+  {
+   "line": "Nobody used paint. They moved the dark stones away, and the pale ground underneath became the line.",
+   "facts": [
+    "made"
+   ],
+   "scene": "nz_make",
+   "emphasis": "the pale ground",
+   "purpose": "how it was done"
+  },
+  {
+   "line": "This cat is older than most of the others. The clue was in old cloth, because people back then wove cats just like it.",
+   "facts": [
+    "older",
+    "cloth"
+   ],
+   "scene": "nz_weave",
+   "emphasis": "wove cats",
+   "purpose": "cats in the cloth"
+  },
+  {
+   "line": "And there are more out there. In 2024, a team using AI announced 303 new figures.",
+   "facts": [
+    "ai"
+   ],
+   "scene": "nz_drone",
+   "emphasis": "303 new figures",
+   "purpose": "figures light up"
+  },
+  {
+   "line": "What were they all for? Experts still don't agree. But one thing is clear. Somebody gave a cat its own hill.",
+   "facts": [
+    "why",
+    "found"
+   ],
+   "scene": "nz_hill",
+   "emphasis": "its own hill",
+   "purpose": "the cat at sunset",
+   "params": {
+    "show": "sunset"
+   },
+   "milo": {
+    "meow": true
+   }
+  }
+ ]
+}
