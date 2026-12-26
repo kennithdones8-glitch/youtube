@@ -16,10 +16,10 @@ def _light(info, night, ctx):
         st.world_color((.50, .70, .95), .75)
         st.light("SUN", (-4, -6, 7), (0, 0, 0), 3.4, (1, .90, .74), .05)
     elif not out:
-        st.world_color((.20, .22, .34) if night else (.78, .82, .92), .30 if night else .42)
+        st.world_color((.20, .22, .34) if night else (.78, .82, .92), .24 if night else .28)
     k = .62 if out and not night else 1
     warm = (1, .80, .58) if not night else (1, .74, .50)
-    for loc, to, e, c, size in (((-3.6, -5.2, 4.7), (0, 0, 1.2), 440 * k, warm, 1.7), ((4.2, -4.6, 2.8), (0, 0, 1.2), 120 * k, (.62, .76, 1), 3), ((-2.4, 1.3, 4.6), (0, -.9, 1.3), 150, (1, .82, .60), 1.3), ((2.4, 1.3, 4.6), (0, -.9, 1.3), 150, (.70, .84, 1), 1.3)):
+    for loc, to, e, c, size in (((-3.6, -5.2, 4.7), (0, 0, 1.2), 400 * k, warm, 1.5), ((4.2, -4.6, 2.8), (0, 0, 1.2), 60 * k, (.55, .70, 1), 3), ((-2.4, 1.3, 4.6), (0, -.9, 1.3), 300, (1, .80, .55), 1.0), ((2.4, 1.3, 4.6), (0, -.9, 1.3), 330, (.62, .80, 1), 1.0)):
         o = st.light("AREA", loc, to, e * (.62 if info.get("inside_car") else 1), c, size)
         o.visible_glossy = size > 2
         if loc[1] > 0:
@@ -168,8 +168,9 @@ def build(spec):
                 o.rotation_euler.z = math.pi if m.get("show") else 0
     if spec.get("item") and info.get("top"):  # something on the counter
         places.prop(spec["item"]).location = Vector(info["top"]) + Vector((0, 0, .14))
-    st.grade(bloom=.25, threshold=1.6, exposure=-.15)
+    st.grade(bloom=.22, threshold=1.6, exposure=-.22)
     scn.view_settings.look = "None"
     scn.view_settings.view_transform = "Khronos PBR Neutral"  # keeps the toy colours full
+    scn.view_settings.exposure = -.5  # deep colours, and whites that keep their shape
     scn.frame_set(0)
     return cam
