@@ -16,11 +16,12 @@ def _light(info, night, ctx):
         st.world_color((.50, .70, .95), .75)
         st.light("SUN", (-4, -6, 7), (0, 0, 0), 3.4, (1, .90, .74), .05)
     elif not out:
-        st.world_color((.20, .22, .34) if night else (.78, .82, .92), .30 if night else .42)
+        st.world_color((.20, .22, .34) if night else (.80, .80, .95), .24 if night else .50)
+    # one warm lamp, low and from the side, so faces have a bright and a dark half and shadows are long; cool light fills the rest
     k = .62 if out and not night else 1
-    warm = (1, .80, .58) if not night else (1, .74, .50)
-    for loc, to, e, c, size in (((-3.6, -5.2, 4.7), (0, 0, 1.2), 440 * k, warm, 1.7), ((4.2, -4.6, 2.8), (0, 0, 1.2), 120 * k, (.62, .76, 1), 3), ((-2.4, 1.3, 4.6), (0, -.9, 1.3), 150, (1, .82, .60), 1.3), ((2.4, 1.3, 4.6), (0, -.9, 1.3), 150, (.70, .84, 1), 1.3)):
-        o = st.light("AREA", loc, to, e * (.62 if info.get("inside_car") else 1), c, size)
+    warm = (1, .80, .58) if not night else (1, .68, .44)
+    for loc, to, e, c, size in (((-4.6, -4.4, 3.5), (.3, .2, 1.1), 620 * k, warm, .8), ((4.4, -4.4, 2.2), (0, 0, 1.2), (150 if night else 130) * k, (.66, .70, 1) if night else (.95, .86, .84), 3.5), ((2.6, 1.4, 4.4), (0, -.9, 1.3), 80, (1, .78, .56), .9), ((-2.6, 1.3, 4.4), (0, -.9, 1.3), 70, (.50, .66, 1), 1.0)):
+        o = st.light("AREA", loc, to, e * (1.12 if e > 500 and not night else 1) * (.62 if info.get("inside_car") else 1), c, size)
         o.visible_glossy = size > 2
         if loc[1] > 0:
             o.data.spread = 1.6  # keep the back lights off the wall
@@ -58,19 +59,21 @@ def build(spec):
         k = size[who]
         if who == "biscuit":
             return Vector((x, y - .3, .98 + (seat or 0) + lift))
-        big = people.CAST[who].get("big", 1)
-        base = (seat / k + .10) if seat is not None else .72
+        big = people.CAST[who].get("big", people.HEAD)
+        base = (seat / k + .10) if seat is not None else people.HIP
         return Vector((x, y - .2 * k, (base + .06 + .60 + .37 * big) * k + lift))
 
     shot = spec["camera"]
     kind, on = shot["kind"], shot.get("on") if shot.get("on") in spots else spec["cast"][0]["who"]
+    if kind in ("close", "low") and any(m["who"] == on and m.get("act") in people.BIG and m["act"] not in ("cheer", "flex") for m in spec["cast"]):
+        kind = "full"  # nobody dances for a picture of their face
     pos, tgt, lens = (Vector(info["wide"][0]), Vector(info["wide"][1]), info["wide"][2])
     if kind == "close":
         f = face(on)
         k = max(.80, size[on])
         rnd = random.Random(spec.get("seed", 1))  # no two close-ups are framed quite alike
         near = rnd.choice((.86, 1.0, 1.0, 1.16))
-        if next(m for m in spec["cast"] if m["who"] == on).get("act") in ("laugh", "cheer", "stomp", "headgrab"):
+        if next(m for m in spec["cast"] if m["who"] == on).get("act") in ("laugh", "cheer", "stomp", "headgrab", "score"):
             near = max(1.0, near)  # big gestures need room
         yaw = spots[on][2] * .85 + rnd.uniform(.08, .24) * (1 if shot.get("side", 1) > 0 else -1)
         d = Matrix.Rotation(yaw, 3, "Z") @ Vector((0, -1, .045))
@@ -95,6 +98,10 @@ def build(spec):
     elif kind == "wide":
         xs = [face(w).x for w in spots]
         tgt.x = pos.x = (min(xs) + max(xs)) / 2 * .6
+    elif kind == "full":  # one person from head to toe
+        f = face(on)
+        lens, tgt = 45, Vector((f.x * .9, f.y, .60 * f.z))
+        pos = tgt + Vector((.25, -5.6 * max(.85, size[on]), .30))
     elif kind == "low":  # looking up at somebody powerful
         f = face(on)
         lens, tgt = 38, f + Vector((0, 0, -.42))
@@ -113,6 +120,12 @@ def build(spec):
         cam.keyframe_insert("rotation_quaternion", frame=f)
     cd.lens, cd.clip_end = lens, 300
     cd.dof.use_dof, cd.dof.focus_distance, cd.dof.aperture_fstop = True, rel.length * .985, 2.2 if kind == "close" else 4.5
+    for who, at in info.get("crowd", ()):  # classmates in the background, wherever a seat is free
+        if who not in spots and at in marks and at not in taken and kind != "low":
+            x, y, yaw, seat = marks[at]
+            spots[who], size[who] = (x, y, math.radians(yaw), seat, 0), people.CAST[who]["size"]
+            crew_look = shot.get("on")
+            spec["cast"].append({"who": who, "at": at, "act": "idle", "mood": "deadpan", "look": crew_look})
     hidden = set()
     if kind in ("close", "low"):  # whoever would stand in front of the lens steps out of this cut
         a, b = Vector((pos.x, pos.y)), Vector(spots[on][:2])
@@ -121,6 +134,12 @@ def build(spec):
             v, ray = Vector(at) - a, b - a
             return v.dot(ray) / ray.length < ray.length - .25 and abs(v.x * ray.y - v.y * ray.x) / ray.length < .95
         hidden = {w for w, s in spots.items() if w != on and blocks(s[:2])}
+        ray = (b - a).normalized()
+        for w, _ in info.get("crowd", ()):  # nobody sits exactly behind the head we look at
+            if w in spots and w != on and w not in hidden:
+                v = Vector(spots[w][:2]) - a
+                if abs(v.x * ray.y - v.y * ray.x) / v.length < .13:
+                    hidden.add(w)
         taken = [Vector(s[:2]) for w, s in spots.items() if w not in hidden and s[3] is not None]
         for x, y, objs in info.get("sets", ()):  # and so do empty desks and chairs
             if blocks((x, y)) and all((Vector((x, y)) - q).length > .3 for q in taken):
@@ -145,8 +164,10 @@ def build(spec):
             crew[who] = p
             continue
         extra = {k: m[k] for k in ("hat", "apron", "hatcol", "glasses", "stache", "tie", "top") if m.get(k) is not None}
+        if m.get("wears") and "top" not in extra:  # another shirt than last time
+            extra["top"] = (people.CAST[who]["top"][0], tuple(m["wears"]))
         p = crew[who] = people.Person(who, extra)
-        p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), m.get("act", "idle"), look, m.get("talk"), seed=spec.get("seed", 1) + i)
+        p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), m.get("act", "idle"), look, m.get("talk"), seed=spec.get("seed", 1) + i, tears=bool(m.get("tears")))
         if lift:
             for fc in p.root.animation_data.action.fcurves:
                 if fc.data_path == "location" and fc.array_index == 2:
@@ -154,11 +175,22 @@ def build(spec):
                         k.co.y += lift
                         k.handle_left.y += lift
                         k.handle_right.y += lift
-        if m.get("prop"):
+        if m.get("act") in ("dribble", "shoot"):
+            o = places.prop("basketball")
+            o.parent, o.scale = p.root, (1.0, 1.0, 1.0)
+            for f in range(n):
+                o.location, o.rotation_euler = people.ball_at(m["act"], f / fps), (f * .22, 0, .4)
+                o.keyframe_insert("location", frame=f)
+                o.keyframe_insert("rotation_euler", frame=f)
+        elif m.get("prop"):
             o = places.prop(m["prop"])
             o.parent = p.chest
-            one = m["prop"] in ("phone", "mic", "cup", "burger", "money")
-            if m.get("act", "idle") in ("hold", "phone"):
+            one = m["prop"] in ("phone", "mic", "cup", "burger", "money", "slice")
+            if m.get("act") == "score":  # the card rises with the hands
+                for f in range(n):
+                    o.location = (0, -.52, .0 + .24 * st.smooth(min(1, max(0, (f / fps - .08) / .22))))
+                    o.keyframe_insert("location", frame=f)
+            elif m.get("act", "idle") in ("hold", "phone"):
                 o.location = (-.08, -.50, .30) if m["act"] == "phone" else (0, -.54 - (.07 if m["prop"] == "paper" else 0), .06 if m["prop"] == "baby" else .24)
                 o.rotation_euler.x = -.25 if m["prop"] in ("phone", "paper") else 0
             else:  # in the left hand, whatever the arms do
@@ -168,8 +200,21 @@ def build(spec):
                 o.rotation_euler.z = math.pi if m.get("show") else 0
     if spec.get("item") and info.get("top"):  # something on the counter
         places.prop(spec["item"]).location = Vector(info["top"]) + Vector((0, 0, .14))
-    st.grade(bloom=.25, threshold=1.6, exposure=-.15)
+    st.grade(bloom=.22, threshold=1.6, exposure=-.22)
     scn.view_settings.look = "None"
     scn.view_settings.view_transform = "Khronos PBR Neutral"  # keeps the toy colours full
+    scn.view_settings.exposure = -.15 if night else -.02  # deep colours, and whites that keep their shape
+    if spec.get("hearts") and spec.get("out"):  # where everybody's head is on the screen, for what is drawn over the film
+        import json
+        from pathlib import Path
+        from bpy_extras.object_utils import world_to_camera_view
+        at = {w: [] for w in spec["hearts"] if w in crew and w != "biscuit"}
+        for f in range(n):
+            scn.frame_set(f)
+            for w, v in at.items():
+                p = world_to_camera_view(scn, cam, crew[w].head.matrix_world @ Vector((0, 0, .62)))
+                v.append([round(p.x, 4), round(1 - p.y, 4)])
+        Path(spec["out"]).mkdir(parents=True, exist_ok=True)
+        (Path(spec["out"]) / "heads.json").write_text(json.dumps(at))
     scn.frame_set(0)
     return cam

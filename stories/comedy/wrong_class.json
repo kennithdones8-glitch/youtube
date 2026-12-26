@@ -1,0 +1,366 @@
+{
+ "title": "I've been in the wrong class since September",
+ "angle": "Jay walks into the wrong classroom and is too embarrassed to leave. Somebody else has his seat.",
+ "category": "Work and school",
+ "style": "told",
+ "caption": "i'm fluent in portuguese now 💀",
+ "hashtags": [
+  "storytime",
+  "school",
+  "relatable",
+  "comedy",
+  "animation"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "hallway",
+   "people": [
+    "jay"
+   ],
+   "at": {
+    "jay": "center"
+   },
+   "sign": "ROOM 107",
+   "wear": {
+    "jay": {
+     "top": [
+      "hoodie",
+      [
+       0.9,
+       0.43,
+       0.02
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "place": "classroom",
+   "people": [
+    "teacher",
+    "jay"
+   ],
+   "at": {
+    "teacher": "teacher",
+    "jay": "seat2"
+   },
+   "board": "OLA!",
+   "wear": {
+    "jay": {
+     "top": [
+      "hoodie",
+      [
+       0.9,
+       0.43,
+       0.02
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "teacher",
+    "jay"
+   ],
+   "at": {
+    "teacher": "left",
+    "jay": "right"
+   },
+   "sign": "ROOM 107",
+   "wear": {
+    "jay": {
+     "top": [
+      "hoodie",
+      [
+       0.9,
+       0.43,
+       0.02
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "place": "classroom",
+   "people": [
+    "guy",
+    "jay"
+   ],
+   "at": {
+    "guy": "left",
+    "jay": "right"
+   },
+   "board": "MATH",
+   "wear": {
+    "jay": {
+     "top": [
+      "hoodie",
+      [
+       0.9,
+       0.43,
+       0.02
+      ]
+     ]
+    },
+    "guy": {
+     "top": [
+      "hoodie",
+      [
+       0.9,
+       0.43,
+       0.02
+      ]
+     ],
+     "glasses": true
+    }
+   }
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "mom",
+    "guy",
+    "jay"
+   ],
+   "at": {
+    "mom": "left",
+    "guy": "right",
+    "jay": "center"
+   },
+   "wear": {
+    "jay": {
+     "top": [
+      "hoodie",
+      [
+       0.9,
+       0.43,
+       0.02
+      ]
+     ]
+    },
+    "guy": {
+     "top": [
+      "hoodie",
+      [
+       0.9,
+       0.43,
+       0.02
+      ]
+     ],
+     "glasses": true
+    }
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "I've been in the wrong class since September. I speak Portuguese now.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "calm, stating a fact"
+  },
+  {
+   "who": "jay",
+   "line": "First day of school, I sit down, and the teacher says something, and I don't understand one word. And I think, wow. Math got hard.",
+   "scene": 1,
+   "aside": true,
+   "show": "teacher",
+   "act": "explain",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "calm, telling it straight",
+   "react": {
+    "jay": [
+     "still",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "And by the time I figured it out, I'd been there for twenty minutes. You can't leave after twenty minutes. That's rude.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "as if this is obvious",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "So I stayed. For seven f***ing months.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "sad",
+   "cam": "close",
+   "how": "flat",
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "I did the homework. I did a group project. I played a tree in a play.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "explain",
+   "mood": "proud",
+   "cam": "close",
+   "how": "list, slowly getting proud"
+  },
+  {
+   "who": "jay",
+   "line": "I'm the best one in there. She cried at my poem. It was about a chicken. I only knew chicken.",
+   "scene": 2,
+   "aside": true,
+   "show": "teacher",
+   "act": "idle",
+   "mood": "sad",
+   "cam": "wide",
+   "how": "proud, then honest",
+   "react": {
+    "jay": [
+     "hips",
+     "proud"
+    ]
+   },
+   "tears": "teacher"
+  },
+  {
+   "who": "jay",
+   "line": "But then it hits me. I have math. I've missed seven months of math. I'm failing. My mom is going to kill me.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "how": "quick, panicking",
+   "hit": "sting"
+  },
+  {
+   "who": "jay",
+   "line": "So I run to my real class. And I open the door. And there's a guy in my seat.",
+   "scene": 3,
+   "aside": true,
+   "show": "guy",
+   "act": "still",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "slow, suspicious",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   },
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "Same hoodie. Same glasses. The teacher goes, Jay, eyes on your paper. And he goes, yes, ma'am.",
+   "scene": 3,
+   "aside": true,
+   "show": "guy",
+   "act": "wave",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "slow, his world is ending",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "He got lost in September too. He just never corrected her.",
+   "scene": 3,
+   "aside": true,
+   "show": "guy",
+   "act": "shrug",
+   "mood": "nervous",
+   "cam": "two",
+   "how": "quiet, understanding"
+  },
+  {
+   "who": "jay",
+   "line": "And he's good at it. He has me at a ninety-six. I've never had a ninety-six. I got a scholarship.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "happy",
+   "cam": "close",
+   "how": "fast, amazed",
+   "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "So we shook hands, and we never talked about it again.",
+   "scene": 3,
+   "aside": true,
+   "show": "guy",
+   "act": "idle",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "calm, respectful",
+   "react": {
+    "jay": [
+     "idle",
+     "proud"
+    ]
+   },
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "Then I got home last night. And he was having dinner with my mom.",
+   "scene": 4,
+   "aside": true,
+   "show": "mom",
+   "act": "laugh",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "quiet, betrayed",
+   "react": {
+    "guy": [
+     "laugh",
+     "happy"
+    ],
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   },
+   "hit": "womp",
+   "late": true,
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "She says I've been so much nicer lately.",
+   "scene": 4,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "sad",
+   "cam": "close",
+   "how": "flat, defeated, almost whispering",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

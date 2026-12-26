@@ -44,6 +44,75 @@ def groups(words, most=3):
     return cards
 
 
+HEART = ("0110110", "1111111", "1111111", "0111110", "0011100", "0001000")
+
+
+@lru_cache(maxsize=4)
+def heart(kind, px=6):
+    """One pixel heart: full, lost, or lit for the moment it is lost."""
+    fill = {"full": (232, 36, 48), "lost": (96, 100, 112), "hit": (255, 255, 255)}[kind]
+    w, h = len(HEART[0]) + 2, len(HEART) + 2
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    on = {(x + 1, y + 1) for y, r in enumerate(HEART) for x, c in enumerate(r) if c == "1"}
+    for x, y in on:
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            im.putpixel((x + a, y + b), (18, 12, 16, 255))
+    for x, y in on:
+        im.putpixel((x, y), (*fill, 255))
+    if kind == "full":
+        im.putpixel((2, 2), (255, 190, 190, 255))
+    return im.resize((w * px, h * px), Image.NEAREST)
+
+
+def hearts(im, shot, heads, k, fps):
+    """Everybody's health over their head. Hearts are lost one after another, a third into the shot, or with the blink."""
+    bars = []
+    for who, (a, b) in (shot.get("hearts") or {}).items():
+        if who in heads and heads[who]:
+            x, y = heads[who][min(k, len(heads[who]) - 1)]
+            if .04 < x < .96:
+                bars.append([x * W, y * H, a, b])
+    step, wide = 42, 42 * 10
+    bars.sort()
+    for i, bar in enumerate(bars):
+        bar[0] = max(wide / 2 + 24, min(W - wide / 2 - 24, bar[0]))
+        if i and bar[0] - bars[i - 1][0] < wide + 24:  # two bars never touch
+            mid = min(max((bar[0] + bars[i - 1][0]) / 2, wide + 36), W - wide - 36)
+            bars[i - 1][0], bar[0] = mid - wide / 2 - 12, mid + wide / 2 + 12
+    late = any(m.get("act") == "blink" for m in shot.get("cast") or [])  # not before the blink that costs them
+    t = k / fps - (.72 if late else .33) * shot["duration"]
+    for x, y, a, b in bars:
+        y = max(190, y - 60)
+        for j in range(10):
+            gone = t - (a - 1 - j) * .07 if b <= j < a else None  # the last heart goes first
+            kind = "full" if j < b or (gone is not None and gone < 0) else "hit" if gone is not None and gone < .12 else "lost"
+            g = heart(kind)
+            im.paste(g, (int(x - wide / 2 + step * j - 6), int(y - (10 if kind == "hit" else 0))), g)
+
+
+@lru_cache(maxsize=512)
+def loud_card(words, hot):
+    """Captions for comedy: wide, heavy letters with a thick dark edge."""
+    f = ImageFont.truetype(str(config.FONTS / "Archivo-Variable.ttf"), 92)
+    f.set_variation_by_axes([900 if a["maximum"] > 200 else 118 for a in f.get_variation_axes()])
+    texts = [w.upper().strip('"') for w in words]
+    space = f.getlength(" ") * 1.1
+    width = sum(f.getlength(t) for t in texts) + space * (len(texts) - 1)
+    im = Image.new("RGBA", (int(width) + 120, 220), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for edge in (True, False):
+        x = 60
+        for i, t in enumerate(texts):
+            if edge:
+                d.text((x, 52), t, font=f, fill=(16, 13, 20, 255), stroke_width=15, stroke_fill=(16, 13, 20, 255))
+                d.text((x, 59), t, font=f, fill=(16, 13, 20, 255), stroke_width=15, stroke_fill=(16, 13, 20, 255))
+            else:
+                d.text((x, 52), t, font=f, fill=(255, 218, 51, 255) if i == hot else (255, 255, 255, 255))
+            x += f.getlength(t) + space
+    k = min(1.0, 940 / width)
+    return im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS) if k < 1 else im
+
+
 @lru_cache(maxsize=512)
 def card_image(words, hot, strong):
     f = font("anton", 104)
@@ -68,6 +137,9 @@ def wordmark(size, name):
     a, _, b = name.upper().partition(" ")
     if not b:
         a, b = "", name
+    lead = ""
+    if len(a) < 4 and a:  # "BRO" on its own line would be too small to read: the whole name goes on the big line, its first word in the channel's colour
+        lead, a, b = a + " ", "", f"{a} {b}"
     while size > 40 and max(font("anton", size).getlength(b), font("archivo", int(size * .3)).getlength(a)) + size > W - 60:
         size -= 6  # a long name is set smaller, never cut off
     f1, f2 = font("archivo", int(size * .30)), font("anton", size)
@@ -76,6 +148,8 @@ def wordmark(size, name):
     d = ImageDraw.Draw(im)
     d.text((size * .5, 0), a, font=f1, fill=(*AMBER, 255))
     d.text((size * .5, size * .28), b, font=f2, fill=(*BONE, 255))
+    if lead:
+        d.text((size * .5, size * .28), lead, font=f2, fill=(*AMBER, 255))
     y = int(size * 1.68)
     d.polygon([(size * .5, y), (size * 1.5, y), (size * 1.62, y + size * .09), (w - size * .5, y + size * .09), (w - size * .5, y + size * .13), (size * .5, y + size * .13)], fill=(*AMBER, 255))
     return im
@@ -189,10 +263,12 @@ def blend(a, b, t, kind):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
-def vignette():
+def vignette(comic=False):
     y, x = np.mgrid[0:H, 0:W]
     v = 1 - .30 * np.clip(((x / W - .5) ** 2 * 1.5 + (y / H - .5) ** 2 * 1.6) * 1.9, 0, 1)
     v *= 1 - .22 * np.exp(-(((y - CAP_Y - 90) / 200.0) ** 2))  # quiet band behind captions
+    if comic:  # bright daylight: only a breath of shade in the corners
+        v = 1.13 * (1 - .10 * np.clip(((x / W - .5) ** 2 * 1.5 + (y / H - .5) ** 2 * 1.6) * 1.9, 0, 1))
     return (v[..., None] * 256).astype(np.uint16)
 
 
@@ -205,7 +281,7 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
         strong[s["id"]] = set(flat(s.get("emphasis") or "").split()) - {"the", "a", "of", "and"}
     total = round((shots[-1]["start"] + shots[-1]["duration"]) * fps)
     starts = [round(s["start"] * fps) for s in shots] + [total]
-    vig, mark, tag, end = vignette(), alpha(wordmark(34, cfg["channel"]), .72), label(number, subject, cfg["series"]), wordmark(150, cfg["channel"])
+    vig, mark, tag, end = vignette(comic), alpha(wordmark(34, cfg["channel"]), .72), label(number, subject, cfg["series"]), wordmark(150, cfg["channel"])
     tline = font("archivo", 40)
     tmp = Path(str(out) + ".part.mp4")
     enc = subprocess.Popen([config.ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", str(audio),
@@ -217,13 +293,17 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
         for i, s in enumerate(shots):
             n = starts[i + 1] - starts[i]
             clip = Clip(Path(frames_dir) / s["id"], step, fps, n + (0 if comic else OVERLAP))
+            heads = Path(frames_dir) / s["id"] / "heads.json"
+            heads = json.loads(heads.read_text()) if s.get("hearts") and heads.exists() else {}
             for k in range(n):
                 f, t = clip.next(), (starts[i] + k) / fps
                 if prev and k < OVERLAP and s["transition"] != "cut":
                     f = blend(prev.next(), f, (k + 1) / (OVERLAP + 1), s["transition"])
-                im = Image.fromarray(((f.astype(np.uint16) * vig) >> 8).astype(np.uint8))
+                im = Image.fromarray(np.minimum((f.astype(np.uint32) * vig) >> 8, 255).astype(np.uint8))
                 remain = total / fps - t
-                im.paste(mark, (52, 150), mark) if 2.6 < t and remain > 1.5 else None
+                if heads:
+                    hearts(im, s, heads, k, fps)
+                im.paste(mark, (52, 150), mark) if not heads and 2.6 < t and remain > 1.5 else None
                 if t < 2.6 and not comic:
                     a = min(1, t / .18) * min(1, (2.6 - t) / .3)
                     x = int(60 - 60 * (1 - min(1, t / .22)) ** 3)
@@ -248,7 +328,7 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
                     ws = c["words"]
                     hot = max((j for j, w in enumerate(ws) if w["s"] <= t + .01), default=0)
                     st = tuple(j for j, w in enumerate(ws) if flat(w["w"]) in strong[ws[0]["shot"]])
-                    g = card_image(tuple(w["w"].strip(".,;:") if comic else w["w"] for w in ws), hot, st)
+                    g = loud_card(tuple(w["w"].strip(".,;:") for w in ws), hot) if comic else card_image(tuple(w["w"] for w in ws), hot, st)
                     pop = 1 + .10 * max(0, 1 - (t - c["s"]) / .10)
                     if pop > 1.005:
                         g = g.resize((int(g.width * pop), int(g.height * pop)), Image.BILINEAR)

@@ -1,0 +1,300 @@
+{
+ "title": "My nana taught me how to drive",
+ "angle": "Jay needs one hour of driving practice. Nana needs a driver.",
+ "category": "Family",
+ "caption": "she said 'don't look at the bag' 😭",
+ "hashtags": [
+  "comedy",
+  "grandma",
+  "driving",
+  "storytime",
+  "animation"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "car",
+   "people": [
+    "jay",
+    "nana"
+   ],
+   "at": {
+    "jay": "driver",
+    "nana": "passenger"
+   }
+  },
+  {
+   "place": "car",
+   "people": [
+    "jay",
+    "nana",
+    "officer"
+   ],
+   "at": {
+    "jay": "driver",
+    "nana": "passenger",
+    "officer": "back"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "officer",
+    "nana",
+    "jay"
+   ],
+   "at": {
+    "officer": "left",
+    "nana": "right",
+    "jay": "back"
+   }
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "nana",
+    "jay"
+   ],
+   "at": {
+    "nana": "left",
+    "jay": "right"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My nana gave me one driving lesson, and now I can't go back to Louisiana.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "dry, stating a fact",
+   "react": {
+    "nana": [
+     "idle",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "nana",
+   "line": "Nice and slow, baby. Check your mirrors. Jesus is watching.",
+   "scene": 0,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Okay. Mirrors. Where are we going?",
+   "scene": 0,
+   "act": "idle",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "nana",
+   "line": "Just the bank, baby. I'll be two little minutes. Leave it running. Face the road.",
+   "scene": 0,
+   "act": "idle",
+   "mood": "neutral",
+   "cam": "close",
+   "how": "sweet, casual",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "She's in there for two minutes. She comes back with a bag. She's not walking, by the way. I've never seen her run.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "stare",
+   "mood": "shocked",
+   "cam": "close",
+   "how": "slow, suspicious"
+  },
+  {
+   "who": "nana",
+   "line": "Drive, sugar.",
+   "scene": 0,
+   "act": "idle",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Nana, what's in the bag?",
+   "scene": 0,
+   "act": "idle",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "nana",
+   "line": "Butterscotch. Drive the f***ing car.",
+   "scene": 0,
+   "act": "lean",
+   "mood": "evil",
+   "cam": "close",
+   "how": "sweet voice, very calm, dangerous",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "I ran four red lights. She was reading me directions from memory. She said, take the alley, they never check the alley.",
+   "scene": 0,
+   "aside": true,
+   "show": "nana",
+   "act": "point",
+   "mood": "proud",
+   "cam": "close",
+   "how": "fast, scared"
+  },
+  {
+   "who": "jay",
+   "line": "Who's they, nana? Who is they?",
+   "scene": 0,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And then I hear the siren.",
+   "scene": 2,
+   "aside": true,
+   "show": "officer",
+   "act": "enter",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "whispering in fear",
+   "react": {
+    "nana": [
+     "still",
+     "neutral"
+    ],
+    "jay": [
+     "cower",
+     "nervous"
+    ]
+   },
+   "hit": "sting"
+  },
+  {
+   "who": "jay",
+   "line": "We're going to jail. I'm too pretty for jail.",
+   "scene": 0,
+   "act": "cower",
+   "mood": "sad",
+   "cam": "close",
+   "how": "quick, close to tears"
+  },
+  {
+   "who": "officer",
+   "line": "Ma'am. Do you know why I stopped you?",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "nana",
+   "line": "Is that little Terrence? Boy, I changed your diapers. Stand up straight. Does your mother know you talk to people like this?",
+   "scene": 2,
+   "act": "hips",
+   "mood": "neutral",
+   "cam": "close",
+   "pause": 0.3
+  },
+  {
+   "who": "officer",
+   "line": "Yes, ma'am. Sorry, ma'am.",
+   "scene": 2,
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "suddenly small, embarrassed, quick",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "He gave us an escort home. With the lights on.",
+   "scene": 2,
+   "aside": true,
+   "show": "nana",
+   "act": "wave",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "in total disbelief",
+   "react": {
+    "officer": [
+     "walk",
+     "nervous"
+    ],
+    "jay": [
+     "headgrab",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "nana",
+   "line": "Same time next week, sugar?",
+   "scene": 3,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close",
+   "how": "sweet, casual"
+  },
+  {
+   "who": "jay",
+   "line": "So I get inside, and I open the bag. I have to know. And it's pens. It's four hundred bank pens.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "hold",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "slow, confused",
+   "prop": "box",
+   "react": {
+    "nana": [
+     "crossed",
+     "proud"
+    ]
+   },
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.6
+  },
+  {
+   "who": "jay",
+   "line": "Nana, these are free!",
+   "scene": 3,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "nana",
+   "line": "Not when they're on the chain, baby.",
+   "scene": 3,
+   "act": "lean",
+   "mood": "evil",
+   "cam": "close",
+   "how": "quiet, slow, very proud",
+   "hit": "cash",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

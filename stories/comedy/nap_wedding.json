@@ -1,0 +1,321 @@
+{
+ "title": "I fell asleep at school and woke up at a wedding",
+ "angle": "Jay falls asleep on the gym floor on a Friday. On Saturday the school rents the gym out.",
+ "category": "Work and school",
+ "style": "told",
+ "caption": "i'm in ALL the photos 💀",
+ "hashtags": [
+  "storytime",
+  "school",
+  "comedy",
+  "animation",
+  "relatable"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "classroom",
+   "people": [
+    "jay",
+    "teacher"
+   ],
+   "at": {
+    "jay": "seat2",
+    "teacher": "teacher"
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "jay"
+   ],
+   "at": {
+    "jay": "floor"
+   },
+   "sign": "GO    HOME"
+  },
+  {
+   "place": "gym",
+   "people": [
+    "lady",
+    "guy",
+    "jay"
+   ],
+   "at": {
+    "lady": "left",
+    "guy": "right",
+    "jay": "back"
+   },
+   "board": "JUST MARRIED",
+   "sign": "OH    NO",
+   "wear": {
+    "guy": {
+     "top": [
+      "shirt",
+      [
+       0.02,
+       0.02,
+       0.03
+      ]
+     ],
+     "tie": [
+      0.7,
+      0.05,
+      0.05
+     ]
+    },
+    "lady": {
+     "wears": [
+      0.92,
+      0.9,
+      0.86
+     ]
+    }
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "nana",
+    "jay",
+    "guy"
+   ],
+   "at": {
+    "nana": "left",
+    "jay": "right",
+    "guy": "back"
+   },
+   "board": "JUST MARRIED",
+   "sign": "OH    NO",
+   "wear": {
+    "guy": {
+     "top": [
+      "shirt",
+      [
+       0.02,
+       0.02,
+       0.03
+      ]
+     ],
+     "tie": [
+      0.7,
+      0.05,
+      0.05
+     ]
+    }
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "I closed my eyes in gym class for one second, and I woke up at a wedding.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "shocked",
+   "cam": "full",
+   "how": "calm, still confused about it"
+  },
+  {
+   "who": "jay",
+   "line": "Let me explain. I was tired. I went to bed at five, because I had to watch a man build a swimming pool with a stick.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "idle",
+   "mood": "dazed",
+   "cam": "close",
+   "how": "tired, defending himself"
+  },
+  {
+   "who": "jay",
+   "line": "So it's Friday, last class, and I lie down behind the mats. Just to rest my eyes.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "faint",
+   "mood": "dazed",
+   "cam": "full",
+   "how": "soft, sleepy"
+  },
+  {
+   "who": "jay",
+   "line": "And I open them. And there's music. And there are flowers. And there's a lady in a white dress, crying.",
+   "scene": 2,
+   "aside": true,
+   "show": "lady",
+   "act": "idle",
+   "mood": "sad",
+   "cam": "wide",
+   "how": "slow, one thing at a time",
+   "react": {
+    "guy": [
+     "idle",
+     "happy"
+    ],
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   },
+   "tears": "lady"
+  },
+  {
+   "who": "jay",
+   "line": "It's Saturday. It's four in the afternoon. They rent out the f***ing gym.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "how": "flat, then louder",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "And I'm standing right behind the groom. In shorts. So people think I'm with him.",
+   "scene": 2,
+   "aside": true,
+   "show": "guy",
+   "act": "idle",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "quick, embarrassed",
+   "react": {
+    "lady": [
+     "still",
+     "neutral"
+    ],
+    "jay": [
+     "cower",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "What was I supposed to do? Leave? It was beautiful.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "shrug",
+   "mood": "sad",
+   "cam": "close",
+   "how": "honest, a bit moved",
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "Then somebody gives me a microphone. They say, best man, your speech.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "hold",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "quiet, dread",
+   "prop": "mic",
+   "hit": "sting"
+  },
+  {
+   "who": "jay",
+   "line": "I don't know these people. So I said, when I first saw you two. Which was recently.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "hold",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "slow, choosing every word",
+   "prop": "mic",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "And I said, love is like gym class. You don't want to go. It smells weird. But then you wake up, and you're happy.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "explain",
+   "mood": "proud",
+   "cam": "close",
+   "how": "soft, honestly wise"
+  },
+  {
+   "who": "jay",
+   "line": "People were crying. The groom hugged me. A grandma asked if I was single.",
+   "scene": 3,
+   "aside": true,
+   "show": "nana",
+   "act": "dance",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "proud list, scared at the end",
+   "react": {
+    "jay": [
+     "still",
+     "nervous"
+    ],
+    "guy": [
+     "cheer",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "I caught the flowers. I'm in every photo. I have a key to their house.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "full",
+   "how": "amazed, happy",
+   "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "And at the end, I ask the groom, hey, where's your real best man?",
+   "scene": 3,
+   "aside": true,
+   "show": "guy",
+   "act": "shrug",
+   "mood": "neutral",
+   "cam": "wide",
+   "how": "casual",
+   "react": {
+    "jay": [
+     "idle",
+     "neutral"
+    ],
+    "nana": [
+     "idle",
+     "happy"
+    ]
+   },
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "And he goes, I don't know, man. I fell asleep here on Thursday.",
+   "scene": 3,
+   "aside": true,
+   "show": "guy",
+   "act": "still",
+   "mood": "deadpan",
+   "cam": "close",
+   "how": "flat, dead serious",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

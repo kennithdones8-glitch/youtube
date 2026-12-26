@@ -29,6 +29,8 @@ DEFAULTS = {
     "ollama_url": "http://127.0.0.1:11434",
     "model": "qwen2.5:7b-instruct",          # research and checking
     "writer_model": "qwen2.5:14b-instruct",  # story lines; slower, writes better
+    "swearing": "bleep",        # comedy: "bleep" covers swear words with a tone, "loud" lets them be heard; captions always have stars
+    "voice_actors": True,       # comedy: acted voices (about 6 GB, fetched once); off = the plain voices
     "voice": "am_michael",
     "voice_speed": 0.95,
     "breath": 0.42,  # seconds between sentences
@@ -54,7 +56,7 @@ DEFAULTS = {
     "min_score": 80,
 }
 # what belongs to this computer rather than to one channel: every channel takes these from config.json
-MACHINE = ("ollama_url", "model", "writer_model", "engine", "render_width", "samples", "look", "crisp", "auto_samples", "camera_cuts", "frame_step", "fps", "stage_retries", "repair_limit", "min_score", "currency")
+MACHINE = ("ollama_url", "model", "writer_model", "engine", "render_width", "samples", "look", "crisp", "voice_actors", "auto_samples", "camera_cuts", "frame_step", "fps", "stage_retries", "repair_limit", "min_score", "currency")
 _channel = ContextVar("channel", default=os.environ.get("UFILES_CHANNEL", ""))
 
 

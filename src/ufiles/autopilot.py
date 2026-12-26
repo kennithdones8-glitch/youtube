@@ -41,7 +41,7 @@ def top_up(st):
     mine = planner.next_idea(db)
     if mine:  # what the owner planned comes before anything the studio thinks of
         return planner.start(st, mine["id"], 0)
-    if db.one("SELECT count(*) n FROM topics WHERE status IN ('candidate','researched')")["n"] < 20:
+    if db.one("SELECT count(*) n FROM topics WHERE status IN ('candidate','researched')")["n"] < 20 or comedy.on(st.cfg) and comedy.trends(db, fresh=True):
         from .research import discover
         cat = min(config.CATEGORIES, key=lambda c: db.one("SELECT count(*) n FROM topics WHERE category=?", c)["n"])
         try:

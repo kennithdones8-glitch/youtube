@@ -29,7 +29,9 @@ GOLD, RED, GREEN, TEAL, BLUE, PINK, ORANGE, PURPLE = (.95, .60, .08), (.72, .03,
 def planks(c, width=.34):
     m, n, b = st.material("planks")
     co = n.add("ShaderNodeTexCoord").outputs["Object"]
-    t = n.add("ShaderNodeTexBrick", {"Vector": co, "Color1": (*c, 1), "Color2": (*(x * .80 for x in c), 1), "Mortar": (*(x * .45 for x in c), 1), "Scale": 1.0, "Mortar Size": .006, "Brick Width": 2.6, "Row Height": width}).outputs[0]
+    s = n.add("ShaderNodeSeparateXYZ", {0: co})
+    co = n.add("ShaderNodeCombineXYZ", {0: s.outputs[1], 1: s.outputs[0]}).outputs[0]  # the boards run away from us
+    t = n.add("ShaderNodeTexBrick", {"Vector": co, "Color1": (*c, 1), "Color2": (*(x * .95 for x in c), 1), "Mortar": (*(x * .50 for x in c), 1), "Scale": 1.0, "Mortar Size": .009, "Brick Width": 5.2, "Row Height": width}).outputs[0]
     n.link(t, b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = .42
     return m
@@ -56,6 +58,8 @@ def words(text, size, loc, mat, rot=(math.pi / 2, 0, 0), parent=None, depth=.012
 
 
 def room(wall, floor, w=9.0, d=6.2, back=2.6, h=9.0, skirt=WHITE, side=True):
+    grey = (.68, .65, .62)  # walls stay quiet, so that the people carry the colour
+    wall = tuple(a * .42 + b * .58 for a, b in zip(wall, grey))
     f = box("floor", (w + 6, d + 8, .1), (0, back - d / 2 - 2, -.05), floor, 0)
     m = paint(wall, .8, 0)
     box("wall", (w + 6, .12, h), (0, back, h / 2), m, 0)
@@ -67,13 +71,48 @@ def room(wall, floor, w=9.0, d=6.2, back=2.6, h=9.0, skirt=WHITE, side=True):
     return f
 
 
-def window(x, z, y, w=1.7, h=1.7, night=False, snow=False):
-    sky = st.glow("sky_n" if night else "sky_d", (.015, .03, .11) if night else (.42, .68, 1), 1.0 if night else 1.5)
+def ceiling(z=4.35, back=2.6):
+    """A white-grey ceiling with long lamps in it."""
+    box("ceiling", (15, 5.2, .1), (0, back - 2.6, z), paint((.58, .50, .44), .9, 0), 0)
+    lit = st.glow("panel", (1, .93, .72), 1.25)
+    for y in (back - 1.0, back - 3.4):
+        for x in (-3.4, 0, 3.4):
+            box("panelframe", (1.9, .50, .06), (x, y, z - .06), paint((.62, .54, .46), .7), .01)
+            o = box("panel", (1.74, .36, .03), (x, y, z - .10), lit, 0)
+            o.visible_diffuse = False
+
+
+def poster(text, x, z, y, w, h, c=(.03, .22, .24), d=(.88, .36, .10)):
+    box("posterframe", (w + .12, .06, h + .12), (x, y - .05, z), paint((.22, .11, .06), .6), .015)
+    box("poster", (w, .02, h), (x, y - .09, z), paint((.88, .80, .60), .8, 0), 0)
+    ink = paint(c, .8, 0)
+    words(text, w * .235, (x, y - .105, z + h * .37), ink, depth=.002)
+    for r, m in ((.30, ink), (.22, paint(d, .8, 0)), (.13, paint((.92, .62, .20), .8, 0))):
+        o = st.lathe("ring", [(1e-4, .004), (w * r, .004), (w * r, 0)], m, 40)
+        o.rotation_euler, o.location = (math.pi / 2, 0, 0), (x, y - .100 - .08 * (.30 - r), z - h * .10)
+
+
+def notes(x, z, y, w, h):
+    """A cork board with papers on it."""
+    box("corkframe", (w + .12, .06, h + .12), (x, y - .05, z), paint((.36, .17, .08), .6), .015)
+    box("cork", (w, .03, h), (x, y - .08, z), paint((.58, .29, .12), .9, 0), 0)
+    for i, (a, b, c) in enumerate(((-.36, .12, (.88, .80, .70)), (-.08, .18, (.45, .55, .46)), (.22, .06, (.88, .80, .70)))):
+        o = box("note", (.30, .012, .38), (x + a * w, y - .105, z + b * h), paint(c, .9, 0), 0)
+        o.rotation_euler.y = (-.05, .04, .03)[i]
+        for k in range(3):
+            box("line", (.20 - .04 * (k == 2), .004, .010), (x + a * w, y - .114, z + b * h + .06 - .06 * k), paint((.42, .40, .38), .9, 0), 0)
+        ball("pin", .018, paint((.10, .10, .11), .4), (x + a * w, y - .12, z + b * h + .165), seg=12)
+
+
+def window(x, z, y, w=1.7, h=1.7, night=False, snow=False, curtains=True):
+    sky = st.glow("sky_n" if night else "sky_d", (.015, .03, .11) if night else (.66, .86, .92), 1.0 if night else 1.05)
     box("pane", (w, .03, h), (x, y - .07, z), sky, 0)
     fr = paint(WHITE)
     for a, b, c, e in ((w + .2, .12, 0, h / 2), (w + .2, .12, 0, -h / 2), (.12, h + .2, w / 2, 0), (.12, h + .2, -w / 2, 0), (.06, h, 0, 0), (w, .06, 0, 0)):
         box("frame", (a, .12, b), (x + c, y - .10, z + e), fr, .02)
     box("sill", (w + .4, .30, .08), (x, y - .18, z - h / 2 - .06), fr, .02)
+    if not curtains:
+        return
     cur = soft((.80, .30, .16))
     for q in (-1, 1):
         for i in range(4):
@@ -171,8 +210,8 @@ def living_room(c):
     seat = sofa(.1, 1.35, (.62, .12, .09))
     lamp(2.35, 1.6)
     plant(-2.75, 1.5, 1.2)
-    return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (-1.9, .3, 18, None), "far": (2.0, .2, -22, None), "front": (0, -2.0, 0, None),
-                       "seat1": (-.85, 1.10, 0, seat), "seat2": (.1, 1.10, 0, seat), "seat3": (1.05, 1.10, 0, seat), "floor": (1.55, -1.1, -20, None)},
+    return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (.02, .30, 0, None), "far": (1.75, .2, -22, None), "front": (0, -2.0, 0, None),
+                       "seat1": (-.85, 1.10, 0, seat), "seat2": (.1, 1.10, 0, seat), "seat3": (1.05, 1.10, 0, seat), "floor": (.05, -1.45, -6, None)},
                 wide=((0, -7.4, 1.75), (0, 0, 1.08), 45), tree=(-2.35, .6), hang=(2.42, 3.75), gifts=(-1.9, -.1))
 
 
@@ -219,7 +258,7 @@ def bedroom(c):
     box("headboard", (2.1, .14, 1.2), (2.35, 2.42, .7), paint(WOOD, .5), .06)
     st.lathe("rug", [(1e-4, .02), (1.5, .02), (1.54, .0)], soft((.80, .46, .14)), 64).location = (-.2, -.9, 0)
     return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (-.2, .5, 10, None), "far": (1.0, .1, -20, None), "front": (0, -2.0, 0, None),
-                       "seat1": (-1.0, .80, 30, .64), "seat2": (1.75, -.35, -15, .74), "seat3": (2.5, -.35, -20, .74), "floor": (.4, -1.3, -10, None)},
+                       "seat1": (-1.0, .80, 30, .64), "seat2": (1.75, -.35, -15, .74), "seat3": (2.5, -.35, -20, .74), "floor": (.05, -1.45, -6, None)},
                 wide=((0, -7.4, 1.80), (-.05, 0, 1.08), 45), tree=(.75, 1.9), hang=(2.42, 3.75), gifts=(.6, 1.2), monitor=(-1.75, 1.95, 1.66))
 
 
@@ -244,7 +283,7 @@ def kitchen(c):
     st.lathe("kettle", [(1e-4, 0), (.18, 0), (.20, .12), (.13, .30), (.03, .34), (1e-4, .36)], paint((.85, .55, .06), .3, .5)).location = (.75, 2.05, 1.12)
     table(0, .1, 2.2, 1.0, 1.0)
     return dict(marks={"left": (-.82, -1.15, 28, None), "right": (.82, -1.15, -28, None), "center": (0, .85, 0, None), "back": (-.9, 1.0, 14, None), "far": (1.35, .95, -14, None), "front": (0, -1.9, 0, None),
-                       "seat1": (-.6, .55, 5, .66), "seat2": (.6, .55, -5, .66), "seat3": (0, .55, 0, .66), "floor": (1.9, -1.4, -25, None)},
+                       "seat1": (-.6, .55, 5, .66), "seat2": (.6, .55, -5, .66), "seat3": (0, .55, 0, .66), "floor": (.05, -1.75, -6, None)},
                 wide=((0, -7.6, 1.95), (0, 0, 1.08), 42), tree=(-3.1, .4), hang=(2.42, 4.0), gifts=(-2.6, -.4), top=(0, -.15, 1.05))
 
 
@@ -272,38 +311,57 @@ def burger(c):
     for i in range(3):
         st.lathe("cup", [(1e-4, 0), (.085, 0), (.115, .30), (.125, .31), (1e-4, .33)], w).location = (-1.75 + .32 * i, .35, 1.21)
     return dict(marks={"left": (-.85, -.95, 26, None), "right": (.85, -.95, -26, None), "center": (0, -1.0, 0, None), "back": (-.35, 1.15, 0, None), "far": (1.25, 1.15, -6, None), "front": (0, -2.1, 0, None),
-                       "behind": (0, 1.15, 0, None), "till": (1.2, 1.15, -8, None), "floor": (1.9, -1.5, -25, None)}, high={"behind": .22, "till": .22, "back": .22, "far": .22},
+                       "behind": (0, 1.15, 0, None), "till": (1.2, 1.15, -8, None), "floor": (.05, -1.65, -6, None)}, high={"behind": .22, "till": .22, "back": .22, "far": .22},
                 wide=((0, -7.6, 2.0), (0, 0, 1.36), 42), tree=(-2.75, -.6), hang=(2.42, 4.9), gifts=(-2.2, -1.2), top=(0, .1, 1.21))
 
 
 def classroom(c):
-    room((.72, .62, .40), planks((.56, .32, .15)))
-    box("board", (4.4, .08, 1.75), (-.5, 2.5, 2.35), paint((.025, .13, .085), .8, 0), .01)
-    for a, b, x, z in ((4.6, .12, -.5, 3.26), (4.6, .12, -.5, 1.44), (.12, 1.9, -2.76, 2.35), (.12, 1.9, 1.76, 2.35)):
-        box("boardframe", (a, .14, b), (x, 2.48, z), paint(WOOD, .5), .02)
-    ch = paint((.85, .87, .84), .95, 0)
-    words(c.get("board") or "POP QUIZ", .52, (-.5, 2.44, 2.62), ch)
-    for i in range(2):
-        st.tube("chalkline", [(-2.0 + .3 * k, 2.44, 2.02 - .22 * i + .02 * math.sin(k * 2)) for k in range(11 - 3 * i)], .012, ch)
-    window(3.1, 2.6, 2.55, 1.3, 1.7, night=c["night"])
-    st.lathe("clock", [(1e-4, .06), (.26, .06), (.30, 0)], paint(WHITE, .4), 40).rotation_euler = (math.pi / 2, 0, 0)
-    bpy.data.objects["clock"].location = (2.0, 2.5, 3.7)
-    for a, L in ((.5, .19), (2.4, .14)):
-        st.tube("hand", [(2.0, 2.42, 3.7), (2.0 + L * math.cos(a), 2.42, 3.7 + L * math.sin(a))], .014, paint(BLACK))
+    room((.70, .68, .68), planks((.80, .48, .30), .42), h=4.4)
+    ceiling()
+    window(-3.3, 2.45, 2.55, 1.9, 2.2, night=c["night"], curtains=False)
+    box("blind", (2.2, .16, .55), (-3.3, 2.40, 3.55), paint((.55, .47, .40), .9), .02)
+    notes(-1.25, 2.45, 2.54, 1.75, 1.10)
+    poster(c.get("board") or "CHESS CLUB", .62, 2.62, 2.54, 1.15, 1.5)
+    st.lathe("clock", [(1e-4, .06), (.23, .06), (.24, .075), (.28, .07), (.28, 0)], paint((.16, .10, .07), .5), 40).rotation_euler = (math.pi / 2, 0, 0)
+    bpy.data.objects["clock"].location = (1.75, 2.54, 3.30)
+    st.lathe("dial", [(1e-4, .01), (.23, .01), (.23, 0)], paint((.88, .82, .70), .6), 40).rotation_euler = (math.pi / 2, 0, 0)
+    bpy.data.objects["dial"].location = (1.75, 2.475, 3.30)
+    for a, L in ((.5, .16), (2.4, .11)):
+        st.tube("hand", [(1.75, 2.45, 3.30), (1.75 + L * math.cos(a), 2.45, 3.30 + L * math.sin(a))], .011, paint(BLACK))
+    box("doorframe", (1.36, .10, 2.75), (3.35, 2.52, 1.37), paint((.24, .15, .10), .6), .02)
+    box("door", (1.16, .10, 2.62), (3.35, 2.48, 1.31), paint((.13, .20, .23), .6), .02)
+    box("doorglass", (.40, .10, .85), (3.45, 2.455, 1.85), paint((.36, .48, .52), .2), .01)
+    box("roomsign", (.52, .05, .26), (2.42, 2.52, 2.10), paint((.04, .16, .17), .7), .01)
+    words("107", .16, (2.42, 2.485, 2.10), paint((.88, .82, .70), .8, 0), depth=.002)
+    rnd = random.Random(3)
+    for q in (-1, 1):  # what hangs and stands along the side walls
+        for i, (y, col) in enumerate(((-.2, (.03, .22, .24)), (-1.7, (.80, .34, .12)))):
+            box("sideframe", (.06, 1.05, 1.35), (q * 4.40, y, 2.75), paint((.22, .11, .06), .6), .015)
+            box("sheet", (.02, .93, 1.23), (q * 4.355, y, 2.75), paint((.88, .80, .60), .8, 0), 0)
+            for k in range(3):
+                box("block", (.01, .62 - .12 * k, .20), (q * 4.34, y, 3.02 - .28 * k), paint(col if k != 1 else (.92, .62, .20), .8, 0), 0)
+        for z in (.35, .95):
+            box("shelf", (.42, 3.0, .05), (q * 4.18, -.95, z + .55), paint((.62, .36, .17), .5), .01)
+            y = -2.35
+            while y < .40:
+                w, h = rnd.uniform(.06, .12), rnd.uniform(.30, .44)
+                box("book", (.28, w, h), (q * 4.18, y + w / 2, z + h / 2 - .02), paint(rnd.choice(((.62, .16, .08), (.04, .24, .24), (.85, .48, .10), (.80, .70, .52), (.12, .14, .26))), .6), .008)
+                y += w + .008
+        box("shelfbase", (.42, 3.0, .32), (q * 4.18, -.95, .16), paint((.55, .31, .14), .5), .01)
     marks, sets = {}, []
-    for i, (x, y) in enumerate(((-1.35, -.75), (0.05, -.75), (1.45, -.75), (-2.3, .75), (2.4, .75))):
+    for i, (x, y) in enumerate(((-1.45, .05), (0, .05), (1.45, .05), (-.75, 1.65), (.75, 1.65))):
         old = set(bpy.data.objects)
-        box("desktop", (1.0, .62, .07), (x, y - .55, .92), paint((.66, .38, .15), .4), .03)
+        box("desktop", (1.0, .62, .07), (x, y - .55, .92), paint((.80, .52, .26), .5), .03)
         for q in (-1, 1):
-            st.tube("deskleg", [(x + q * .42, y - .75, 0), (x + q * .42, y - .75, .88), (x + q * .42, y - .35, .88), (x + q * .42, y - .35, 0)], .025, paint(STEEL, .3))
-        chair(x, y, 0, ((.10, .35, .55), (.80, .35, .06), (.55, .08, .12), (.14, .42, .16), (.45, .18, .5))[i], h=.60)
+            st.tube("deskleg", [(x + q * .42, y - .75, 0), (x + q * .42, y - .75, .88), (x + q * .42, y - .35, .88), (x + q * .42, y - .35, 0)], .025, paint((.10, .11, .13), .5))
+        chair(x, y, 0, (.075, .085, .10), h=.60)
         sets.append((x, y, [o for o in bpy.data.objects if o not in old]))
         if i < 3:
             marks[f"seat{i + 1}"] = (x, y - .05, 0, .60)
         else:
             marks[f"seat{i + 1}"] = (x, y - .05, 0, .60)
-    marks.update({"left": (-1.6, .95, 24, None), "right": (1.3, 1.05, -24, None), "center": (-.1, 1.2, 0, None), "back": (.8, 1.6, -10, None), "far": (2.4, 1.5, -24, None), "front": (0, -2.3, 0, None), "teacher": (.75, 1.35, -14, None), "floor": (2.5, -1.3, -25, None)})
-    return dict(marks=marks, sets=sets, wide=((0, -7.9, 2.15), (0, 0, 1.18), 44), tree=(-3.3, 1.8), hang=(2.42, 3.75), gifts=(-3.0, 1.0))
+    marks.update({"left": (-.66, -1.75, 20, None), "right": (.66, -1.75, -20, None), "center": (0, -1.5, 0, None), "back": (-1.75, -1.15, 24, None), "far": (1.8, -1.25, -24, None), "front": (0, -2.7, 0, None), "teacher": (1.5, -1.5, -20, None), "floor": (1.5, -2.3, -25, None)})
+    return dict(marks=marks, sets=sets, crowd=[("lady", "seat1"), ("guy", "seat3"), ("kid", "seat4")], wide=((0, -7.6, 1.65), (0, 0, 1.40), 34), tree=(-3.3, 1.8), hang=(2.42, 3.75), gifts=(-3.0, 1.0))
 
 
 def store(c):
@@ -339,7 +397,7 @@ def store(c):
     words(c.get("sign") or "AISLE 7", .40, (0, 1.33, 4.05), paint(WHITE, .5))
     for q in (-1, 1):
         st.tube("chain", [(q * .7, 1.4, 4.35), (q * .7, 1.4, 5.6)], .015, paint(STEEL, .3))
-    return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (-.6, .7, 10, None), "far": (1.4, .6, -20, None), "front": (0, -2.0, 0, None), "floor": (1.7, -1.2, -20, None)},
+    return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (.02, .45, 0, None), "far": (1.4, .6, -20, None), "front": (0, -2.0, 0, None), "floor": (.05, -1.5, -6, None)},
                 wide=((0, -7.4, 1.80), (0, 0, 1.10), 45), tree=(-2.3, 1.0), hang=(1.7, 3.35), gifts=(-1.7, .6))
 
 
@@ -378,7 +436,7 @@ def street(c):
     ball("mailbox", (.20, .34, .17), paint(BLUE, .35, .4), (2.75, .25, 1.12), seg=24, p=3)
     if night:
         st.world_color((.012, .02, .07), 1.0)
-    return dict(marks={"left": (-.82, -.85, 28, None), "right": (.82, -.85, -28, None), "center": (0, -.9, 0, None), "back": (-1.6, 1.0, 14, None), "far": (1.8, .9, -20, None), "front": (0, -2.0, 0, None), "door": (.6, 3.25, 0, None), "floor": (1.7, -1.2, -20, None)},
+    return dict(marks={"left": (-.82, -.85, 28, None), "right": (.82, -.85, -28, None), "center": (0, -.9, 0, None), "back": (.02, .45, 0, None), "far": (1.8, .9, -20, None), "front": (0, -2.0, 0, None), "door": (.6, 3.25, 0, None), "floor": (.05, -1.5, -6, None)},
                 wide=((0, -7.8, 1.65), (0, 0, 1.12), 44), tree=(-2.2, 1.6), hang=(3.80, 3.5), gifts=(-1.7, 1.1), outside=True)
 
 
@@ -437,7 +495,77 @@ def car(c):
                 wide=((0, -6.4, 1.70), (0, 0, 1.38), 50), tree=None, hang=None, gifts=None, outside=True, inside_car=True)
 
 
-PLACES = {k: v for k, v in list(globals().items()) if k in ("living_room", "bedroom", "kitchen", "burger", "classroom", "store", "street", "car")}
+def gym(c):
+    """A school gym: a shining floor with lines, benches along the wall, a hoop and a scoreboard."""
+    room((.62, .60, .56), planks((.62, .33, .13), .30), w=11.0, back=3.4)
+    line, red = paint(WHITE, .4, .2), paint((.62, .06, .05), .5)
+    for x in (-1.55, 1.55):
+        box("lane", (.07, 3.4, .012), (x, 1.5, .004), line, 0)
+    box("lane", (3.17, .07, .012), (0, -.20, .004), line, 0)
+    box("key", (3.03, 3.35, .008), (0, 1.5, .003), paint((.60, .10, .06), .35, .3), 0)
+    st.tube("arc", [(1.55 * math.cos(math.pi + a), -.20 + 1.35 * math.sin(math.pi + a), .008) for a in (math.pi * i / 24 for i in range(25))], .032, line)
+    box("pad", (11, .10, 1.5), (0, 3.30, .95), paint((.05, .13, .30), .6), .03)
+    for i in range(9):
+        box("padseam", (.02, .02, 1.5), (-4.4 + 1.1 * i, 3.24, .95), paint((.02, .06, .16), .7), 0)
+    box("stripe", (11, .02, .16), (0, 3.33, 1.86), red, 0)
+    # the hoop
+    box("backboard", (1.75, .07, 1.12), (0, 2.55, 3.42), paint((.86, .88, .90), .2, .5), .03)
+    for a, b, x, z in ((1.75, .06, 0, 3.96), (1.75, .06, 0, 2.88), (.06, 1.12, -.86, 3.42), (.06, 1.12, .86, 3.42), (.62, .05, 0, 3.52), (.62, .05, 0, 3.08), (.05, .48, -.29, 3.30), (.05, .48, .29, 3.30)):
+        box("boardline", (a, .02, b), (x, 2.505, z), red, 0)
+    box("arm", (.14, .9, .14), (0, 3.0, 3.35), paint((.12, .12, .13), .5), .02)
+    ring = [(.29 * math.cos(a), 2.16 + .29 * math.sin(a), 3.02) for a in (TAU * i / 28 for i in range(30))]
+    st.tube("rim", ring, .024, paint((.95, .28, .04), .35, .3))
+    for i in range(12):
+        a, b = TAU * i / 12, TAU * (i + 1) / 12
+        for s in (0, 1):
+            p, q = (a, b) if s else (b, a)
+            st.tube("net", [(.28 * math.cos(p), 2.16 + .28 * math.sin(p), 3.0), (.22 * math.cos((p + q) / 2), 2.16 + .22 * math.sin((p + q) / 2), 2.78), (.17 * math.cos(q), 2.16 + .17 * math.sin(q), 2.58)], .008, line)
+    # benches in steps on both sides
+    for q in (-1, 1):
+        for i in range(3):
+            box("bench", (2.1, .62, .10), (q * 3.95, 2.75 - .62 * (2 - i), .42 + .40 * i), paint((.80, .46, .20), .4, .2), .02)
+            box("riser", (2.1, .05, .40 + .40 * i), (q * 3.95, 3.02 - .62 * (2 - i), .20 + .20 * i), paint((.16, .17, .20), .6), 0)
+    box("scoreboard", (1.7, .12, .86), (-2.05, 3.28, 3.62), paint((.02, .03, .05), .5), .03)
+    words("HOME   GUEST", .17, (-2.05, 3.20, 3.87), paint(WHITE, .6, 0), depth=.002)
+    words(c.get("sign") or "02   58", .42, (-2.05, 3.20, 3.47), st.glow("digits", (1, .16, .04), 2.4), depth=.002)
+    box("banner", (1.25, .04, 1.30), (1.95, 3.30, 3.50), red, .01)
+    words(c.get("board") or "GO GEESE", .24 if len(c.get("board") or "GO GEESE") < 9 else .17, (1.95, 3.265, 3.50), paint(WHITE, .6, 0), depth=.002)
+    ball("spare", .19, paint((.80, .27, .05), .6), (3.0, .9, .19), seg=28)
+    seat = .47
+    return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (.02, .45, 0, None), "far": (1.75, .3, -20, None), "front": (0, -2.0, 0, None), "floor": (.05, -1.5, -6, None)},
+                wide=((0, -7.6, 1.75), (0, 0, 1.46), 36), tree=(-2.6, 1.9), hang=(4.6, 4.2), gifts=(-2.2, 1.2))
+
+
+def hallway(c):
+    """A school hallway: lockers on both sides of a door, a shiny floor, posters nobody reads."""
+    room((.74, .70, .58), tiles((.78, .74, .66), (.62, .60, .55), .9), h=4.4)
+    ceiling()
+    rnd = random.Random(5)
+    for q in (-1, 1):
+        for i in range(6):
+            x = q * (.98 + .52 * i)
+            col = (.045, .27, .30) if (i + (q > 0)) % 2 else (.055, .32, .35)
+            box("locker", (.50, .40, 2.25), (x, 2.38, 1.24), paint(col, .45, .15), .02)
+            for k in range(3):
+                box("vent", (.26, .02, .025), (x, 2.175, 2.08 - .08 * k), paint((.02, .10, .12), .7), 0)
+            box("handle", (.035, .04, .16), (x + .15, 2.165, 1.25), paint(STEEL, .3), .008)
+            if rnd.random() < .4:
+                box("sticker", (.15, .01, .15), (x - .04, 2.17, 1.62), paint(rnd.choice(((.95, .62, .10), (.85, .20, .14), (.90, .88, .80))), .7, 0), .004, rot=(0, rnd.uniform(-.3, .3), 0))
+    box("lockertop", (3.2, .46, .06), (-2.28, 2.36, 2.40), paint((.03, .16, .18), .5), .01)
+    box("lockertop", (3.2, .46, .06), (2.28, 2.36, 2.40), paint((.03, .16, .18), .5), .01)
+    box("doorframe", (1.36, .12, 2.75), (0, 2.54, 1.37), paint((.24, .15, .10), .6), .02)
+    box("door", (1.16, .10, 2.62), (0, 2.48, 1.31), paint((.62, .34, .15), .5), .02)
+    box("doorglass", (.34, .10, .85), (.24, 2.455, 1.85), paint((.55, .68, .72), .2), .01)
+    ball("knob", .05, paint(GOLD, .3), (-.42, 2.40, 1.25), seg=16)
+    box("doorsign", (.98, .05, .26), (0, 2.50, 2.96), paint((.04, .16, .17), .7), .01)
+    words(c.get("sign") or "OFFICE", .17, (0, 2.465, 2.96), paint((.92, .88, .76), .8, 0), depth=.002)
+    poster(c.get("board") or "BAKE SALE", -2.2, 3.28, 2.54, 1.05, 1.45)
+    poster("BE NICE", 2.2, 3.28, 2.54, 1.05, 1.45, (.80, .34, .12), (.95, .85, .60))
+    return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (.02, .45, 0, None), "far": (1.75, .3, -20, None), "front": (0, -2.0, 0, None), "floor": (.05, -1.5, -6, None)},
+                wide=((0, -7.6, 1.7), (0, 0, 1.34), 38), tree=(-2.2, 1.4), hang=(3.0, 3.9), gifts=(-1.9, 1.0))
+
+
+PLACES = {k: v for k, v in list(globals().items()) if k in ("living_room", "bedroom", "kitchen", "burger", "classroom", "store", "street", "car", "gym", "hallway")}
 
 
 # ---------------------------------------------------------------- seasons
@@ -509,6 +637,15 @@ def prop(kind, hand=None):
             st.tube("babybrow", [(q * .030, -.196, .428), (q * .118, -.168, .440)], .014, paint((.42, .40, .38), .8), e)
             ball("babyear", .042, skin, (q * .215, .01, .345), e, 14)
         st.tube("babymouth", [(-.045, -.186, .262), (0, -.194, .270), (.045, -.186, .262)], .010, paint((.30, .07, .06), .6), e)
+    elif kind.startswith("score"):  # a judge's card: score7, score10
+        box("card", (.50, .03, .56), (0, 0, .06), paint((.93, .90, .82), .7, 0), .03, parent=e)
+        box("cardedge", (.54, .02, .60), (0, .012, .06), paint((.05, .30, .30), .6, 0), .03, parent=e)
+        words(kind[5:] or "0", .50 if len(kind) < 7 else .40, (0, -.024, .06), paint((.80, .10, .05), .5), parent=e)
+    elif kind == "slice":
+        st.mesh_obj("cheese", [(0, -.03, -.24), (-.17, -.03, .16), (.17, -.03, .16), (0, .03, -.24), (-.17, .03, .16), (.17, .03, .16)], [(0, 2, 1), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)], paint((.95, .62, .12), .5, .1), False, e)
+        st.tube("crust", [(-.19, 0, .18), (0, 0, .205), (.19, 0, .18)], .045, paint((.62, .30, .09), .7), e)
+        for x, z in ((-.05, .09), (.07, .07), (.0, -.07)):
+            ball("pepperoni", (.048, .012, .048), paint((.58, .07, .03), .5), (x, -.032, z), e, 16)
     elif kind == "phone":
         box("phone", (.17, .022, .32), (0, 0, 0), paint(BLACK, .2, .6), .02, parent=e)
         box("phonescreen", (.15, .006, .29), (0, .013, 0), st.glow("phonescreen", (.45, .75, 1), 2.0), 0, parent=e)
@@ -557,6 +694,14 @@ def prop(kind, hand=None):
                 p.x, p.z = max(-.43, min(.43, p.x)), max(-.15, min(.35, p.z))
                 pts.append(p.copy())
             st.tube("crack", pts, .004, st.glow("crack", (.75, .85, 1), 2.2), e)
+    elif kind == "basketball":
+        ball("ball", .19, paint((.80, .27, .05), .6), (0, 0, 0), e, 36)
+        for r in ((0, 0, 0), (math.pi / 2, 0, 0), (0, math.pi / 2, 0)):
+            o = st.tube("seam", [(.190 * math.cos(a), .190 * math.sin(a), 0) for a in (TAU * i / 32 for i in range(34))], .006, paint(BLACK, .7), e)
+            o.rotation_euler = r
+    elif kind == "brownie":
+        st.lathe("plate", [(1e-4, -.06), (.14, -.06), (.25, -.03), (.24, -.015), (1e-4, -.04)], paint(WHITE, .2, .5), 36, e)
+        box("brownie", (.20, .16, .10), (0, 0, .015), paint((.10, .035, .014), .75), .02, rot=(0, 0, .3), parent=e)
     elif kind == "plate":
         st.lathe("plate", [(1e-4, 0), (.16, 0), (.28, .04), (.27, .055), (.15, .02), (1e-4, .02)], paint(WHITE, .2, .5), 36, e)
         ball("food", (.13, .13, .06), paint((.70, .30, .06), .6), (0, 0, .06), e, 20)
@@ -568,7 +713,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie")
 
 
 class Dog:

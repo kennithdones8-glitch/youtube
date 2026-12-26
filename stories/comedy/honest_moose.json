@@ -63,7 +63,8 @@
    "aside": true,
    "show": "moose",
    "act": "hips",
-   "mood": "proud"
+   "mood": "proud",
+   "how": "fed up, in disbelief, hits the second sentence hard"
   },
   {
    "who": "moose",
@@ -78,7 +79,8 @@
    "scene": 0,
    "act": "shrug",
    "mood": "happy",
-   "cam": "two"
+   "cam": "two",
+   "how": "playful, a little hopeful"
   },
   {
    "who": "moose",
@@ -97,7 +99,8 @@
    "aside": true,
    "show": "moose",
    "act": "wave",
-   "mood": "happy"
+   "mood": "happy",
+   "how": "quick and ominous"
   },
   {
    "who": "boss",
@@ -130,7 +133,8 @@
    "show": "moose",
    "act": "cheer",
    "mood": "happy",
-   "hit": "cash"
+   "hit": "cash",
+   "how": "outraged, yelling in disbelief"
   },
   {
    "who": "boss",
@@ -148,7 +152,8 @@
    "show": "lady",
    "act": "hold",
    "mood": "proud",
-   "cam": "wide"
+   "cam": "wide",
+   "how": "dreading it, already embarrassed"
   },
   {
    "who": "lady",
@@ -184,7 +189,8 @@
    "aside": true,
    "show": "moose",
    "act": "wave",
-   "mood": "smug"
+   "mood": "smug",
+   "how": "bitter, defeated, muttering the last words"
   },
   {
    "who": "jay",
@@ -194,7 +200,8 @@
    "show": "mom",
    "act": "hips",
    "mood": "neutral",
-   "hit": "sting"
+   "hit": "sting",
+   "how": "tense, like the start of a horror movie"
   },
   {
    "who": "mom",
@@ -208,7 +215,8 @@
    "line": "He's leaving. He has a thing.",
    "scene": 3,
    "act": "wave",
-   "mood": "nervous"
+   "mood": "nervous",
+   "how": "panicking, much too fast"
   },
   {
    "who": "moose",
@@ -230,7 +238,8 @@
    "scene": 3,
    "act": "cower",
    "mood": "nervous",
-   "cam": "close"
+   "cam": "close",
+   "how": "yelps, a terrible liar"
   },
   {
    "who": "mom",
@@ -265,7 +274,8 @@
    "show": "jay",
    "act": "facepalm",
    "mood": "sad",
-   "cam": "close"
+   "cam": "close",
+   "how": "dead inside, humiliated"
   },
   {
    "who": "jay",
@@ -274,7 +284,8 @@
    "aside": true,
    "show": "jay",
    "act": "headgrab",
-   "mood": "angry"
+   "mood": "angry",
+   "how": "pleading, exasperated"
   },
   {
    "who": "moose",

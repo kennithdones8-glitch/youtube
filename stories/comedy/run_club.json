@@ -1,0 +1,266 @@
+{
+ "title": "I accidentally joined a run club",
+ "angle": "Jay runs for the bus and a run club thinks he is one of them. He is too polite to stop.",
+ "category": "Friends",
+ "style": "told",
+ "caption": "i don't even own running shoes 😭",
+ "hashtags": [
+  "storytime",
+  "runclub",
+  "comedy",
+  "animation",
+  "relatable"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "street",
+   "people": [
+    "jay"
+   ],
+   "at": {
+    "jay": "center"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "lady",
+    "guy"
+   ],
+   "at": {
+    "jay": "right",
+    "lady": "left",
+    "guy": "back"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "guy",
+    "jay",
+    "lady"
+   ],
+   "at": {
+    "guy": "left",
+    "jay": "right",
+    "lady": "back"
+   },
+   "wear": {
+    "guy": {
+     "hat": "cap",
+     "hatcol": [
+      0.03,
+      0.05,
+      0.14
+     ]
+    }
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So I'm running for the bus. That's it. That's the whole reason I was running.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "run",
+   "mood": "nervous",
+   "cam": "full",
+   "how": "flat, already defending himself"
+  },
+  {
+   "who": "jay",
+   "line": "And this group of people in tiny shorts runs up next to me, and one of them goes, good pace, man.",
+   "scene": 1,
+   "aside": true,
+   "show": "lady",
+   "act": "wave",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "casual, a bit confused",
+   "react": {
+    "jay": [
+     "idle",
+     "nervous"
+    ],
+    "guy": [
+     "run",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "I should have said, I'm late for work. What I said was, thanks, you too.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "shrug",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "disappointed in himself",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "And my bus drives right past me. I wave at it. I keep running. I ran four f***ing miles in jeans.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "wave",
+   "mood": "sad",
+   "cam": "close",
+   "how": "tired list, louder on four miles"
+  },
+  {
+   "who": "jay",
+   "line": "At the end they gave me a banana, and a shirt that says family.",
+   "scene": 1,
+   "aside": true,
+   "show": "lady",
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "slow, honestly touched and scared",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ],
+    "guy": [
+     "cheer",
+     "happy"
+    ]
+   },
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "So I went home, and I told Moose, I'm never going back there. Ever.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "firm",
+   "react": {
+    "moose": [
+     "idle",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "That was in March. I'm the captain now.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "facepalm",
+   "mood": "sad",
+   "cam": "close",
+   "how": "flat, dead inside",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.7
+  },
+  {
+   "who": "jay",
+   "line": "I give speeches. I have a whistle. Last week a man told me I saved his marriage. I don't even like walking.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "point",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "calm list, more and more desperate",
+   "react": {
+    "guy": [
+     "explain",
+     "sad"
+    ],
+    "lady": [
+     "cheer",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "I still have to get to work, by the way. I have been late every single day for nine months, because of the running.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "how": "quick, losing it a little"
+  },
+  {
+   "who": "jay",
+   "line": "So yesterday I finally stop everybody, and I say, guys, I have to be honest. I was just trying to catch the bus.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "serious, like a confession",
+   "react": {
+    "guy": [
+     "still",
+     "neutral"
+    ],
+    "lady": [
+     "still",
+     "neutral"
+    ]
+   },
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "And it gets really quiet. And this one guy in the back takes off his sunglasses, and he starts crying.",
+   "scene": 3,
+   "aside": true,
+   "show": "guy",
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close",
+   "how": "soft, slow, building",
+   "tears": "guy",
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "He goes, bro. I'm the f***ing bus driver.",
+   "scene": 3,
+   "aside": true,
+   "show": "guy",
+   "act": "shrug",
+   "mood": "sad",
+   "cam": "close",
+   "how": "flat, defeated, almost whispering",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

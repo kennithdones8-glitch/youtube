@@ -1,6 +1,7 @@
 """Make the dashboard's pictures: one still of every 3D set, and the colour of its light.
 
 uv run python scripts/world_art.py [scene ...]     no names: only the sets that have no picture yet. About 25 seconds each.
+The places and people of the comedy channels are called at_kitchen, who_mom and so on; name them to make them again.
 """
 import json
 import subprocess
@@ -11,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from ufiles import config
+from ufiles import comedy, config
 
 OUT = config.ROOT / "assets" / "worlds"
 PARAMS = {"jelly_ocean": {"show": "many"}, "temple": {"time": "sunset"}, "ancient_ship": {"mood": "storm"}, "dinosaur_valley": {"animal": "trex"}, "desert_dig": {"time": "day"},
@@ -31,6 +32,23 @@ def render(name, folder, seed):
                                  samples=16, engine="cycles", only=[60], out=str(Path(folder) / name), look="real", host=dict(front=False, action="walk", mood="curious", meow=None), cuts=[[0, "main"]])))
     subprocess.run([config.blender_python(), str(config.ROOT / "blender" / "render.py"), str(f)], check=True, stdout=subprocess.DEVNULL)
     return Path(folder) / name / "00060.png"
+
+
+TWO = {"kitchen": ("mom", "jay"), "burger": ("boss", "moose"), "classroom": ("teacher", "jay"), "store": ("moose", "nia"), "street": ("moose", "pip"), "car": ("moose", "jay"), "bedroom": ("jay", "moose"), "living_room": ("moose", "jay"), "gym": ("coach", "moose"), "hallway": ("ollie", "nia")}
+
+
+def comic(name, folder, seed):
+    """at_kitchen: a place with two people in it. who_mom: a portrait."""
+    kind, _, key = name.partition("_")
+    place = key if kind == "at" else "living_room"
+    folks = TWO[place] if kind == "at" else (key,)
+    at = comedy.seats(place, folks)
+    cast = [{"who": w, "at": at[w], "act": a, "mood": m, "look": next((o for o in folks if o != w), "camera")} for w, a, m in zip(folks, ("hips", "crossed") if kind == "at" else ("idle",), ("proud", "deadpan") if kind == "at" else (comedy.SELF.get(key, "neutral"),))]
+    f = Path(folder) / f"{name}.json"
+    f.write_text(json.dumps(dict(template="sitcom", place=place, night=False, season="", params={}, item=None, cast=cast, camera=dict(kind="wide" if kind == "at" else "close", on=folks[0], side=1, move="hold"), seed=seed, frames=30, fps=30, step=1, width=540, height=960,
+                                 samples=10, engine="cycles", only=[14], parts=None, cuts=[[0, "main"]], out=str(Path(folder) / name))))
+    subprocess.run([config.blender_python(), str(config.ROOT / "blender" / "render.py"), str(f)], check=True, stdout=subprocess.DEVNULL)
+    return Path(folder) / name / "00014.png"
 
 
 def tint(im):
@@ -60,5 +78,5 @@ if __name__ == "__main__":
     names = [n for n in config.CATALOG["templates"]]
     for n in sys.argv[1:] or [n for n in names if not (OUT / f"{n}.jpg").exists()]:
         with tempfile.TemporaryDirectory() as d:
-            add(n, render(n, d, 7 + names.index(n)))
+            add(n, comic(n, d, 7) if n.startswith(("at_", "who_")) else render(n, d, 7 + names.index(n)))
         print(n, flush=True)

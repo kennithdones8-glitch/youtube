@@ -291,6 +291,9 @@ const V = {
       <h2>Posting days</h2><p class="dim">Videos without a date of their own go out on these days.</p><form class="row" data-form="rhythm"><fieldset class="days"><legend class="hide">Days</legend>${DAYS.map(d => `<label><input type="checkbox" name="day" value="${d}" ${S.rhythm.days.includes(d) ? "checked" : ""}>${d}</label>`).join("")}</fieldset><label for="rt">at</label><input id="rt" type="time" name="time" value="${esc(S.rhythm.time)}"><button type="button" data-do="rhythm">Save posting days</button></form>`;
     const topics = S.topics.filter(t => ["candidate", "researched"].includes(t.status));
     return `${head}${quick}${ideas.length ? `<div class="list">${ideas.map(row).join("")}</div><p class="dim">Autopilot makes ideas with a date first. The rest wait until you give them a date or start them.</p>` : `<p class="dim">No ideas saved yet.</p>`}
+      ${comic() ? `<h2>Seen a trend?</h2><p class="dim">Write what is going around on TikTok, in your own words. The studio turns it into its own stories and makes those first.</p>
+      <form class="quick" data-form="trend"><label class="hide" for="ti">Trend</label><input id="ti" name="text" maxlength="160" placeholder="People are filming their dad's reaction to the price of coffee"><button type="button" data-do="trend">Make it a story</button></form>
+      ${S.trends.length ? `<ul class="plain">${S.trends.map(t => `<li>${esc(t.text)} <span class="dim">${t.used ? "Used" : "Next"}</span></li>`).join("")}</ul>` : ""}` : ""}
       <div class="bar"><h2>Found by the studio</h2><div class="row"><label class="hide" for="cat">Subject</label><select id="cat">${S.categories.map(c => `<option>${esc(c)}</option>`).join("")}</select><button data-do="discover">Find topics</button></div></div>
       ${topics.length ? `<div class="scroll"><table><tr><th>Topic</th><th class="n">Score</th><th class="n">${comic() ? "Surprise" : "Curiosity"}</th><th class="n">${comic() ? "Works as a picture" : "Can we show it"}</th><th></th></tr>${topics.slice(0, 60).map(t => `<tr><td><b>${esc(t.title)}</b><br><span class="dim">${esc(t.category)}</span></td><td class="n">${t.total}</td><td class="n">${t.scores.curiosity ?? t.scores.surprise ?? "-"}</td><td class="n">${t.scores.visual ?? "-"}</td><td><div class="row tight"><button data-do="plan-topic" data-topic="${t.id}">Plan it</button><button data-do="make" data-topic="${t.id}">Make now</button></div></td></tr>`).join("")}</table></div>` : `<p class="dim">Pick a subject and choose Find topics. Autopilot also does this by itself.</p>`}
       <p><a href="#animation">${comic() ? "Meet the cast and see the places" : `See the ${W.length} scenes a video can be set in`}</a></p>`;
@@ -343,6 +346,8 @@ const V = {
     const h = S.health, ok = (b, y, n) => `<span class="${b ? "good" : "bad"}">${b ? y : n}</span>`;
     return `<h1>Settings</h1>${tell()}<h2>How it works</h2><div class="sets">${toggle("autopilot", S.autopilot, "Autopilot", comic() ? "Thinks up stories, writes them and renders the ones you approve, without being asked." : "Finds stories, writes scripts and renders the ones you approve, without being asked.")}
       ${toggle("script-check", S.approve_scripts, "Ask me about every script", `Off: scripts that pass the ${comic() ? "story" : "fact"} check go straight to rendering, including the ones waiting now. Scripts you wrote or changed always wait for you, and so does every finished video.`)}
+      ${S.actors ? toggle("actors", S.actors.on, "Voice actors", { ready: "Every line is acted: whispered, yelled, dead serious. The voices are made up and belong to nobody.", next: "Every line is acted. They are fetched with your next video, about 6 GB, once and free." }[S.actors.state] || `This computer uses the plain voices: ${esc(S.actors.state)}.`) : ""}
+      ${comic() ? toggle("swearing", S.swearing, "Swearing out loud", "On: you hear it. Off: a beep covers it. The captions always have stars. TikTok says vulgar videos may not earn, so turn this off if views or pay drop.") : ""}
       ${toggle("crisp", S.crisp, "Sharper opening and close-ups", "The first seconds of each video are smoother and full size, and close-ups are sharper. Off renders a little faster.")}
       ${S.host && !comic() ? "" : "<!--"}${toggle("edge", S.edge, "Light along Milo's edge", "A thin line of light that shows his ears, arms and legs. Off keeps him completely flat black.")}${S.host && !comic() ? "" : "-->"}
       ${S.managed ? toggle("auto-update", S.auto_update, "Update by itself", `Between two videos, and only to a version that starts properly. ${S.update ? "A new version is ready." : ""}`) : ""}</div>
@@ -489,9 +494,10 @@ document.addEventListener("click", async e => {
   else if (d.do === "posting") await post("posting", { on: !!d.on, kids: document.getElementById("kids")?.value }, d.on ? "Posting is on" : "Posting is off");
   else if (d.do === "discover") { await post("discover", { category: document.getElementById("cat").value }); toast("Looking for topics. They appear here in a minute or two."); }
   else if (d.do === "revise") await post("review", { job: d.job, decision: "revise", note: document.getElementById("rv-" + d.job).value });
-  else if (["script-check", "auto-update", "crisp", "edge"].includes(d.do)) await post(d.do, { on: !!d.on }, "Saved");
+  else if (["script-check", "auto-update", "crisp", "edge", "actors", "swearing"].includes(d.do)) await post(d.do, { on: !!d.on }, "Saved");
   else if (d.do === "update") await post("update", {}, "Updating. The page comes back by itself in a minute or two.");
   else if (d.do === "autopilot") await post("autopilot", { on: !!d.on });
+  else if (d.do === "trend") { const r = await post("trend", { text: f.elements.text.value, category: localStorage.category }, "Trend saved", "trend"); if (r.trend && !r.writing) toast("Saved. Stories follow once the writing program runs"); }
   else if (d.do === "tiktok") await post("tiktok", { followers: f.elements.followers.value, views30: f.elements.views30.value }, "Numbers saved", "tiktok");
   else if (d.do === "posted") await post("posted", { job: d.job, url: document.getElementById("pl-" + d.job).value });
   else await post(d.do, { job: d.job, decision: d.decision });
@@ -500,7 +506,7 @@ document.addEventListener("click", async e => {
 for (const ev of ["pointerover", "focusin"]) document.addEventListener(ev, e => { const g = e.target.closest?.("[data-tip]"), t = g?.closest("figure").querySelector(".tip"); if (g && t) t.textContent = g.dataset.tip; });
 document.addEventListener("input", e => {
   if (e.target.id === "wq") return find();
-  if (e.target.name === "format") { const t = e.target.form.elements.topics; if (e.target.value === "comedy" && !t.value) t.value = "Friends\nFamily\nWork and school\nHolidays"; }
+  if (e.target.name === "format") { const t = e.target.form.elements.topics; if (e.target.value === "comedy") { const n = e.target.form.elements.channel; t.value ||= "Friends\nFamily\nDating\nWork and school\nHolidays"; n.value ||= "Bro What Happened"; } }
   const f = e.target.closest("[data-form]"); if (!f) return;
   dirty.add(f.dataset.form);
   if (f.dataset.form === "idea") { const v = f.elements, w = match(`${v.title.value} ${v.angle.value} ${v.draft.value}`, v.category.value), im = document.getElementById("pv"), src = `/worlds/${w.name}.jpg`; if (!im.src.endsWith(src)) im.src = src; document.getElementById("pt").textContent = v.title.value || "Your title"; document.getElementById("pw").textContent = `${!comic() && S.host ? "Milo would go here" : "It would play here"}: ${label(w.name).toLowerCase()}`; }

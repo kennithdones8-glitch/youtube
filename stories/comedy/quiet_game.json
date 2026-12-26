@@ -1,0 +1,297 @@
+{
+ "title": "My mom paid us to stop talking",
+ "angle": "Mom offers fifty dollars to whoever stays quiet the longest. Pip and Nia take it to a place nobody expected.",
+ "category": "Family",
+ "style": "contest",
+ "caption": "day 9. nobody has said a word 💀",
+ "hashtags": [
+  "comedy",
+  "storytime",
+  "family",
+  "animation",
+  "siblings"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "kitchen",
+   "people": [
+    "mom",
+    "moose",
+    "pip"
+   ],
+   "at": {
+    "mom": "center",
+    "moose": "left",
+    "pip": "right"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "nia",
+    "pip"
+   ],
+   "at": {
+    "nia": "left",
+    "pip": "right"
+   }
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "nia",
+    "pip",
+    "jay"
+   ],
+   "at": {
+    "nia": "left",
+    "pip": "right",
+    "jay": "center"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "mom",
+    "jay"
+   ],
+   "at": {
+    "mom": "left",
+    "jay": "right"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My mom said she'd give fifty dollars to whoever could stay quiet the longest. That was nine days ago.",
+   "scene": 0,
+   "aside": true,
+   "show": "mom",
+   "act": "point",
+   "mood": "smug",
+   "cam": "wide",
+   "how": "dry, tired, ominous on nine days",
+   "react": {
+    "moose": [
+     "cheer",
+     "happy"
+    ],
+    "pip": [
+     "crossed",
+     "evil"
+    ]
+   }
+  },
+  {
+   "who": "mom",
+   "line": "Starting now.",
+   "scene": 0,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Easy money.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "Two seconds. He was out in two f***ing seconds.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "facepalm",
+   "mood": "sad",
+   "cam": "close",
+   "how": "flat, not even surprised"
+  },
+  {
+   "who": "jay",
+   "line": "So now it's Nia, who hates talking, against my sister, who hates losing. They stood like this. Three hours.",
+   "scene": 1,
+   "aside": true,
+   "show": "nia",
+   "act": "stare",
+   "mood": "evil",
+   "cam": "wide",
+   "how": "sports commentator who is scared",
+   "react": {
+    "pip": [
+     "stare",
+     "evil"
+    ]
+   },
+   "hearts": {
+    "nia": [
+     10,
+     9
+    ],
+    "pip": [
+     10,
+     9
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "I dropped a glass. Nothing. The fire alarm went off. Nothing. They didn't even blink. I had to check if they were alive.",
+   "scene": 1,
+   "aside": true,
+   "show": "pip",
+   "act": "stare",
+   "mood": "evil",
+   "cam": "close",
+   "how": "quick, impressed against his will",
+   "hit": "glass",
+   "hearts": {
+    "nia": [
+     9,
+     8
+    ],
+    "pip": [
+     9,
+     8
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Day two, Moose tells his best joke. Nia's eye starts to shake. That was the closest anybody came.",
+   "scene": 1,
+   "aside": true,
+   "show": "nia",
+   "act": "stare",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "low, tense, like the final of a big match",
+   "hearts": {
+    "nia": [
+     8,
+     3
+    ],
+    "pip": [
+     8,
+     8
+    ]
+   },
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "Day four, a delivery guy asks who ordered the pineapple pizza. My sister hates pineapple. And you can see it. You can see her soul leaving her body.",
+   "scene": 2,
+   "aside": true,
+   "show": "pip",
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "slow, painful to watch",
+   "react": {
+    "nia": [
+     "lean",
+     "evil"
+    ],
+    "jay": [
+     "cower",
+     "nervous"
+    ]
+   },
+   "hearts": {
+    "nia": [
+     3,
+     3
+    ],
+    "pip": [
+     8,
+     2
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "She wrote me a note. It said, I know where you sleep.",
+   "scene": 2,
+   "aside": true,
+   "show": "pip",
+   "act": "hold",
+   "mood": "evil",
+   "cam": "close",
+   "how": "quiet, honestly afraid",
+   "prop": "paper",
+   "hit": "sting",
+   "late": true,
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "So last night I go to my mom, and I say, please. Just give them both the money. This is not a home anymore. It's a library with a dog.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "explain",
+   "mood": "sad",
+   "cam": "wide",
+   "how": "begging, exhausted",
+   "react": {
+    "mom": [
+     "idle",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "mom",
+   "line": "What money?",
+   "scene": 3,
+   "act": "lean",
+   "mood": "smug",
+   "cam": "close",
+   "pause": 0.6,
+   "hit": "crickets",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "There's no fifty dollars. There was never fifty dollars. She's reading a book. She has a candle.",
+   "scene": 3,
+   "aside": true,
+   "show": "mom",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close",
+   "how": "slowly understanding, betrayed"
+  },
+  {
+   "who": "mom",
+   "line": "Best week of my life, baby.",
+   "scene": 3,
+   "act": "crossed",
+   "mood": "happy",
+   "cam": "close",
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "Then she looks at me, and she goes, a hundred if you don't tell them. So anyway. I didn't say a f***ing word.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "shrug",
+   "mood": "smug",
+   "cam": "close",
+   "how": "casual, completely corrupt",
+   "hit": "cash",
+   "late": true,
+   "pause": 0.9
+  }
+ ]
+}

@@ -1,16 +1,18 @@
 """Comedy channels: stories with a cast instead of facts. No model, Blender or network."""
 import json
+import random
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from test_channels import hub  # noqa: F401
 
-from ufiles import autopilot, channels, comedy, config, money, planner, qc, server
+from ufiles import actor, autopilot, channels, comedy, config, money, planner, qc, server
 
 NEW = {"channel": "Group Chat", "topics": "Friends\nFamily\nWork and school\nHolidays", "color": "#5fd6b4", "format": "comedy"}
-FILES = sorted(p.stem for p in comedy.STORIES.glob("*.json") if p.stem != "premises")
+FILES = sorted(p.stem for p in comedy.STORIES.glob("*.json") if p.stem not in ("premises", "formula"))
 
 
 @pytest.fixture
@@ -148,10 +150,61 @@ def test_new_ideas_follow_the_calendar_and_do_not_repeat(st):
 
     def ask(prompt, *a, **k):
         seen["p"] = prompt
-        return {"ideas": [{"title": t, "angle": "It gets worse. Twist: it does not.", "surprise": 9, "relatable": 30, "visual": 6} for t in ("He became the mayor", "He became the mayor!", "New one")]}
+        return {"ideas": [{"title": t, "angle": f"It gets worse. Twist: it does not, says {t}.", "surprise": 9, "relatable": 30, "visual": 6} for t in ("He became the mayor", "He became the mayor!", "New one")]}
     st.llm = SimpleNamespace(writer=lambda m: SimpleNamespace(ask=ask))
     assert len(comedy.ideas(st, "Friends")) == 2 and "My best friend took his driving test" in seen["p"]
     assert max(t["total"] for t in st.db.q("SELECT total FROM topics WHERE origin='discovery'")) == 67
+
+
+def test_the_formula_never_serves_the_same_mix_twice_in_a_row(st):
+    seen = []
+    for k in range(5):
+        got = comedy.recipes(st, 3, random.Random(k))
+        assert len({r["shape"] for r in got}) == len({r["about"] for r in got}) == len({r["lead"] for r in got}) == 3
+        for r in got:
+            st.db.run("INSERT INTO topics(title,category,angle,query,scores,total,origin,created) VALUES('x','Friends','','mix:' || ?,'{}',1,'discovery',0)", "|".join(r[x] for x in ("shape", "about", "lead")))
+        seen += got
+    assert len({r["shape"] for r in seen}) == 15 and len({r["about"] for r in seen}) == 15  # every shape comes round before one comes back
+
+
+def test_a_trend_from_the_owner_goes_first_and_is_used_once(st):
+    comedy.add_trend(st.db, "  everyone is   making tiny pancakes ")
+    seen = {}
+
+    def ask(prompt, *a, **k):
+        seen["p"] = prompt
+        return {"ideas": [{"number": 1, "title": "Moose opened a tiny diner", "angle": "One. Two. Three. Twist: the critic is a hamster.", "surprise": 5, "relatable": 5, "visual": 5},
+                          {"number": 2, "title": "A different one", "angle": "One. Two. Three. Twist: the critic was a hamster!", "surprise": 5, "relatable": 5, "visual": 5}]}
+    st.llm = SimpleNamespace(writer=lambda m: SimpleNamespace(ask=ask))
+    ids = comedy.ideas(st, "Friends")
+    assert "1. About everyone is making tiny pancakes." in seen["p"] and len(ids) == 1  # the same ending twice is the same story
+    assert comedy.trends(st.db) and not comedy.trends(st.db, fresh=True) and st.next_topic()["id"] == ids[0]
+    with pytest.raises(ValueError):
+        comedy.add_trend(st.db, " ")
+
+
+def test_the_next_story_has_another_lead_than_the_last(st):
+    t = lambda i, title, total: {"id": i, "title": title, "angle": "", "category": "Friends", "total": total}  # noqa: E731
+    a = st.db.run("INSERT INTO topics(title,category,angle,query,scores,total,origin,created) VALUES('Moose sold my couch','Friends','','','{}',1,'x',0)")
+    for _ in range(3):
+        st.create(a)
+    assert comedy.turn(st, [t(1, "Moose ate the map", 90), t(2, "Mom ate the map", 84)])["id"] == 2
+
+
+def test_acted_lines_are_quick_and_a_computer_without_actors_uses_the_plain_voices(st, monkeypatch):
+    sr = 24000
+    tone = lambda s: .3 * np.sin(2 * np.pi * 200 * np.arange(int(s * sr)) / sr).astype(np.float32)  # noqa: E731
+    slow = np.concatenate([np.zeros(sr), tone(1), np.zeros(sr), tone(1), np.zeros(sr)])
+    a = actor.tighten(slow, sr, 5)
+    assert 1.6 * sr < len(a) < 2.5 * sr and abs(a).max() < .5
+    assert "Telling a friend" in actor.direction({"aside": True, "mood": "sad"}) and actor.direction({"how": "whispering"}) == "whispering"
+    assert set(actor.VOICES) == set(comedy.CAST) - {"biscuit"} and set(actor.HOW) == set(actor.CALM) == set(comedy.MOODS)
+    assert actor.direction({"who": "moose", "mood": "angry"}) == actor.CALM["angry"] != actor.direction({"who": "jay", "mood": "angry"})  # only the storyteller lets go
+    monkeypatch.setattr(actor, "able", lambda: "they need 16 GB of memory")
+    assert st.actors("none", []) is None
+    monkeypatch.setattr(actor, "able", lambda: None)
+    monkeypatch.setattr(actor, "install", lambda log: (_ for _ in ()).throw(OSError("no internet")))
+    assert st.actors("none", []) is None and "no internet" in st.db.q("SELECT message FROM logs ORDER BY id DESC LIMIT 1")[0]["message"]
 
 
 def test_the_stock_of_premises_follows_the_calendar(st):
@@ -219,3 +272,72 @@ def test_a_facts_channel_is_untouched(hub):  # noqa: F811
     assert hub.get(k).cfg["format"] == "facts" and not hub.get(k).db.q("SELECT id FROM jobs")
     with config.use(k):
         assert [t["id"] for t in money.page(hub.get(k))["road"]["tiers"]] == ["fans", "ads"]
+
+
+def test_swearing_is_heard_only_when_the_owner_wants_it():
+    line = "This motherf***er ate my F***ing lunch, oh sh*t."
+    assert comedy.said(line, True) == "This motherfucker ate my Fucking lunch, oh shit." and "fuck" not in comedy.said(line).lower()
+
+
+def test_hearts_are_lost_one_after_another_and_bars_stay_apart():
+    from PIL import Image
+    from ufiles import edit
+    shot, heads = {"duration": 3, "hearts": {"moose": [10, 4], "jay": [10, 10]}}, {"moose": [[.40, .3]] * 90, "jay": [[.55, .3]] * 90}
+
+    def red(k):
+        im = Image.new("RGB", (1080, 1920))
+        edit.hearts(im, shot, heads, k, 30)
+        return int((np.asarray(im) == (232, 36, 48)).all(-1).sum())
+    a, b = red(0), red(89)
+    assert a > 0 and abs(b / a - .7) < .02
+
+
+def test_a_premise_decides_how_it_is_told():
+    of = lambda q, a="He goes to work.": comedy.style({"title": "x", "angle": a, "query": q})  # noqa: E731
+    assert of("mix:the showdown|a|moose") == "contest" and of("mix:the stranger|a|moose") == "told" and of("mix:tiny crime|a|moose") == of("") == ""
+    assert of("", "They hold a contest over a chair.") == "contest"
+
+
+def test_a_contest_has_hearts_that_only_fall_and_a_judge_with_a_card(st):
+    pen(st, lambda n, p: talk(n))
+    s = comedy.write(st, {**PREMISE, "query": "mix:the showdown|a|moose"})
+    seen = {}
+    for x in s["lines"]:
+        for w, (a, b) in (x.get("hearts") or {}).items():
+            assert a == seen.get(w, 10) and 1 <= b <= a
+            seen[w] = b
+    assert len(seen) == 2 and min(seen.values()) < 10 and s["style"] == "contest" and "hearts" not in s["lines"][-1]
+    shots = comedy.direct(s, 3)["shots"]
+    assert any(m["act"] == "score" and m["prop"].startswith("score") for x in shots for m in x["cast"]) and comedy.check(s) == []
+
+
+def test_a_told_story_has_one_voice(st):
+    pen(st, lambda n, p: [{**x, "who": "jay"} for x in talk(n)])
+    s = comedy.write(st, {**PREMISE, "query": "mix:the small mistake|a|jay"})
+    assert {x["who"] for x in s["lines"]} == {"jay"} and all(x["aside"] for x in s["lines"])
+
+
+def test_nobody_flips_in_a_chair_and_clothes_change():
+    s = story("last_slice")
+    a, b = ({m["who"]: m.get("wears") for x in comedy.direct(s, k)["shots"] for m in x["cast"]} for k in (4, 5))
+    assert a["moose"] is None and b["moose"] == comedy.WARDROBE["moose"][1]
+    s["scenes"][2] = {**s["scenes"][2], "place": "car", "people": ["moose", "pip"], "at": {}}
+    assert not any(m["act"] in comedy.ROOM for x in comedy.direct(s, 4)["shots"] if x["place"] == "car" for m in x["cast"])
+
+
+def test_every_switch_on_the_settings_page_is_connected():
+    import re
+    js = (Path(comedy.__file__).parent / "web" / "app.js").read_text()
+    wired = re.search(r'\["script-check"[^\]]*\]', js)[0]
+    for name in re.findall(r'(?<!\.)toggle\("([\w-]+)"', js):
+        assert f'"{name}"' in wired or f'd.do === "{name}"' in js, name
+
+
+def test_new_people_moves_and_a_slipping_accent():
+    s = comedy.finish(json.loads((comedy.STORIES / "fake_british.json").read_text()))
+    shots = comedy.direct(s, 3)["shots"]
+    assert {x["voice"] for x in shots if x["who"] == "ollie"} == {None, "guy"}  # he is only British until he whispers
+    game = comedy.direct(comedy.finish(json.loads((comedy.STORIES / "wrong_jersey.json").read_text())), 3)["shots"]
+    acts = [m["act"] for x in game for m in x["cast"]]
+    assert "dribble" in acts and acts.count("shoot") == 1
+    assert all((config.ROOT / "assets" / "worlds" / f"{n}.jpg").exists() for n in [f"at_{k}" for k in comedy.PLACES] + [f"who_{k}" for k in comedy.CAST])

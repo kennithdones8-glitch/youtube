@@ -36,6 +36,7 @@ ASSETS = [
     ("sound-engine", "Music and sound effects", "src/ufiles/sound.py (synthesised, no samples)", "Own work", "None", "None"),
     ("natural-earth", "Map coastlines", "naturalearthdata.com 1:50m land", "Public domain", "Not required", "None"),
     ("kokoro-82m", "Narration voice", "huggingface.co/hexgrad/Kokoro-82M", "Apache-2.0", "Keep licence with redistributed model", "Commercial use allowed"),
+    ("qwen3-tts", "Comedy voices (designed from descriptions, no real person)", "huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "Apache-2.0", "Not required for output", "None"),
     ("whisper-base-en", "Caption timing", "Systran/faster-whisper-base.en", "MIT", "Not required for output", "None"),
     ("font-anton", "Caption font", "Google Fonts: Anton", "OFL-1.1", "Not required in video", "Font may not be sold alone"),
     ("font-archivo", "Interface font", "Google Fonts: Archivo", "OFL-1.1", "Not required in video", "Font may not be sold alone"),

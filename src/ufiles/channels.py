@@ -65,7 +65,7 @@ def _clean(b, new):
             raise ValueError("Choose a colour from the list")
         out["color"] = b["color"]
     if new and b.get("format") == "comedy":
-        out["format"] = "comedy"
+        out["format"], out["swearing"] = "comedy", "loud"
     if "host" in b:
         out["host"] = bool(b["host"])
     return out
