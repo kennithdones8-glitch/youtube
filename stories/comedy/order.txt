@@ -1,3 +1,5 @@
+last_slice
+you_too
 honest_moose
 driving_test
 pip_bank

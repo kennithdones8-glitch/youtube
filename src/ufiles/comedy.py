@@ -36,11 +36,15 @@ PLACES = {"living_room": "Jay's living room", "bedroom": "Jay's bedroom with his
 WHERE = {"living_room": ["roommate", "party", "gift", "couch", "movie", "santa", "dog", "resolution"], "bedroom": ["game", "gaming", "controller", "sleep", "night", "monitor", "phone", "text"], "kitchen": ["mom", "cook", "dinner", "food", "thanksgiving", "family", "recipe"],
          "burger": ["job", "boss", "work", "restaurant", "customer", "hired", "fired", "manager"], "classroom": ["school", "teacher", "test", "homework", "class", "project", "principal"], "store": ["shopping", "store", "buy", "black friday", "sale", "money"],
          "street": ["neighbor", "police", "halloween", "dog", "house", "delivery"], "car": ["drive", "driving", "car", "road", "trip", "uber"]}
-ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still")
+ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "faint", "flex", "sneak", "enter", "leave", "score")
+ROOM = ("dance", "spin", "backflip", "fall", "faint", "sneak", "enter", "leave", "walk", "run")  # what nobody can do in a chair or behind a counter
 MOODS = ("neutral", "happy", "angry", "smug", "sad", "shocked", "deadpan", "nervous", "evil", "disgust", "proud")
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", *(f"score{n}" for n in range(11)))
 HITS = ("pop", "whoosh", "boing", "ding", "glass", "thud", "womp", "scratch", "crickets", "drum", "cash", "sting")
 SELF = {"jay": "nervous", "moose": "happy", "nia": "deadpan", "pip": "happy", "mom": "neutral", "boss": "sad", "teacher": "deadpan", "officer": "deadpan", "biscuit": "deadpan"}
+# what people wear changes from story to story; their faces, hair and glasses never do
+WARDROBE = {"jay": ((.90, .43, .02), (.12, .24, .52), (.62, .10, .08), (.78, .76, .70)), "moose": ((.045, .30, .27), (.55, .09, .06), (.80, .46, .05), (.16, .18, .40)), "nia": ((.30, .12, .55), (.05, .30, .30), (.75, .22, .10), (.80, .28, .42)),
+            "pip": ((.85, .10, .16), (.95, .62, .10), (.20, .50, .30), (.55, .25, .60)), "mom": ((.05, .36, .22), (.62, .14, .20), (.14, .28, .50), (.72, .42, .10))}
 SEASONS = ("", "christmas", "halloween", "birthday")
 SHORT, LONG = 61, 120  # seconds: over a minute, because TikTok pays only for videos longer than that
 WORDS = (205, 300)
@@ -160,6 +164,7 @@ def seats(place, folks):
 def direct(s, seed=1):
     """Lines into cuts: one for every sentence or so, like a comic strip that moves."""
     rnd, shots, last_scene, last_kind = random.Random(seed), [], None, None
+    outfit = {p: WARDROBE[p][seed % 4] for p in WARDROBE if seed % 4}
     for li, x in enumerate(s["lines"]):
         c = s["scenes"][x["scene"]]
         at = {**seats(c["place"], c["people"]), **(c.get("at") or {})}
@@ -189,7 +194,9 @@ def direct(s, seed=1):
                     look = "camera"
                 if p == star and x.get("look"):
                     look = x["look"]
-                m = {"who": p, "at": at[p], "act": act, "mood": mood, "look": look, **((c.get("wear") or {}).get(p) or {})}
+                if act in ROOM and (c["place"] == "car" or at[p].startswith("seat") or at[p] in ("behind", "till")):
+                    act = {"dance": "cheer", "spin": "cheer", "backflip": "cheer", "fall": "cower", "faint": "facepalm"}.get(act, "idle")
+                m = {"who": p, "at": at[p], "act": act, "mood": mood, "look": look, **({"wears": outfit[p]} if p in outfit else {}), **((c.get("wear") or {}).get(p) or {})}
                 if p == x.get("tears"):
                     m["tears"] = True
                 if p == star and x["prop"]:
@@ -200,13 +207,13 @@ def direct(s, seed=1):
                 if p == who and (not aside or p == star):
                     m["speaks"] = True
                 cast.append(m)
-            kind = x.get("cam") if k == 0 or x.get("cam") == "wide" else None
+            kind = x.get("cam") if k == 0 or x.get("cam") in ("wide", "full") else None
             if not kind:
                 if x["scene"] != last_scene:
                     kind = "wide"
                 elif li == len(s["lines"]) - 1 and k == len(parts) - 1:
                     kind = "close"
-                elif len(at) > 1 and last_kind in ("close", "low"):
+                elif len(at) > 1 and last_kind in ("close", "low", "full"):
                     kind = rnd.choice(("two", "two", "close", "wide"))
                 else:
                     kind = "close"
@@ -564,6 +571,8 @@ def turn(st, topics):
 
 
 # how a feeling is acted, so the writer only has to say what somebody feels
+# now and then the whole body joins in; a face can only do so much
+LEAP = {"happy": ("dance", "spin"), "proud": ("flex", "spin", "dance"), "smug": ("flex", "dance"), "shocked": ("faint", "fall"), "sad": ("faint",), "evil": ("sneak",), "nervous": ("sneak",)}
 PLAY = {"neutral": ("explain", "idle", "lean"), "happy": ("wave", "explain", "cheer"), "angry": ("point", "stomp", "crossed"), "smug": ("lean", "hips", "point"), "sad": ("facepalm", "idle", "cower"), "shocked": ("headgrab", "cower"),
         "deadpan": ("crossed", "still", "facepalm"), "nervous": ("cower", "shrug", "explain"), "evil": ("lean", "hips", "laugh"), "disgust": ("crossed", "shrug"), "proud": ("hips", "cheer", "point")}
 CAPTIONS = ("i can't take him anywhere 😭", "why is it always my friends", "he was so serious about it too", "i need new people in my life", "nobody in my life is normal", "and he would do it again 💀", "i still think about this", "please tell me i'm not the only one", "send this to the friend who would do this",
@@ -593,6 +602,44 @@ def same(a, b):
     return bool(a and b) and len(a & b) / min(len(a), len(b)) > .75 and min(len(a), len(b)) > 2 or a == b
 
 
+def style(topic):
+    """How a premise wants to be told: "contest" (rounds, hearts and scorecards), "told" (only Jay's calm voice), or "" for a normal scene with everybody talking."""
+    f, shape = json.loads((STORIES / "formula.json").read_text()), (topic.get("query") or "").removeprefix("mix:").split("|")[0]
+    if shape in f["shapes"]:
+        return next((k for k in ("contest", "told") if shape in f[k]), "")
+    t = set(flat(f"{topic['title']} {topic['angle']}").split())
+    return "contest" if t & {"competition", "contest", "battle", "tournament", "rounds", "championship", "versus"} else ""
+
+
+def contest(lines, scenes, rivals, rnd):
+    """Turns a written story into a match: hearts that fall round by round, moves instead of standing around, and a judge with a card."""
+    a, b = rivals
+    left, out, last, deck = {a: 10, b: 10}, [], len(scenes) - 1, rnd.sample((1, 2, 3, 4, 10), 5)  # no card comes twice
+    for n in range(len(scenes)):
+        part = [x for x in lines if x["scene"] == n]
+        here = a in scenes[n]["people"] and b in scenes[n]["people"]
+        loser = (a, b)[n % 2]
+        fall = max(1, min(left[loser] - 1, rnd.randint(3, 5)))
+        turn_ = max((q for q, x in enumerate(part) if x["aside"] or x["who"] in rivals), default=len(part) - 1) if n < last else -1
+        for q, x in enumerate(part):
+            now = dict(left)
+            if here and q == turn_:
+                left[loser] -= fall
+            if here and not (n == last and q == len(part) - 1):
+                x["hearts"] = {k: [now[k], left[k]] for k in rivals}
+            if n < last and x["aside"] and x.get("show") in rivals:
+                x["act"] = rnd.choice(("dance", "spin", "backflip", "flex"))
+            if q == turn_ and here:
+                other = b if loser == a else a
+                x["react"] = {**(x.get("react") or {}), **({other: [rnd.choice(("flex", "dance", "cheer")), "proud"]} if x.get("show") != other else {}), **({loser: [rnd.choice(("fall", "headgrab")), "shocked"]} if x.get("show") != loser else {})}
+            out.append(x)
+        if deck and 0 < n < last and "nia" not in rivals and part and len(set(scenes[n]["people"]) | {"nia"}) <= 4:
+            k = deck.pop()
+            out.append({"who": "nia", "line": {1: "One.", 2: "Two.", 3: "Three.", 4: "Four.", 10: "Ten."}[k], "scene": n, "aside": False, "mood": "deadpan" if k < 10 else "proud", "act": "score", "prop": f"score{k}", "show": "nia", "cam": "close", "hit": "ding" if k == 10 else "thud", "pause": .3, "how": "one flat word, bored, like a judge who has seen better"})
+            scenes[n]["people"] = list(dict.fromkeys([*scenes[n]["people"], "nia"]))
+    return out
+
+
 def _sample(who_lines):
     return "\n".join(f"{x['who']}{' (telling)' if x.get('aside') else ''}: {x['line']}" for x in who_lines)
 
@@ -617,29 +664,33 @@ def write(st, topic, seed=11):
     plan = pen.ask(f"Story: {topic['title']}\n" + "\n".join(f"{i + 1}. {x}" for i, x in enumerate(parts)) + f"\n\nPeople: {cast}\nPlaces: " + "; ".join(f"{k} = {v}" for k, v in PLACES.items()) +
                    f"\n\nFor each of the {len(parts)} moments, choose the place it happens in and the two or three people who are there. jay is the storyteller and does not have to be there. Use boss, teacher, officer, lady, guy or kid when a stranger is needed.",
                    obj(moments=arr(obj(place=enum(PLACES), people=arr(enum([k for k in CAST if k != "biscuit"]), 2, 3)), len(parts), len(parts))), ms, .3, seed=seed)["moments"]
-    ex = json.loads((STORIES / "driving_test.json").read_text())["lines"]
-    head = (f"{FORMULA}\n\nThe people: {cast}\n\nThis is how a moment sounds. Learn the rhythm, never copy the words:\n{_sample(ex[3:9])}\n\nAnd an ending:\n{_sample(ex[-6:])}\n\n"
+    how = style(topic)
+    ex = json.loads((STORIES / {"contest": "last_slice.json", "told": "you_too.json"}.get(how, "driving_test.json")).read_text())["lines"]
+    extra = {"contest": "\nThis one is a competition. It has rounds with silly rules, people judge it, and both sides take it far too seriously.\n",
+             "told": "\nThis one is told by Jay alone, calmly, to a friend. Nobody else speaks: he says what they said. Short plain sentences. It is funny because he stays serious.\n"}.get(how, "")
+    head = (f"{FORMULA}\n{extra}\nThe people: {cast}\n\nThis is how a moment sounds. Learn the rhythm, never copy the words:\n{_sample(ex[3:9])}\n\nAnd an ending:\n{_sample(ex[-6:])}\n\n"
             f"The story you are writing: {topic['title']}\nWhat happens in all of it: {topic['angle']}\n")
     people = [k for k in called(topic["title"] + " " + topic["angle"]) if k not in ("jay", "biscuit")] or ["moose"]
+    rivals = list(dict.fromkeys([*people, "jay", "moose"]))[:2]
     scenes, size = [], lambda ls: sum(len(x["line"].split()) for x in ls)
     lines = [{"who": "jay", "line": hook, "scene": 0, "aside": True, "mood": "proud", "act": "hips"}]
     for n, (part, m) in enumerate(zip(parts, plan)):
-        named = [k for k in people if k in called(part)] or people[:1]  # who the premise names is there; the model only fills the room
+        named = rivals if how == "contest" else [k for k in people if k in called(part)] or people[:1]  # who the premise names is there; the model only fills the room
         folks, last = list(dict.fromkeys([*named, *m["people"]]))[:3], n == len(parts) - 1
-        speak = list(dict.fromkeys([*folks, "jay"]))
+        speak = ["jay"] if how == "told" else list(dict.fromkeys([*folks, "jay"]))
         form = obj(lines=arr(obj(who=enum(speak), telling={"type": "boolean"}, line=STR, feels=enum(MOODS)), 2, 7))
         w = max(28, (242 - len(twist.split()) - size(lines)) // (len(parts) - n))  # a short moment is made up for by the next ones
         best = []
         for k in range(4):
             more = f"\nThis moment so far:\n{_sample(best)}\nGo on with 2 to 4 more lines, about {max(12, w - size(best))} words. Something new happens or somebody answers; nothing is said twice." if best else ""
             r = pen.ask(head + (f"\nSo far:\n{_sample(lines[-14:])}\n" if lines else "") + f"\nNow write only moment {n + 1} of {len(parts)}: {part}\nWhere: {PLACES[m['place']]}. There: {', '.join(CAST[f][3] for f in folks)}.\n"
-                        f"4 to 7 lines, about {w} words together. {"Jay has just said the first line; go on from there. " if n == 0 else "The first line is jay telling (telling = true) what happens. "}After that people talk to each other (telling = false), and they disagree. Every line says something new and concrete. "
+                        f"4 to 7 lines, about {w} words together. {"Jay has just said the first line; go on from there. " if n == 0 else "The first line is jay telling (telling = true) what happens. "}{'Jay tells all of it (telling = true).' if how == 'told' else 'After that people talk to each other (telling = false), and they disagree.'} Every line says something new and concrete. "
                         + (f"The last line of the story is already written, so stop just before it and do not say it: {twist} " if last else "Stop before the next moment. Do not give the ending away. ") + "Write only the words that are said, without names in front." + more,
                         form, ms, min(1.0, .75 + .08 * k), seed=seed * 7 + 31 * n + k, max_tokens=700)
             for x in r["lines"]:
                 s = re.sub(r"^\s*(?:\((?:telling)\)|[\w .]{2,14}(?: \(telling\))?:)\s*", "", " ".join(x["line"].split())).strip("\"“” ")
                 if len(s.split()) and not any(same(s, y["line"]) for y in lines + best) and not any(same(s, y["line"]) for y in ex) and not same(s, twist):
-                    best.append({"who": x["who"], "line": bleep(s)[:260], "scene": n, "aside": bool(x["telling"]) and x["who"] == "jay", "mood": x["feels"]})
+                    best.append({"who": x["who"], "line": bleep(s)[:260], "scene": n, "aside": how == "told" or bool(x["telling"]) and x["who"] == "jay", "mood": x["feels"]})
             if len(best) >= 3 and size(best) >= .85 * w:
                 break
         while len(best) > 3 and size(best) > 1.5 * w:
@@ -653,15 +704,19 @@ def write(st, topic, seed=11):
             best.append({"who": "jay", "line": twist, "scene": n, "aside": True, "mood": "smug"})
         for q, x in enumerate(best):
             star = subject if x["aside"] else x["who"]
-            x["show"], x["act"] = (star if star in folks else None), rnd.choice(PLAY[x["mood"]])
+            if how == "told":  # one voice, so the picture goes to whoever he talks about
+                star = next((f for f in called(x["line"]) if f in folks), "jay" if "jay" in folks and q % 2 else subject)
+            x["show"], x["act"] = (star if star in folks else None), rnd.choice(LEAP[x["mood"]] if x["mood"] in LEAP and rnd.random() < .28 else PLAY[x["mood"]])
             if q == len(best) - 1:
                 x.update(hit="womp" if last else ENDS.get(x["mood"]), late=True, pause=.9 if last else .4)
         lines += best
         scenes.append({"place": m["place"], "people": folks, "night": False})
         st.progress(topic["job"], "script", n + 1, len(parts)) if topic.get("job") else None
+    if how == "contest":
+        lines = contest(lines, scenes, rivals, rnd)
     joined = []  # moments that follow each other in one place are one scene
     for n, c in enumerate(scenes):
-        old = joined[-1] if joined and joined[-1]["place"] == c["place"] and len(set(joined[-1]["people"]) | set(c["people"])) <= 3 else None
+        old = joined[-1] if joined and joined[-1]["place"] == c["place"] and len(set(joined[-1]["people"]) | set(c["people"])) <= (4 if how == "contest" else 3) else None
         if old:
             old["people"] = list(dict.fromkeys(old["people"] + c["people"]))
         else:
@@ -673,7 +728,7 @@ def write(st, topic, seed=11):
         x.pop("done", None)
     cap = rnd.choice(CAPTIONS)
     pen.unload()
-    s = finish({"title": topic["title"], "caption": cap[:120], "hashtags": ["comedy", "storytime", "animation", *re.sub(r"\band\b", "", topic.get("category") or "").lower().split()[:1]], "season": season, "scenes": joined, "lines": lines})
+    s = finish({"title": topic["title"], "style": how, "caption": cap[:120], "hashtags": ["comedy", "storytime", "animation", *re.sub(r"\band\b", "", topic.get("category") or "").lower().split()[:1]], "season": season, "scenes": joined, "lines": lines})
     if bad := check(s) + dull(s):
         raise RuntimeError("The story did not come out right: " + " ".join(bad))
     return s
@@ -684,6 +739,8 @@ def dull(s):
     ls, bad = [x["line"] for x in s["lines"]], []
     if any(same(a, b) for i, a in enumerate(ls) for b in ls[i + 1:]):
         bad.append("It says the same thing twice.")
+    if s.get("style") == "told":
+        return bad
     if not .08 <= sum(x["aside"] for x in s["lines"]) / len(ls) <= .7:
         bad.append("Jay has to tell it, and the others have to talk.")
     if len({x["who"] for x in s["lines"]}) < 3:

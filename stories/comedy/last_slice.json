@@ -1,0 +1,400 @@
+{
+ "title": "They held a competition over the last slice",
+ "angle": "Moose and Pip both want the last slice of pizza. It turns into three rounds with judges and scorecards.",
+ "category": "Friends",
+ "style": "contest",
+ "caption": "all this over ONE slice 💀",
+ "hashtags": [
+  "comedy",
+  "storytime",
+  "animation",
+  "siblings",
+  "bestfriend"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "living_room",
+   "people": [
+    "moose",
+    "pip",
+    "jay"
+   ],
+   "at": {
+    "moose": "left",
+    "pip": "right",
+    "jay": "back"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "nia",
+    "mom"
+   ],
+   "at": {
+    "nia": "left",
+    "mom": "right"
+   },
+   "mood": {
+    "nia": "deadpan",
+    "mom": "neutral"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "moose",
+    "pip",
+    "biscuit"
+   ],
+   "at": {
+    "moose": "left",
+    "pip": "right",
+    "biscuit": "floor"
+   }
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "jay",
+    "biscuit"
+   ],
+   "at": {
+    "jay": "left",
+    "biscuit": "floor"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "There was one slice of pizza left, and it ruined my whole f***ing family.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "stare",
+   "mood": "evil",
+   "cam": "wide",
+   "react": {
+    "pip": [
+     "stare",
+     "evil"
+    ],
+    "jay": [
+     "facepalm",
+     "sad"
+    ]
+   },
+   "hearts": {
+    "moose": [
+     10,
+     10
+    ],
+    "pip": [
+     10,
+     10
+    ]
+   },
+   "how": "dry, tired, stating a sad fact, hits the word ruined"
+  },
+  {
+   "who": "moose",
+   "line": "I'm a guest. The guest gets the last slice.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close",
+   "how": "smooth, confident, as if quoting the law"
+  },
+  {
+   "who": "pip",
+   "line": "You've been here for nine days.",
+   "scene": 0,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.35,
+   "how": "flat, cold, not impressed, slow"
+  },
+  {
+   "who": "jay",
+   "line": "So my mom, who should have stopped this, goes and gets the scorecards. Why the f*** do we even own scorecards?",
+   "scene": 1,
+   "aside": true,
+   "show": "mom",
+   "act": "enter",
+   "mood": "proud",
+   "cam": "wide",
+   "react": {
+    "nia": [
+     "crossed",
+     "deadpan"
+    ]
+   },
+   "how": "fast, losing patience, truly confused by the second sentence"
+  },
+  {
+   "who": "mom",
+   "line": "Round one. Dancing. And no biting this time, Pip.",
+   "scene": 1,
+   "act": "point",
+   "mood": "proud",
+   "cam": "close",
+   "hit": "ding",
+   "how": "loud and official, like a referee, then a quick stern warning"
+  },
+  {
+   "who": "jay",
+   "line": "Moose goes first, and I hate to say it. He's good.",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "dance",
+   "mood": "proud",
+   "cam": "full",
+   "how": "reluctant, annoyed that he has to admit it"
+  },
+  {
+   "who": "moose",
+   "line": "These hips paid my rent once, baby!",
+   "scene": 2,
+   "act": "dance",
+   "mood": "happy",
+   "cam": "wide",
+   "react": {
+    "pip": [
+     "crossed",
+     "disgust"
+    ]
+   },
+   "how": "shouting happily while out of breath from dancing"
+  },
+  {
+   "who": "nia",
+   "line": "Four.",
+   "scene": 1,
+   "act": "score",
+   "prop": "score4",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "thud",
+   "pause": 0.25,
+   "how": "one flat word, bored, no emotion at all"
+  },
+  {
+   "who": "jay",
+   "line": "Then my sister, who is seven years old, does this.",
+   "scene": 2,
+   "aside": true,
+   "show": "pip",
+   "act": "backflip",
+   "mood": "smug",
+   "cam": "wide",
+   "react": {
+    "moose": [
+     "headgrab",
+     "shocked"
+    ]
+   },
+   "hit": "whoosh",
+   "hearts": {
+    "moose": [
+     10,
+     5
+    ],
+    "pip": [
+     10,
+     10
+    ]
+   },
+   "pause": 0.3,
+   "how": "slow and quiet, warning that something big is coming"
+  },
+  {
+   "who": "mom",
+   "line": "Ten! That's my baby!",
+   "scene": 1,
+   "act": "score",
+   "prop": "score10",
+   "mood": "happy",
+   "cam": "two",
+   "react": {
+    "nia": [
+     "still",
+     "shocked"
+    ]
+   },
+   "hit": "cash",
+   "how": "screaming with pride like a sports fan"
+  },
+  {
+   "who": "moose",
+   "line": "The judge is literally her f***ing mother!",
+   "scene": 2,
+   "act": "stomp",
+   "mood": "angry",
+   "cam": "close",
+   "how": "furious, voice cracking, yelling at a referee"
+  },
+  {
+   "who": "jay",
+   "line": "Round two. Whoever makes my mom cry first. Moose tells her about his childhood dog. Pip just looks at her and goes:",
+   "scene": 2,
+   "aside": true,
+   "show": "pip",
+   "act": "idle",
+   "mood": "evil",
+   "cam": "wide",
+   "react": {
+    "moose": [
+     "explain",
+     "sad"
+    ]
+   },
+   "how": "quick, sports commentator who is tired of the sport"
+  },
+  {
+   "who": "pip",
+   "line": "I called my teacher mommy today. She hugs me more.",
+   "scene": 2,
+   "act": "cower",
+   "mood": "sad",
+   "cam": "close",
+   "tears": "pip",
+   "pause": 0.3,
+   "how": "tiny, soft, trembling, pretending to be heartbroken"
+  },
+  {
+   "who": "mom",
+   "line": "Oh my god. Give her the pizza!",
+   "scene": 1,
+   "act": "faint",
+   "mood": "sad",
+   "cam": "wide",
+   "react": {
+    "nia": [
+     "still",
+     "shocked"
+    ]
+   },
+   "hit": "thud",
+   "late": true,
+   "how": "bursting into tears, sobbing the second sentence"
+  },
+  {
+   "who": "moose",
+   "line": "No! She's f***ing acting! Look at her! She's smiling!",
+   "scene": 2,
+   "act": "point",
+   "mood": "shocked",
+   "cam": "wide",
+   "react": {
+    "pip": [
+     "hips",
+     "evil"
+    ]
+   },
+   "hearts": {
+    "moose": [
+     5,
+     1
+    ],
+    "pip": [
+     10,
+     10
+    ]
+   },
+   "how": "desperate, panicking, screaming the truth and nobody believes him"
+  },
+  {
+   "who": "pip",
+   "line": "Any last words, big guy?",
+   "scene": 2,
+   "act": "lean",
+   "mood": "evil",
+   "cam": "close",
+   "hit": "sting",
+   "pause": 0.2,
+   "how": "whispering sweetly like a movie villain"
+  },
+  {
+   "who": "jay",
+   "line": "Round three was arm wrestling. I'm not going to describe it. He's twenty-six years old.",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "fall",
+   "mood": "shocked",
+   "cam": "wide",
+   "react": {
+    "pip": [
+     "flex",
+     "proud"
+    ]
+   },
+   "hit": "glass",
+   "hearts": {
+    "moose": [
+     1,
+     0
+    ],
+    "pip": [
+     10,
+     10
+    ]
+   },
+   "pause": 0.5,
+   "how": "quiet, embarrassed for his friend, long pause before the last sentence"
+  },
+  {
+   "who": "pip",
+   "line": "Now, where is my beautiful slice?",
+   "scene": 2,
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close",
+   "how": "cheerful, victorious, singing it a little"
+  },
+  {
+   "who": "jay",
+   "line": "We all turn around, and the box is empty. And the dog can't look anybody in the eye.",
+   "scene": 3,
+   "aside": true,
+   "show": "biscuit",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.7,
+   "how": "slow, each sentence quieter than the last"
+  },
+  {
+   "who": "nia",
+   "line": "Ten.",
+   "scene": 1,
+   "act": "score",
+   "prop": "score10",
+   "mood": "proud",
+   "cam": "close",
+   "hit": "ding",
+   "pause": 0.35,
+   "how": "one word, quietly impressed for the first time"
+  },
+  {
+   "who": "jay",
+   "line": "Anyway, I paid for that pizza. You know how many slices I had? Zero.",
+   "scene": 3,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close",
+   "look": "camera",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.9,
+   "how": "defeated, almost a whisper, staring at nothing"
+  }
+ ]
+}

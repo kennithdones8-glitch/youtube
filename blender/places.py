@@ -567,6 +567,15 @@ def prop(kind, hand=None):
             st.tube("babybrow", [(q * .030, -.196, .428), (q * .118, -.168, .440)], .014, paint((.42, .40, .38), .8), e)
             ball("babyear", .042, skin, (q * .215, .01, .345), e, 14)
         st.tube("babymouth", [(-.045, -.186, .262), (0, -.194, .270), (.045, -.186, .262)], .010, paint((.30, .07, .06), .6), e)
+    elif kind.startswith("score"):  # a judge's card: score7, score10
+        box("card", (.50, .03, .56), (0, 0, .06), paint((.93, .90, .82), .7, 0), .03, parent=e)
+        box("cardedge", (.54, .02, .60), (0, .012, .06), paint((.05, .30, .30), .6, 0), .03, parent=e)
+        words(kind[5:] or "0", .50 if len(kind) < 7 else .40, (0, -.024, .06), paint((.80, .10, .05), .5), parent=e)
+    elif kind == "slice":
+        st.mesh_obj("cheese", [(0, -.03, -.24), (-.17, -.03, .16), (.17, -.03, .16), (0, .03, -.24), (-.17, .03, .16), (.17, .03, .16)], [(0, 2, 1), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)], paint((.95, .62, .12), .5, .1), False, e)
+        st.tube("crust", [(-.19, 0, .18), (0, 0, .205), (.19, 0, .18)], .045, paint((.62, .30, .09), .7), e)
+        for x, z in ((-.05, .09), (.07, .07), (.0, -.07)):
+            ball("pepperoni", (.048, .012, .048), paint((.58, .07, .03), .5), (x, -.032, z), e, 16)
     elif kind == "phone":
         box("phone", (.17, .022, .32), (0, 0, 0), paint(BLACK, .2, .6), .02, parent=e)
         box("phonescreen", (.15, .006, .29), (0, .013, 0), st.glow("phonescreen", (.45, .75, 1), 2.0), 0, parent=e)
@@ -626,7 +635,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score")
 
 
 class Dog:

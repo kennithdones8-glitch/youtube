@@ -65,13 +65,15 @@ def build(spec):
 
     shot = spec["camera"]
     kind, on = shot["kind"], shot.get("on") if shot.get("on") in spots else spec["cast"][0]["who"]
+    if kind in ("close", "low") and any(m["who"] == on and m.get("act") in people.BIG and m["act"] not in ("cheer", "flex") for m in spec["cast"]):
+        kind = "full"  # nobody dances for a picture of their face
     pos, tgt, lens = (Vector(info["wide"][0]), Vector(info["wide"][1]), info["wide"][2])
     if kind == "close":
         f = face(on)
         k = max(.80, size[on])
         rnd = random.Random(spec.get("seed", 1))  # no two close-ups are framed quite alike
         near = rnd.choice((.86, 1.0, 1.0, 1.16))
-        if next(m for m in spec["cast"] if m["who"] == on).get("act") in ("laugh", "cheer", "stomp", "headgrab"):
+        if next(m for m in spec["cast"] if m["who"] == on).get("act") in ("laugh", "cheer", "stomp", "headgrab", "score"):
             near = max(1.0, near)  # big gestures need room
         yaw = spots[on][2] * .85 + rnd.uniform(.08, .24) * (1 if shot.get("side", 1) > 0 else -1)
         d = Matrix.Rotation(yaw, 3, "Z") @ Vector((0, -1, .045))
@@ -96,6 +98,10 @@ def build(spec):
     elif kind == "wide":
         xs = [face(w).x for w in spots]
         tgt.x = pos.x = (min(xs) + max(xs)) / 2 * .6
+    elif kind == "full":  # one person from head to toe
+        f = face(on)
+        lens, tgt = 45, Vector((f.x * .9, f.y, .60 * f.z))
+        pos = tgt + Vector((.25, -5.6 * max(.85, size[on]), .30))
     elif kind == "low":  # looking up at somebody powerful
         f = face(on)
         lens, tgt = 38, f + Vector((0, 0, -.42))
@@ -158,6 +164,8 @@ def build(spec):
             crew[who] = p
             continue
         extra = {k: m[k] for k in ("hat", "apron", "hatcol", "glasses", "stache", "tie", "top") if m.get(k) is not None}
+        if m.get("wears") and "top" not in extra:  # another shirt than last time
+            extra["top"] = (people.CAST[who]["top"][0], tuple(m["wears"]))
         p = crew[who] = people.Person(who, extra)
         p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), m.get("act", "idle"), look, m.get("talk"), seed=spec.get("seed", 1) + i, tears=bool(m.get("tears")))
         if lift:
@@ -170,8 +178,12 @@ def build(spec):
         if m.get("prop"):
             o = places.prop(m["prop"])
             o.parent = p.chest
-            one = m["prop"] in ("phone", "mic", "cup", "burger", "money")
-            if m.get("act", "idle") in ("hold", "phone"):
+            one = m["prop"] in ("phone", "mic", "cup", "burger", "money", "slice")
+            if m.get("act") == "score":  # the card rises with the hands
+                for f in range(n):
+                    o.location = (0, -.52, .0 + .24 * st.smooth(min(1, max(0, (f / fps - .08) / .22))))
+                    o.keyframe_insert("location", frame=f)
+            elif m.get("act", "idle") in ("hold", "phone"):
                 o.location = (-.08, -.50, .30) if m["act"] == "phone" else (0, -.54 - (.07 if m["prop"] == "paper" else 0), .06 if m["prop"] == "baby" else .24)
                 o.rotation_euler.x = -.25 if m["prop"] in ("phone", "paper") else 0
             else:  # in the left hand, whatever the arms do

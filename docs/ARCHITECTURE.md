@@ -57,9 +57,12 @@ A channel with `"format": "comedy"` makes up stories for TikTok instead of resea
 - **Script**: scenes, and lines with who speaks, what they do and feel, and a comic sound. A small free model loses the thread of a whole script (it was tried: it went in circles), so the studio keeps the structure. A premise from `stories/comedy/premises.json` is what happens, step by step, and a twist; the hook and the last line are used word for word, and the model writes one moment at a time in between. Repeats, raw names and missing people are caught, and a story that still fails is refused. When the premises run low, the model thinks of new ones in the same form. Six finished stories also come along; `order.txt` lists them, and `dates` keeps a story for its season.
 - **Storyboard**: `direct()` turns every sentence or so into a cut and picks the camera. `blender/sitcom.py` films it with the cast (`people.py`) in the places (`places.py`).
 - **Voices**: every person has a free Kokoro voice with its own speed and pitch (`CAST`). A starred word such as `f***ing` is spoken as a harmless one and covered by a bleep, so the real word exists nowhere. Mouths follow the loudness of the sound.
+- **Styles**: a story is a normal scene, a `contest` (rounds, hearts over the two rivals that fall line by line, moves like a backflip or a dance, and a judge who holds up a number) or `told` (only Jay's calm voice, while the picture shows what he says). The shape of a premise in `formula.json` decides which; `comedy.contest` turns a written story into a match.
+- **Moves**: `people.ACTS`. Those in `people.BIG` are filmed from head to toe, and `comedy.ROOM` lists what nobody can do in a chair. Shirts change from story to story (`comedy.WARDROBE`).
+- **Swearing**: `"swearing": "loud"` or `"bleep"`; captions have stars either way.
 - **Checks**: whole story, bleeped words, several voices, not a repeat, and 61 to 120 seconds, because TikTok pays only for videos over a minute.
 
-To add a person, a place or a prop, add it to `people.CAST`, `places.PLACES` or `places.prop`, then to the same list in `comedy.py`, and put a picture in `assets/worlds` (`who_name.jpg`, `at_place.jpg`).
+To add a person, a place or a prop, add it to `people.CAST`, `places.PLACES` or `places.prop`, then to the same list in `comedy.py`, and put a picture in `assets/worlds` (`who_name.jpg`, `at_place.jpg`), made with `scripts/world_art.py who_name at_place`.
 
 ## The Mac app
 

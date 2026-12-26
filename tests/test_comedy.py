@@ -2,6 +2,7 @@
 import json
 import random
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -288,3 +289,44 @@ def test_hearts_are_lost_one_after_another_and_bars_stay_apart():
         return int((np.asarray(im) == (232, 36, 48)).all(-1).sum())
     a, b = red(0), red(89)
     assert a > 0 and abs(b / a - .7) < .02
+
+
+def test_a_premise_decides_how_it_is_told():
+    of = lambda q, a="He goes to work.": comedy.style({"title": "x", "angle": a, "query": q})  # noqa: E731
+    assert of("mix:the showdown|a|moose") == "contest" and of("mix:the stranger|a|moose") == "told" and of("mix:tiny crime|a|moose") == of("") == ""
+    assert of("", "They hold a contest over a chair.") == "contest"
+
+
+def test_a_contest_has_hearts_that_only_fall_and_a_judge_with_a_card(st):
+    pen(st, lambda n, p: talk(n))
+    s = comedy.write(st, {**PREMISE, "query": "mix:the showdown|a|moose"})
+    seen = {}
+    for x in s["lines"]:
+        for w, (a, b) in (x.get("hearts") or {}).items():
+            assert a == seen.get(w, 10) and 1 <= b <= a
+            seen[w] = b
+    assert len(seen) == 2 and min(seen.values()) < 10 and s["style"] == "contest" and "hearts" not in s["lines"][-1]
+    shots = comedy.direct(s, 3)["shots"]
+    assert any(m["act"] == "score" and m["prop"].startswith("score") for x in shots for m in x["cast"]) and comedy.check(s) == []
+
+
+def test_a_told_story_has_one_voice(st):
+    pen(st, lambda n, p: [{**x, "who": "jay"} for x in talk(n)])
+    s = comedy.write(st, {**PREMISE, "query": "mix:the small mistake|a|jay"})
+    assert {x["who"] for x in s["lines"]} == {"jay"} and all(x["aside"] for x in s["lines"])
+
+
+def test_nobody_flips_in_a_chair_and_clothes_change():
+    s = story("last_slice")
+    a, b = ({m["who"]: m.get("wears") for x in comedy.direct(s, k)["shots"] for m in x["cast"]} for k in (4, 5))
+    assert a["moose"] is None and b["moose"] == comedy.WARDROBE["moose"][1]
+    s["scenes"][2] = {**s["scenes"][2], "place": "car", "people": ["moose", "pip"], "at": {}}
+    assert not any(m["act"] in comedy.ROOM for x in comedy.direct(s, 4)["shots"] if x["place"] == "car" for m in x["cast"])
+
+
+def test_every_switch_on_the_settings_page_is_connected():
+    import re
+    js = (Path(comedy.__file__).parent / "web" / "app.js").read_text()
+    wired = re.search(r'\["script-check"[^\]]*\]', js)[0]
+    for name in re.findall(r'(?<!\.)toggle\("([\w-]+)"', js):
+        assert f'"{name}"' in wired or f'd.do === "{name}"' in js, name

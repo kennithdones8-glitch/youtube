@@ -129,7 +129,7 @@ def state(st):
         t["scores"] = json.loads(t["scores"] or "{}")
     vm, du = psutil.virtual_memory(), shutil.disk_usage(config.ROOT)
     return {"version": keeper.here(), "notes": keeper.notes(st, model_up(st)), "aside": keeper.set_aside(db), "auto_update": bool(db.get("auto_update", True)), "managed": keeper.managed(), "notifies": keeper.MAC, "update": keeper.managed() and (config.BASE / "update" / "want").exists(), "approve_scripts": st.cfg["approve_scripts"], "crisp": st.cfg["crisp"], "edge": bool(st.cfg["edge_light"]),
-            "slug": config.here() or "main", "channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "format": st.cfg["format"], "tiktok": db.get("tiktok"), "trends": comedy.trends(db) if comedy.on(st.cfg) else [], "actors": {"on": bool(st.cfg["voice_actors"]), "state": actor.state()} if comedy.on(st.cfg) else None, "words": comedy.WORDS, "color": st.cfg["color"], "host": st.cfg["host"], "voice": st.cfg["voice"], "voices": channels.VOICES, "colors": channels.COLORS, "archived": st.cfg["archived"],
+            "slug": config.here() or "main", "channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "format": st.cfg["format"], "tiktok": db.get("tiktok"), "trends": comedy.trends(db) if comedy.on(st.cfg) else [], "swearing": st.cfg["swearing"] == "loud", "actors": {"on": bool(st.cfg["voice_actors"]), "state": actor.state()} if comedy.on(st.cfg) else None, "words": comedy.WORDS, "color": st.cfg["color"], "host": st.cfg["host"], "voice": st.cfg["voice"], "voices": channels.VOICES, "colors": channels.COLORS, "archived": st.cfg["archived"],
             "channels": [channels.brief(k, s) for k, s in Handler.hub.all(True)] if Handler.hub else [], "money": money.page(st), "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
             "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
@@ -210,6 +210,9 @@ def act(st, name, b):
         return {}
     if name == "actors":
         insights.save_settings(st, {"voice_actors": bool(b.get("on"))})
+        return {}
+    if name == "swearing":  # heard, or covered with a tone; captions have stars either way
+        insights.save_settings(st, {"swearing": "loud" if b.get("on") else "bleep"})
         return {}
     if name in ("crisp", "edge"):  # how pictures are made; shots already begun are finished as they were
         insights.save_settings(st, {"crisp": bool(b.get("on"))} if name == "crisp" else {"edge_light": .5 if b.get("on") else 0})

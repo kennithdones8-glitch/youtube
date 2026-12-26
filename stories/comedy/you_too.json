@@ -1,0 +1,279 @@
+{
+ "title": "I said \"you too\" to the burger guy",
+ "angle": "The man at the counter says enjoy your meal and Jay says you too. Nobody corrects it, and it gets out of hand.",
+ "category": "Friends",
+ "style": "told",
+ "caption": "i can never go back there 😭",
+ "hashtags": [
+  "storytime",
+  "awkward",
+  "comedy",
+  "animation",
+  "relatable"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "burger",
+   "people": [
+    "guy",
+    "jay"
+   ],
+   "at": {
+    "guy": "till",
+    "jay": "right"
+   },
+   "wear": {
+    "guy": {
+     "apron": [
+      0.72,
+      0.03,
+      0.03
+     ],
+     "hat": "cap",
+     "hatcol": [
+      0.72,
+      0.03,
+      0.03
+     ]
+    }
+   }
+  },
+  {
+   "place": "burger",
+   "people": [
+    "jay",
+    "guy",
+    "boss"
+   ],
+   "at": {
+    "guy": "left",
+    "jay": "right",
+    "boss": "behind"
+   },
+   "wear": {
+    "guy": {
+     "apron": [
+      0.72,
+      0.03,
+      0.03
+     ],
+     "hat": "cap",
+     "hatcol": [
+      0.72,
+      0.03,
+      0.03
+     ]
+    }
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "guy"
+   ],
+   "at": {
+    "guy": "left",
+    "jay": "right"
+   }
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "mom",
+    "guy",
+    "jay"
+   ],
+   "at": {
+    "mom": "left",
+    "guy": "right",
+    "jay": "back"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So I'm getting a burger, and the guy goes, enjoy your meal. And I said, you too.",
+   "scene": 0,
+   "aside": true,
+   "show": "guy",
+   "act": "wave",
+   "mood": "happy",
+   "cam": "wide",
+   "react": {
+    "jay": [
+     "hold",
+     "neutral"
+    ]
+   },
+   "how": "low energy, casual, telling a friend something embarrassing"
+  },
+  {
+   "who": "jay",
+   "line": "He's not having a meal. He works there.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "shocked",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.4,
+   "how": "flat, slowly realising it"
+  },
+  {
+   "who": "jay",
+   "line": "Now, normal people leave. They move on with their lives. I panicked, and I said, no, really. You should.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "close",
+   "how": "quick, disappointed in himself"
+  },
+  {
+   "who": "jay",
+   "line": "So this man takes off his f***ing headset, walks around the counter, and sits down right across from me.",
+   "scene": 1,
+   "aside": true,
+   "show": "guy",
+   "act": "enter",
+   "mood": "proud",
+   "cam": "wide",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ],
+    "boss": [
+     "headgrab",
+     "shocked"
+    ]
+   },
+   "how": "amazed, every step more unbelievable"
+  },
+  {
+   "who": "jay",
+   "line": "He eats half my fries. He tells me about his divorce. I'm nodding like I was at the f***ing wedding.",
+   "scene": 1,
+   "aside": true,
+   "show": "guy",
+   "act": "explain",
+   "mood": "sad",
+   "cam": "two",
+   "react": {
+    "jay": [
+     "still",
+     "nervous"
+    ]
+   },
+   "how": "deadpan list, tired"
+  },
+  {
+   "who": "jay",
+   "line": "Then his boss comes over and says, who the hell is this? And my brain, my stupid brain, goes: I'm his brother.",
+   "scene": 1,
+   "aside": true,
+   "show": "boss",
+   "act": "point",
+   "mood": "angry",
+   "cam": "wide",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "guy": [
+     "still",
+     "shocked"
+    ]
+   },
+   "hit": "thud",
+   "late": true,
+   "pause": 0.3,
+   "how": "building up, then quiet and ashamed for the last words"
+  },
+  {
+   "who": "jay",
+   "line": "He looks at me with real tears in his eyes. He says, I always wanted a brother.",
+   "scene": 1,
+   "aside": true,
+   "show": "guy",
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close",
+   "tears": "guy",
+   "pause": 0.3,
+   "how": "soft, serious, a little scared"
+  },
+  {
+   "who": "jay",
+   "line": "At this point I should have moved to another city and changed my name. Instead I told him, see you Sunday.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "wave",
+   "mood": "nervous",
+   "cam": "wide",
+   "react": {
+    "guy": [
+     "dance",
+     "happy"
+    ]
+   },
+   "how": "dry, full of regret"
+  },
+  {
+   "who": "jay",
+   "line": "That was five months ago. He has a key to our house. My mom knitted him a sweater with his name on it. I don't have a sweater. I've been her son for twenty years.",
+   "scene": 3,
+   "aside": true,
+   "show": "mom",
+   "act": "wave",
+   "mood": "happy",
+   "cam": "wide",
+   "react": {
+    "guy": [
+     "flex",
+     "proud"
+    ],
+    "jay": [
+     "crossed",
+     "sad"
+    ]
+   },
+   "how": "calm list that gets more and more bitter"
+  },
+  {
+   "who": "jay",
+   "line": "And last night at dinner he hands me a plate, looks me right in the eyes, and says, enjoy your meal.",
+   "scene": 3,
+   "aside": true,
+   "show": "guy",
+   "act": "hold",
+   "prop": "plate",
+   "mood": "happy",
+   "cam": "close",
+   "pause": 0.5,
+   "how": "slow, building suspense"
+  },
+  {
+   "who": "jay",
+   "line": "And I looked at this man, and I said, love you too.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "facepalm",
+   "mood": "sad",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.9,
+   "how": "defeated, almost whispering, giving up"
+  }
+ ]
+}

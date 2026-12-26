@@ -657,7 +657,20 @@ class Person:
             lift = abs(math.sin(walk)) * .05 if walk else 0
             jump = Q.get("jump", 0)
             root = Vector((*at, jump)) + Matrix.Rotation(yaw, 3, "Z") @ Vector(Q.get("move", (0, 0, 0)))
+            flip, tilt, spin, off = Q.get("flip", 0), Q.get("tilt", 0), Q.get("spin", 0), Q.get("off", 0)
+            if off:  # past the edge of the picture on their own side
+                way = -1 if at[0] < 0 else 1
+                root.x += way * 1.9 * off
+                spin += (-yaw + way * (1.1 if act == "leave" else -1.1)) * min(1, off * 5)
+            if lay := Q.get("lay", 0):  # steps forward and lands across the picture, towards its middle
+                way = -1 if at[0] < 0 else 1
+                root += Vector((0, -.75 * lay, 0))
+                spin += (-yaw + way * .55) * lay
+            if flip:  # around the belly, not around the feet
+                c_ = Vector((0, 0, 1.12 * s))
+                root += Matrix.Rotation(yaw, 3, "Z") @ (c_ - Matrix.Rotation(flip, 3, "X") @ c_)
             _key(self.root, "location", root, f)
+            _key(self.root, "rotation_euler", Euler((flip + tilt, 0, yaw + spin)), f)
             hz = (seat / s + .10) if seat is not None else HIP - Q.get("squat", 0) + lift
             _key(self.hip, "location", Vector((.02 * b2 * (seat is None) + Q.get("sway", 0), 0, hz + .006 * b1)), f)
             cr = Vector(Q.get("chest", (0, 0, 0)))
@@ -857,8 +870,69 @@ def _stare(t, d, b1, b2, e):  # locked on, leaning in, not one blink
 
 
 def _blink(t, d, b1, b2, e):  # holds it, holds it, and then one slow blink
-    k = math.exp(-((t - d * .72) / .12) ** 2)
+    k = math.exp(-((t - d * .72) / .15) ** 6)  # shut for a moment, not a flutter
     return {"wide": 1, "shut": k, "chest": (.10, 0, 0), "head": (.05 + .06 * k, 0, 0)}
+
+
+def _dance(t, d, b1, b2, e):  # two-step: hips one way, fists the other, a bounce on every beat
+    w = t * 9.4
+    s, c = math.sin(w), abs(math.cos(w))
+    u = .5 + .5 * math.sin(w / 2)
+    return {"handR": (.34 + .10 * s, -.34, .34 + .62 * u), "handL": (.34 - .10 * s, -.34, .34 + .62 * (1 - u)), "sway": .13 * s, "squat": .05 + .05 * c, "chest": (.04, -.16 * s, .22 * s), "head": (-.05 + .10 * c, .12 * s, 0), "walk": w, "stance": .05}
+
+
+def _spin(t, d, b1, b2, e):  # winds up, turns twice, lands in a pose
+    k = ease(t, .25, max(.9, d * .55))
+    a = min(1, t / .25) * (1 - k)
+    up = ease(k, .85, 1)
+    return {"spin": -.5 * a + 4 * math.pi * k, "handR": mix((.16, -.36, .36), (.62, -.10, 1.10), up), "handL": mix((.16, -.36, .36), (.31, -.05, .02), up), "squat": .10 * a, "jump": .06 * math.sin(math.pi * k), "stance": .04 * up}
+
+
+def _backflip(t, d, b1, b2, e):  # crouch, all the way round, arms up on the landing
+    a, k = ease(t, .05, .40), st.smooth(max(0, min(1, (t - .45) / .62)))
+    down, land = a * (1 - ease(t, .42, .55)), ease(t, 1.05, 1.25)
+    return {"flip": -TAU * k, "jump": .95 * math.sin(math.pi * k), "squat": .26 * down + .16 * land * (1 - ease(t, 1.2, 1.55)), "handR": mix((.38, .10 * down, -.10), (.58, -.12, 1.12), max(land, .75 * k)), "handL": mix((.38, .10 * down, -.10), (.58, -.12, 1.12), max(land, .75 * k)), "head": (-.10 * land, 0, 0)}
+
+
+def _fall(t, d, b1, b2, e):  # flails, goes over backwards, bounces once, stays down
+    k = max(0, min(1, (t - .35) / .42)) ** 2
+    hop = .10 * math.exp(-((t - .92) / .09) ** 2)
+    f = math.sin(t * 24) * (1 - k)
+    return {"lay": ease(t, .1, .5), "tilt": -1.50 * k + hop, "jump": .20 * k + hop, "handR": (.60, -.15, .70 + .25 * f), "handL": (.60, -.15, .70 - .25 * f), "wide": t < .8, "shut": .9 * ease(t, .85, 1.0), "chest": (-.10 * (1 - k), 0, 0)}
+
+
+def _faint(t, d, b1, b2, e):  # the back of a hand to the forehead first, for the drama
+    a, k = ease(t, .05, .40), st.smooth(max(0, min(1, (t - .75) / .65)))
+    return {"lay": ease(t, .3, .9), "tilt": -1.50 * k, "jump": .20 * k, "handR": mix(mix(REST, (.10, -.56, 1.10), a), (.62, -.05, .40), k), "handL": mix(REST, (.62, -.05, .40), k), "head": (-.22 * a * (1 - k), .14 * a, 0), "shut": max(.6 * a, k), "sway": .03 * math.sin(t * 6) * (1 - k)}
+
+
+def _flex(t, d, b1, b2, e):  # both arms, then the better one
+    k, s = ease(t, .05, .3), math.sin(t * 5)
+    return {"handR": mix(REST, (.60, -.12, .74 + .05 * s), k) + (.6, .2, -1), "handL": mix(REST, (.60, -.12, .74 - .05 * s), k) + (.6, .2, -1), "chest": (-.08 * k, .06 * s, .10 * s), "head": (-.08, .10 * s, 0), "stance": .05 * k}
+
+
+def _sneak(t, d, b1, b2, e):  # on tiptoe, hands like paws
+    w = t * 4.6
+    s = math.sin(w)
+    return {"walk": w, "move": (0, -(t - d / 2) * .38, 0), "squat": .14, "chest": (.34, 0, .08 * s), "head": (-.24, 0, .22 * math.sin(t * 2.4)), "handR": (.22, -.42, .38 + .05 * s, 1, 0, -.6), "handL": (.22, -.42, .38 - .05 * s, 1, 0, -.6)}
+
+
+def _enter(t, d, b1, b2, e):  # comes in from the side of the picture and stops at the mark
+    k = min(1, t / max(.8, min(1.5, d * .6)))
+    s = math.sin(t * 10) * (k < 1)
+    return {"walk": t * 10 if k < 1 else 0, "off": 1 - k, "handR": (.38, -.06 - .26 * s, 0), "handL": (.38, -.06 + .26 * s, 0), "chest": (.05 * (k < 1), 0, .08 * s)}
+
+
+def _leave(t, d, b1, b2, e):
+    k = max(0, (t - .35) / max(.8, d - .35))
+    s = math.sin(t * 10) * (k > 0)
+    return {"walk": t * 10 if k > 0 else 0, "off": k, "handR": (.38, -.06 - .26 * s, 0), "handL": (.38, -.06 + .26 * s, 0), "chest": (.05 * (k > 0), 0, .08 * s)}
+
+
+def _score(t, d, b1, b2, e):  # a card comes up with a number on it
+    k = ease(t, .08, .30)
+    z = -.14 + .24 * k
+    return {"handR": (.19, -.42, z, 1, .1, -.6), "handL": (.19, -.42, z, 1, .1, -.6), "head": (.03, .05 * b2, 0)}
 
 
 def _still(t, d, b1, b2, e):
@@ -866,4 +940,5 @@ def _still(t, d, b1, b2, e):
 
 
 ACTS = {k[1:]: v for k, v in list(globals().items()) if k.startswith("_") and k[1:] in
-        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still")}
+        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "faint", "flex", "sneak", "enter", "leave", "score")}
+BIG = ("dance", "spin", "backflip", "fall", "faint", "flex", "sneak", "enter", "leave", "walk", "run", "cheer")  # moves that need the whole body in the picture
