@@ -58,7 +58,9 @@ A channel with `"format": "comedy"` makes up stories for TikTok instead of resea
 - **Storyboard**: `direct()` turns every sentence or so into a cut and picks the camera. `blender/sitcom.py` films it with the cast (`people.py`) in the places (`places.py`).
 - **Voices**: every person has a free Kokoro voice with its own speed and pitch (`CAST`). A starred word such as `f***ing` is spoken as a harmless one and covered by a bleep, so the real word exists nowhere. Mouths follow the loudness of the sound.
 - **Styles**: a story is a normal scene, a `contest` (rounds, hearts over the two rivals that fall line by line, moves like a backflip or a dance, and a judge who holds up a number) or `told` (only Jay's calm voice, while the picture shows what he says). The shape of a premise in `formula.json` decides which; `comedy.contest` turns a written story into a match.
-- **Moves**: `people.ACTS`. Those in `people.BIG` are filmed from head to toe, and `comedy.ROOM` lists what nobody can do in a chair. Shirts change from story to story (`comedy.WARDROBE`).
+- **Moves**: `people.ACTS`. Those in `people.BIG` are filmed from head to toe, and `comedy.ROOM` lists what nobody can do in a chair. Shirts change from story to story (`comedy.WARDROBE`). `dribble` and `shoot` bring their own basketball (`people.ball_at`).
+- **Accents**: each voice in `actor.VOICES` is described with where it is from. A line with `"voice": "guy"` is said in somebody else's voice, for a fake accent that slips.
+- **Filming time**: three samples a pixel (`comedy.spec`). Six looked the same side by side and took twice as long.
 - **Swearing**: `"swearing": "loud"` or `"bleep"`; captions have stars either way.
 - **Checks**: whole story, bleeped words, several voices, not a repeat, and 61 to 120 seconds, because TikTok pays only for videos over a minute.
 
