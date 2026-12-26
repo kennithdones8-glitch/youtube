@@ -186,6 +186,8 @@ def direct(s, seed=1):
                 buf = ""
         if buf:
             parts = parts + [buf] if not parts or len(buf.split()) >= 3 else parts[:-1] + [parts[-1] + " " + buf]
+        if x["scene"] != last_scene:
+            floor = set()
         for k, text in enumerate(parts):
             who, aside = x["who"], x["aside"]
             seen = who in at
@@ -198,6 +200,8 @@ def direct(s, seed=1):
                     act, mood = x["react"][p]
                 if p == star:
                     act, mood = x["act"] or ("explain" if p == who and k % 2 else "idle"), x["mood"] or mood
+                if p in floor and p not in x["react"] and (p != star or not x["act"]):
+                    act = "down"  # who lies on the floor stays there until they do something else
                 if k and act in ONCE:
                     act = "idle"
                 if p == who and not aside and p != star:
@@ -208,6 +212,7 @@ def direct(s, seed=1):
                     look = x["look"]
                 if act in ROOM and (c["place"] == "car" or at[p].startswith("seat") or at[p] in ("behind", "till")):
                     act = {"dance": "cheer", "spin": "cheer", "backflip": "cheer", "fall": "cower", "down": "cower", "faint": "facepalm", "shoot": "cheer"}.get(act, "idle")
+                (floor.add if act == "down" else floor.discard)(p)
                 m = {"who": p, "at": at[p], "act": act, "mood": mood, "look": look, **({"wears": outfit[p]} if p in outfit else {}), **((c.get("wear") or {}).get(p) or {})}
                 if p == x.get("tears"):
                     m["tears"] = True
@@ -231,6 +236,8 @@ def direct(s, seed=1):
                     kind = rnd.choice(("two", "two", "close", "wide"))
                 else:
                     kind = "close"
+            if star in floor and kind in ("close", "two", "low"):
+                kind = "full"
             cam = {"kind": kind, "on": star, "side": 1 if len(shots) % 2 else -1, "move": x.get("move") or ("crash" if x["mood"] in ("shocked", "evil") and kind == "close" else "push")}
             if kind == "two" and star != who and who in at:
                 cam["with"] = who

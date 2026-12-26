@@ -114,6 +114,9 @@ def build(spec):
         f = face(on)
         lens, tgt = 45, Vector((f.x * .9, f.y, .60 * f.z))
         pos = tgt + Vector((.25, -5.6 * max(.85, size[on]), .30))
+        if any(m["who"] == on and m.get("act") == "down" for m in spec["cast"]):  # lying on the floor: from a bit above, all of them
+            x = f.x - math.copysign(.60, f.x)
+            tgt, pos, lens = Vector((x, f.y, .20)), Vector((x, f.y - 4.9, 2.5)), 50
     elif kind == "low":  # looking up at somebody powerful
         f = face(on)
         lens, tgt = 38, f + Vector((0, 0, -.42))

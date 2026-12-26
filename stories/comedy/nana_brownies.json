@@ -43,8 +43,8 @@
    ],
    "at": {
     "nana": "left",
-    "moose": "back",
-    "jay": "right"
+    "moose": "right",
+    "jay": "back"
    }
   }
  ],
@@ -116,7 +116,7 @@
    "scene": 1,
    "aside": true,
    "show": "moose",
-   "act": "fall",
+   "act": "down",
    "mood": "sad",
    "cam": "full",
    "how": "tired, stating facts",
@@ -143,9 +143,9 @@
    "who": "moose",
    "line": "What did they say?",
    "scene": 1,
-   "act": "idle",
+   "act": "down",
    "mood": "dazed",
-   "cam": "two",
+   "cam": "full",
    "how": "slow, hopeful"
   },
   {
@@ -164,9 +164,9 @@
    "who": "moose",
    "line": "Do you think dogs know they're dogs?",
    "scene": 1,
-   "act": "think",
+   "act": "down",
    "mood": "dazed",
-   "cam": "close",
+   "cam": "full",
    "how": "very slow, worried about it",
    "pause": 0.4
   },
@@ -200,8 +200,8 @@
    "how": "whispering in fear",
    "react": {
     "moose": [
-     "cower",
-     "shocked"
+     "down",
+     "dazed"
     ],
     "jay": [
      "cower",
@@ -212,11 +212,21 @@
   },
   {
    "who": "nana",
-   "line": "Baby, why is there a man hugging my lamp?",
+   "line": "Baby, why is there a man lying on my rug?",
    "scene": 2,
-   "act": "idle",
+   "act": "point",
    "mood": "neutral",
-   "cam": "close"
+   "cam": "wide",
+   "react": {
+    "moose": [
+     "down",
+     "dazed"
+    ],
+    "jay": [
+     "cower",
+     "nervous"
+    ]
+   }
   },
   {
    "who": "jay",
@@ -260,14 +270,15 @@
   },
   {
    "who": "jay",
-   "line": "And nana looks in her purse. And she looks at the clock. And she starts to laugh.",
+   "line": "And nana looks in her bag. And the other box is in there. And it's empty. And she starts to laugh.",
    "scene": 2,
    "aside": true,
    "show": "nana",
-   "act": "laugh",
+   "act": "hold",
    "mood": "dazed",
    "cam": "wide",
    "how": "slow, understanding it bit by bit",
+   "prop": "bag",
    "react": {
     "jay": [
      "stare",
