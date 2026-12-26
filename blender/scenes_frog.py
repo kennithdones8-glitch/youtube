@@ -283,11 +283,23 @@ def frog_frozen(ctx):
             x = -8 + 18 * i / N
             z = -.4 + (top(x) + .4) * j / K
             v.append((x, CUT + .14 * st.fbm(x, z, 1.0, 5, 6) - .10 * math.exp(-((hole(x, z) - 1) / .25) ** 2), z))
+    inside = [hole(p[0], p[2]) < 1 for p in v]
+    snap = set()
     for j in range(K):
         for i in range(N):
-            p = v[j * (N + 1) + i]
-            if hole(p[0] + .03, p[2] + .02) > 1:
-                fc.append((j * (N + 1) + i, j * (N + 1) + i + 1, (j + 1) * (N + 1) + i + 1, (j + 1) * (N + 1) + i))
+            c = (j * (N + 1) + i, j * (N + 1) + i + 1, (j + 1) * (N + 1) + i + 1, (j + 1) * (N + 1) + i)
+            if not all(inside[q] for q in c):
+                fc.append(c)
+                snap.update(q for q in c if inside[q])
+    for q in snap:                                            # slide the rim onto the hole's true outline, so it is a curve and not steps
+        x, _, z = v[q]
+        for _ in range(8):
+            h = hole(x, z) - 1
+            gx, gz = (hole(x + .01, z) - 1 - h) / .01, (hole(x, z + .01) - 1 - h) / .01
+            d = max(-.03, min(.03, h / max(.2, math.hypot(gx, gz))))
+            L = math.hypot(gx, gz) or 1
+            x, z = x - d * gx / L, z - d * gz / L
+        v[q] = (x, CUT + .14 * st.fbm(x, z, 1.0, 5, 6) - .10, z)
     st.mesh_obj("cutface", v, fc, m, True)
     A, q_, v = 80, 18, []
     for j in range(q_ + 1):
