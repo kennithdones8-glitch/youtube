@@ -309,7 +309,24 @@
   },
   {
    "who": "jay",
-   "line": "So I nodded at him. He nodded at me. And I closed the door.",
+   "line": "So I nodded at him. He nodded at me.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "idle",
+   "mood": "proud",
+   "cam": "two",
+   "how": "calm, respectful",
+   "react": {
+    "guy": [
+     "idle",
+     "proud"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "And I closed the door.",
    "scene": 3,
    "aside": true,
    "show": "jay",
@@ -319,7 +336,7 @@
    "how": "calm, respectful",
    "react": {
     "guy": [
-     "idle",
+     "wave",
      "proud"
     ]
    },
