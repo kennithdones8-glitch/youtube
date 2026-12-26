@@ -2,7 +2,7 @@
  "title": "We threw a party and my mom ruined it",
  "angle": "Jay and Moose throw the party of the year while Mom is away. Nobody comes, and then they find out where everybody is.",
  "category": "Friends",
- "caption": "she had a FOG MACHINE 😭",
+ "caption": "she hired a HORSE 😭",
  "hashtags": [
   "comedy",
   "houseparty",
@@ -48,7 +48,8 @@
     "moose": "left",
     "jay": "right"
    },
-   "night": true
+   "night": true,
+   "fans": true
   },
   {
    "place": "street",
@@ -63,6 +64,7 @@
     "lady": "back"
    },
    "night": true,
+   "fans": true,
    "wear": {
     "mom": {
      "glasses": true
@@ -90,14 +92,15 @@
   },
   {
    "who": "jay",
-   "line": "My mom was gone for the weekend. We had lights. We had a playlist. We had a sign. Moose bought ninety hot dogs.",
+   "line": "My mom was gone for the weekend. We had lights. We had a playlist. We had ninety hot dogs. For two people, that is a lot.",
    "scene": 0,
    "aside": true,
    "show": "moose",
-   "act": "hips",
+   "act": "hold",
    "mood": "proud",
    "cam": "close",
-   "how": "list, proud and then less proud"
+   "how": "list, proud and then less proud",
+   "prop": "hotdog"
   },
   {
    "who": "moose",
@@ -185,7 +188,7 @@
   },
   {
    "who": "jay",
-   "line": "So we follow the music. Two streets over. There's a line outside. There's a guy with a list. There's a f***ing horse.",
+   "line": "So we follow the music. Two streets over.",
    "scene": 2,
    "aside": true,
    "show": "moose",
@@ -202,18 +205,40 @@
   },
   {
    "who": "jay",
-   "line": "Everybody I ever invited is in there. My barber is in there. My gym teacher is in there. My ex is on a table.",
+   "line": "And everybody I ever invited is there. My barber is there. My dentist is there. Dancing.",
    "scene": 2,
    "aside": true,
    "show": "jay",
+   "act": "still",
+   "mood": "shocked",
+   "cam": "party",
+   "how": "hurt",
+   "hit": "crowd"
+  },
+  {
+   "who": "jay",
+   "line": "There's a f***ing horse.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "shocked",
+   "cam": "horse",
+   "how": "flat",
+   "pause": 0.5,
+   "hit": "sting"
+  },
+  {
+   "who": "jay",
+   "line": "I sent all of these people a text. They told me they were sick!",
+   "scene": 2,
    "act": "headgrab",
    "mood": "shocked",
-   "cam": "close",
-   "how": "hurt, list getting worse"
+   "cam": "close"
   },
   {
    "who": "moose",
-   "line": "Bro. This is the best party I've ever seen. Whose house is this?",
+   "line": "Bro. This is the best party I've ever seen. Whose house is this? I want to be adopted.",
    "scene": 2,
    "act": "idle",
    "mood": "happy",
@@ -221,7 +246,7 @@
   },
   {
    "who": "jay",
-   "line": "And the door opens. And there's all this fog. And out of the fog, in sunglasses, comes my mom.",
+   "line": "And everybody moves out of the way. And who comes out, in the middle of all of it? My mom.",
    "scene": 3,
    "aside": true,
    "show": "mom",
@@ -260,7 +285,7 @@
   },
   {
    "who": "mom",
-   "line": "And you said you were studying.",
+   "line": "And you said you were studying. For the math test.",
    "scene": 3,
    "act": "hips",
    "mood": "smug",
@@ -271,13 +296,24 @@
   },
   {
    "who": "jay",
-   "line": "She didn't let us in. She took the hot dogs, though.",
+   "line": "She didn't let us in.",
    "scene": 3,
    "aside": true,
    "show": "jay",
    "act": "facepalm",
    "mood": "sad",
    "cam": "close",
+   "how": "flat, defeated"
+  },
+  {
+   "who": "jay",
+   "line": "She let the horse in.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "sad",
+   "cam": "horse",
    "how": "flat, defeated",
    "hit": "womp",
    "late": true,

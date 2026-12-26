@@ -90,8 +90,8 @@
     "jay"
    ],
    "at": {
-    "guy": "left",
-    "jay": "right"
+    "guy": "seat2",
+    "jay": "left"
    },
    "board": "MATH",
    "wear": {
@@ -212,18 +212,19 @@
   },
   {
    "who": "jay",
-   "line": "I did the homework. I did a group project. I played a tree in a play.",
+   "line": "I did the homework. I did a group project. I wrote a poem.",
    "scene": 1,
    "aside": true,
    "show": "jay",
-   "act": "explain",
+   "act": "hold",
    "mood": "proud",
    "cam": "close",
-   "how": "list, slowly getting proud"
+   "how": "list, slowly getting proud",
+   "prop": "paper"
   },
   {
    "who": "jay",
-   "line": "I'm the best one in there. She cried at my poem. It was about a chicken. I only knew chicken.",
+   "line": "I'm the best one in there. The teacher cried at my poem. It was about a chicken. I only knew chicken.",
    "scene": 2,
    "aside": true,
    "show": "teacher",
@@ -308,17 +309,34 @@
   },
   {
    "who": "jay",
-   "line": "So we shook hands, and we never talked about it again.",
+   "line": "So I nodded at him. He nodded at me.",
    "scene": 3,
    "aside": true,
-   "show": "guy",
+   "show": "jay",
    "act": "idle",
+   "mood": "proud",
+   "cam": "two",
+   "how": "calm, respectful",
+   "react": {
+    "guy": [
+     "idle",
+     "proud"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "And I closed the door.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "leave",
    "mood": "proud",
    "cam": "wide",
    "how": "calm, respectful",
    "react": {
-    "jay": [
-     "idle",
+    "guy": [
+     "wave",
      "proud"
     ]
    },
@@ -329,13 +347,14 @@
    "line": "Then I got home last night. And he was having dinner with my mom.",
    "scene": 4,
    "aside": true,
-   "show": "mom",
-   "act": "laugh",
+   "show": "guy",
+   "act": "hold",
    "mood": "happy",
    "cam": "wide",
    "how": "quiet, betrayed",
+   "prop": "plate",
    "react": {
-    "guy": [
+    "mom": [
      "laugh",
      "happy"
     ],

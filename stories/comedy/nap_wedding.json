@@ -30,7 +30,7 @@
     "jay"
    ],
    "at": {
-    "jay": "floor"
+    "jay": "center"
    },
    "sign": "GO    HOME"
   },
@@ -46,8 +46,12 @@
     "guy": "right",
     "jay": "back"
    },
+   "holds": {
+    "lady": "flowers"
+   },
    "board": "JUST MARRIED",
    "sign": "OH    NO",
+   "fans": true,
    "wear": {
     "guy": {
      "top": [
@@ -65,7 +69,15 @@
      ]
     },
     "lady": {
-     "wears": [
+     "top": [
+      "cardigan",
+      [
+       0.92,
+       0.9,
+       0.86
+      ]
+     ],
+     "gown": [
       0.92,
       0.9,
       0.86
@@ -87,6 +99,7 @@
    },
    "board": "JUST MARRIED",
    "sign": "OH    NO",
+   "fans": true,
    "wear": {
     "guy": {
      "top": [
@@ -135,7 +148,7 @@
    "scene": 1,
    "aside": true,
    "show": "jay",
-   "act": "faint",
+   "act": "down",
    "mood": "dazed",
    "cam": "full",
    "how": "soft, sleepy"
@@ -146,7 +159,7 @@
    "scene": 2,
    "aside": true,
    "show": "lady",
-   "act": "idle",
+   "act": "hold",
    "mood": "sad",
    "cam": "wide",
    "how": "slow, one thing at a time",
@@ -160,6 +173,7 @@
      "shocked"
     ]
    },
+   "prop": "flowers",
    "tears": "lady"
   },
   {
@@ -178,7 +192,7 @@
   },
   {
    "who": "jay",
-   "line": "And I'm standing right behind the groom. In shorts. So people think I'm with him.",
+   "line": "And I'm standing right behind the groom. In a hoodie. So people think I'm with him.",
    "scene": 2,
    "aside": true,
    "show": "guy",
@@ -271,7 +285,7 @@
   },
   {
    "who": "jay",
-   "line": "I caught the flowers. I'm in every photo. I have a key to their house.",
+   "line": "I caught the flowers. I'm in every single photo.",
    "scene": 3,
    "aside": true,
    "show": "jay",
@@ -279,7 +293,23 @@
    "mood": "happy",
    "cam": "full",
    "how": "amazed, happy",
+   "prop": "flowers",
    "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "I have a key to their house.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "close",
+   "how": "amazed, happy",
+   "prop": "keys",
+   "hit": "cash",
+   "late": true,
+   "pause": 0.2
   },
   {
    "who": "jay",

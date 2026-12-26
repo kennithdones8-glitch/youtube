@@ -7,6 +7,7 @@ from mathutils import Matrix, Vector, noise
 
 import people
 import places
+import plays
 import studio as st
 
 
@@ -31,7 +32,7 @@ def build(spec):
     scn = bpy.context.scene
     n, fps = spec["frames"], spec["fps"]
     night = bool(spec.get("night"))
-    c = {"season": spec.get("season", ""), "night": night, "frames": n, **(spec.get("params") or {})}
+    c = {"season": spec.get("season", ""), "night": night, "frames": n, "court": bool(spec.get("play")), **(spec.get("params") or {})}
     info = places.PLACES[spec["place"]](c)
     places.season(c["season"], info)
     _light(info, night, c)
@@ -63,6 +64,15 @@ def build(spec):
         base = (seat / k + .10) if seat is not None else people.HIP
         return Vector((x, y - .2 * k, (base + .06 + .60 + .37 * big) * k + lift))
 
+    game = None
+    if spec.get("play") and spec["place"] == "gym":
+        g = spec["play"]
+        game = plays.Play(g["kind"], g["by"], g["on"], size, n / fps, spec.get("seed", 1))
+        for i, m in enumerate(m for m in spec["cast"] if m["who"] not in (g["by"], g["on"])):  # everybody else stays off the court
+            spots[m["who"]] = (-2.75, 1.1 - 1.25 * i, math.radians(82), None, 0)
+        for w in (g["by"], g["on"]):
+            x, y, _, a = game.way(w, 0)
+            spots[w] = (x, y, a, None, 0)
     shot = spec["camera"]
     kind, on = shot["kind"], shot.get("on") if shot.get("on") in spots else spec["cast"][0]["who"]
     if kind in ("close", "low") and any(m["who"] == on and m.get("act") in people.BIG and m["act"] not in ("cheer", "flex") for m in spec["cast"]):
@@ -75,6 +85,9 @@ def build(spec):
         near = rnd.choice((.86, 1.0, 1.0, 1.16))
         if next(m for m in spec["cast"] if m["who"] == on).get("act") in ("laugh", "cheer", "stomp", "headgrab", "score"):
             near = max(1.0, near)  # big gestures need room
+        if next(m for m in spec["cast"] if m["who"] == on).get("act") == "lean":  # the face comes along, so the picture does too
+            near = max(1.0, near)
+            f = f + Matrix.Rotation(spots[on][2], 3, "Z") @ Vector((.06, -.26, -.03)) * k
         yaw = spots[on][2] * .85 + rnd.uniform(.08, .24) * (1 if shot.get("side", 1) > 0 else -1)
         d = Matrix.Rotation(yaw, 3, "Z") @ Vector((0, -1, .045))
         lens, tgt = 60, f + Vector((0, 0, -.27 * k))
@@ -98,10 +111,15 @@ def build(spec):
     elif kind == "wide":
         xs = [face(w).x for w in spots]
         tgt.x = pos.x = (min(xs) + max(xs)) / 2 * .6
+    elif kind in info.get("views", {}):  # a look at something else than the people: they stand aside
+        pos, tgt, lens = Vector(info["views"][kind][0]), Vector(info["views"][kind][1]), info["views"][kind][2]
     elif kind == "full":  # one person from head to toe
         f = face(on)
         lens, tgt = 45, Vector((f.x * .9, f.y, .60 * f.z))
         pos = tgt + Vector((.25, -5.6 * max(.85, size[on]), .30))
+        if any(m["who"] == on and m.get("act") == "down" for m in spec["cast"]):  # lying on the floor: from a bit above, all of them
+            x = f.x - math.copysign(.60, f.x)
+            tgt, pos, lens = Vector((x, f.y, .20)), Vector((x, f.y - 4.9, 2.5)), 50
     elif kind == "low":  # looking up at somebody powerful
         f = face(on)
         lens, tgt = 38, f + Vector((0, 0, -.42))
@@ -119,6 +137,19 @@ def build(spec):
         cam.keyframe_insert("location", frame=f)
         cam.keyframe_insert("rotation_quaternion", frame=f)
     cd.lens, cd.clip_end = lens, 300
+    if game:  # from the side line, going along with the game
+        far, kind = 7.4, "wide"
+        for f in range(n):
+            y, h, across = game.camera(f / fps)
+            q, tgt = Vector((far, y - .35, h + .12)), Vector((0, y, h))
+            cam.location, cam.rotation_quaternion = q, (tgt - q).to_track_quat("-Z", "Y")
+            cd.lens = 20.25 * far / across
+            cam.keyframe_insert("location", frame=f)
+            cam.keyframe_insert("rotation_quaternion", frame=f)
+            cd.keyframe_insert("lens", frame=f)
+        rel, cd.dof.focus_distance = Vector((far, 0, 0)), 7.2
+        st.light("AREA", (5.2, -3.4, 4.2), (0, 0, 1.2), 250, (1, .90, .76), 1.6)
+        st.light("AREA", (-3.4, -1.0, 6.5), (-4.2, -2, 1), 70, (.95, .9, .9), 3)
     cd.dof.use_dof, cd.dof.focus_distance, cd.dof.aperture_fstop = True, rel.length * .985, 2.2 if kind == "close" else 4.5
     for who, at in info.get("crowd", ()):  # classmates in the background, wherever a seat is free
         if who not in spots and at in marks and at not in taken and kind != "low":
@@ -126,7 +157,7 @@ def build(spec):
             spots[who], size[who] = (x, y, math.radians(yaw), seat, 0), people.CAST[who]["size"]
             crew_look = shot.get("on")
             spec["cast"].append({"who": who, "at": at, "act": "idle", "mood": "deadpan", "look": crew_look})
-    hidden = set()
+    hidden = set(spots) if kind in info.get("views", {}) else set()
     if kind in ("close", "low"):  # whoever would stand in front of the lens steps out of this cut
         a, b = Vector((pos.x, pos.y)), Vector(spots[on][:2])
 
@@ -135,6 +166,10 @@ def build(spec):
             return v.dot(ray) / ray.length < ray.length - .25 and abs(v.x * ray.y - v.y * ray.x) / ray.length < .95
         hidden = {w for w, s in spots.items() if w != on and blocks(s[:2])}
         ray = (b - a).normalized()
+        for w, s in spots.items():  # and nobody stands right behind them, or it looks like one person with two heads
+            v = Vector(s[:2]) - a
+            if w != on and w not in hidden and s[3] is None and v.length > (b - a).length and abs(v.x * ray.y - v.y * ray.x) / v.length < .15:
+                hidden.add(w)
         for w, _ in info.get("crowd", ()):  # nobody sits exactly behind the head we look at
             if w in spots and w != on and w not in hidden:
                 v = Vector(spots[w][:2]) - a
@@ -145,6 +180,9 @@ def build(spec):
             if blocks((x, y)) and all((Vector((x, y)) - q).length > .3 for q in taken):
                 for o in objs:
                     o.hide_render = True
+    def face_of(who, t):
+        x, y, z, _ = game.way(who, t)
+        return Vector((x, y, z + 1.9 * size[who]))
     # the people
     things = {"monitor": info.get("monitor"), "camera": None}
     for i, m in enumerate(spec["cast"]):
@@ -163,11 +201,17 @@ def build(spec):
             p.root.location.z = (seat or 0) + lift
             crew[who] = p
             continue
-        extra = {k: m[k] for k in ("hat", "apron", "hatcol", "glasses", "stache", "tie", "top") if m.get(k) is not None}
+        extra = {k: m[k] for k in ("hat", "apron", "hatcol", "glasses", "stache", "tie", "top", "gown") if m.get(k) is not None}
         if m.get("wears") and "top" not in extra:  # another shirt than last time
             extra["top"] = (people.CAST[who]["top"][0], tuple(m["wears"]))
         p = crew[who] = people.Person(who, extra)
-        p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), m.get("act", "idle"), look, m.get("talk"), seed=spec.get("seed", 1) + i, tears=bool(m.get("tears")))
+        more = {}
+        if game:
+            more["front"] = plays.SIDE
+            if who in (game.by, game.on):
+                more.update(path=lambda t, w=who: game.way(w, t), pose=lambda t, w=who: game.pose(w, t))
+            look = lambda f, w=who: (plays.HOOP if w == game.by and game.kind != "cross" else face_of(game.by, f / fps) if w == game.on and f / fps < game.go else game.ball(f / fps))  # noqa: E731
+        p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), m.get("act", "idle"), look, m.get("talk"), seed=spec.get("seed", 1) + i, tears=bool(m.get("tears")), **more)
         if lift:
             for fc in p.root.animation_data.action.fcurves:
                 if fc.data_path == "location" and fc.array_index == 2:
@@ -175,7 +219,9 @@ def build(spec):
                         k.co.y += lift
                         k.handle_left.y += lift
                         k.handle_right.y += lift
-        if m.get("act") in ("dribble", "shoot"):
+        if game:
+            pass
+        elif m.get("act") in ("dribble", "shoot"):
             o = places.prop("basketball")
             o.parent, o.scale = p.root, (1.0, 1.0, 1.0)
             for f in range(n):
@@ -185,7 +231,7 @@ def build(spec):
         elif m.get("prop"):
             o = places.prop(m["prop"])
             o.parent = p.chest
-            one = m["prop"] in ("phone", "mic", "cup", "burger", "money", "slice")
+            one = m["prop"] in ("phone", "mic", "cup", "burger", "money", "slice", "flowers", "keys", "remote", "hotdog", "bag", "mug")
             if m.get("act") == "score":  # the card rises with the hands
                 for f in range(n):
                     o.location = (0, -.52, .0 + .24 * st.smooth(min(1, max(0, (f / fps - .08) / .22))))
@@ -198,6 +244,12 @@ def build(spec):
                 o.rotation_euler.x = math.pi if one else 0
             if m["prop"] == "phone":
                 o.rotation_euler.z = math.pi if m.get("show") else 0
+    if game:
+        o = places.prop("basketball")
+        for f in range(n):
+            o.location, o.rotation_euler = game.ball(f / fps), (f * .22, 0, .4)
+            o.keyframe_insert("location", frame=f)
+            o.keyframe_insert("rotation_euler", frame=f)
     if spec.get("item") and info.get("top"):  # something on the counter
         places.prop(spec["item"]).location = Vector(info["top"]) + Vector((0, 0, .14))
     st.grade(bloom=.22, threshold=1.6, exposure=-.22)

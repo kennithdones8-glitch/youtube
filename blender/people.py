@@ -246,6 +246,8 @@ class Person:
         self.skin = skin(c["skin"], SKIN[c["skin"]])
         self.hairm = plastic("hair_" + c["hair"], HAIR[c["hair"]], .55, .12)
         kind, col = c["top"]
+        if self.c.get("gown"):
+            self.c["legs"] = self.c["gown"]
         self.top, self.legm, self.shoe = cloth(f"top_{who}", col), cloth(f"legs_{who}", c["legs"]), plastic(f"shoe_{who}", c["shoes"], .42)
         self.body(kind, col)
         self.face()
@@ -379,6 +381,12 @@ class Person:
             st.tube("chain", [(q * .110, front(.4) + y, z) for q, y, z in ((-1, .06, .53), (-.8, -.012, .44), (-.35, -.016, .36), (0, -.018, .335), (.35, -.016, .36), (.8, -.012, .44), (1, .06, .53))], .013, m, self.chest)
             if self.c.get("whistle"):
                 ball("whistle", (.040, .026, .030), plastic("steelbit", (.75, .76, .78), .25, .4), (0, front(.3) - .034, .30), self.chest, 18, 3)
+        if self.c.get("gown"):  # a long dress, down to the shoes
+            g, n = cloth("gown_" + self.who, self.c["gown"]), HIP - .07
+            st.lathe("gown", [(.235 * w, .06), (.262 * w, -.02), (.30 * w, -.22), (.37 * w, -n * .7), (.43 * w, -n), (.40 * w, -n)], g, 48, self.hip).scale.y = .80
+            for k in range(20):  # the seam at the bottom
+                a = TAU * k / 20
+                ball("lace", (.055, .045, .035), g, (.425 * w * math.cos(a), .80 * .425 * w * math.sin(a), -n + .01), self.hip, 14)
         if self.c.get("apron"):
             a = plastic("apron", self.c["apron"], .75)
             ball("apron", (.215 * w, .030, .30), a, (0, front(.1) - .002, .09), self.chest, p=3.5)
@@ -633,9 +641,10 @@ class Person:
             o.rotation_euler = (.22, 0, 0)
 
     # ------------------------------------------------ acting
-    def perform(self, frames, fps, at, yaw, seat=None, mood="neutral", act="idle", look=None, talk=None, prop=None, seed=1, start=0.0, tears=False):
+    def perform(self, frames, fps, at, yaw, seat=None, mood="neutral", act="idle", look=None, talk=None, prop=None, seed=1, start=0.0, tears=False, path=None, pose=None, front=0.0):
         """at: (x, y); yaw 0 faces the camera, + turns to screen right. seat: height of what they sit on. look: a point, or None for the lens.
-        talk: mouth opening for every frame, 0 to 1."""
+        talk: mouth opening for every frame, 0 to 1. path, pose: where they are and what their body does at a moment, for a game that is really played.
+        front: the direction of the lens, when it is not in front of the room."""
         rnd = random.Random(f"{seed}{self.who}")
         ph, dur = rnd.uniform(0, 6), frames / fps
         blink, t = [], rnd.uniform(.4, 1.6)
@@ -663,10 +672,13 @@ class Person:
             loud = talk[min(f, len(talk) - 1)] if talk else 0
             emph += (loud - emph) * .22
             b1, b2 = math.sin(t * 2.2 + ph), math.sin(t * 1.25 + ph * 2)
-            Q = ACTS[act](t, dur, b1, b2, emph)
+            Q = pose(t) if pose else ACTS[act](t, dur, b1, b2, emph)
+            high = 0
+            if path:
+                *at, high, yaw = path(t)
             walk = Q.get("walk", 0)
             lift = abs(math.sin(walk)) * .05 if walk else 0
-            jump = Q.get("jump", 0)
+            jump = Q.get("jump", 0) + high
             root = Vector((*at, jump)) + Matrix.Rotation(yaw, 3, "Z") @ Vector(Q.get("move", (0, 0, 0)))
             flip, tilt, spin, off = Q.get("flip", 0), Q.get("tilt", 0), Q.get("spin", 0), Q.get("off", 0)
             if off:  # past the edge of the picture on their own side
@@ -693,7 +705,7 @@ class Person:
             goal = Vector(goal) if goal is not None else cam.matrix_world.translation
             d = (Matrix.Rotation(-yaw, 3, "Z") @ (goal - root - Vector((0, 0, (hz + .06 + .60 + .4 * self.big) * s)))).normalized()
             ty, tz = math.atan2(d.x, -d.y), math.asin(max(-1, min(1, d.z)))
-            ty = max(-1.05 - yaw, min(1.05 - yaw, ty))  # never a full side view: the face is the joke
+            ty = max(-1.05 + front - yaw, min(1.05 + front - yaw, ty))  # never a full side view: the face is the joke
             gx, gz = (gx + (ty - gx) * .20, gz + (tz - gz) * .20) if f else (ty, tz)
             hd = Vector(Q.get("head", (0, 0, 0)))
             nod = .10 * emph * math.sin(t * 9 + ph) + .05 * emph
@@ -912,6 +924,10 @@ def _fall(t, d, b1, b2, e):  # flails, goes over backwards, bounces once, stays 
     return {"lay": ease(t, .1, .5), "tilt": -1.50 * k + hop, "jump": .20 * k + hop, "handR": (.60, -.15, .70 + .25 * f), "handL": (.60, -.15, .70 - .25 * f), "wide": t < .8, "shut": .9 * ease(t, .85, 1.0), "chest": (-.10 * (1 - k), 0, 0)}
 
 
+def _down(t, d, b1, b2, e):  # on the floor, and staying there
+    return {"lay": 1, "tilt": -1.50, "jump": .20, "handR": (.60, -.15, .55 + .02 * b1), "handL": (.62, -.05, .40), "chest": (-.02 * b1, 0, 0), "head": (-.10, 0, .10 * b2)}
+
+
 def _faint(t, d, b1, b2, e):  # the back of a hand to the forehead first, for the drama
     a, k = ease(t, .05, .40), st.smooth(max(0, min(1, (t - .75) / .65)))
     return {"lay": ease(t, .3, .9), "tilt": -1.50 * k, "jump": .20 * k, "handR": mix(mix(REST, (.10, -.56, 1.10), a), (.62, -.05, .40), k), "handL": mix(REST, (.62, -.05, .40), k), "head": (-.22 * a * (1 - k), .14 * a, 0), "shut": max(.6 * a, k), "sway": .03 * math.sin(t * 6) * (1 - k)}
@@ -973,5 +989,5 @@ def _still(t, d, b1, b2, e):
 
 
 ACTS = {k[1:]: v for k, v in list(globals().items()) if k.startswith("_") and k[1:] in
-        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot")}
-BIG = ("dance", "spin", "backflip", "fall", "faint", "flex", "sneak", "enter", "leave", "walk", "run", "cheer", "dribble", "shoot")  # moves that need the whole body in the picture
+        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot")}
+BIG = ("dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "walk", "run", "cheer", "dribble", "shoot")  # moves that need the whole body in the picture

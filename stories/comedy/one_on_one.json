@@ -1,9 +1,9 @@
 {
- "title": "My best friend bet his car against my little sister",
- "angle": "Moose plays one game of basketball against Pip. She brought a lawyer.",
+ "title": "My best friend lost his car to my little sister",
+ "angle": "Moose plays one game of basketball against Pip, who is seven. His own mother picks a side.",
  "category": "Friends",
  "style": "contest",
- "caption": "she's SEVEN 😭",
+ "caption": "his OWN mom 😭",
  "hashtags": [
   "comedy",
   "basketball",
@@ -11,62 +11,83 @@
   "storytime",
   "animation"
  ],
- "season": "",
  "scenes": [
   {
    "place": "gym",
    "people": [
     "moose",
     "pip",
+    "jay",
+    "coach"
+   ],
+   "at": {
+    "moose": "left",
+    "pip": "right",
+    "jay": "back",
+    "coach": "far"
+   },
+   "sign": "00   00",
+   "fans": true,
+   "mood": {
+    "jay": "nervous"
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "moose",
+    "pip",
+    "jay",
+    "coach"
+   ],
+   "at": {
+    "moose": "left",
+    "pip": "right",
+    "jay": "back",
+    "coach": "far"
+   },
+   "sign": "02   00",
+   "fans": true,
+   "mood": {
+    "jay": "nervous"
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "moose",
+    "pip",
+    "jay",
+    "coach"
+   ],
+   "at": {
+    "moose": "left",
+    "pip": "right",
+    "jay": "back",
+    "coach": "far"
+   },
+   "sign": "02   40",
+   "fans": true,
+   "mood": {
+    "jay": "shocked"
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "moose",
+    "lady",
+    "pip",
     "jay"
    ],
    "at": {
-    "moose": "left",
+    "moose": "center",
+    "lady": "left",
     "pip": "right",
-    "jay": "back"
+    "jay": "far"
    },
-   "sign": "00   00"
-  },
-  {
-   "place": "gym",
-   "people": [
-    "moose",
-    "pip",
-    "coach"
-   ],
-   "at": {
-    "moose": "left",
-    "pip": "right",
-    "coach": "back"
-   },
-   "sign": "02   00"
-  },
-  {
-   "place": "gym",
-   "people": [
-    "moose",
-    "pip",
-    "coach"
-   ],
-   "at": {
-    "moose": "left",
-    "pip": "right",
-    "coach": "back"
-   },
-   "sign": "02   19"
-  },
-  {
-   "place": "street",
-   "people": [
-    "pip",
-    "jay",
-    "moose"
-   ],
-   "at": {
-    "pip": "left",
-    "jay": "right",
-    "moose": "back"
-   }
+   "sign": "02   40",
+   "fans": true
   },
   {
    "place": "car",
@@ -83,18 +104,23 @@
  "lines": [
   {
    "who": "jay",
-   "line": "My best friend bet his car on a basketball game against my little sister. She's seven.",
+   "line": "My best friend just lost his car to a seven-year-old.",
    "scene": 0,
    "aside": true,
    "show": "moose",
    "act": "flex",
    "mood": "proud",
    "cam": "wide",
-   "how": "dry, tired, stating a fact",
+   "how": "dry, low energy, telling a friend",
+   "play": {
+    "kind": "drive",
+    "by": "moose",
+    "on": "pip"
+   },
    "react": {
-    "pip": [
+    "coach": [
      "crossed",
-     "evil"
+     "deadpan"
     ],
     "jay": [
      "facepalm",
@@ -114,11 +140,11 @@
   },
   {
    "who": "moose",
-   "line": "I'll go easy on you.",
+   "line": "I'll go easy on you, kid.",
    "scene": 0,
-   "act": "dribble",
+   "act": "hips",
    "mood": "smug",
-   "cam": "full",
+   "cam": "two",
    "hearts": {
     "moose": [
      10,
@@ -139,26 +165,31 @@
    "cam": "close",
    "hit": "drum",
    "late": true,
-   "pause": 0.4
+   "pause": 0.3
   },
   {
    "who": "jay",
-   "line": "First ball. Moose runs right over her. He dunks. He screams. At a child.",
-   "scene": 1,
+   "line": "So the first thing he does is dunk on her.",
+   "scene": 0,
    "aside": true,
    "show": "moose",
-   "act": "backflip",
+   "act": "cheer",
    "mood": "happy",
-   "cam": "full",
-   "how": "sports commentator, ashamed",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "play": {
+    "kind": "dunk",
+    "by": "moose",
+    "on": "pip"
+   },
    "react": {
-    "pip": [
-     "still",
-     "deadpan"
-    ],
     "coach": [
-     "cheer",
-     "happy"
+     "headgrab",
+     "shocked"
+    ],
+    "jay": [
+     "facepalm",
+     "sad"
     ]
    },
    "hearts": {
@@ -174,9 +205,9 @@
   },
   {
    "who": "moose",
-   "line": "Nobody in this world can stop me!",
+   "line": "Who's next? Is there a baby here? Bring me a baby!",
    "scene": 1,
-   "act": "flex",
+   "act": "cheer",
    "mood": "proud",
    "cam": "close",
    "hearts": {
@@ -191,36 +222,114 @@
    }
   },
   {
-   "who": "pip",
-   "line": "I'm in second grade. Give me the ball.",
+   "who": "jay",
+   "line": "On a child. In front of her whole school.",
    "scene": 1,
-   "act": "point",
+   "aside": true,
+   "show": "pip",
+   "act": "stare",
    "mood": "deadpan",
    "cam": "close",
-   "hit": "scratch",
-   "late": true,
-   "pause": 0.5
+   "how": "dry, low energy, telling a friend",
+   "move": "crash",
+   "pause": 0.3,
+   "hearts": {
+    "moose": [
+     10,
+     10
+    ],
+    "pip": [
+     6,
+     6
+    ]
+   }
+  },
+  {
+   "who": "pip",
+   "line": "My ball.",
+   "scene": 1,
+   "act": "still",
+   "mood": "evil",
+   "cam": "close",
+   "hit": "sting",
+   "pause": 0.4,
+   "hearts": {
+    "moose": [
+     10,
+     10
+    ],
+    "pip": [
+     6,
+     6
+    ]
+   }
+  },
+  {
+   "who": "pip",
+   "line": "Your shoe's untied.",
+   "scene": 1,
+   "act": "idle",
+   "mood": "deadpan",
+   "cam": "close",
+   "hearts": {
+    "moose": [
+     10,
+     10
+    ],
+    "pip": [
+     6,
+     6
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Where?",
+   "scene": 1,
+   "act": "idle",
+   "mood": "neutral",
+   "cam": "close",
+   "look": "down",
+   "hearts": {
+    "moose": [
+     10,
+     10
+    ],
+    "pip": [
+     6,
+     6
+    ]
+   }
   },
   {
    "who": "jay",
-   "line": "And I don't know what happened to her. She went between his legs. His actual legs.",
-   "scene": 2,
+   "line": "And she takes it right between his legs.",
+   "scene": 1,
    "aside": true,
    "show": "pip",
-   "act": "dribble",
+   "act": "idle",
    "mood": "evil",
-   "cam": "full",
-   "how": "amazed, fast",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "play": {
+    "kind": "cross",
+    "by": "pip",
+    "on": "moose"
+   },
    "react": {
-    "moose": [
-     "headgrab",
+    "coach": [
+     "cheer",
+     "happy"
+    ],
+    "jay": [
+     "cheer",
      "shocked"
     ]
    },
    "hearts": {
     "moose": [
      10,
-     6
+     7
     ],
     "pip": [
      6,
@@ -230,63 +339,266 @@
   },
   {
    "who": "coach",
-   "line": "Good lord. That girl moves like a goat on a trampoline.",
-   "scene": 2,
+   "line": "Good lord! That boy's ankles just filed for divorce!",
+   "scene": 1,
    "act": "cheer",
    "mood": "happy",
    "cam": "close",
-   "how": "amazed, laughing, thick Texas drawl"
-  },
-  {
-   "who": "jay",
-   "line": "She's shooting from half court. She's shooting from the parking lot. She's not even looking. She's looking at me.",
-   "scene": 2,
-   "aside": true,
-   "show": "pip",
-   "act": "shoot",
-   "mood": "deadpan",
-   "cam": "full",
-   "how": "fast, a little scared",
    "hearts": {
     "moose": [
-     6,
-     2
+     7,
+     7
     ],
     "pip": [
      6,
      6
     ]
-   },
-   "hit": "ding"
-  },
-  {
-   "who": "coach",
-   "line": "Son, you got crossed up by a second grader. Lie down.",
-   "scene": 2,
-   "act": "crossed",
-   "mood": "deadpan",
-   "cam": "close",
-   "pause": 0.3
+   }
   },
   {
    "who": "jay",
-   "line": "Nineteen to two. Moose is on the floor. He's asking for his mom. His mom is in the stands, and she's cheering for my sister.",
+   "line": "She's hitting everything.",
+   "scene": 2,
+   "aside": true,
+   "show": "pip",
+   "act": "idle",
+   "mood": "evil",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "play": {
+    "kind": "three",
+    "by": "pip",
+    "on": "moose"
+   },
+   "react": {
+    "coach": [
+     "cheer",
+     "happy"
+    ],
+    "jay": [
+     "cheer",
+     "happy"
+    ]
+   },
+   "hearts": {
+    "moose": [
+     7,
+     5
+    ],
+    "pip": [
+     6,
+     6
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "She's shooting from places that don't even have a line. That's where the janitor stands.",
+   "scene": 2,
+   "aside": true,
+   "show": "pip",
+   "act": "idle",
+   "mood": "evil",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "play": {
+    "kind": "far",
+    "by": "pip",
+    "on": "moose"
+   },
+   "react": {
+    "coach": [
+     "cheer",
+     "happy"
+    ],
+    "jay": [
+     "headgrab",
+     "shocked"
+    ]
+   },
+   "hearts": {
+    "moose": [
+     5,
+     3
+    ],
+    "pip": [
+     6,
+     6
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Now it's forty to two, and Moose is on the floor.",
    "scene": 2,
    "aside": true,
    "show": "moose",
-   "act": "fall",
+   "act": "down",
    "mood": "sad",
    "cam": "full",
-   "how": "flat, reporter",
+   "how": "dry, low energy, telling a friend",
    "react": {
     "pip": [
-     "still",
+     "hips",
+     "smug"
+    ],
+    "coach": [
+     "crossed",
      "deadpan"
     ]
    },
    "hearts": {
     "moose": [
-     2,
+     3,
+     1
+    ],
+    "pip": [
+     6,
+     6
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Coach? Is it halftime?",
+   "scene": 2,
+   "act": "down",
+   "mood": "nervous",
+   "cam": "full",
+   "react": {
+    "pip": [
+     "hips",
+     "smug"
+    ],
+    "coach": [
+     "crossed",
+     "deadpan"
+    ]
+   },
+   "hearts": {
+    "moose": [
+     1,
+     1
+    ],
+    "pip": [
+     6,
+     6
+    ]
+   }
+  },
+  {
+   "who": "coach",
+   "line": "Son, it's been four minutes.",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "moose",
+   "line": "Time out!",
+   "scene": 2,
+   "act": "down",
+   "mood": "shocked",
+   "cam": "full",
+   "react": {
+    "pip": [
+     "hips",
+     "smug"
+    ],
+    "coach": [
+     "crossed",
+     "deadpan"
+    ]
+   },
+   "hearts": {
+    "moose": [
+     1,
+     1
+    ],
+    "pip": [
+     6,
+     6
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "That's his ninth time out. There are no time outs. We made them up so he could breathe.",
+   "scene": 2,
+   "aside": true,
+   "show": "pip",
+   "act": "crossed",
+   "mood": "smug",
+   "cam": "two",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "down",
+     "sad"
+    ]
+   },
+   "hearts": {
+    "moose": [
+     1,
+     1
+    ],
+    "pip": [
+     6,
+     6
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "And then, from the front row, he hears his own mom.",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "still",
+   "mood": "happy",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "pip": [
+     "still",
+     "smug"
+    ]
+   }
+  },
+  {
+   "who": "lady",
+   "line": "Let's go, Pip! Break him!",
+   "scene": 3,
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "crowd"
+  },
+  {
+   "who": "moose",
+   "line": "Mom?",
+   "scene": 3,
+   "act": "still",
+   "mood": "sad",
+   "cam": "close",
+   "tears": "moose",
+   "pause": 0.6,
+   "hit": "glass"
+  },
+  {
+   "who": "lady",
+   "line": "Give the girl your f***ing keys, honey.",
+   "scene": 3,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "two",
+   "hearts": {
+    "moose": [
+     1,
      0
     ],
     "pip": [
@@ -294,74 +606,41 @@
      6
     ]
    },
-   "hit": "thud"
-  },
-  {
-   "who": "moose",
-   "line": "Best of three?",
-   "scene": 2,
-   "act": "fall",
-   "mood": "nervous",
-   "cam": "full",
-   "how": "weak, from the floor",
-   "pause": 0.4
+   "pause": 0.3
   },
   {
    "who": "pip",
-   "line": "Keys.",
-   "scene": 2,
+   "line": "Thank you, Mrs. Miller.",
+   "scene": 3,
    "act": "hold",
-   "mood": "deadpan",
+   "mood": "happy",
    "cam": "close",
-   "how": "one flat word",
+   "prop": "keys",
    "hit": "cash",
    "late": true,
-   "pause": 0.5
+   "pause": 0.4
   },
   {
    "who": "jay",
-   "line": "So now a seven-year-old owns a car. She can't drive. She can't even see out of it.",
-   "scene": 3,
+   "line": "So now my sister has a car, and I have a job. I'm the driver.",
+   "scene": 4,
    "aside": true,
-   "show": "pip",
-   "act": "hips",
-   "mood": "proud",
+   "show": "jay",
+   "act": "idle",
+   "mood": "sad",
    "cam": "wide",
-   "how": "flat, giving up",
+   "how": "dry, low energy, telling a friend",
    "react": {
-    "jay": [
-     "shrug",
-     "sad"
-    ],
-    "moose": [
-     "cower",
-     "sad"
+    "pip": [
+     "still",
+     "smug"
     ]
    }
   },
   {
    "who": "jay",
-   "line": "Pip, what are you going to do with a f***ing car?",
-   "scene": 3,
-   "act": "explain",
-   "mood": "nervous",
-   "cam": "two"
-  },
-  {
-   "who": "pip",
-   "line": "Rent it back to him. Forty a day.",
-   "scene": 3,
-   "act": "crossed",
-   "mood": "smug",
-   "cam": "close",
-   "hit": "cash",
-   "late": true,
-   "pause": 0.5
-  },
-  {
-   "who": "jay",
-   "line": "Where did you learn to play like that?",
-   "scene": 3,
+   "line": "Where did you even learn to play like that?",
+   "scene": 4,
    "act": "idle",
    "mood": "shocked",
    "cam": "close"
@@ -369,31 +648,35 @@
   {
    "who": "pip",
    "line": "Moose taught me. Last summer. He charged me five dollars.",
-   "scene": 3,
+   "scene": 4,
    "act": "idle",
    "mood": "evil",
    "cam": "close",
-   "how": "quiet, calm, she has waited a year for this",
-   "pause": 0.5,
+   "pause": 0.4,
    "hit": "sting",
    "late": true
   },
   {
    "who": "jay",
-   "line": "And she gets in the car, and she puts her feet up, and she looks at me. And she goes, home, Jay.",
+   "line": "That's cold. So, where to?",
    "scene": 4,
-   "aside": true,
-   "show": "pip",
    "act": "idle",
-   "mood": "deadpan",
+   "mood": "neutral",
    "cam": "wide",
-   "how": "flat, he works for her now",
    "react": {
-    "jay": [
+    "pip": [
      "still",
-     "sad"
+     "deadpan"
     ]
-   },
+   }
+  },
+  {
+   "who": "pip",
+   "line": "The bus stop. Drive slow. I want to wave at him.",
+   "scene": 4,
+   "act": "wave",
+   "mood": "evil",
+   "cam": "close",
    "hit": "womp",
    "late": true,
    "pause": 0.9

@@ -1,7 +1,8 @@
 """Voice actors for comedy: every line is acted from a written direction ("fed up, talking to a friend"), by a voice that exists nowhere else.
 
-The voices are designed from the descriptions below by Qwen3-TTS (free, Apache-2.0, runs on this computer). It lives in its own environment and is
-fetched once. A computer that cannot run it keeps the older, plainer voices: a video never waits for this.
+Everybody has one recording in assets/voices, about ten seconds long, and every line in every video is said in exactly that voice by Qwen3-TTS
+(free, Apache-2.0, runs on this computer). The recordings were designed from the descriptions below, so they belong to nobody. Describing the voice
+anew for every line was tried first: the same person sounded like somebody else from one sentence to the next. The program is fetched once. A computer that cannot run it keeps the older, plainer voices: a video never waits for this.
 """
 import hashlib
 import json
@@ -17,8 +18,9 @@ import psutil
 
 from . import config
 
-MODEL, REVISION = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "5ecdb67327fd37bb2e042aab12ff7391903235d3"
+MODEL, REVISION = "Qwen/Qwen3-TTS-12Hz-1.7B-Base", "fd4b254389122332181a7c3db7f27e918eec64e3"
 ENV = config.ROOT / ".voice-env"
+CLIPS = config.ROOT / "assets" / "voices"  # who.flac, and in said.json what is said in it and how high they speak
 NEED = 12e9  # free disk for the program and the voices
 VOICES = {
     "jay": "Young man, about 24, American, smooth low-mid voice, naturally funny, relaxed, sounds like a friend talking into his phone at 2 am. Understated, dry, quick, mumbles slightly. Completely natural, no acting, no announcer.",
@@ -37,22 +39,22 @@ VOICES = {
     "tony": "Man, about 35, from Brooklyn, strong New York accent, quick, casual, a little hoarse, sounds like a real driver talking over his shoulder. Completely natural, no acting, no announcer.",
     "nana": "Woman, about 70, from Louisiana, soft Southern accent, slow, warm, a little raspy, sounds like a real grandmother on her porch. Completely natural, no acting.",
 }
-HOW = {"neutral": "matter of fact, relaxed", "happy": "cheerful and completely unashamed, smiling", "angry": "really angry, raising the voice", "smug": "pleased with himself or herself, a small laugh in the voice", "sad": "quiet and hurt, voice close to breaking",
-       "shocked": "cannot believe it, almost yelling", "deadpan": "flat, instant, brutally honest, no emotion at all", "nervous": "panicking, too fast, trying to sound normal", "evil": "low and slow, enjoying it, almost whispering", "disgust": "grossed out", "proud": "very proud, as if this were a great achievement", "dazed": "very slow, dreamy, long pauses, amazed by ordinary things"}
-# Everybody but the storyteller talks like a real person in the room: loud, theatrical voices were tried, and they were cringe.
-CALM = {"neutral": "casual, matter of fact", "happy": "in a good mood, laughing a little, not loud", "angry": "annoyed, talking fast, like arguing with friends for real", "smug": "casual, sure of himself or herself, as if this is obvious", "sad": "quiet, a little hurt, not crying",
-        "shocked": "in disbelief, talking fast, half laughing", "deadpan": "flat, quick, not even looking up", "nervous": "a bit too quick, trying to sound normal", "evil": "quiet, calm, slightly amused", "disgust": "dry, put off", "proud": "pleased, a quick laugh, not loud", "dazed": "very slow and relaxed, dreamy, amazed by ordinary things"}
 PACE = {"sad": 2.7, "evil": 2.8, "deadpan": 3.2, "dazed": 2.5}  # words a second; everything else is quicker
 
 
-def key(who, text, how):
-    return hashlib.sha1(json.dumps([REVISION, VOICES[who], text, how]).encode()).hexdigest()[:16]
+def key(who, text):
+    return hashlib.sha1(json.dumps([REVISION, (CLIPS / f"{who}.flac").stat().st_size, who, text]).encode()).hexdigest()[:16]
 
 
-def direction(s):
-    moods = HOW if s.get("who", "jay") == "jay" else CALM
-    how = s.get("how") or moods.get(s.get("mood"), moods["neutral"])
-    return f"{'Telling a friend what happened, fed up: ' if s.get('aside') else ''}{how}"
+def breaths(shots):
+    """Which cuts are said in one breath: [[0], [1, 2], ...]. A line that is cut in two pictures is still one line, or it sounds chopped."""
+    out = []
+    for i, s in enumerate(shots):
+        if out and shots[i - 1]["line"] == s["line"] and shots[i - 1]["who"] == s["who"] and not shots[i - 1].get("play") and not shots[i - 1]["pause"]:
+            out[-1].append(i)
+        else:
+            out.append([i])
+    return out
 
 
 def python():
@@ -70,7 +72,7 @@ def able():
 
 
 def ready():
-    return python() is not None and (ENV / "ready").exists()
+    return python() is not None and (ENV / "ready").exists() and (ENV / "ready").read_text().strip() == REVISION
 
 
 def state():
@@ -108,18 +110,20 @@ def install(log=print):
     subprocess.run([uv, "pip", "install", "-q", "--python", str(python()), "qwen-tts==0.1.1", "soundfile", *extra], check=True, capture_output=True)
     _run({"fetch": True, "items": []})
     (ENV / "ready").write_text(REVISION)
+    shutil.rmtree(config.MODELS / "voices" / "hub" / "models--Qwen--Qwen3-TTS-12Hz-1.7B-VoiceDesign", ignore_errors=True)  # the program that made up voices, from before everybody had their own
     log("The voice actors are ready")
 
 
 def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
-    """Every shot's line as sound at 24 kHz, in order. Lines that were acted before are kept."""
+    """Every line as sound at 24 kHz: a file for the first cut of each line, None for the cuts that share it. Lines that were acted before are kept."""
     from .comedy import said
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    items = []
-    for s in shots:
-        text, how = said(s["narration"], loud), direction(s)
-        items.append({"text": text, "how": f"{VOICES[s.get('voice') or s['who']]} Right now: {how}.", "out": str(folder / (key(s.get("voice") or s["who"], text, how) + ".wav"))})
+    lines, items, out = json.loads((CLIPS / "said.json").read_text()), [], []
+    for g in breaths(shots):
+        who, text = shots[g[0]].get("voice") or shots[g[0]]["who"], " ".join(said(shots[i]["narration"], loud) for i in g)
+        items.append({"text": text, "clip": str(CLIPS / f"{who}.flac"), "said": lines[who]["said"], "pitch": lines[who]["pitch"], "out": str(folder / (key(who, text) + ".wav"))})
+        out += [items[-1]["out"]] + [None] * (len(g) - 1)
     todo = {x["out"]: x for x in items if not Path(x["out"]).exists()}
     n = [len(items) - sum(x["out"] in todo for x in items)]
 
@@ -131,7 +135,7 @@ def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
             log("Voice actors, " + d["note"])
     if todo:
         _run({"items": list(todo.values())}, got)
-    return [x["out"] for x in items]
+    return out
 
 
 def tighten(a, sr, words, mood=None):
@@ -146,11 +150,11 @@ def tighten(a, sr, words, mood=None):
     keep, quiet_ = [], 0
     for i in range(first, min(last, len(e))):
         quiet_ = 0 if loud[i] else quiet_ + 1
-        if quiet_ <= 13:  # a quarter of a second
+        if quiet_ <= 16:  # a third of a second
             keep.append(a[i * n:(i + 1) * n])
     a = np.concatenate(keep)
     want = PACE.get(mood, 3.7)
-    k = min(1.25, want / max(.1, words / (len(a) / sr)))
+    k = min(1.12, want / max(.1, words / (len(a) / sr)))
     if words >= 4 and k > 1.03:
         r = subprocess.run([config.ffmpeg(), "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", f"atempo={k:.3f}", "-f", "f32le", "-"], input=a.tobytes(), capture_output=True, check=True)
         a = np.frombuffer(r.stdout, np.float32).copy()
