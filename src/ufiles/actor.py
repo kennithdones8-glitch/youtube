@@ -103,14 +103,14 @@ def install(log=print):
     log("The voice actors are ready")
 
 
-def act(shots, folder, tick=lambda a, b: None, log=print):
+def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
     """Every shot's line as sound at 24 kHz, in order. Lines that were acted before are kept."""
     from .comedy import said
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     items = []
     for s in shots:
-        text, how = said(s["narration"]), direction(s)
+        text, how = said(s["narration"], loud), direction(s)
         items.append({"text": text, "how": f"{VOICES[s['who']]} Right now: {how}.", "out": str(folder / (key(s["who"], text, how) + ".wav"))})
     todo = {x["out"]: x for x in items if not Path(x["out"]).exists()}
     n = [len(items) - sum(x["out"] in todo for x in items)]

@@ -29,6 +29,7 @@ DEFAULTS = {
     "ollama_url": "http://127.0.0.1:11434",
     "model": "qwen2.5:7b-instruct",          # research and checking
     "writer_model": "qwen2.5:14b-instruct",  # story lines; slower, writes better
+    "swearing": "bleep",        # comedy: "bleep" covers swear words with a tone, "loud" lets them be heard; captions always have stars
     "voice_actors": True,       # comedy: acted voices (about 6 GB, fetched once); off = the plain voices
     "voice": "am_michael",
     "voice_speed": 0.95,

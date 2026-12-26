@@ -622,7 +622,7 @@ class Person:
             o.rotation_euler = (.22, 0, 0)
 
     # ------------------------------------------------ acting
-    def perform(self, frames, fps, at, yaw, seat=None, mood="neutral", act="idle", look=None, talk=None, prop=None, seed=1, start=0.0):
+    def perform(self, frames, fps, at, yaw, seat=None, mood="neutral", act="idle", look=None, talk=None, prop=None, seed=1, start=0.0, tears=False):
         """at: (x, y); yaw 0 faces the camera, + turns to screen right. seat: height of what they sit on. look: a point, or None for the lens.
         talk: mouth opening for every frame, 0 to 1."""
         rnd = random.Random(f"{seed}{self.who}")
@@ -631,6 +631,14 @@ class Person:
         while t < dur:
             blink.append(t)
             t += rnd.uniform(1.7, 3.6)
+        if act in ("stare", "blink"):
+            blink = []
+        drops = []
+        if tears:
+            wet = plastic("tear", (.45, .75, .95), .05, .8)
+            wet.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (.35, .65, .95, 1)
+            wet.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .25
+            drops = [(q, k, ball("tear", (.021, .014, .030), wet, (0, 0, 0), self.head, 16)) for q in (-1, 1) for k in range(2)]
         s = self.c["size"]
         self.root.location = (*at, 0)
         self.root.rotation_euler.z = yaw
@@ -671,7 +679,13 @@ class Person:
             ex, ez = max(-.55, min(.55, (gx - hy) * 1.35 + dart[0])) + Q.get("eyes", (0, 0))[0], max(-.4, min(.4, gz * .5 + dart[1])) + Q.get("eyes", (0, 0))[1]
             shut = max((math.exp(-((t - b) / .060) ** 2) for b in blink), default=0)
             shut = max(shut, Q.get("shut", 0))
-            up = m[2] + (1.02 - m[2]) * shut
+            for q, k, o in drops:
+                u = (t * .75 + k * .5 + (q > 0) * .22) % 1
+                x, z = q * (.20 + .05 * u), -.10 - .27 * u ** 1.4
+                _key(o, "location", Vector((x, self.fy(x, z) - .006, z)), f)
+                _key(o, "scale", Vector((1, 1, 1)) * max(.01, min(1, u * 7, (1 - u) * 9)), f)
+            lid = min(m[2], .02) if Q.get("wide") else m[2]
+            up = lid + (1.02 - lid) * shut
             for q in (-1, 1):
                 _key(self.eye[q], "rotation_euler", Euler((-ez, 0, ex - q * .16)), f)
                 k = m[5] * (1 + .05 * emph)
@@ -837,9 +851,19 @@ def _think(t, d, b1, b2, e):
     return {"handR": mix(REST, (.08, -.42, .60), k) + (1, .1, -.8), "handL": (.12, -.30, .16, 1, 0, -.6), "head": (-.05, .10, 0), "eyes": (.22, .22)}
 
 
+def _stare(t, d, b1, b2, e):  # locked on, leaning in, not one blink
+    k = ease(t, 0, .7)
+    return {"chest": (.10 * k, 0, 0), "head": (.05 * k, .008 * math.sin(t * 21), 0), "wide": 1, "handR": (.33, -.05, -.16), "handL": (.33, -.05, -.16)}
+
+
+def _blink(t, d, b1, b2, e):  # holds it, holds it, and then one slow blink
+    k = math.exp(-((t - d * .72) / .12) ** 2)
+    return {"wide": 1, "shut": k, "chest": (.10, 0, 0), "head": (.05 + .06 * k, 0, 0)}
+
+
 def _still(t, d, b1, b2, e):
     return {}
 
 
 ACTS = {k[1:]: v for k, v in list(globals().items()) if k.startswith("_") and k[1:] in
-        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "still")}
+        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still")}

@@ -44,6 +44,74 @@ def groups(words, most=3):
     return cards
 
 
+HEART = ("0110110", "1111111", "1111111", "0111110", "0011100", "0001000")
+
+
+@lru_cache(maxsize=4)
+def heart(kind, px=6):
+    """One pixel heart: full, lost, or lit for the moment it is lost."""
+    fill = {"full": (232, 36, 48), "lost": (96, 100, 112), "hit": (255, 255, 255)}[kind]
+    w, h = len(HEART[0]) + 2, len(HEART) + 2
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    on = {(x + 1, y + 1) for y, r in enumerate(HEART) for x, c in enumerate(r) if c == "1"}
+    for x, y in on:
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            im.putpixel((x + a, y + b), (18, 12, 16, 255))
+    for x, y in on:
+        im.putpixel((x, y), (*fill, 255))
+    if kind == "full":
+        im.putpixel((2, 2), (255, 190, 190, 255))
+    return im.resize((w * px, h * px), Image.NEAREST)
+
+
+def hearts(im, shot, heads, k, fps):
+    """Everybody's health over their head. Hearts are lost one after another, a third into the shot."""
+    bars = []
+    for who, (a, b) in (shot.get("hearts") or {}).items():
+        if who in heads and heads[who]:
+            x, y = heads[who][min(k, len(heads[who]) - 1)]
+            if .04 < x < .96:
+                bars.append([x * W, y * H, a, b])
+    step, wide = 42, 42 * 10
+    bars.sort()
+    for i, bar in enumerate(bars):
+        bar[0] = max(wide / 2 + 24, min(W - wide / 2 - 24, bar[0]))
+        if i and bar[0] - bars[i - 1][0] < wide + 24:  # two bars never touch
+            mid = min(max((bar[0] + bars[i - 1][0]) / 2, wide + 36), W - wide - 36)
+            bars[i - 1][0], bar[0] = mid - wide / 2 - 12, mid + wide / 2 + 12
+    t = k / fps - .33 * shot["duration"]
+    for x, y, a, b in bars:
+        y = max(190, y - 60)
+        for j in range(10):
+            gone = t - (a - 1 - j) * .07 if b <= j < a else None  # the last heart goes first
+            kind = "full" if j < b or (gone is not None and gone < 0) else "hit" if gone is not None and gone < .12 else "lost"
+            g = heart(kind)
+            im.paste(g, (int(x - wide / 2 + step * j - 6), int(y - (10 if kind == "hit" else 0))), g)
+
+
+@lru_cache(maxsize=512)
+def loud_card(words, hot):
+    """Captions for comedy: wide, heavy letters with a thick dark edge."""
+    f = ImageFont.truetype(str(config.FONTS / "Archivo-Variable.ttf"), 92)
+    f.set_variation_by_axes([900 if a["maximum"] > 200 else 118 for a in f.get_variation_axes()])
+    texts = [w.upper().strip('"') for w in words]
+    space = f.getlength(" ") * 1.1
+    width = sum(f.getlength(t) for t in texts) + space * (len(texts) - 1)
+    im = Image.new("RGBA", (int(width) + 120, 220), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for edge in (True, False):
+        x = 60
+        for i, t in enumerate(texts):
+            if edge:
+                d.text((x, 52), t, font=f, fill=(16, 13, 20, 255), stroke_width=15, stroke_fill=(16, 13, 20, 255))
+                d.text((x, 59), t, font=f, fill=(16, 13, 20, 255), stroke_width=15, stroke_fill=(16, 13, 20, 255))
+            else:
+                d.text((x, 52), t, font=f, fill=(255, 218, 51, 255) if i == hot else (255, 255, 255, 255))
+            x += f.getlength(t) + space
+    k = min(1.0, 940 / width)
+    return im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS) if k < 1 else im
+
+
 @lru_cache(maxsize=512)
 def card_image(words, hot, strong):
     f = font("anton", 104)
@@ -217,12 +285,16 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
         for i, s in enumerate(shots):
             n = starts[i + 1] - starts[i]
             clip = Clip(Path(frames_dir) / s["id"], step, fps, n + (0 if comic else OVERLAP))
+            heads = Path(frames_dir) / s["id"] / "heads.json"
+            heads = json.loads(heads.read_text()) if s.get("hearts") and heads.exists() else {}
             for k in range(n):
                 f, t = clip.next(), (starts[i] + k) / fps
                 if prev and k < OVERLAP and s["transition"] != "cut":
                     f = blend(prev.next(), f, (k + 1) / (OVERLAP + 1), s["transition"])
                 im = Image.fromarray(((f.astype(np.uint16) * vig) >> 8).astype(np.uint8))
                 remain = total / fps - t
+                if heads:
+                    hearts(im, s, heads, k, fps)
                 im.paste(mark, (52, 150), mark) if 2.6 < t and remain > 1.5 else None
                 if t < 2.6 and not comic:
                     a = min(1, t / .18) * min(1, (2.6 - t) / .3)
@@ -248,7 +320,7 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
                     ws = c["words"]
                     hot = max((j for j, w in enumerate(ws) if w["s"] <= t + .01), default=0)
                     st = tuple(j for j, w in enumerate(ws) if flat(w["w"]) in strong[ws[0]["shot"]])
-                    g = card_image(tuple(w["w"].strip(".,;:") if comic else w["w"] for w in ws), hot, st)
+                    g = loud_card(tuple(w["w"].strip(".,;:") for w in ws), hot) if comic else card_image(tuple(w["w"] for w in ws), hot, st)
                     pop = 1 + .10 * max(0, 1 - (t - c["s"]) / .10)
                     if pop > 1.005:
                         g = g.resize((int(g.width * pop), int(g.height * pop)), Image.BILINEAR)

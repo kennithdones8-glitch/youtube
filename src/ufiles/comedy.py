@@ -36,7 +36,7 @@ PLACES = {"living_room": "Jay's living room", "bedroom": "Jay's bedroom with his
 WHERE = {"living_room": ["roommate", "party", "gift", "couch", "movie", "santa", "dog", "resolution"], "bedroom": ["game", "gaming", "controller", "sleep", "night", "monitor", "phone", "text"], "kitchen": ["mom", "cook", "dinner", "food", "thanksgiving", "family", "recipe"],
          "burger": ["job", "boss", "work", "restaurant", "customer", "hired", "fired", "manager"], "classroom": ["school", "teacher", "test", "homework", "class", "project", "principal"], "store": ["shopping", "store", "buy", "black friday", "sale", "money"],
          "street": ["neighbor", "police", "halloween", "dog", "house", "delivery"], "car": ["drive", "driving", "car", "road", "trip", "uber"]}
-ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "still")
+ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still")
 MOODS = ("neutral", "happy", "angry", "smug", "sad", "shocked", "deadpan", "nervous", "evil", "disgust", "proud")
 THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby")
 HITS = ("pop", "whoosh", "boing", "ding", "glass", "thud", "womp", "scratch", "crickets", "drum", "cash", "sting")
@@ -47,6 +47,9 @@ WORDS = (205, 300)
 # a bleeped word is written with stars. This harmless one is spoken in its place, and the bleep covers it.
 STAND = {"f": "fudge", "s": "shoot", "a": "ash", "b": "bish", "d": "dang", "h": "heck", "g": "gosh"}
 RAW = {r"\bf+u+c+k(\w*)": r"f***\1", r"\bshit(\w*)": r"sh*t\1", r"\bbitch(\w*)": r"b****\1", r"\basshole(\w*)": r"a**hole\1", r"\bass\b": "a**", r"\bdumbass\b": "dumba**", r"\bbastard(\w*)": r"b******\1", r"\bdick(\w*)": r"d***\1", r"\bpiss(\w*)": r"p***\1"}
+
+
+WHOLE = (("b******", "bastard"), ("b****", "bitch"), ("f***", "fuck"), ("sh*t", "shit"), ("d***", "dick"), ("p***", "piss"), ("a**", "ass"))
 
 
 def on(cfg):
@@ -60,18 +63,22 @@ def bleep(text):
     return text
 
 
-def spoken(word):
-    """What the voice says for one written word."""
+def spoken(word, loud=False):
+    """What the voice says for one written word. loud: the owner wants swearing heard, and stars only in the captions."""
     if "*" not in word:
         return word
+    if loud:
+        for a, b in WHOLE:
+            word = word.replace(a, b).replace(a.capitalize(), b.capitalize())
+        return word.replace("*", "")
     w = re.sub(r"[^\w*]", "", word)
     s = STAND.get(w[:1].lower(), "fudge")
     s = {"ing": s.rstrip("e") + "ing", "in": s.rstrip("e") + "ing", "ed": s.rstrip("e") + "ed"}.get(re.sub(r"^.*\*", "", w), s)
     return s + "".join(re.findall(r"[.,!?;:]+$", word))
 
 
-def said(text):
-    return " ".join(spoken(w) for w in text.split())
+def said(text, loud=False):
+    return " ".join(spoken(w, loud) for w in text.split())
 
 
 def sentences(text):
@@ -183,6 +190,8 @@ def direct(s, seed=1):
                 if p == star and x.get("look"):
                     look = x["look"]
                 m = {"who": p, "at": at[p], "act": act, "mood": mood, "look": look, **((c.get("wear") or {}).get(p) or {})}
+                if p == x.get("tears"):
+                    m["tears"] = True
                 if p == star and x["prop"]:
                     m["prop"] = x["prop"]
                 elif (c.get("holds") or {}).get(p):
@@ -208,18 +217,18 @@ def direct(s, seed=1):
                 cam["shake"] = True
             shots.append({"id": f"S{len(shots) + 1:02d}", "template": "sitcom", "place": c["place"], "night": bool(c.get("night")), "season": s["season"], "params": {k2: c[k2] for k2 in ("broken", "board", "sign") if c.get(k2)}, "item": c.get("item"),
                           "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "how": x.get("how"), "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
-                          "emphasis": "", "fact_ids": [], "transition": "cut", "sfx": None, "seed": seed + len(shots), "host": {"on": False, "meow": False}})
+                          "hearts": x.get("hearts") if k == len(parts) - 1 else {w: [v[0], v[0]] for w, v in (x.get("hearts") or {}).items()}, "emphasis": "", "fact_ids": [], "transition": "cut", "sfx": None, "seed": seed + len(shots), "host": {"on": False, "meow": False}})
             last_scene, last_kind = x["scene"], kind
     return {"shots": shots}
 
 
 # ---------------------------------------------------------------- voices
-def _line(text, who, mood=None):
+def _line(text, who, mood=None, loud=False):
     from . import voice
     v, speed, up, *_ = CAST[who]
     k = 2 ** (up / 12)
     fast = {"angry": 1.06, "shocked": 1.08, "sad": .92, "deadpan": .96, "evil": .95}.get(mood, 1)
-    a = voice._raw(voice.phonemes(said(text)), {"voice": v, "voice_speed": min(1.5, speed * fast / k)})  # slower first, because raising the pitch speeds it up again
+    a = voice._raw(voice.phonemes(said(text, loud)), {"voice": v, "voice_speed": min(1.5, speed * fast / k)})  # slower first, because raising the pitch speeds it up again
     if up:
         n = int(len(a) / k)
         a = np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a).astype(np.float32)
@@ -239,7 +248,7 @@ def _acted(shots, waves):
     return out
 
 
-def perform(shots, out, lead=.05, tail=.55, waves=None):
+def perform(shots, out, lead=.05, tail=.55, waves=None, loud=False):
     """Everybody's lines in order, close together like people who interrupt each other. Returns seconds, words with times, and how much was understood."""
     import soundfile as sf
     from . import voice
@@ -247,7 +256,7 @@ def perform(shots, out, lead=.05, tail=.55, waves=None):
     takes = _acted(shots, waves) if waves else None
     for i, s in enumerate(shots):
         mood = next((m["mood"] for m in s["cast"] if m["who"] == s["who"]), None)
-        a = takes[i] if takes else _line(s["narration"], s["who"], mood)
+        a = takes[i] if takes else _line(s["narration"], s["who"], mood, loud)
         a = a * (.12 / max(1e-4, float(np.sqrt(np.mean(a[np.abs(a) > .01] ** 2)))))
         s["voice_start"], s["start"] = round(t, 3), 0.0 if i == 0 else round(t - .05, 3)
         same = i + 1 < len(shots) and shots[i + 1]["line"] == s["line"]
@@ -258,13 +267,13 @@ def perform(shots, out, lead=.05, tail=.55, waves=None):
         a["duration"] = round(b["start"] - a["start"], 3)
     shots[-1]["duration"] = round(t - shots[-1]["start"], 3)
     x = np.concatenate(parts)
-    heard = [{**s, "narration": said(s["narration"])} for s in shots]
+    heard = [{**s, "narration": said(s["narration"], loud)} for s in shots]
     words, matched = voice.align(heard, voice.listen(x))
     real = [w for s in shots for w in s["narration"].split()]
     x = np.clip(x, -1, 1)
     for w, r in zip(words, real):
         w["w"] = r
-        if "*" in r:
+        if "*" in r and not loud:
             a, b = int((w["s"] - .02) * SR), int((w["e"] + .03) * SR)
             n = max(1, min(len(x), b) - a)
             tone = .16 * np.sin(2 * np.pi * 1000 * np.arange(n) / SR)
@@ -290,7 +299,7 @@ def spec(st, jid, s, **kw):
     cast = [{**{k: v for k, v in m.items() if k != "speaks"}, **({"talk": talk} if m.get("speaks") else {})} for m in s["cast"]]
     w = c["render_width"]
     samples = ((st.out(jid, "previews") or {}).get("samples") or {}).get(s["id"], c["samples"])
-    return {"template": "sitcom", "place": s["place"], "night": s["night"], "season": s["season"], "params": s["params"], "item": s.get("item"), "cast": cast, "camera": s["camera"], "seed": s["seed"], "frames": n, "fps": fps, "step": c["frame_step"],
+    return {"template": "sitcom", "place": s["place"], "night": s["night"], "season": s["season"], "params": s["params"], "item": s.get("item"), "cast": cast, "camera": s["camera"], "hearts": s.get("hearts"), "seed": s["seed"], "frames": n, "fps": fps, "step": c["frame_step"],
             "width": w, "height": w * 16 // 9, "samples": samples, "engine": c["engine"], "cuts": [[0, "main"]], "parts": parts(n, [[0, "main"]], c["frame_step"], w, samples, s["start"] < .5, c["crisp"]), **kw}
 
 

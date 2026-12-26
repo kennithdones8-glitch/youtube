@@ -159,7 +159,7 @@ def build(spec):
             continue
         extra = {k: m[k] for k in ("hat", "apron", "hatcol", "glasses", "stache", "tie", "top") if m.get(k) is not None}
         p = crew[who] = people.Person(who, extra)
-        p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), m.get("act", "idle"), look, m.get("talk"), seed=spec.get("seed", 1) + i)
+        p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), m.get("act", "idle"), look, m.get("talk"), seed=spec.get("seed", 1) + i, tears=bool(m.get("tears")))
         if lift:
             for fc in p.root.animation_data.action.fcurves:
                 if fc.data_path == "location" and fc.array_index == 2:
@@ -185,5 +185,17 @@ def build(spec):
     scn.view_settings.look = "None"
     scn.view_settings.view_transform = "Khronos PBR Neutral"  # keeps the toy colours full
     scn.view_settings.exposure = -.15 if night else -.02  # deep colours, and whites that keep their shape
+    if spec.get("hearts") and spec.get("out"):  # where everybody's head is on the screen, for what is drawn over the film
+        import json
+        from pathlib import Path
+        from bpy_extras.object_utils import world_to_camera_view
+        at = {w: [] for w in spec["hearts"] if w in crew and w != "biscuit"}
+        for f in range(n):
+            scn.frame_set(f)
+            for w, v in at.items():
+                p = world_to_camera_view(scn, cam, crew[w].head.matrix_world @ Vector((0, 0, .62)))
+                v.append([round(p.x, 4), round(1 - p.y, 4)])
+        Path(spec["out"]).mkdir(parents=True, exist_ok=True)
+        (Path(spec["out"]) / "heads.json").write_text(json.dumps(at))
     scn.frame_set(0)
     return cam

@@ -270,3 +270,17 @@ def test_a_facts_channel_is_untouched(hub):  # noqa: F811
     assert hub.get(k).cfg["format"] == "facts" and not hub.get(k).db.q("SELECT id FROM jobs")
     with config.use(k):
         assert [t["id"] for t in money.page(hub.get(k))["road"]["tiers"]] == ["fans", "ads"]
+
+
+def test_swearing_is_heard_only_when_the_owner_wants_it():
+    line = "This motherf***er ate my F***ing lunch, oh sh*t."
+    assert comedy.said(line, True) == "This motherfucker ate my Fucking lunch, oh shit." and "fuck" not in comedy.said(line).lower()
+
+
+def test_hearts_are_lost_one_after_another_and_bars_stay_apart():
+    from PIL import Image
+    from ufiles import edit
+    shot, heads = {"duration": 3, "hearts": {"moose": [10, 4], "jay": [10, 10]}}, {"moose": [[.40, .3]] * 90, "jay": [[.55, .3]] * 90}
+    red = lambda k: sum(p[:3] == (232, 36, 48) for p in (im := Image.new("RGB", (1080, 1920)), edit.hearts(im, shot, heads, k, 30))[0].getdata())  # noqa: E731
+    a, b = red(0), red(89)
+    assert a > 0 and abs(b / a - .7) < .02

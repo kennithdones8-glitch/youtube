@@ -327,7 +327,7 @@ class Studio:
             return say(f"The plain voices read this one: {why}")
         try:
             actor.install(say)
-            return actor.act(shots, self.folder(jid) / "takes", lambda a, b: self.progress(jid, "narration", a, b, "voices"), say)
+            return actor.act(shots, self.folder(jid) / "takes", lambda a, b: self.progress(jid, "narration", a, b, "voices"), say, self.cfg["swearing"] == "loud")
         except (OSError, RuntimeError, subprocess.CalledProcessError) as e:
             return say(f"The voice actors did not work, so the plain voices read this one: {e}"[:300], "warn")
 
@@ -336,7 +336,7 @@ class Studio:
         board, wav = self.out(jid, "storyboard"), self.folder(jid) / "narration.wav"
         if comedy.on(self.cfg):
             waves = self.actors(jid, board["shots"])
-            sec, words, matched, talk = comedy.perform(board["shots"], wav, waves=waves)
+            sec, words, matched, talk = comedy.perform(board["shots"], wav, waves=waves, loud=self.cfg["swearing"] == "loud")
             return {"seconds": sec, "shots": board["shots"], "words": words, "matched": matched, "talk": talk, "acted": bool(waves)}
         if not self.cfg["host"]:  # a channel without Milo: nobody on screen, nobody meowing
             for s in board["shots"]:

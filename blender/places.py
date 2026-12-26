@@ -333,6 +333,21 @@ def classroom(c):
     box("doorglass", (.40, .10, .85), (3.45, 2.455, 1.85), paint((.36, .48, .52), .2), .01)
     box("roomsign", (.52, .05, .26), (2.42, 2.52, 2.10), paint((.04, .16, .17), .7), .01)
     words("107", .16, (2.42, 2.485, 2.10), paint((.88, .82, .70), .8, 0), depth=.002)
+    rnd = random.Random(3)
+    for q in (-1, 1):  # what hangs and stands along the side walls
+        for i, (y, col) in enumerate(((-.2, (.03, .22, .24)), (-1.7, (.80, .34, .12)))):
+            box("sideframe", (.06, 1.05, 1.35), (q * 4.40, y, 2.75), paint((.22, .11, .06), .6), .015)
+            box("sheet", (.02, .93, 1.23), (q * 4.355, y, 2.75), paint((.88, .80, .60), .8, 0), 0)
+            for k in range(3):
+                box("block", (.01, .62 - .12 * k, .20), (q * 4.34, y, 3.02 - .28 * k), paint(col if k != 1 else (.92, .62, .20), .8, 0), 0)
+        for z in (.35, .95):
+            box("shelf", (.42, 3.0, .05), (q * 4.18, -.95, z + .55), paint((.62, .36, .17), .5), .01)
+            y = -2.35
+            while y < .40:
+                w, h = rnd.uniform(.06, .12), rnd.uniform(.30, .44)
+                box("book", (.28, w, h), (q * 4.18, y + w / 2, z + h / 2 - .02), paint(rnd.choice(((.62, .16, .08), (.04, .24, .24), (.85, .48, .10), (.80, .70, .52), (.12, .14, .26))), .6), .008)
+                y += w + .008
+        box("shelfbase", (.42, 3.0, .32), (q * 4.18, -.95, .16), paint((.55, .31, .14), .5), .01)
     marks, sets = {}, []
     for i, (x, y) in enumerate(((-1.45, .05), (0, .05), (1.45, .05), (-.75, 1.65), (.75, 1.65))):
         old = set(bpy.data.objects)
