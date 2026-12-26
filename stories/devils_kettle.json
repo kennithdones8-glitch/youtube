@@ -143,6 +143,9 @@
    "scene": "kettle_split",
    "emphasis": "never lost",
    "purpose": "back at the falls",
+   "params": {
+    "light": "gold"
+   },
    "milo": {
     "meow": true
    }

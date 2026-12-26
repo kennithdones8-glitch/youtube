@@ -139,7 +139,12 @@ def enter(name, ctx, h):
     x, y, z = s["at"]
     if z is None:  # stand on whatever ground the set has here
         bpy.context.view_layer.update()
-        ok, hit, *_ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), (x, y, 60), (0, 0, -1))
+        z, deps = 60, bpy.context.evaluated_depsgraph_get()
+        while True:  # branches and leaves overhead are not ground
+            ok, hit, _n, _i, o, _m = bpy.context.scene.ray_cast(deps, (x, y, z), (0, 0, -1))
+            if not ok or not o.get("scan"):
+                break
+            z = hit.z - .001
         z = hit.z if ok else 0
     host.CUTOUT[0] = name == "white_stage"
     hero = Host(s["outfit"])
