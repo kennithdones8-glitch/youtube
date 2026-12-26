@@ -1,0 +1,310 @@
+{
+ "title": "I borrowed five dollars from my little sister",
+ "angle": "Jay borrows five dollars from Pip and finds out about the interest. Then he learns who else is in debt.",
+ "category": "Family",
+ "caption": "she has a clipboard. she is seven.",
+ "hashtags": [
+  "comedy",
+  "storytime",
+  "littlesister",
+  "siblings",
+  "animation"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "living_room",
+   "people": [
+    "pip",
+    "jay",
+    "biscuit"
+   ],
+   "mood": {
+    "pip": "happy"
+   }
+  },
+  {
+   "place": "bedroom",
+   "people": [
+    "jay",
+    "pip"
+   ],
+   "mood": {
+    "pip": "smug"
+   }
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "mom",
+    "jay"
+   ],
+   "mood": {
+    "mom": "nervous"
+   }
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "pip",
+    "mom",
+    "jay"
+   ],
+   "mood": {
+    "pip": "evil",
+    "mom": "nervous"
+   },
+   "at": {
+    "pip": "right",
+    "mom": "left",
+    "jay": "back"
+   }
+  },
+  {
+   "place": "bedroom",
+   "people": [
+    "jay",
+    "pip"
+   ],
+   "night": true,
+   "mood": {
+    "pip": "evil"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "Never borrow money from my little sister. She is seven, and she ruined my life.",
+   "scene": 0,
+   "aside": true,
+   "show": "pip",
+   "act": "hips",
+   "mood": "evil"
+  },
+  {
+   "who": "jay",
+   "line": "Pip, can I get five bucks? I'll pay you back Friday.",
+   "scene": 0,
+   "act": "explain",
+   "mood": "happy",
+   "cam": "two"
+  },
+  {
+   "who": "pip",
+   "line": "Sure! You're my favorite brother.",
+   "scene": 0,
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "I'm her only brother. That should've been my first warning.",
+   "scene": 0,
+   "aside": true,
+   "show": "biscuit",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Then she shook my hand. And she did not let go for a really long time.",
+   "scene": 0,
+   "aside": true,
+   "show": "pip",
+   "act": "hold",
+   "mood": "smug",
+   "cam": "two"
+  },
+  {
+   "who": "jay",
+   "line": "Friday, I wake up, and she's sitting on my bed. In the dark. With a clipboard.",
+   "scene": 4,
+   "aside": true,
+   "show": "pip",
+   "act": "hold",
+   "prop": "paper",
+   "mood": "evil",
+   "hit": "sting"
+  },
+  {
+   "who": "pip",
+   "line": "Good morning. You owe me forty dollars.",
+   "scene": 4,
+   "act": "hold",
+   "prop": "paper",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "I borrowed five!",
+   "scene": 1,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "pip",
+   "line": "Five for the money. Ten for interest. Twenty-five for emotional damage.",
+   "scene": 1,
+   "act": "hold",
+   "prop": "paper",
+   "mood": "smug"
+  },
+  {
+   "who": "jay",
+   "line": "What emotional damage?",
+   "scene": 1,
+   "act": "shrug",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "pip",
+   "line": "You said my drawing of you looked bad. It was a drawing of the dog.",
+   "scene": 1,
+   "act": "crossed",
+   "mood": "sad",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.7
+  },
+  {
+   "who": "jay",
+   "line": "I said no. By lunch my controller was gone. By dinner, my shoes. All the left ones.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "stomp",
+   "mood": "angry",
+   "cam": "two"
+  },
+  {
+   "who": "pip",
+   "line": "You're making this very hard for both of us, Jay.",
+   "scene": 1,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Where are my f***ing shoes?",
+   "scene": 1,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "pip",
+   "line": "Safe. For now.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "evil",
+   "cam": "close",
+   "prop": "controller"
+  },
+  {
+   "who": "jay",
+   "line": "So I do what any grown man would do. I tell our mom.",
+   "scene": 2,
+   "aside": true,
+   "show": "mom",
+   "act": "think",
+   "mood": "neutral"
+  },
+  {
+   "who": "jay",
+   "line": "Mom, she's running a loan business. She took my shoes!",
+   "scene": 2,
+   "act": "explain",
+   "mood": "nervous"
+  },
+  {
+   "who": "mom",
+   "line": "Keep your voice down.",
+   "scene": 2,
+   "act": "lean",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Why are you whispering?",
+   "scene": 2,
+   "mood": "nervous",
+   "cam": "close",
+   "pause": 0.2
+  },
+  {
+   "who": "mom",
+   "line": "Honey. How do you think we paid for the kitchen?",
+   "scene": 2,
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "close",
+   "hit": "scratch",
+   "pause": 0.6
+  },
+  {
+   "who": "jay",
+   "line": "We said that was Grandpa's money!",
+   "scene": 2,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "mom",
+   "line": "Grandpa owes her too. Why do you think he moved to Florida?",
+   "scene": 2,
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "I look down. My mom has one shoe on.",
+   "scene": 2,
+   "aside": true,
+   "show": "mom",
+   "mood": "sad",
+   "act": "idle",
+   "cam": "wide",
+   "hit": "drum",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "pip",
+   "line": "Hi, Mommy. It's Friday.",
+   "scene": 3,
+   "act": "hold",
+   "prop": "paper",
+   "mood": "happy",
+   "cam": "low",
+   "hit": "sting"
+  },
+  {
+   "who": "mom",
+   "line": "Take the car. Just take the damn car.",
+   "scene": 3,
+   "act": "cower",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "pip",
+   "line": "I already have the car.",
+   "scene": 3,
+   "act": "hold",
+   "prop": "money",
+   "mood": "evil",
+   "cam": "close",
+   "pause": 0.9
+  }
+ ]
+}

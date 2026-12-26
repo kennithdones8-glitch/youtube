@@ -1,0 +1,221 @@
+"""Comedy channels: stories with a cast instead of facts. No model, Blender or network."""
+import json
+from datetime import date
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+from test_channels import hub  # noqa: F401
+
+from ufiles import autopilot, channels, comedy, config, money, planner, qc, server
+
+NEW = {"channel": "Group Chat", "topics": "Friends\nFamily\nWork and school\nHolidays", "color": "#5fd6b4", "format": "comedy"}
+FILES = sorted(p.stem for p in comedy.STORIES.glob("*.json") if p.stem != "premises")
+
+
+@pytest.fixture
+def st(hub):  # noqa: F811
+    k = channels.create(hub, NEW)
+    with config.use(k):
+        yield hub.get(k)
+
+
+def story(name="driving_test"):
+    return comedy.finish(json.loads((comedy.STORIES / f"{name}.json").read_text()))
+
+
+@pytest.mark.parametrize("name", FILES)
+def test_every_story_that_comes_with_the_studio_can_be_filmed(name):
+    raw = json.loads((comedy.STORIES / f"{name}.json").read_text())
+    s = comedy.finish(json.loads(json.dumps(raw)))
+    assert comedy.check(s) == []
+    for a, b in zip(raw["lines"], s["lines"]):  # nothing was quietly dropped because of a typo
+        for k in ("act", "mood", "hit", "prop", "show"):
+            assert b.get(k) == a.get(k), (name, a["line"], k)
+        assert b["aside"] == bool(a.get("aside")), a["line"]
+    shots = comedy.direct(s, 5)["shots"]
+    assert " ".join(x["narration"] for x in shots) == " ".join(x["line"] for x in s["lines"])  # every word, once, in order
+    for x in shots:
+        who = [m["who"] for m in x["cast"]]
+        assert x["camera"]["on"] in who and len(set(who)) == len(who) and len({m["at"] for m in x["cast"]}) == len(who)
+        assert sum(bool(m.get("speaks")) for m in x["cast"]) <= 1
+    assert name in (comedy.STORIES / "order.txt").read_text().split()
+
+
+def test_swearing_is_starred_and_spoken_as_something_harmless():
+    assert comedy.bleep("What the fuck, that fucking ass is full of shit") == "What the f***, that f***ing a** is full of sh*t"
+    assert comedy.bleep("A class assignment in Scunthorpe, please pass the bass") == "A class assignment in Scunthorpe, please pass the bass"
+    assert comedy.said("my f***ing shoes, oh sh*t.") == "my fudging shoes, oh shoot."
+
+
+def test_a_story_is_refused_for_the_right_reasons():
+    s = story()
+    s["lines"] = s["lines"][:5]
+    assert "Too short" in comedy.check(s)[0]
+    s = story()
+    s["lines"][2]["who"] = "nobody"
+    s["scenes"][0]["place"] = "moon"
+    assert len(comedy.check(s)) == 2
+    assert comedy.check({}) == ["The story has no scenes or no lines."]
+
+
+def test_a_new_comedy_channel_opens_with_stories_that_fit_the_season(st):
+    names = lambda: st.db.get("comedy_seen")  # noqa: E731
+    assert "driving_test" in names() and all(j["status"] == "script review" for j in st.db.q("SELECT status FROM jobs"))
+    st.db.set("comedy_seen", None)
+    assert "haunted_house" in comedy.starters(st, date(2027, 10, 5)) and "honest_moose" not in names()
+    for j in st.db.q("SELECT id FROM jobs"):
+        st.set(j["id"], "ready")
+    assert "You wrote, directed or changed 0 of the last" in json.dumps(money.page(st), default=str)  # they came with the studio
+    assert comedy.starters(st, date(2027, 10, 6)) == []  # each is offered once
+    assert comedy.starters(st, date(2028, 1, 3)) == ["honest_moose"]  # a season that runs over New Year
+
+
+def test_what_is_coming_up():
+    assert comedy.when(date(2026, 12, 26))[0] == ("New Year's resolutions", 7)
+    assert ("Thanksgiving", 9) in comedy.when(date(2026, 11, 17)) and comedy.when(date(2026, 11, 17))[1][0] == "Black Friday"
+    assert dict(comedy.when(date(2027, 5, 1)))["Mother's Day"] == 8
+
+
+def test_the_script_can_be_changed_and_is_checked_again(st):
+    j = st.db.one("SELECT id FROM jobs ORDER BY created DESC LIMIT 1")["id"]
+    s = st.out(j, "script")
+    lines = [{"line": b["line"]} for b in s["beats"]]
+    lines[0]["line"] = "This was the worst fucking week of my entire life, and I will tell you why."
+    r = server.act(st, "edit-script", {"job": j, "title": "New title", "description": "lol", "beats": lines})
+    new, board = st.out(j, "script"), st.out(j, "storyboard")
+    assert r["issues"] == [] and new["title"] == "New title" and new["beats"][0]["line"].startswith("This was the worst f***ing week")
+    assert board["shots"][0]["narration"] in new["beats"][0]["line"]
+    with pytest.raises(ValueError, match="cannot be added"):
+        server.act(st, "edit-script", {"job": j, "title": "x", "beats": lines[:3]})
+    server.act(st, "edit-script", {"job": j, "title": "x", "beats": [{"line": "Hm."} for _ in lines]})
+    with pytest.raises(ValueError, match="Too short"):
+        st.review_script(j, "approved")
+    v = server.job_view(st, st.db.one("SELECT j.*, t.title, t.category FROM jobs j JOIN topics t ON t.id=j.topic_id WHERE j.id=?", j), True)
+    assert len(v["lines"]) == len(v["who"]) == len(v["pics"]) and max(v["pics"]) < len(v["art"])
+
+
+def test_the_owner_can_write_a_whole_story(st):
+    draft = "\n".join(["My best friend got a job at the zoo."] + ["Moose: I opened every single door and now they love me so much."] * 12 + ["nia: Why would you do that to all of us on a Tuesday morning?"] * 6)
+    p = server.act(st, "plan", {"title": "The zoo job", "category": "Friends", "draft": draft})["plan"]
+    j = server.act(st, "plan-start", {"id": p})["job"]
+    s = st.do_script(j)
+    assert s["by_owner"] and [b["name"] for b in s["beats"][:2]] == ["Jay", "Moose"] and s["beats"][0]["aside"] and s["scenes"][0]["people"] == ["jay", "moose", "nia"]
+    assert planner.shape("Moose: too short")[0].startswith("It has 3 words")
+
+
+PREMISE = {"title": "My best friend got a job at the zoo", "category": "Friends", "angle": "He opens the doors. The monkeys vote. The mayor quits. Twist: he was only there to use the bathroom."}
+
+
+def pen(st, moment):
+    """A stand-in for the writing model."""
+    n = [0]
+
+    def ask(prompt, form, *a, **k):
+        if "moments" in form["properties"]:
+            return {"moments": [{"place": p, "people": ["moose", w]} for p, w in (("street", "nia"), ("street", "guy"), ("store", "lady"), ("kitchen", "mom"))]}
+        n[0] += 1
+        return {"lines": moment(n[0], prompt)}
+    p = SimpleNamespace(ask=ask, unload=lambda: None)
+    st.llm = SimpleNamespace(writer=lambda m: p, unload=lambda: None, available=lambda: True)
+    return n
+
+
+def talk(n):
+    return [{"who": w, "telling": i == 0, "line": f"{pre}{' '.join(f'word{n}x{i}y{k}' for k in range(13))}.", "feels": "smug"} for i, (w, pre) in enumerate((("jay", ""), ("moose", "Moose: "), ("nia", "What the fuck, "), ("moose", "")))]
+
+
+def test_a_story_is_built_moment_by_moment_around_a_fixed_hook_and_twist(st):
+    pen(st, lambda n, p: talk(n))
+    s = comedy.write(st, PREMISE)
+    said = [x["line"] for x in s["lines"]]
+    assert said[0] == "My best friend got a job at the zoo." and said[-1] == "He was only there to use the bathroom." and s["lines"][-1]["hit"] == "womp"
+    assert not any(x.startswith("Moose:") or "fuck" in x for x in said) and any("f***" in x for x in said)
+    assert [c["place"] for c in s["scenes"]] == ["street", "store", "kitchen"] and s["scenes"][0]["people"] == ["moose", "nia", "guy"] and s["description"] in comedy.CAPTIONS and comedy.called("My sister hires Moose and Ms. Hart") == ["pip", "moose", "teacher"]
+    assert comedy.direct(s, 1)["shots"]
+
+
+def test_a_model_that_goes_in_circles_is_asked_again_and_then_refused(st):
+    n = pen(st, lambda n, p: [{"who": "pip", "telling": False, "line": "Can I go, can I go?", "feels": "sad"}] * 5)
+    with pytest.raises(RuntimeError, match="did not come out right"):
+        comedy.write(st, PREMISE)
+    assert n[0] == 16  # four tries for each of four moments
+    assert comedy.dull({"lines": [{"who": "pip", "aside": False, "line": "Can I go now?"}, {"who": "pip", "aside": False, "line": "Can I go now, please?"}]})[0] == "It says the same thing twice."
+
+
+def test_new_ideas_follow_the_calendar_and_do_not_repeat(st):
+    seen = {}
+
+    def ask(prompt, *a, **k):
+        seen["p"] = prompt
+        return {"ideas": [{"title": t, "angle": "It gets worse. Twist: it does not.", "surprise": 9, "relatable": 30, "visual": 6} for t in ("He became the mayor", "He became the mayor!", "New one")]}
+    st.llm = SimpleNamespace(writer=lambda m: SimpleNamespace(ask=ask))
+    assert len(comedy.ideas(st, "Friends")) == 2 and "My best friend took his driving test" in seen["p"]
+    assert max(t["total"] for t in st.db.q("SELECT total FROM topics WHERE origin='discovery'")) == 67
+
+
+def test_the_stock_of_premises_follows_the_calendar(st):
+    left = lambda: {t["title"] for t in st.db.q("SELECT title FROM topics WHERE status='candidate'")}  # noqa: E731
+    comedy.stock(st, date(2027, 10, 5))
+    assert "He was in charge of the Halloween candy" in left() and "He got fired as an elf" not in left() and len(left()) > 25
+    comedy.stock(st, date(2027, 12, 1))
+    assert "He was in charge of the Halloween candy" not in left() and "He got fired as an elf" in left()
+    comedy.stock(st, date(2028, 10, 5))
+    n = st.db.one("SELECT count(*) n FROM topics WHERE title='He was in charge of the Halloween candy'")["n"]
+    assert "He was in charge of the Halloween candy" in left() and n == 1
+
+
+def test_sounds_music_and_mix_are_clean():
+    rng = np.random.default_rng(1)
+    for k in comedy.HITS:
+        x = comedy.hit(k, rng)
+        assert np.isfinite(x).all() and .99 < np.abs(x).max() <= 1, k
+    n = comedy.SR * 6 + 1
+    voice = (np.sin(np.arange(n) * .02) * .2 * (np.arange(n) % 48000 < 40000)).astype(np.float32)
+    shots = [{"start": 0, "duration": 3, "place": "car", "night": False, "hit": "boing"}, {"start": 3, "duration": 3, "place": "store", "night": False, "hit": "womp", "pause": .8}]
+    x, ratio = comedy.mix(voice, shots, 3, "christmas")
+    assert x.shape == (2, n) and np.abs(x).max() <= 1 and ratio >= 15.9
+
+
+def test_tiktok_numbers_and_the_road_to_being_paid(st):
+    assert money.page(st)["road"]["known"] is False
+    server.act(st, "tiktok", {"followers": "10,500", "views30": "99000"})
+    r = money.page(st)["road"]["tiers"][0]
+    assert [n["done"] for n in r["needs"]] == [True, False] and not r["open"]
+    with pytest.raises(ValueError):
+        server.act(st, "tiktok", {"followers": "many", "views30": "1"})
+    server.act(st, "pay-check", {"key": "minute", "on": True})
+    assert money.page(st)["books"]["names"]["ads"] == "TikTok Creator Rewards"
+
+
+def test_a_posted_video_keeps_its_tiktok_link(st):
+    assert autopilot.tiktok_link("https://www.tiktok.com/@me/video/123?is_from=1") == "https://www.tiktok.com/@me/video/123"
+    assert autopilot.tiktok_link("https://www.tiktok.com/t/ZPabc/") == "https://www.tiktok.com/t/ZPabc/"
+    for bad in ("https://evil.com/tiktok.com/x", "javascript:alert(1)//tiktok.com/a", ""):
+        with pytest.raises(ValueError):
+            autopilot.tiktok_link(bad)
+
+
+def test_the_story_checks_find_a_raw_word_and_a_repeat(st):
+    j = st.db.q("SELECT id, topic_id FROM jobs")[0]
+    shots, found = st.out(j["id"], "storyboard")["shots"], {}
+    check = lambda g, name, ok, *a, **k: found.update({name: ok})  # noqa: E731
+    qc._story(st.db, j["topic_id"], shots, st.cfg, check)
+    assert all(found.values())
+    qc._story(st.db, j["topic_id"], [{**shots[0], "narration": "what the fuck"}], st.cfg, check)
+    assert not found["Swearing is bleeped"]
+
+
+def test_the_page_has_what_a_comedy_channel_needs(st):
+    s = server.state(st)
+    assert s["format"] == "comedy" and s["words"] == comedy.WORDS
+    names = {w["name"] for w in server.worlds()}
+    assert {"who_" + k for k in comedy.CAST} | {"at_" + k for k in comedy.PLACES} <= names
+    assert all((server.WORLDS / f"{a['world']}.jpg").exists() for j in s["jobs"] for a in j["art"])
+
+
+def test_a_facts_channel_is_untouched(hub):  # noqa: F811
+    k = channels.create(hub, {"channel": "Old kind", "topics": "Rivers"})
+    assert hub.get(k).cfg["format"] == "facts" and not hub.get(k).db.q("SELECT id FROM jobs")
+    with config.use(k):
+        assert [t["id"] for t in money.page(hub.get(k))["road"]["tiers"]] == ["fans", "ads"]

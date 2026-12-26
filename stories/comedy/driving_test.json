@@ -1,0 +1,279 @@
+{
+ "title": "My best friend took his driving test",
+ "angle": "Moose has the worst driving test in history and passes. Then we learn who was really in the passenger seat.",
+ "category": "Work and school",
+ "caption": "he has been driving for 3 weeks btw",
+ "hashtags": [
+  "comedy",
+  "storytime",
+  "drivingtest",
+  "bestfriend",
+  "animation"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "car",
+   "people": [
+    "moose",
+    "guy",
+    "jay"
+   ],
+   "mood": {
+    "guy": "nervous",
+    "jay": "nervous"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "moose",
+    "jay"
+   ]
+  },
+  {
+   "place": "street",
+   "people": [
+    "officer",
+    "moose",
+    "jay"
+   ],
+   "mood": {
+    "officer": "deadpan"
+   },
+   "at": {
+    "jay": "back"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My best friend failed his driving test four times. So for number five, I went with him.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "wave",
+   "mood": "happy"
+  },
+  {
+   "who": "guy",
+   "line": "Uh, hi. Can we just go straight, please?",
+   "scene": 0,
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Straight. Love that. Very classic.",
+   "scene": 0,
+   "act": "point",
+   "mood": "smug"
+  },
+  {
+   "who": "guy",
+   "line": "Do you... do you need to adjust your mirrors?",
+   "scene": 0,
+   "mood": "nervous",
+   "act": "point",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "No, I know what I look like.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "He starts the windshield wipers. It is sunny. He leaves them on the entire time.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "mood": "proud",
+   "act": "hips"
+  },
+  {
+   "who": "guy",
+   "line": "That was a stop sign.",
+   "scene": 0,
+   "mood": "nervous",
+   "act": "point",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "It said stop. It didn't say for how long.",
+   "scene": 0,
+   "act": "shrug",
+   "mood": "happy",
+   "hit": "whoosh"
+  },
+  {
+   "who": "guy",
+   "line": "That was zero! You did zero!",
+   "scene": 0,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "You're breathing really loud, sir. I'm trying to focus.",
+   "scene": 0,
+   "act": "point",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Then he turns into a drive-through. During the f***ing test.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "mood": "happy",
+   "act": "idle",
+   "cam": "wide"
+  },
+  {
+   "who": "moose",
+   "line": "You want fries? I'm buying. Is this a bribe? Kinda.",
+   "scene": 0,
+   "act": "lean",
+   "mood": "smug"
+  },
+  {
+   "who": "guy",
+   "line": "I... yeah. Large.",
+   "scene": 0,
+   "mood": "nervous",
+   "cam": "close",
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "He parks on a guy's lawn. Not near it. On it.",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "cheer",
+   "mood": "proud",
+   "hit": "thud",
+   "cam": "two"
+  },
+  {
+   "who": "guy",
+   "line": "I have a daughter.",
+   "scene": 0,
+   "mood": "sad",
+   "act": "cower",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Aw. Put her on the list.",
+   "scene": 0,
+   "act": "wave",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.7
+  },
+  {
+   "who": "guy",
+   "line": "This is fine. This is good. Can I get out?",
+   "scene": 0,
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "So did I pass?",
+   "scene": 1,
+   "act": "hold",
+   "mood": "happy",
+   "cam": "two"
+  },
+  {
+   "who": "jay",
+   "line": "And this man looks at the car, looks at the lawn, and he goes,",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "mood": "nervous",
+   "act": "cower"
+  },
+  {
+   "who": "guy",
+   "line": "Sure, man. Five stars.",
+   "scene": 1,
+   "act": "wave",
+   "mood": "nervous",
+   "cam": "close",
+   "hit": "ding"
+  },
+  {
+   "who": "moose",
+   "line": "Five stars! I passed! I f***ing passed!",
+   "scene": 1,
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "wide"
+  },
+  {
+   "who": "jay",
+   "line": "I was so proud I cried a little. Then a real officer walks up with a clipboard.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "mood": "happy",
+   "act": "wave"
+  },
+  {
+   "who": "officer",
+   "line": "Are you Moose? I've been waiting inside for forty minutes. For your test.",
+   "scene": 2,
+   "act": "hold",
+   "prop": "paper",
+   "mood": "deadpan",
+   "cam": "low"
+  },
+  {
+   "who": "jay",
+   "line": "Then who the hell was in the car?",
+   "scene": 2,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "hit": "scratch",
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "Bro was just waiting for his Uber.",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "mood": "smug",
+   "act": "shrug",
+   "cam": "two",
+   "pause": 0.3
+  },
+  {
+   "who": "moose",
+   "line": "He tipped me twelve dollars.",
+   "scene": 1,
+   "act": "hold",
+   "prop": "money",
+   "mood": "proud",
+   "cam": "close",
+   "hit": "cash",
+   "pause": 0.8
+  }
+ ]
+}

@@ -14,7 +14,7 @@ from urllib.parse import unquote, urlsplit
 
 import psutil
 
-from . import autopilot, channels, config, insights, keeper, money, planner, youtube
+from . import autopilot, channels, comedy, config, insights, keeper, money, planner, youtube
 from .pipeline import STAGES
 
 WEB = Path(__file__).parent / "web"
@@ -82,7 +82,12 @@ def job_view(st, j, full=False):
     v = {"id": j["id"], "topic": j["title"], "category": j["category"], "status": j["status"], "created": j["created"], "priority": j["priority"], "repairs": j["repairs"], "stages": stages, "title": script.get("title"), "art": planner.art(st, j["id"]),
          "video": (d / "final.mp4").exists(), "cover": (d / "cover.jpg").exists(), "quality": json.loads(j["quality"]) if j["quality"] else None, "previews": [p.name for p in sorted((d / "previews").glob("S*.png"))]}
     if j["status"] == "script review":
-        v["lines"] = [s["narration"] for s in (st.out(j["id"], "storyboard") or {}).get("shots", [])]
+        shots = (st.out(j["id"], "storyboard") or {}).get("shots", [])
+        v["lines"] = [s["narration"] for s in shots]
+        if comedy.on(st.cfg):  # one picture a line, although a line can be several cuts
+            v["lines"], v["who"] = [b["line"] for b in script.get("beats", [])], ["" if b["aside"] else b["name"] for b in script.get("beats", [])]
+            first = {s["line"]: i for i, s in reversed(list(enumerate(shots)))}
+            v["pics"] = [first.get(i, 0) for i in range(len(v["lines"]))]
         v["issues"] = planner.issues(st, j["id"])
         if full and script:
             v["facts"] = [c["id"] for c in planner.allowed(st, j["id"], script)]
@@ -97,7 +102,9 @@ def worlds():
     """Every 3D set, with the words that call for it and the colour of its light."""
     f = WORLDS / "tints.json"
     tints = json.loads(f.read_text()) if f.exists() else {}
-    return [{"name": k, "shows": v["shows"], "words": v["keywords"], "tint": tints.get(k, "#3a2a16")} for k, v in config.CATALOG["templates"].items() if (WORLDS / f"{k}.jpg").exists()]
+    out = [{"name": k, "shows": v["shows"], "words": v["keywords"], "tint": tints.get(k, "#3a2a16")} for k, v in config.CATALOG["templates"].items() if (WORLDS / f"{k}.jpg").exists()]
+    out += [{"name": "at_" + k, "title": k.replace("_", " ").capitalize(), "shows": v, "words": comedy.WHERE[k], "tint": "#2c4a45", "comedy": True} for k, v in comedy.PLACES.items()]
+    return out + [{"name": "who_" + k, "title": v[3], "shows": v[4], "words": [], "tint": "#2c4a45", "comedy": True, "person": True} for k, v in comedy.CAST.items()]
 
 
 def claims(db, topic):
@@ -122,7 +129,7 @@ def state(st):
         t["scores"] = json.loads(t["scores"] or "{}")
     vm, du = psutil.virtual_memory(), shutil.disk_usage(config.ROOT)
     return {"version": keeper.here(), "notes": keeper.notes(st, model_up(st)), "aside": keeper.set_aside(db), "auto_update": bool(db.get("auto_update", True)), "managed": keeper.managed(), "notifies": keeper.MAC, "update": keeper.managed() and (config.BASE / "update" / "want").exists(), "approve_scripts": st.cfg["approve_scripts"], "crisp": st.cfg["crisp"], "edge": bool(st.cfg["edge_light"]),
-            "slug": config.here() or "main", "channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "color": st.cfg["color"], "host": st.cfg["host"], "voice": st.cfg["voice"], "voices": channels.VOICES, "colors": channels.COLORS, "archived": st.cfg["archived"],
+            "slug": config.here() or "main", "channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "format": st.cfg["format"], "tiktok": db.get("tiktok"), "words": comedy.WORDS, "color": st.cfg["color"], "host": st.cfg["host"], "voice": st.cfg["voice"], "voices": channels.VOICES, "colors": channels.COLORS, "archived": st.cfg["archived"],
             "channels": [channels.brief(k, s) for k, s in Handler.hub.all(True)] if Handler.hub else [], "money": money.page(st), "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
             "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
@@ -182,6 +189,9 @@ def act(st, name, b):
         return {"job": jid}
     if name == "schedule":
         planner.schedule(db, b)
+        return {}
+    if name == "tiktok":
+        money.tiktok_numbers(db, b)
         return {}
     if name == "goal":
         insights.set_goal(db, b)

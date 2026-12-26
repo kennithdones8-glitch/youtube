@@ -26,11 +26,11 @@ def font(name, size):
     return f
 
 
-def groups(words):
+def groups(words, most=3):
     """Caption cards: up to 3 short words, never crossing a sentence or a shot."""
     out, cur = [], []
     for w in words:
-        if cur and (w["shot"] != cur[-1]["shot"] or len(cur) >= 3 or sum(len(x["w"]) + 1 for x in cur) + len(w["w"]) > 17 or re.search(r"[.?!,;:]$", cur[-1]["w"]) or w["s"] - cur[-1]["e"] > .6):
+        if cur and (w["shot"] != cur[-1]["shot"] or len(cur) >= most or sum(len(x["w"]) + 1 for x in cur) + len(w["w"]) > 17 or re.search(r"[.?!,;:]$", cur[-1]["w"]) or w["s"] - cur[-1]["e"] > .6):
             out.append(cur)
             cur = []
         cur.append(w)
@@ -199,7 +199,8 @@ def vignette():
 def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progress=lambda *_: None):
     fps, step = cfg["fps"], cfg["frame_step"]
     colour(cfg["color"])
-    cards, strong = groups(words), {}
+    comic = cfg.get("format") == "comedy"  # no opening tag and no sign-off: the joke starts at once and the video loops
+    cards, strong = groups(words, 2 if comic else 3), {}
     for s in shots:
         strong[s["id"]] = set(flat(s.get("emphasis") or "").split()) - {"the", "a", "of", "and"}
     total = round((shots[-1]["start"] + shots[-1]["duration"]) * fps)
@@ -215,7 +216,7 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
     try:
         for i, s in enumerate(shots):
             n = starts[i + 1] - starts[i]
-            clip = Clip(Path(frames_dir) / s["id"], step, fps, n + OVERLAP)
+            clip = Clip(Path(frames_dir) / s["id"], step, fps, n + (0 if comic else OVERLAP))
             for k in range(n):
                 f, t = clip.next(), (starts[i] + k) / fps
                 if prev and k < OVERLAP and s["transition"] != "cut":
@@ -223,7 +224,7 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
                 im = Image.fromarray(((f.astype(np.uint16) * vig) >> 8).astype(np.uint8))
                 remain = total / fps - t
                 im.paste(mark, (52, 150), mark) if 2.6 < t and remain > 1.5 else None
-                if t < 2.6:
+                if t < 2.6 and not comic:
                     a = min(1, t / .18) * min(1, (2.6 - t) / .3)
                     x = int(60 - 60 * (1 - min(1, t / .22)) ** 3)
                     g = alpha(tag, a)
@@ -243,16 +244,16 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
                 while ci < len(cards) - 1 and t >= cards[ci + 1]["s"]:
                     ci += 1
                 c = cards[ci]
-                if c["s"] <= t < c["e"] and remain > 1.3:
+                if c["s"] <= t < c["e"] and (comic or remain > 1.3):
                     ws = c["words"]
                     hot = max((j for j, w in enumerate(ws) if w["s"] <= t + .01), default=0)
                     st = tuple(j for j, w in enumerate(ws) if flat(w["w"]) in strong[ws[0]["shot"]])
-                    g = card_image(tuple(w["w"] for w in ws), hot, st)
+                    g = card_image(tuple(w["w"].strip(".,;:") if comic else w["w"] for w in ws), hot, st)
                     pop = 1 + .10 * max(0, 1 - (t - c["s"]) / .10)
                     if pop > 1.005:
                         g = g.resize((int(g.width * pop), int(g.height * pop)), Image.BILINEAR)
                     im.paste(g, ((W - g.width) // 2, CAP_Y - int((g.height - 220) / 2)), g)
-                if remain <= 1.35:  # sign-off
+                if remain <= 1.35 and not comic:  # sign-off
                     k2 = min(1, (1.35 - remain) / .3)
                     im = Image.blend(im, Image.new("RGB", im.size, INK), .62 * k2)
                     g = alpha(end, k2)

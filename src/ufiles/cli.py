@@ -60,9 +60,10 @@ def main(argv=None):
         from .server import serve
         serve(st, a.port)
     elif a.cmd == "discover":
+        from . import comedy
         from .research import discover
         cat = a.category or min(config.CATEGORIES, key=lambda c: st.db.one("SELECT count(*) n FROM topics WHERE category=?", c)["n"])
-        print(f"{len(discover(st.db, st.llm, cat))} new topics in {cat}")
+        print(f"{len(comedy.ideas(st, cat) if comedy.on(st.cfg) else discover(st.db, st.llm, cat))} new topics in {cat}")
     elif a.cmd == "topics":
         for t in st.db.q("SELECT * FROM topics ORDER BY total DESC"):
             print(f"{t['id']:>4}  {t['total']:>5}  {t['status']:<14} {t['title']}")

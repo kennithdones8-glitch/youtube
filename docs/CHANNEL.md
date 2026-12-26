@@ -65,3 +65,13 @@ Turn it on on the dashboard's **Home** page. It makes your dated ideas, then fin
 Choose the channel's name at the top left, then **New channel**. Each channel has its own name, colour, subjects, narrator, calendar, videos, money and YouTube sign-in. The Google key file is shared, so connecting a second channel is only a sign-in. The computer makes one video at a time and the channels take turns. **Put this channel away** in its Settings stops it without deleting anything.
 
 New channels use the same library of 3D scenes. Subjects far from history, nature, science, space and mysteries need new scenes first.
+
+## A comedy channel on TikTok
+Choose Channels, New channel, Comedy. It opens with stories to read, and autopilot writes more.
+
+1. Read a story under Approve, change any line, and approve it. The studio films it.
+2. Watch the result and approve it.
+3. Under Videos, download it, copy the caption, open TikTok's upload page, and paste the link back afterwards. The studio does not post to TikTok itself: until TikTok has reviewed a program, everything it sends stays private.
+4. Once a week, type your followers and 30-day views in under Analytics.
+
+TikTok's Creator Rewards need 10,000 followers, 100,000 views in 30 days, an age of at least 18, and original videos longer than a minute ([rules](https://www.tiktok.com/support/faq_detail?id=7581821550694013452), read on 26 December 2026). "Inappropriate, vulgar" videos can be refused, so keep the bleeped words light. TikTok requires its AI-generated switch for realistic scenes and encourages it for anything made with AI ([page](https://www.tiktok.com/support/faq_detail?id=7636670084747893268)).

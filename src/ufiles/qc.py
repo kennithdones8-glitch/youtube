@@ -8,8 +8,8 @@ import av
 import numpy as np
 from PIL import Image
 
-from . import config
-from .research import numbers, quote_in, BY_HAND, citable
+from . import comedy, config
+from .research import BY_HAND, citable, flat, numbers, quote_in
 
 
 def flickers(m):
@@ -54,27 +54,46 @@ def runs(mask):
     return best
 
 
+def _story(db, topic_id, shots, cfg, check):
+    """The first group of checks for a made-up story: is it whole, clean and new?"""
+    job = db.one("SELECT s.output FROM stages s JOIN jobs j ON j.id=s.job_id WHERE j.topic_id=? AND s.name='script' ORDER BY j.created DESC LIMIT 1", topic_id)
+    bad = comedy.check(json.loads(job["output"])) if job and job["output"] else []
+    check("story", "The story can be told", not bad, "complete" if not bad else " ".join(bad), fix="script")
+    raw = [s["id"] for s in shots if comedy.bleep(s["narration"]) != s["narration"]]
+    check("story", "Swearing is bleeped", not raw, "all covered" if not raw else ", ".join(raw), fix="script")
+    who = {s["who"] for s in shots}
+    check("story", "Several voices", len(who) >= 3, ", ".join(comedy.CAST[w][3] for w in sorted(who)), critical=False)
+    old = [set(flat(" ".join(x["line"] for x in json.loads(r["output"])["lines"])).split()) for r in db.q("SELECT s.output FROM stages s JOIN jobs j ON j.id=s.job_id WHERE s.name='script' AND s.output IS NOT NULL AND j.topic_id<>?", topic_id) if '"lines"' in r["output"]]
+    me = set(flat(" ".join(s["narration"] for s in shots)).split())
+    like = max((len(me & o) / len(me | o) for o in old), default=0)
+    check("story", "Not a repeat", like < .5, f"at most {like:.0%} the same words as an earlier video", critical=False)
+
+
 def inspect(db, topic_id, video, board, narration, edit, cfg):
     shots, checks = board["shots"], []
 
     def check(group, name, ok, detail, critical=True, fix=None):
         checks.append({"group": group, "name": name, "ok": bool(ok), "detail": detail, "critical": critical, "fix": None if ok else fix})
 
+    comic = cfg.get("format") == "comedy"
+    if comic:
+        _story(db, topic_id, shots, cfg, check)
     # facts -------------------------------------------------------------
     good = {c["id"]: c for c in citable(db, topic_id)}
     srcs = {s["id"]: s for s in db.q("SELECT * FROM sources WHERE topic_id=?", topic_id)}
-    loose = [s["id"] for s in shots if not s["fact_ids"] or any(i not in good for i in s["fact_ids"])]
-    check("facts", "Every line cites a verified fact", not loose, "all lines" if not loose else "check " + ", ".join(loose), fix="script")
+    lines = [] if comic else shots  # a made-up story has no facts to prove
+    loose = [s["id"] for s in lines if not s["fact_ids"] or any(i not in good for i in s["fact_ids"])]
+    comic or check("facts", "Every line cites a verified fact", not loose, "all lines" if not loose else "check " + ", ".join(loose), fix="script")
     hand = {i for s in shots for i in s["fact_ids"] if i in good and good[i]["note"] == BY_HAND and not srcs[good[i]["source_id"]]["text"]}
     bad = [i for s in shots for i in s["fact_ids"] if i in good and i not in hand and not quote_in(good[i]["quote"], re.sub(r"\s*\[[\d, -]+\]", "", srcs[good[i]["source_id"]]["text"]))]
-    check("facts", "Quotes re-checked against sources", not bad, f"{len(good)} usable facts" + (f"; {len(hand)} could not be re-read" if hand else ""), fix="script")
+    comic or check("facts", "Quotes re-checked against sources", not bad, f"{len(good)} usable facts" + (f"; {len(hand)} could not be re-read" if hand else ""), fix="script")
     if hand:  # said plainly instead of passed silently: the page text is not kept for these stories
         check("facts", "Quotes re-read by the studio", False, f"{len(hand)} facts came with a hand-written story. Their quotes were copied from the linked pages; the studio did not read those pages itself", critical=False)
-    wild = [s["id"] for s in shots if numbers(s["narration"]) - numbers(" ".join(good[i]["text"] + " " + good[i]["quote"] for i in s["fact_ids"] if i in good))]
-    check("facts", "Every number appears in a source", not wild, "all numbers traced" if not wild else "check " + ", ".join(wild), fix="script")
+    wild = [s["id"] for s in lines if numbers(s["narration"]) - numbers(" ".join(good[i]["text"] + " " + good[i]["quote"] for i in s["fact_ids"] if i in good))]
+    comic or check("facts", "Every number appears in a source", not wild, "all numbers traced" if not wild else "check " + ", ".join(wild), fix="script")
     two = {i for s in shots for i in s["fact_ids"] if i in good and good[i]["status"] == "corroborated"}
     allu = {i for s in shots for i in s["fact_ids"]}
-    check("facts", "Independent second source", len(two) >= len(allu) / 3, f"{len(two)} of {len(allu)} facts have one; the rest rest on one source", critical=False)
+    comic or check("facts", "Independent second source", len(two) >= len(allu) / 3, f"{len(two)} of {len(allu)} facts have one; the rest rest on one source", critical=False)
 
     # technical ---------------------------------------------------------
     info, luma, th = _look(video)
@@ -93,8 +112,8 @@ def inspect(db, topic_id, video, board, narration, edit, cfg):
     fps, flick, dim, flat_ = cfg["fps"], [], [], []
     means = []
     for s in shots:
-        a, b = int(s["start"] * fps) + 10, int((s["start"] + s["duration"]) * fps) - 4
-        if s is shots[-1]:
+        a, b = int(s["start"] * fps) + (2 if comic else 10), int((s["start"] + s["duration"]) * fps) - 4
+        if s is shots[-1] and not comic:
             b -= int(1.4 * fps)
         seg = th[a:max(a + 5, b)]
         m = seg.mean((1, 2))
@@ -109,7 +128,7 @@ def inspect(db, topic_id, video, board, narration, edit, cfg):
     check("visual", "Subject is visible", not dim and not flat_, "all shots" if not (dim or flat_) else ", ".join(dim + flat_), fix="animation")
     kinds = {s["template"] for s in shots}
     close = [f"{a['id']}/{b['id']}" for i, a in enumerate(shots) for j, b in enumerate(shots) if j > i and a["template"] != b["template"] and np.corrcoef(means[i].ravel(), means[j].ravel())[0, 1] > .985]
-    check("visual", "At least five distinct scenes", len(kinds) >= 5 and not close, f"{len(kinds)} sets" + (f"; near-identical: {close}" if close else ""), fix="storyboard")
+    comic or check("visual", "At least five distinct scenes", len(kinds) >= 5 and not close, f"{len(kinds)} sets" + (f"; near-identical: {close}" if close else ""), fix="storyboard")
 
     # audio ---------------------------------------------------------------
     lufs, peak = _loud(video)
@@ -120,12 +139,13 @@ def inspect(db, topic_id, video, board, narration, edit, cfg):
 
     # editing ---------------------------------------------------------------
     dur = info["frames"] / info["fps"]
-    check("editing", "30-60 seconds", 30 <= dur <= 60, f"{dur:.1f}s", fix="script")
+    lo, hi = (comedy.SHORT, comedy.LONG) if comic else (30, 60)
+    check("editing", f"{lo}-{hi} seconds", lo <= dur <= hi, f"{dur:.1f}s", fix="script")
     first = shots[0]["narration"]
     hook = narration["words"][min(len(re.split(r"(?<=[.?!])\s", first)[0].split()), len(narration["words"])) - 1]["e"]
     check("editing", "Hook lands fast", hook <= 5 and narration["words"][0]["s"] < .6, f"voice starts at {narration['words'][0]['s']:.2f}s, first sentence done by {hook:.1f}s", critical=False)
     lens = [s["duration"] for s in shots]
-    check("editing", "Shot lengths", max(lens) <= 11 and min(lens) >= 1.8, f"{min(lens):.1f}-{max(lens):.1f}s", critical=False)
+    check("editing", "Shot lengths", max(lens) <= 11 and min(lens) >= (.4 if comic else 1.8), f"{min(lens):.1f}-{max(lens):.1f}s", critical=False)
     caps = edit["captions"]
     fast = [c["text"] for c in caps if len(c["text"]) / max(.05, c["e"] - c["s"]) > 32]
     check("editing", "Captions readable", len(fast) <= .1 * len(caps) and max(len(c["text"]) for c in caps) <= 26, f"{len(caps)} cards, {len(fast)} very quick", critical=False)
@@ -133,16 +153,17 @@ def inspect(db, topic_id, video, board, narration, edit, cfg):
     check("editing", "Captions complete", words == " ".join(s["narration"] for s in shots).split(), f"{len(words)} words", fix="edit")
 
     groups = {}
-    for g in ("facts", "visual", "audio", "editing", "technical"):
+    base = "story" if comic else "facts"
+    for g in (base, "visual", "audio", "editing", "technical"):
         cs = [c for c in checks if c["group"] == g]
         w = [2 if c["critical"] else 1 for c in cs]
         groups[g] = round(100 * sum(x for x, c in zip(w, cs) if c["ok"]) / sum(w))
-    score = round(.3 * groups["facts"] + .25 * groups["visual"] + .15 * groups["audio"] + .15 * groups["editing"] + .15 * groups["technical"])
+    score = round(.3 * groups[base] + .25 * groups["visual"] + .15 * groups["audio"] + .15 * groups["editing"] + .15 * groups["technical"])
     failed = [c for c in checks if not c["ok"] and c["critical"]]
     order = ["script", "storyboard", "narration", "animation", "edit"]
     fixes = sorted({c["fix"] for c in failed if c["fix"]}, key=order.index)
     return {"score": score, "groups": groups, "passed": not failed and score >= cfg["min_score"], "checks": checks, "repair_from": fixes[0] if fixes else None,
-            "human": ["Do the pictures suit the words?", "Does the narrator say every name properly?", "Is the story worth a viewer's time?"], "info": info}
+            "human": ["Did you laugh?", "Is the ending a surprise?", "Is anybody made fun of for something they cannot change?"] if comic else ["Do the pictures suit the words?", "Does the narrator say every name properly?", "Is the story worth a viewer's time?"], "info": info}
 
 
 def frame_ok(path):
