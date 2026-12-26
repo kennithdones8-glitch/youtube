@@ -317,12 +317,27 @@ class Studio:
         self.llm.unload()
         return b
 
+    def actors(self, jid, shots):
+        """The lines as acted by the voice actors, or None: then the plain voices read them."""
+        from . import actor
+        say = lambda m, level="info": self.db.log(m, jid, "narration", level)  # noqa: E731
+        if not self.cfg["voice_actors"]:
+            return None
+        if why := actor.able():
+            return say(f"The plain voices read this one: {why}")
+        try:
+            actor.install(say)
+            return actor.act(shots, self.folder(jid) / "takes", lambda a, b: self.progress(jid, "narration", a, b, "voices"), say)
+        except (OSError, RuntimeError, subprocess.CalledProcessError) as e:
+            return say(f"The voice actors did not work, so the plain voices read this one: {e}"[:300], "warn")
+
     def do_narration(self, jid):
         from . import voice
         board, wav = self.out(jid, "storyboard"), self.folder(jid) / "narration.wav"
         if comedy.on(self.cfg):
-            sec, words, matched, talk = comedy.perform(board["shots"], wav)
-            return {"seconds": sec, "shots": board["shots"], "words": words, "matched": matched, "talk": talk}
+            waves = self.actors(jid, board["shots"])
+            sec, words, matched, talk = comedy.perform(board["shots"], wav, waves=waves)
+            return {"seconds": sec, "shots": board["shots"], "words": words, "matched": matched, "talk": talk, "acted": bool(waves)}
         if not self.cfg["host"]:  # a channel without Milo: nobody on screen, nobody meowing
             for s in board["shots"]:
                 s["host"] = {**(s.get("host") or {}), "on": False, "meow": False}
@@ -536,6 +551,8 @@ class Studio:
 
     def next_topic(self):
         """Best topic, with a push away from categories used in the last few videos."""
+        if comedy.on(self.cfg):
+            return comedy.turn(self, self.db.q("SELECT * FROM topics WHERE status IN ('candidate','researched')"))
         recent = [r["category"] for r in self.db.q("SELECT t.category FROM jobs j JOIN topics t ON t.id=j.topic_id ORDER BY j.created DESC LIMIT 3")]
         ts = self.db.q("SELECT * FROM topics WHERE status IN ('candidate','researched')")
         return max(ts, key=lambda t: t["total"] - 12 * recent.count(t["category"]), default=None)

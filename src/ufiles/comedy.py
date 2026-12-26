@@ -207,7 +207,7 @@ def direct(s, seed=1):
             if x["mood"] == "angry" and who == star:
                 cam["shake"] = True
             shots.append({"id": f"S{len(shots) + 1:02d}", "template": "sitcom", "place": c["place"], "night": bool(c.get("night")), "season": s["season"], "params": {k2: c[k2] for k2 in ("broken", "board", "sign") if c.get(k2)}, "item": c.get("item"),
-                          "cast": cast, "camera": cam, "who": who, "aside": aside, "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
+                          "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "how": x.get("how"), "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
                           "emphasis": "", "fact_ids": [], "transition": "cut", "sfx": None, "seed": seed + len(shots), "host": {"on": False, "meow": False}})
             last_scene, last_kind = x["scene"], kind
     return {"shots": shots}
@@ -226,14 +226,28 @@ def _line(text, who, mood=None):
     return voice._trim(a)
 
 
-def perform(shots, out, lead=.05, tail=.55):
+def _acted(shots, waves):
+    """The voice actors' lines at the studio's rate."""
+    import soundfile as sf
+    from . import actor
+    out = []
+    for s, f in zip(shots, waves):
+        a, sr = sf.read(f, dtype="float32")
+        a = actor.tighten(a if a.ndim == 1 else a.mean(1), sr, len(s["narration"].split()), s.get("mood"))
+        n = int(len(a) * SR / sr)
+        out.append(np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a).astype(np.float32))
+    return out
+
+
+def perform(shots, out, lead=.05, tail=.55, waves=None):
     """Everybody's lines in order, close together like people who interrupt each other. Returns seconds, words with times, and how much was understood."""
     import soundfile as sf
     from . import voice
     parts, t = [np.zeros(int(lead * SR), np.float32)], lead
+    takes = _acted(shots, waves) if waves else None
     for i, s in enumerate(shots):
         mood = next((m["mood"] for m in s["cast"] if m["who"] == s["who"]), None)
-        a = _line(s["narration"], s["who"], mood)
+        a = takes[i] if takes else _line(s["narration"], s["who"], mood)
         a = a * (.12 / max(1e-4, float(np.sqrt(np.mean(a[np.abs(a) > .01] ** 2)))))
         s["voice_start"], s["start"] = round(t, 3), 0.0 if i == 0 else round(t - .05, 3)
         same = i + 1 < len(shots) and shots[i + 1]["line"] == s["line"]
@@ -457,27 +471,87 @@ FORMULA = """How these stories work:
 - Swear lightly, two to five times in the whole story, written with stars: f***ing, sh*t, a**, b****. Never slurs; never jokes about race, religion, bodies, disability, sex, or real people."""
 
 
+TREND_DAYS = 14  # a trend is old after this
+
+
+def trends(db, fresh=False):
+    """What the owner saw going around, newest first. fresh: only what no story has been made of yet."""
+    return [x for x in db.get("trends") or [] if time.time() - x["at"] < TREND_DAYS * 86400 and not (fresh and x["used"])]
+
+
+def add_trend(db, text):
+    text = " ".join(str(text or "").split())[:160]
+    if len(text) < 3:
+        raise ValueError("Write what the trend is, in a few words")
+    db.set("trends", [{"text": text, "at": time.time(), "used": False}] + [x for x in trends(db) if flat(x["text"]) != flat(text)][:19])
+    return text
+
+
+def recipes(st, n, rnd):
+    """What makes every story different: a shape, a situation and a lead, taking whatever has not been used for the longest time."""
+    f, past = json.loads((STORIES / "formula.json").read_text()), []
+    for r in st.db.q("SELECT query FROM topics WHERE query LIKE 'mix:%' ORDER BY id DESC LIMIT 400"):
+        past.append(r["query"][4:].split("|"))
+
+    def turn(kind, names):
+        last = {}
+        for age, p in enumerate(past):
+            last.setdefault(p[kind], age)
+        names = list(names)
+        rnd.shuffle(names)
+        return sorted(names, key=lambda x: -last.get(x, 10 ** 6))
+    shapes, now, leads = turn(0, f["shapes"]), turn(1, f["now"]), turn(2, f["leads"])
+    hot = [x["text"] for x in trends(st.db, fresh=True)][:n]
+    return [{"shape": shapes[k % len(shapes)], "how": f["shapes"][shapes[k % len(shapes)]], "about": hot[k] if k < len(hot) else now[k % len(now)], "hot": k < len(hot), "lead": leads[k % len(leads)]} for k in range(n)]
+
+
+def known(title, twist, titles, twists):
+    """Has this story been told? By its name or by its ending."""
+    return any(same(title, x) for x in titles) or any(same(twist, x) for x in twists if x)
+
+
 def ideas(st, category, n=6):
-    """New premises for one kind of story. Returns the ids of the new topics."""
+    """New premises for one kind of story, each from its own recipe. Returns the ids of the new topics."""
     from .llm import INT, STR, arr, obj
-    db = st.db
-    done = [t["title"] for t in db.q("SELECT title FROM topics ORDER BY id DESC LIMIT 60")]
+    db, rnd = st.db, random.Random(time.time())
+    past = db.q("SELECT title, angle FROM topics ORDER BY id DESC")
+    done, ends = [t["title"] for t in past], [beats(t["angle"] or "")[1] for t in past]
     soon = when()
-    season = f"Coming up: {soon[0][0]}, in {soon[0][1]} days. At least two ideas must be about that.\n" if soon else ""
-    pick = random.Random(time.time()).sample(json.loads((STORIES / "premises.json").read_text()), 3)
+    season = f"Coming up: {soon[0][0]}, in {soon[0][1]} days. One of the ideas may be about that.\n" if soon else ""
+    pick = rnd.sample(json.loads((STORIES / "premises.json").read_text()), 3)
     example = " / ".join(f"{x[1]}: {x[2]}" for x in pick)
+    mix_ = recipes(st, n, rnd)
+    todo = "\n".join(f"{i + 1}. About {m['about']}. Mostly {CAST[m['lead']][3]}'s doing. Shape: {m['how']}" for i, m in enumerate(mix_))
     pen = st.llm.writer(st.cfg["writer_model"])
-    r = pen.ask(f"{FORMULA}\n\nThe cast: " + "; ".join(f"{v[3]}: {v[4]}" for v in CAST.values()) + f"\nPlaces: {', '.join(PLACES.values())}\n\nKind of story: {category}\n{season}Already used, do not repeat: {'; '.join(done) or 'nothing'}\n\n"
-                   f"Give {n} ideas for 80-second stories. title: at most 8 words, the way a friend would text it. angle: exactly three short sentences for three things that happen, each worse than the one before, and then a sentence that begins with \"Twist:\" and turns it around. For example: {example}. Score surprise, relatable and visual from 1 to 10, honestly.",
-                   obj(ideas=arr(obj(title=STR, angle=STR, surprise=INT, relatable=INT, visual=INT), 3, n)), "You write short comedy for TikTok. You are specific, quick and never explain a joke.", .9, seed=int(time.time()) % 9999)
-    added = []
+    r = pen.ask(f"{FORMULA}\n\nThe cast: " + "; ".join(f"{v[3]}: {v[4]}" for v in CAST.values()) + f"\nPlaces: {', '.join(PLACES.values())}\n\nKind of story: {category}\n{season}Already used, do not repeat: {'; '.join(done[:60]) or 'nothing'}\n\n"
+                   f"Write {n} ideas for 80-second stories, one for each line of this list, in this order:\n{todo}\n\nNever name a real person, brand or song. number: which line it is for. title: at most 8 words, the way a friend would text it. angle: exactly three short sentences for three things that happen, each worse than the one before, and then a sentence that begins with \"Twist:\" and turns it around. For example: {example}. Score surprise, relatable and visual from 1 to 10, honestly.",
+                   obj(ideas=arr(obj(number=INT, title=STR, angle=STR, surprise=INT, relatable=INT, visual=INT), 3, n)), "You write short comedy for TikTok. You are specific, quick and never explain a joke.", .9, seed=int(time.time()) % 9999)
+    added, spun = [], set()
     for t in r["ideas"]:
-        if any(same(t["title"], x) for x in done) or "Twist:" not in t["angle"]:
+        twist = beats(t["angle"])[1]
+        if not twist or known(t["title"], twist, done, ends):
             continue
+        m = mix_[t["number"] - 1] if 1 <= t.get("number", 0) <= n else {**mix_[-1], "hot": False}
         v = {k: max(1, min(10, t[k])) for k in ("surprise", "relatable", "visual")}
         done.append(t["title"])
-        added.append(db.run("INSERT INTO topics(title,category,angle,query,scores,total,origin,created) VALUES(?,?,?,?,?,?,?,?)", t["title"][:90], category, bleep(t["angle"]), "", json.dumps(v), round(8 * sum(v.values()) / 3), "discovery", time.time()))
+        ends.append(twist)
+        total = 110 if m["hot"] else round(8 * sum(v.values()) / 3)  # what is going around now cannot wait
+        added.append(db.run("INSERT INTO topics(title,category,angle,query,scores,total,origin,created) VALUES(?,?,?,?,?,?,?,?)", t["title"][:90], category, bleep(t["angle"]), "mix:" + "|".join(m[k].replace("|", " ") for k in ("shape", "about", "lead")), json.dumps(v), total, "trend" if m["hot"] else "discovery", time.time()))
+        if m["hot"]:
+            spun.add(m["about"])
+    hot = {m["about"] for m in mix_ if m["hot"]}
+    if hot:  # a trend that gives no usable story in three tries is let go
+        db.set("trends", [{**x, "tries": x.get("tries", 0) + 1, "used": x["used"] or x["text"] in spun or x.get("tries", 0) >= 2} if x["text"] in hot else x for x in db.get("trends") or []])
     return added
+
+
+def turn(st, topics):
+    """Which premise is next: the best one, but not the same lead or kind of story as in the last few videos."""
+    past = st.db.q("SELECT t.title, t.angle, t.category FROM jobs j JOIN topics t ON t.id=j.topic_id ORDER BY j.created DESC LIMIT 4")
+    lead = lambda t: next((x for x in called(f"{t['title']} {t['angle']}") if x != "jay"), "")  # noqa: E731
+    who, kinds = [lead(p) for p in past], [p["category"] for p in past]
+    first = [flat(p["title"]).split()[:2] for p in past]
+    return max(topics, key=lambda t: 200 + t["total"] if t.get("origin") == "trend" else t["total"] - 9 * who.count(lead(t)) - 9 * kinds.count(t["category"]) - 9 * first.count(flat(t["title"]).split()[:2]) + (t["id"] * 7919 % 100) / 25, default=None)
 
 
 # how a feeling is acted, so the writer only has to say what somebody feels

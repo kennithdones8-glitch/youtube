@@ -1,0 +1,21 @@
+{
+ "shapes": {
+  "wrong hands": "Somebody gets a job or a power they should never have. They are terrible at it, and it works. Twist: why they were really there.",
+  "tiny crime": "Something very small goes wrong. Every try to hide it makes it bigger, until strangers are involved. Twist: nobody would have minded.",
+  "the deal": "Jay agrees to something small with somebody ruthless. The terms get worse three times. Twist: somebody else is already in the same deal.",
+  "the rule": "Somebody makes one simple rule and sticks to it no matter what. It ruins three normal situations. Twist: they stopped following it long ago.",
+  "mistaken identity": "Somebody is taken for somebody else and just goes with it. They get in deeper three times. Twist: the real one shows up and prefers it this way.",
+  "the experiment": "Somebody tries a popular thing for three days. Day one, day two and day three each go too far. Twist: it worked for the wrong person.",
+  "too honest": "Somebody says what everybody thinks. Each time the other person thanks them for it. Twist: Jay is the only one who pays for it.",
+  "the investigation": "Something is missing or somebody is lying. Every clue points at a stranger answer. Twist: it was the one asking the questions.",
+  "the rival": "Two people compete over something that does not matter. It gets professional. Twist: a third one wins without trying.",
+  "helping": "Somebody wants to help Jay with a normal problem. Every fix breaks a bigger thing. Twist: the first problem was theirs.",
+  "the meeting": "A family or a group of friends holds a serious meeting about something silly, with slides. Votes are taken. Twist: Jay loses something he did not know was on the list.",
+  "going viral": "Something embarrassing is seen by more and more people. Somebody becomes the manager. Twist: Jay is replaced as himself.",
+  "the machine": "A device or an app takes its job too seriously. It learns three things it should not know. Twist: it likes somebody else better.",
+  "the quiet one": "The person who never says anything says one thing. Everybody falls apart. Twist: they were talking about something else.",
+  "revenge": "Somebody plans revenge for something tiny. The plan has a map, a budget and a costume. Twist: the other side forgot what it was about, and had a bigger plan."
+ },
+ "now": ["a chatbot that writes everybody's texts", "a smart doorbell that talks", "food delivery to the wrong door", "a free trial nobody can cancel", "a cold plunge", "a run club nobody runs in", "a protein version of everything", "self-checkout", "a situationship", "a dating app profile", "splitting the bill six ways", "a roommate's labels in the fridge", "a robot vacuum with a name", "a podcast with one listener", "a side hustle", "a lost phone at one percent", "a voice message of nine minutes", "a group chat without you in it", "a haunted rental for the weekend", "a gym membership", "thrift store treasure", "a five-dollar coffee habit", "a birthday dinner with a set menu", "a budget app that judges you", "a pet with more followers than you", "meal prep for the whole month", "a job interview on video", "working from home with no pants", "a wedding with a dress code", "airport security", "the middle seat", "a screen time report", "a password nobody remembers", "a family group photo", "a neighbor with a leaf blower", "a fantasy league", "a scary movie night", "a first apartment", "an online quiz about your personality", "a home workout video", "a mystery package", "a parking spot", "concert tickets", "a tattoo with a spelling mistake", "a haircut that went wrong", "a houseplant that will not die", "a school group chat of parents", "a lie on a resume", "a secret handshake", "a garage sale", "a couch that does not fit through the door", "a bed from a box", "a diet that starts on Monday", "a loud chewer", "an ex at the supermarket", "a karaoke night", "a power outage", "a karate class", "a lost bet", "a compliment that sounded like an insult"],
+ "leads": ["moose", "pip", "mom", "nia", "boss", "teacher"]
+}

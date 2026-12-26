@@ -63,14 +63,16 @@
    "aside": true,
    "show": "moose",
    "act": "hips",
-   "mood": "proud"
+   "mood": "proud",
+   "how": "fed up, in disbelief, hits the second sentence hard"
   },
   {
    "who": "moose",
    "line": "From now on, bro, only truth.",
    "scene": 0,
    "act": "point",
-   "mood": "proud"
+   "mood": "proud",
+   "how": "solemn, very proud of himself, as if swearing an oath"
   },
   {
    "who": "jay",
@@ -78,7 +80,8 @@
    "scene": 0,
    "act": "shrug",
    "mood": "happy",
-   "cam": "two"
+   "cam": "two",
+   "how": "playful, a little hopeful"
   },
   {
    "who": "moose",
@@ -88,7 +91,8 @@
    "cam": "close",
    "hit": "drum",
    "late": true,
-   "pause": 0.45
+   "pause": 0.45,
+   "how": "instant, flat, brutally honest"
   },
   {
    "who": "jay",
@@ -97,21 +101,24 @@
    "aside": true,
    "show": "moose",
    "act": "wave",
-   "mood": "happy"
+   "mood": "happy",
+   "how": "quick and ominous"
   },
   {
    "who": "boss",
    "line": "Moose, why were you late?",
    "scene": 1,
    "act": "crossed",
-   "mood": "sad"
+   "mood": "sad",
+   "how": "exhausted, sighing"
   },
   {
    "who": "moose",
    "line": "I wasn't late. I was in the parking lot for an hour. I just didn't want to see you.",
    "scene": 1,
    "act": "explain",
-   "mood": "happy"
+   "mood": "happy",
+   "how": "cheerful, completely unashamed"
   },
   {
    "who": "boss",
@@ -120,7 +127,8 @@
    "act": "idle",
    "mood": "sad",
    "cam": "close",
-   "pause": 0.2
+   "pause": 0.2,
+   "how": "stunned, starts quiet, voice breaks, almost crying"
   },
   {
    "who": "jay",
@@ -130,7 +138,8 @@
    "show": "moose",
    "act": "cheer",
    "mood": "happy",
-   "hit": "cash"
+   "hit": "cash",
+   "how": "outraged, yelling in disbelief"
   },
   {
    "who": "boss",
@@ -138,7 +147,8 @@
    "scene": 1,
    "act": "lean",
    "mood": "happy",
-   "cam": "close"
+   "cam": "close",
+   "how": "whispering a secret, relieved, sniffling"
   },
   {
    "who": "jay",
@@ -148,7 +158,8 @@
    "show": "lady",
    "act": "hold",
    "mood": "proud",
-   "cam": "wide"
+   "cam": "wide",
+   "how": "dreading it, already embarrassed"
   },
   {
    "who": "lady",
@@ -156,7 +167,8 @@
    "scene": 2,
    "mood": "happy",
    "act": "hold",
-   "cam": "close"
+   "cam": "close",
+   "how": "sweet, gushing over her baby"
   },
   {
    "who": "moose",
@@ -168,14 +180,16 @@
    "late": true,
    "pause": 1.1,
    "show": "lady",
-   "act": "hold"
+   "act": "hold",
+   "how": "flat and certain, stating a fact"
   },
   {
    "who": "lady",
    "line": "Oh my god. That's exactly who he looks like!",
    "scene": 2,
    "act": "laugh",
-   "mood": "happy"
+   "mood": "happy",
+   "how": "gasps, then bursts out laughing, delighted"
   },
   {
    "who": "jay",
@@ -184,7 +198,8 @@
    "aside": true,
    "show": "moose",
    "act": "wave",
-   "mood": "smug"
+   "mood": "smug",
+   "how": "bitter, defeated, muttering the last words"
   },
   {
    "who": "jay",
@@ -194,35 +209,40 @@
    "show": "mom",
    "act": "hips",
    "mood": "neutral",
-   "hit": "sting"
+   "hit": "sting",
+   "how": "tense, like the start of a horror movie"
   },
   {
    "who": "mom",
    "line": "So, Moose. How is my son doing?",
    "scene": 3,
    "act": "lean",
-   "mood": "smug"
+   "mood": "smug",
+   "how": "friendly, but it is a trap"
   },
   {
    "who": "jay",
    "line": "He's leaving. He has a thing.",
    "scene": 3,
    "act": "wave",
-   "mood": "nervous"
+   "mood": "nervous",
+   "how": "panicking, much too fast"
   },
   {
    "who": "moose",
    "line": "I don't have a thing.",
    "scene": 3,
    "mood": "happy",
-   "cam": "close"
+   "cam": "close",
+   "how": "innocent, confused"
   },
   {
    "who": "mom",
    "line": "Who broke my grandmother's vase?",
    "scene": 3,
    "act": "point",
-   "mood": "angry"
+   "mood": "angry",
+   "how": "suddenly furious, slow and dangerous"
   },
   {
    "who": "jay",
@@ -230,7 +250,8 @@
    "scene": 3,
    "act": "cower",
    "mood": "nervous",
-   "cam": "close"
+   "cam": "close",
+   "how": "yelps, a terrible liar"
   },
   {
    "who": "mom",
@@ -239,7 +260,8 @@
    "mood": "deadpan",
    "act": "crossed",
    "cam": "close",
-   "pause": 0.5
+   "pause": 0.5,
+   "how": "ice cold, slowly"
   },
   {
    "who": "moose",
@@ -247,7 +269,8 @@
    "scene": 3,
    "act": "explain",
    "mood": "proud",
-   "hit": "glass"
+   "hit": "glass",
+   "how": "proud to help, happily giving every detail"
   },
   {
    "who": "mom",
@@ -255,7 +278,8 @@
    "scene": 3,
    "mood": "shocked",
    "cam": "close",
-   "pause": 0.3
+   "pause": 0.3,
+   "how": "shocked, offended, higher and higher"
   },
   {
    "who": "jay",
@@ -265,7 +289,8 @@
    "show": "jay",
    "act": "facepalm",
    "mood": "sad",
-   "cam": "close"
+   "cam": "close",
+   "how": "dead inside, humiliated"
   },
   {
    "who": "jay",
@@ -274,7 +299,8 @@
    "aside": true,
    "show": "jay",
    "act": "headgrab",
-   "mood": "angry"
+   "mood": "angry",
+   "how": "pleading, exasperated"
   },
   {
    "who": "moose",
@@ -285,7 +311,8 @@
    "cam": "close",
    "hit": "womp",
    "late": true,
-   "pause": 0.9
+   "pause": 0.9,
+   "how": "low chuckle, slow, enjoying every word"
   }
  ],
  "dates": [

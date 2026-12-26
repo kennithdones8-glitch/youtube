@@ -2,6 +2,7 @@ data
 models
 .venv
 .blender-env
+.voice-env
 config.json
 __pycache__/
 .pytest_cache/
