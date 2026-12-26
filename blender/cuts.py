@@ -11,6 +11,27 @@ def _aim(cam, pos, at, f):
     cam.keyframe_insert("rotation_euler", frame=f)
 
 
+def _room(a, b):
+    """How much of the way from a to b is open (0 to 1), stopping short of a wall. Small things such as snow or twigs do not count."""
+    way = b - a
+    L, at, gone = way.length, a.copy(), 0.0
+    if L < 1e-4:
+        return 1.0
+    way.normalize()
+    scn, deps = bpy.context.scene, bpy.context.evaluated_depsgraph_get()
+    for _ in range(24):
+        hit, where, _n, _i, o, _m = scn.ray_cast(deps, at, way, distance=L + .5 - gone)
+        if not hit:
+            return 1.0
+        if max(o.dimensions) > 3:
+            return max(0.0, min(1.0, ((where - a).length - .5) / L))
+        at = where + way * .01
+        gone = (at - a).length
+        if gone > L + .5:
+            break
+    return 1.0
+
+
 def build(plan, frames):
     """plan: [[first frame, "main" | "face" | "detail"], ...]. Returns the camera to use for each entry."""
     scn, main = bpy.context.scene, bpy.context.scene.camera
@@ -30,6 +51,7 @@ def build(plan, frames):
         M, hero0 = main.matrix_world.copy(), root.matrix_world @ Vector((0, 0, 1.2))
         goal = st.FRAMING.get("hero") or st.FRAMING.get("target")  # hero: what the detail angle centres on
         goal = Vector(goal) if goal else M @ Vector((0, .9, -8))
+        detail, keep = [], 1.0
         for f in range(f0, f1 + 1, 2):
             scn.frame_set(min(f, frames - 1))
             u = (f - f0) / max(1, f1 - f0)
@@ -44,8 +66,11 @@ def build(plan, frames):
                 d = goal - M.translation
                 side = d.cross(Vector((0, 0, 1))).normalized()
                 s = -1 if (hero0 - M.translation).dot(side) > 0 else 1
-                pos = M.translation + side * s * d.length * (.10 + .05 * u) + d * .06 * u
-                _aim(cam, pos, goal + side * s * d.length * .035, f)
+                go = side * s * d.length * (.10 + .05 * u) + d * .06 * u
+                keep = min(keep, _room(M.translation, M.translation + go))
+                detail.append((f, M.translation.copy(), go, goal + side * s * d.length * .035))
+        for f, a, go, at in detail:  # one share for the whole angle, so the move stays smooth: a wall in the way would make the picture black
+            _aim(cam, a + go * keep, at, f)
         cd.dof.focus_object = None
         cd.dof.focus_distance = 5.0 * k if kind == "face" else (goal - M.translation).length
         cd.dof.aperture_fstop = main.data.dof.aperture_fstop * (1.6 if kind == "face" else 1.2)
