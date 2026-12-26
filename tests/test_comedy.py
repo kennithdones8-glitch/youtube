@@ -343,3 +343,9 @@ def test_new_people_moves_and_a_slipping_accent():
     acts = [m["act"] for x in game for m in x["cast"]]
     assert "dribble" in acts and acts.count("shoot") == 1
     assert all((config.ROOT / "assets" / "worlds" / f"{n}.jpg").exists() for n in [f"at_{k}" for k in comedy.PLACES] + [f"who_{k}" for k in comedy.CAST])
+
+
+def test_a_bystander_can_hold_something():
+    s = json.loads((comedy.STORIES / "couch_delivery.json").read_text())
+    shots = comedy.direct(comedy.finish(s), 4)["shots"]
+    assert any(m["who"] == "jay" and m.get("prop") == "remote" and x["camera"]["on"] == "tony" for x in shots for m in x["cast"])

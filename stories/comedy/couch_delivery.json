@@ -98,20 +98,21 @@
   },
   {
    "who": "jay",
-   "line": "So I say no. I'm teaching him a lesson. I put it back on the floor. Get it yourself. And then the doorbell rings.",
+   "line": "So I say no. I'm teaching him a lesson. If he wants it, he can stand up and take it out of my hand. And then the doorbell rings.",
    "scene": 0,
    "aside": true,
    "show": "jay",
-   "act": "crossed",
+   "act": "hold",
    "mood": "proud",
    "cam": "close",
    "how": "proud of himself",
+   "prop": "remote",
    "hit": "ding",
    "late": true
   },
   {
    "who": "tony",
-   "line": "Yo, I got a delivery for Moose. Pickup is, uh. The living room. Drop-off is the living room.",
+   "line": "Yo, I got a delivery for Moose. Pickup is, uh. That guy's hand. Drop-off is the couch.",
    "scene": 1,
    "act": "enter",
    "mood": "neutral",
@@ -123,6 +124,29 @@
      "happy"
     ],
     "jay": [
+     "hold",
+     "shocked",
+     "remote"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "He takes it out of my hand. He walks four feet.",
+   "scene": 1,
+   "aside": true,
+   "show": "tony",
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "slow, every step hurts him",
+   "prop": "remote",
+   "react": {
+    "moose": [
+     "cheer",
+     "happy"
+    ],
+    "jay": [
      "still",
      "shocked"
     ]
@@ -130,24 +154,25 @@
   },
   {
    "who": "jay",
-   "line": "He walks four feet. He picks up the remote. He puts it in Moose's hand.",
+   "line": "And he puts it in Moose's hand.",
    "scene": 1,
    "aside": true,
-   "show": "tony",
+   "show": "moose",
    "act": "hold",
-   "mood": "deadpan",
-   "cam": "full",
-   "how": "slow, every step hurts him",
+   "mood": "happy",
+   "cam": "close",
+   "how": "slow, giving up",
    "prop": "remote"
   },
   {
    "who": "moose",
    "line": "Can you also press the button?",
    "scene": 1,
-   "act": "idle",
+   "act": "hold",
    "mood": "dazed",
    "cam": "close",
    "how": "slow, polite",
+   "prop": "remote",
    "pause": 0.3
   },
   {
@@ -174,14 +199,15 @@
    "scene": 1,
    "aside": true,
    "show": "moose",
-   "act": "idle",
+   "act": "cheer",
    "mood": "smug",
    "cam": "wide",
    "how": "tired list",
    "react": {
     "tony": [
-     "walk",
-     "deadpan"
+     "hold",
+     "deadpan",
+     "box"
     ],
     "jay": [
      "facepalm",
@@ -240,7 +266,24 @@
   },
   {
    "who": "jay",
-   "line": "Four hundred dollars. I run in there. I'm gonna make him stand up. I'm gonna throw him out of this house.",
+   "line": "Four hundred dollars. I run in there.",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "enter",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "furious, fast",
+   "react": {
+    "moose": [
+     "idle",
+     "dazed"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "I'm gonna make him stand up. I'm gonna throw him out of this house.",
    "scene": 0,
    "aside": true,
    "show": "jay",

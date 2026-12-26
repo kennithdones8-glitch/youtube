@@ -43,7 +43,7 @@ WHERE = {"living_room": ["roommate", "party", "gift", "couch", "movie", "santa",
 ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot")
 ROOM = ("dance", "spin", "backflip", "fall", "down", "faint", "sneak", "enter", "leave", "walk", "run", "dribble", "shoot")  # what nobody can do in a chair or behind a counter
 MOODS = ("neutral", "happy", "angry", "smug", "sad", "shocked", "deadpan", "nervous", "evil", "disgust", "proud", "dazed")
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", *(f"score{n}" for n in range(11)))
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", *(f"score{n}" for n in range(11)))
 HITS = ("pop", "whoosh", "boing", "ding", "glass", "thud", "womp", "scratch", "crickets", "drum", "cash", "sting", "crowd")
 SELF = {"jay": "nervous", "moose": "happy", "nia": "deadpan", "pip": "happy", "mom": "neutral", "boss": "sad", "teacher": "deadpan", "officer": "deadpan", "coach": "proud", "ollie": "nervous", "tony": "smug", "nana": "happy", "biscuit": "deadpan"}
 # what people wear changes from story to story; their faces, hair and glasses never do
@@ -149,7 +149,7 @@ def tidy(s):
         x["voice"] = x.get("voice") if x.get("voice") in CAST and x["voice"] != "biscuit" else None  # said in another voice: a fake accent that slips
         g = x.get("play") if isinstance(x.get("play"), dict) and s["scenes"][x["scene"]]["place"] == "gym" else None
         x["play"] = {k: g[k] for k in ("kind", "by", "on")} if g and g.get("kind") in PLAYS and g.get("by") in folks and g.get("on") in folks and g["by"] != g["on"] else None
-        x["react"] = {k: [ok(v[0], ACTS, "still"), ok(v[1], MOODS, "neutral")] for k, v in (x.get("react") or {}).items() if k in folks and isinstance(v, (list, tuple)) and len(v) == 2}
+        x["react"] = {k: [ok(v[0], ACTS, "still"), ok(v[1], MOODS, "neutral"), *(v[2:] if v[-1] in THINGS else [])] for k, v in (x.get("react") or {}).items() if k in folks and isinstance(v, (list, tuple)) and len(v) in (2, 3)}
     return s
 
 
@@ -197,7 +197,7 @@ def direct(s, seed=1):
                 act, mood = "still", (c.get("mood") or {}).get(p) or SELF.get(p, "neutral")
                 look = star if p != star else next((q for q in at if q != p and q != "biscuit"), "camera")
                 if p in x["react"]:
-                    act, mood = x["react"][p]
+                    act, mood = x["react"][p][:2]
                 if p == star:
                     act, mood = x["act"] or ("explain" if p == who and k % 2 else "idle"), x["mood"] or mood
                 if p in floor and p not in x["react"] and (p != star or not x["act"]):
@@ -214,6 +214,8 @@ def direct(s, seed=1):
                     act = {"dance": "cheer", "spin": "cheer", "backflip": "cheer", "fall": "cower", "down": "cower", "faint": "facepalm", "shoot": "cheer"}.get(act, "idle")
                 (floor.add if act == "down" else floor.discard)(p)
                 m = {"who": p, "at": at[p], "act": act, "mood": mood, "look": look, **({"wears": outfit[p]} if p in outfit else {}), **((c.get("wear") or {}).get(p) or {})}
+                if p != star and len(x["react"].get(p) or ()) == 3:  # what somebody else in the picture is holding
+                    m["prop"] = x["react"][p][2]
                 if p == x.get("tears"):
                     m["tears"] = True
                 if p == star and x["prop"]:

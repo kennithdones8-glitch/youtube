@@ -821,6 +821,13 @@ def prop(kind, hand=None):
     elif kind == "cup":
         st.lathe("cup", [(1e-4, -.17), (.085, -.17), (.115, .13), (.125, .14), (1e-4, .16)], paint((.88, .10, .08), .4), 28, e)
         st.tube("straw", [(.03, 0, .10), (.05, 0, .34)], .013, paint(WHITE), e)
+    elif kind == "mug":  # hot tea
+        china = paint((.93, .92, .88), .25, .4)
+        st.lathe("mug", [(1e-4, -.13), (.11, -.13), (.125, -.11), (.125, .12), (.112, .12), (.108, .07), (1e-4, .07)], china, 36, e)
+        ball("tea", (.108, .108, .004), paint((.42, .17, .04), .15, .5), (0, 0, .085), e, 24)
+        st.tube("handle", [(.12 + .075 * math.sin(a), 0, .075 * math.cos(a)) for a in (math.pi * i / 10 for i in range(11))], .018, china, e)
+        for q in (-1, 1):
+            st.tube("steam", [(q * .035 + .018 * math.sin(i * 1.3 + q), 0, .13 + .030 * i) for i in range(6)], .006, st.glow("steam", (.95, .95, .95), .8), e)
     elif kind == "trophy":
         st.lathe("trophy", [(1e-4, -.24), (.13, -.24), (.13, -.16), (.03, -.13), (.03, -.02), (.12, .06), (.15, .24), (.13, .24), (1e-4, .06)], paint(GOLD, .18, .6), 32, e)
     elif kind == "monitor":
@@ -854,7 +861,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug")
 
 
 class Dog:

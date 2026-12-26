@@ -85,6 +85,9 @@ def build(spec):
         near = rnd.choice((.86, 1.0, 1.0, 1.16))
         if next(m for m in spec["cast"] if m["who"] == on).get("act") in ("laugh", "cheer", "stomp", "headgrab", "score"):
             near = max(1.0, near)  # big gestures need room
+        if next(m for m in spec["cast"] if m["who"] == on).get("act") == "lean":  # the face comes along, so the picture does too
+            near = max(1.0, near)
+            f = f + Matrix.Rotation(spots[on][2], 3, "Z") @ Vector((.06, -.26, -.03)) * k
         yaw = spots[on][2] * .85 + rnd.uniform(.08, .24) * (1 if shot.get("side", 1) > 0 else -1)
         d = Matrix.Rotation(yaw, 3, "Z") @ Vector((0, -1, .045))
         lens, tgt = 60, f + Vector((0, 0, -.27 * k))
@@ -228,7 +231,7 @@ def build(spec):
         elif m.get("prop"):
             o = places.prop(m["prop"])
             o.parent = p.chest
-            one = m["prop"] in ("phone", "mic", "cup", "burger", "money", "slice", "flowers", "keys", "remote", "hotdog", "bag")
+            one = m["prop"] in ("phone", "mic", "cup", "burger", "money", "slice", "flowers", "keys", "remote", "hotdog", "bag", "mug")
             if m.get("act") == "score":  # the card rises with the hands
                 for f in range(n):
                     o.location = (0, -.52, .0 + .24 * st.smooth(min(1, max(0, (f / fps - .08) / .22))))
