@@ -102,7 +102,9 @@ def calm(mats, k):
 
 
 # extra exposure, strength of the light on the scenery, lens (bigger = more in focus)
-NEW = {"decoy_lift": (.05, .10, 7.0), "decoy_field": (.05, .10, 7.0), "decoy_studio": (.10, .10, 6.0), "decoy_sound": (.12, .10, 6.0), "decoy_rhine": (.05, .10, 8.0), "decoy_medal": (.10, .10, 5.6),
+NEW = {"nz_hill": (.05, .10, 8.0), "nz_plain": (.05, .10, 14.0), "nz_make": (.05, .10, 8.0), "nz_weave": (.10, .10, 6.4), "nz_drone": (.10, .10, 8.0),
+       "ly_pond": (.05, .10, 8.0), "ly_door": (.05, .10, 8.0), "ly_cave": (.10, .10, 9.0), "ly_carve": (.10, .10, 7.0), "ly_hill": (.05, .10, 8.0), "ly_pots": (.10, .10, 6.0),
+       "decoy_lift": (.05, .10, 7.0), "decoy_field": (.05, .10, 7.0), "decoy_studio": (.10, .10, 6.0), "decoy_sound": (.12, .10, 6.0), "decoy_rhine": (.05, .10, 8.0), "decoy_medal": (.10, .10, 5.6),
        "eel_river": (.10, .10, 5.0), "eel_greek": (.05, .10, 6.0), "eel_lab": (.10, .10, 5.6), "eel_sargasso": (.10, .10, 5.0), "eel_map": (.10, .10, 7.0), "eel_deep": (.10, .10, 5.0),
        "hachi_station": (.10, .10, 6.0), "hachi_train": (.10, .10, 6.0), "hachi_news": (.10, .10, 6.0), "hachi_statue": (.05, .10, 6.0), "hachi_reunion": (.05, .10, 6.0),
        "hess_valley": (.10, .10, 7.0), "hess_farm": (.10, .10, 6.0), "hess_station": (.10, .10, 6.0), "hess_radar": (.05, .10, 5.0), "hess_battery": (.10, .10, 7.0), "hess_dust": (.05, .10, 4.5),
