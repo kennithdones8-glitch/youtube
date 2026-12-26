@@ -19,27 +19,38 @@ def _get(name, *a, **k):
     return bpy.data.materials.get(name) or st.surface(name, *a, **k)
 
 
-def _firemat():
-    """Gas flame: blue and clear at the root, orange body, yellow heart, thin at the edges and torn at the tip."""
+def _firemat(ctx):
+    """Real-looking fire: ragged holes and torn tips that climb, deep red at the edges, orange body, yellow only in the thick heart, a hint of blue at the root."""
     m = bpy.data.materials.get("gasflame")
     if m:
         return m
     m, n, b = st.material("gasflame")
     co = n.add("ShaderNodeTexCoord").outputs["Object"]
     z = n.add("ShaderNodeSeparateXYZ", {0: co}).outputs[2]
-    a = n.add("ShaderNodeTexNoise", {"Vector": n.add("ShaderNodeMapping", {"Vector": co, "Scale": (2.2, 2.2, .9)}).outputs[0], "Scale": 2.2, "Detail": 5, "Roughness": .6}).outputs[0]
+    own = n.math("MULTIPLY", n.add("ShaderNodeObjectInfo").outputs["Random"], 40)
+    rise = n.add("ShaderNodeValue")
+    for f in (0, ctx.frames + 4):
+        rise.outputs[0].default_value = -1.5 * f / ctx.fps
+        rise.outputs[0].keyframe_insert("default_value", frame=f)
+    for k in m.node_tree.animation_data.action.fcurves:
+        for q in k.keyframe_points:
+            q.interpolation = "LINEAR"
+    off = n.add("ShaderNodeCombineXYZ", {0: own, 1: own, 2: rise.outputs[0]}).outputs[0]
+    at = n.add("ShaderNodeVectorMath", {0: co, 1: off}).outputs[0]
+    lick = n.add("ShaderNodeTexNoise", {"Vector": n.add("ShaderNodeMapping", {"Vector": at, "Scale": (5.5, 5.5, 1.5)}).outputs[0], "Scale": 1.5, "Detail": 5, "Roughness": .58, "Distortion": .7}).outputs[0]
     fc = n.math("SUBTRACT", 1, n.add("ShaderNodeLayerWeight", {"Blend": .5}).outputs["Facing"])
-    col = n.ramp(n.math("ADD", z, n.math("MULTIPLY", n.math("SUBTRACT", a, .5), .5)), [(.02, (.10, .20, 1.0)), (.16, (1.0, .22, .03)), (.45, (1.0, .46, .08)), (.90, (1.0, .26, .03))])
-    body = n.math("POWER", fc, 1.5)
-    top = n.add("ShaderNodeMapRange", {"Value": n.math("ADD", z, n.math("MULTIPLY", n.math("SUBTRACT", a, .5), 1.3)), "From Min": 1.05, "From Max": .55}).outputs[0]
-    al = n.math("MULTIPLY", body, top)
-    n.link(n.add("ShaderNodeMixShader", {0: n.math("MULTIPLY", al, .95), 1: n.add("ShaderNodeBsdfTransparent").outputs[0], 2: n.add("ShaderNodeEmission", {"Color": col, "Strength": n.math("ADD", 2.2, n.math("MULTIPLY", body, 5.5))}).outputs[0]}).outputs[0], m.node_tree.nodes["Material Output"].inputs["Surface"])
+    heat = n.math("SUBTRACT", n.math("ADD", n.math("MULTIPLY", n.math("POWER", fc, 1.3), .95), n.math("MULTIPLY", n.math("SUBTRACT", lick, .5), 2.3)), n.math("MULTIPLY", n.math("POWER", n.math("MAXIMUM", z, 0), 1.4), .80))
+    col = n.ramp(heat, [(.05, (.62, .035, .004)), (.30, (1.0, .15, .012)), (.60, (1.0, .32, .035)), (.95, (1.0, .56, .14))])
+    root = n.add("ShaderNodeMapRange", {"Value": z, "From Min": .10, "From Max": .0}).outputs[0]
+    col = n.add("ShaderNodeMix", {0: n.math("MULTIPLY", root, .5), 6: col, 7: (.10, .20, 1.0, 1)}, data_type="RGBA").outputs[2]
+    al = n.add("ShaderNodeMapRange", {"Value": heat, "From Min": .06, "From Max": .55}, interpolation_type="SMOOTHSTEP").outputs[0]
+    n.link(n.add("ShaderNodeMixShader", {0: n.math("MULTIPLY", al, .80), 1: n.add("ShaderNodeBsdfTransparent").outputs[0], 2: n.add("ShaderNodeEmission", {"Color": col, "Strength": n.math("ADD", .9, n.math("MULTIPLY", n.math("MAXIMUM", heat, 0), 2.0))}).outputs[0]}).outputs[0], m.node_tree.nodes["Material Output"].inputs["Surface"])
     return m
 
 
 def _fires(ctx, spots, seed=1):
     """Many small gas fires. spots: (x, y, z, size). Each is a clutch of tongues that lick and lean on their own."""
-    m, r = _firemat(), random.Random(seed)
+    m, r = _firemat(ctx), random.Random(seed)
     kinds = []
     for i in range(6):
         w = r.uniform(.17, .26)
@@ -47,7 +58,7 @@ def _fires(ctx, spots, seed=1):
         lean, wob = r.uniform(-.16, .16), r.uniform(0, 6)
         for j in range(n + 1):
             u = j / n
-            R = w * (math.sin(math.pi * min(1, u * 1.35 + .22)) ** .8 if u < .58 else max(.0, (1 - u) / .42) ** 1.15 * .80) + .002
+            R = w * 1.85 * (u + .10) ** .42 * (1 - u) ** .95 + .002
             cx, cy = lean * u * u + .05 * math.sin(u * 6 + wob), .05 * math.sin(u * 5 + wob * 2)
             for q in range(k):
                 a = TAU * q / k
