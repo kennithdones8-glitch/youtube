@@ -266,6 +266,15 @@ def kettle_hole(ctx):
     F, fps, r = ctx.frames, ctx.fps, random.Random(7)
     sky._daysky((.080, .180, .380), (.88, .84, .78), .85, .6)
     X, Y, R = 1.45, 1.2, 1.95
+    fall = [(X + .6, 9.5, 2.55), (X + .6, 8.4, 2.5), (X + .5, 5.4, 2.1), (X + .35, 4.2, 1.55), (X + .25, 3.2, .5), (X + .2, 2.7, -1.3)]
+
+    def bed(y):
+        """Where the stream runs: its middle and its height at y."""
+        for (x1, y1, z1), (x0, y0, z0) in zip(fall, fall[1:]):
+            if y >= y0:
+                u = min(1, (y - y0) / (y1 - y0))
+                return x0 + (x1 - x0) * u, z0 + (z1 - z0) * u
+        return fall[-1][0], fall[-1][2]
 
     def h(x, y):
         d = math.hypot((x - X) / 1.05, (y - Y) / .92)
@@ -275,12 +284,15 @@ def kettle_hole(ctx):
         z += .16 * math.exp(-((d - R - .25) / .35) ** 2) + .30 * st.smooth((y - Y) / 1.5)
         w = R + .10 * st.fbm(x, y, .9, 4, 6)
         z += -4.6 * st.smooth((w - d) / .42)
+        if y > 2.7:                                           # the channel the water has cut, so nothing sticks up through it
+            mx, mz = bed(y)
+            z = min(z, mz - .24 + 3.2 * max(0, abs(x - mx) - .80 - .22 * st.fbm(x, y, .8, 4, 12)))
         f = _bump(x, y, -1.15, -2.0, 1.25)
         return z * (1 - f) + .02 * f
     st.terrain("stone", 17, 620, h, _wetrock("kettlerock", (.030, .026, .025), (.185, .155, .135), True, .22), (.8, 2.4))
     wm = _watermat(ctx, "rivermfall", 4.4)
-    _sheet([(X + .6, 8.4, 2.5), (X + .5, 5.4, 2.1), (X + .35, 4.2, 1.55), (X + .25, 3.2, .5), (X + .2, 2.7, -1.3)], [1.0, .85, .72, .62, .60], wm, 3, .16)
-    _sheet([(X + .4, 4.1, 1.45), (X + .2, 3.1, .4), (X + .15, 2.6, -1.3)], [.42, .40, .42], wm, 8, .18)
+    _sheet(fall, [1.0, 1.0, .88, .80, .78, .86], wm, 3, .16)
+    _sheet([(x - .05, y - .10, z + .05) for x, y, z in fall], [.6, .6, .52, .50, .52, .60], wm, 8, .20)
     # the whirl
     m, n, b = st.material("whirl")
     uv = n.add("ShaderNodeTexCoord").outputs["UV"]
@@ -325,7 +337,9 @@ def kettle_hole(ctx):
             e.keyframe_insert("location", frame=f)
             e.keyframe_insert("rotation_euler", frame=f)
             e.keyframe_insert("scale", frame=f)
-    _spray(ctx, r, (X + .1, 2.9, -.5), .55, 60, .8, 1.7)
+    _spray(ctx, r, (X + .15, 2.55, -.45), .75, 90, .8, 1.5)
+    _spray(ctx, r, (X + .12, 2.05, -.75), .50, 60, .75, .9)
+    _spray(ctx, r, (X + .16, 2.25, -.65), .60, 30, .85, .7)
     _woods(r, 26, (-9, 11), (6.4, 15), lambda x, y: 1.9, lambda x, y, z: abs(x - X - .5) > 1.7, (.5, .9), .6)
     _leaves(ctx, r, 70, ((-4.5, 5), (-3.2, 4)), h)
     for i in range(14):
@@ -514,7 +528,7 @@ def kettle_meter(ctx):
         return (z + .14 * st.fbm(x, y, .9, 6, 3)) * (1 - f) + .28 * f
     st.terrain("banks", 70, 560, h, _wetrock("riverbank", (.034, .028, .022), (.190, .155, .115), True, .5), (0, 26))
     BX, BY = 2.6, 4.9
-    _river(ctx, "riverrun", 50, (1.5, 18), -.10, (.10, -1.4), ((BX, BY, 2.6),) if below else ((3.3, 6.5, 1.4), (.4, 9.0, 1.2)), (.014, .024, .020), still=.55)
+    _river(ctx, "riverrun", 50, (1.5, 18), -.10, (.10, -1.4), ((BX, BY, 2.6), (.75, 2.95, .62), (1.95, 3.75, .62)) if below else ((3.3, 6.5, 1.4), (.4, 9.0, 1.2), (.75, 2.95, .62), (1.95, 3.75, .62)), (.014, .024, .020), still=.55)
     for i in range(44):
         y = r.uniform(.6, 20)
         x = cx(y) + r.choice((-1, 1)) * bank(y) * r.uniform(.72, 1.25) if i % 3 else cx(y) + r.uniform(-1.6, 1.6)
@@ -537,13 +551,14 @@ def kettle_meter(ctx):
     wade = _get("waders", (.030, .040, .026), (.095, .115, .075), (.5, .75), 4, .4, 20)
     for i, (x, y, yaw, arms) in enumerate(((.75, 3.1, .55, ((1.35, .5), (1.2, .7))), (1.95, 3.9, -.25, ((1.0, 1.3), (.9, 1.35))))):
         g, hh = cr._miner((x, y, -.42), yaw, i, 1.05, arms, False)
-        st.lathe("waderleg", [(.27, 0), (.27, .70), (.24, .98)], wade, 24, g).scale = (1, .72, 1)
+        for q in (-1, 1):
+            st.tube("waderleg", [(q * .105, 0, .98), (q * .125, -.03, .55), (q * .135, 0, .0)], .135, wade, g, lambda u: 1.0 - .10 * math.sin(u * 9) * u)
+            st.tube("brace", [(q * .09, -.185, 1.18), (q * .10, -.17, 1.36), (q * .11, -.04, 1.51), (q * .09, .12, 1.42)], .016, wade, g)
+        st.lathe("waderbib", [(0, .62), (.20, .63), (.262, .70), (.258, .85), (.248, .97), (.240, 1.08), (.225, 1.20), (.205, 1.205)], wade, 32, g).scale = (1.13, .90, 1)
         for f in range(0, F + 3, 3):
             t = f / fps
             g.rotation_euler = (.02 * math.sin(t * 1.3 + i), .02 * math.sin(t * 1.1 + 2 * i), yaw + .08 * math.sin(t * .8 + i))
             g.keyframe_insert("rotation_euler", frame=f)
-        o = st.lathe("ripplering", [(.40, 0), (.46, .02), (.52, 0)], _get("boilfoam", (.60, .68, .70), (.86, .92, .94), (.2, .5), 3, .5), 32)
-        o.location = (x, y, -.08)
     steel, yel = _get("wellsteel", (.12, .13, .14), (.32, .34, .36), (.3, .55), 4, .3, metallic=.6), _get("meteryellow", (.52, .36, .020), (.82, .60, .060), (.3, .5), 3, .15)
     red = _get("staffred", (.42, .030, .020), (.68, .070, .045), (.4, .6), 4, .1)
     white = _get("staffwhite", (.60, .60, .57), (.82, .82, .78), (.4, .6), 4, .1)
