@@ -71,8 +71,7 @@
    "line": "From now on, bro, only truth.",
    "scene": 0,
    "act": "point",
-   "mood": "proud",
-   "how": "solemn, very proud of himself, as if swearing an oath"
+   "mood": "proud"
   },
   {
    "who": "jay",
@@ -91,8 +90,7 @@
    "cam": "close",
    "hit": "drum",
    "late": true,
-   "pause": 0.45,
-   "how": "instant, flat, brutally honest"
+   "pause": 0.45
   },
   {
    "who": "jay",
@@ -109,16 +107,14 @@
    "line": "Moose, why were you late?",
    "scene": 1,
    "act": "crossed",
-   "mood": "sad",
-   "how": "exhausted, sighing"
+   "mood": "sad"
   },
   {
    "who": "moose",
    "line": "I wasn't late. I was in the parking lot for an hour. I just didn't want to see you.",
    "scene": 1,
    "act": "explain",
-   "mood": "happy",
-   "how": "cheerful, completely unashamed"
+   "mood": "happy"
   },
   {
    "who": "boss",
@@ -127,8 +123,7 @@
    "act": "idle",
    "mood": "sad",
    "cam": "close",
-   "pause": 0.2,
-   "how": "stunned, starts quiet, voice breaks, almost crying"
+   "pause": 0.2
   },
   {
    "who": "jay",
@@ -147,8 +142,7 @@
    "scene": 1,
    "act": "lean",
    "mood": "happy",
-   "cam": "close",
-   "how": "whispering a secret, relieved, sniffling"
+   "cam": "close"
   },
   {
    "who": "jay",
@@ -167,8 +161,7 @@
    "scene": 2,
    "mood": "happy",
    "act": "hold",
-   "cam": "close",
-   "how": "sweet, gushing over her baby"
+   "cam": "close"
   },
   {
    "who": "moose",
@@ -180,16 +173,14 @@
    "late": true,
    "pause": 1.1,
    "show": "lady",
-   "act": "hold",
-   "how": "flat and certain, stating a fact"
+   "act": "hold"
   },
   {
    "who": "lady",
    "line": "Oh my god. That's exactly who he looks like!",
    "scene": 2,
    "act": "laugh",
-   "mood": "happy",
-   "how": "gasps, then bursts out laughing, delighted"
+   "mood": "happy"
   },
   {
    "who": "jay",
@@ -217,8 +208,7 @@
    "line": "So, Moose. How is my son doing?",
    "scene": 3,
    "act": "lean",
-   "mood": "smug",
-   "how": "friendly, but it is a trap"
+   "mood": "smug"
   },
   {
    "who": "jay",
@@ -233,16 +223,14 @@
    "line": "I don't have a thing.",
    "scene": 3,
    "mood": "happy",
-   "cam": "close",
-   "how": "innocent, confused"
+   "cam": "close"
   },
   {
    "who": "mom",
    "line": "Who broke my grandmother's vase?",
    "scene": 3,
    "act": "point",
-   "mood": "angry",
-   "how": "suddenly furious, slow and dangerous"
+   "mood": "angry"
   },
   {
    "who": "jay",
@@ -260,8 +248,7 @@
    "mood": "deadpan",
    "act": "crossed",
    "cam": "close",
-   "pause": 0.5,
-   "how": "ice cold, slowly"
+   "pause": 0.5
   },
   {
    "who": "moose",
@@ -269,8 +256,7 @@
    "scene": 3,
    "act": "explain",
    "mood": "proud",
-   "hit": "glass",
-   "how": "proud to help, happily giving every detail"
+   "hit": "glass"
   },
   {
    "who": "mom",
@@ -278,8 +264,7 @@
    "scene": 3,
    "mood": "shocked",
    "cam": "close",
-   "pause": 0.3,
-   "how": "shocked, offended, higher and higher"
+   "pause": 0.3
   },
   {
    "who": "jay",
@@ -311,8 +296,7 @@
    "cam": "close",
    "hit": "womp",
    "late": true,
-   "pause": 0.9,
-   "how": "low chuckle, slow, enjoying every word"
+   "pause": 0.9
   }
  ],
  "dates": [

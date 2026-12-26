@@ -308,9 +308,10 @@ def spec(st, jid, s, **kw):
     talk = nar["talk"][a:a + n] or [0]
     cast = [{**{k: v for k, v in m.items() if k != "speaks"}, **({"talk": talk} if m.get("speaks") else {})} for m in s["cast"]]
     w = c["render_width"]
+    step = 1 if any(m["act"] in ("backflip", "spin", "fall") for m in cast) else c["frame_step"]  # too fast to fill in the frames between
     samples = ((st.out(jid, "previews") or {}).get("samples") or {}).get(s["id"], c["samples"])
-    return {"template": "sitcom", "place": s["place"], "night": s["night"], "season": s["season"], "params": s["params"], "item": s.get("item"), "cast": cast, "camera": s["camera"], "hearts": s.get("hearts"), "seed": s["seed"], "frames": n, "fps": fps, "step": c["frame_step"],
-            "width": w, "height": w * 16 // 9, "samples": samples, "engine": c["engine"], "cuts": [[0, "main"]], "parts": parts(n, [[0, "main"]], c["frame_step"], w, samples, s["start"] < .5, c["crisp"]), **kw}
+    return {"template": "sitcom", "place": s["place"], "night": s["night"], "season": s["season"], "params": s["params"], "item": s.get("item"), "cast": cast, "camera": s["camera"], "hearts": s.get("hearts"), "seed": s["seed"], "frames": n, "fps": fps, "step": step,
+            "width": w, "height": w * 16 // 9, "samples": samples, "engine": c["engine"], "cuts": [[0, "main"]], "parts": parts(n, [[0, "main"]], step, w, samples, s["start"] < .5, c["crisp"]), **kw}
 
 
 # ---------------------------------------------------------------- sound
@@ -638,7 +639,7 @@ def contest(lines, scenes, rivals, rnd):
             out.append(x)
         if deck and 0 < n < last and "nia" not in rivals and part and len(set(scenes[n]["people"]) | {"nia"}) <= 4:
             k = deck.pop()
-            out.append({"who": "nia", "line": {1: "One.", 2: "Two.", 3: "Three.", 4: "Four.", 10: "Ten."}[k], "scene": n, "aside": False, "mood": "deadpan" if k < 10 else "proud", "act": "score", "prop": f"score{k}", "show": "nia", "cam": "close", "hit": "ding" if k == 10 else "thud", "pause": .3, "how": "one flat word, bored, like a judge who has seen better"})
+            out.append({"who": "nia", "line": {1: "One.", 2: "Two.", 3: "Three.", 4: "Four.", 10: "Ten."}[k], "scene": n, "aside": False, "mood": "deadpan" if k < 10 else "proud", "act": "score", "prop": f"score{k}", "show": "nia", "cam": "close", "hit": "ding" if k == 10 else "thud", "pause": .3, "how": "one flat word"})
             scenes[n]["people"] = list(dict.fromkeys([*scenes[n]["people"], "nia"]))
     return out
 

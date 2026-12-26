@@ -112,7 +112,7 @@
    "act": "hips",
    "mood": "smug",
    "cam": "close",
-   "how": "smooth, confident, as if quoting the law"
+   "how": "casual, sure of himself, as if this is obvious"
   },
   {
    "who": "pip",
@@ -124,7 +124,7 @@
    "hit": "drum",
    "late": true,
    "pause": 0.35,
-   "how": "flat, cold, not impressed, slow"
+   "how": "flat, quick, not even looking up"
   },
   {
    "who": "jay",
@@ -151,7 +151,7 @@
    "mood": "proud",
    "cam": "close",
    "hit": "ding",
-   "how": "loud and official, like a referee, then a quick stern warning"
+   "how": "matter of fact, tired, reading out rules"
   },
   {
    "who": "jay",
@@ -177,7 +177,7 @@
      "disgust"
     ]
    },
-   "how": "shouting happily while out of breath from dancing"
+   "how": "laughing a little, out of breath"
   },
   {
    "who": "nia",
@@ -189,7 +189,7 @@
    "cam": "close",
    "hit": "thud",
    "pause": 0.25,
-   "how": "one flat word, bored, no emotion at all"
+   "how": "one flat word"
   },
   {
    "who": "jay",
@@ -235,7 +235,7 @@
     ]
    },
    "hit": "cash",
-   "how": "screaming with pride like a sports fan"
+   "how": "pleased, a quick laugh, not loud"
   },
   {
    "who": "moose",
@@ -244,7 +244,7 @@
    "act": "stomp",
    "mood": "angry",
    "cam": "close",
-   "how": "furious, voice cracking, yelling at a referee"
+   "how": "annoyed, talking fast, like arguing with friends for real"
   },
   {
    "who": "jay",
@@ -272,7 +272,7 @@
    "cam": "close",
    "tears": "pip",
    "pause": 0.3,
-   "how": "tiny, soft, trembling, pretending to be heartbroken"
+   "how": "small and quiet, a little sad, not crying"
   },
   {
    "who": "mom",
@@ -289,7 +289,7 @@
    },
    "hit": "thud",
    "late": true,
-   "how": "bursting into tears, sobbing the second sentence"
+   "how": "moved, voice soft, talking fast"
   },
   {
    "who": "moose",
@@ -314,7 +314,7 @@
      10
     ]
    },
-   "how": "desperate, panicking, screaming the truth and nobody believes him"
+   "how": "in disbelief, talking fast, half laughing"
   },
   {
    "who": "pip",
@@ -325,7 +325,7 @@
    "cam": "close",
    "hit": "sting",
    "pause": 0.2,
-   "how": "whispering sweetly like a movie villain"
+   "how": "quiet, calm, slightly amused"
   },
   {
    "who": "jay",
@@ -363,7 +363,7 @@
    "act": "hips",
    "mood": "proud",
    "cam": "close",
-   "how": "cheerful, victorious, singing it a little"
+   "how": "flat, satisfied"
   },
   {
    "who": "jay",
@@ -388,7 +388,7 @@
    "cam": "close",
    "hit": "ding",
    "pause": 0.35,
-   "how": "one word, quietly impressed for the first time"
+   "how": "one flat word"
   },
   {
    "who": "jay",

@@ -22,19 +22,22 @@ ENV = config.ROOT / ".voice-env"
 NEED = 12e9  # free disk for the program and the voices
 VOICES = {
     "jay": "Young man, about 24, American, smooth low-mid voice, naturally funny, relaxed, sounds like a friend talking into his phone at 2 am. Understated, dry, quick, mumbles slightly. Completely natural, no acting, no announcer.",
-    "moose": "Big American man, late twenties, deep low chest voice, slow-witted but extremely confident gym bro, warm and sincere, relaxed, natural and conversational. Low pitch.",
-    "nia": "Young woman, about 24, American, low calm alto voice with a little vocal fry, bored, unimpressed, very dry. Natural and conversational, never loud.",
-    "pip": "Little girl, seven years old, American, clear high child's voice, sweet but bossy, talks like a tiny businesswoman. Natural child, not a cartoon.",
-    "mom": "Woman, about fifty, American, warm strong voice, loving but sharp, the mother nobody can lie to. Natural and conversational.",
-    "boss": "American man, around fifty five, soft defeated middle manager, nasal and shaky, sounds like he has not slept in years. Natural and conversational.",
-    "teacher": "Woman, about forty five, American, precise tired voice, sarcastic, has given up on everybody. Natural and conversational.",
-    "guy": "American man, about thirty, ordinary friendly tenor voice, a little unsure of himself. Natural and conversational.",
-    "lady": "Woman, about thirty, American, bright friendly voice, cheerful neighbor. Natural and conversational.",
-    "kid": "Little boy, eight years old, American, high excited child's voice. Natural child, not a cartoon.",
-    "officer": "American man, about forty five, very deep, slow, completely calm voice, has seen everything. Natural and conversational.",
+    "moose": "Man, about 25, American, relaxed low voice, sounds like a real friend hanging out on the couch, half laughing, casual, a little sleepy. Speaks at a normal volume. Completely natural, no acting, no announcer.",
+    "nia": "Young woman, about 24, American, low calm voice, bored, very dry, sounds like a friend who is looking at her phone. Completely natural, no acting.",
+    "pip": "Girl, about ten, American, low energy, bored, talks like a tired adult, quiet and flat. Real child in a real kitchen, natural, no acting, not cute, not a cartoon.",
+    "mom": "Woman, about 45, American, low relaxed voice, tired, dry humor, sounds like a real mom talking from the next room. Completely natural, no acting.",
+    "boss": "Man, about 50, American, low quiet voice, worn out after a long shift, dry, sounds like a real manager talking to himself. Completely natural, no acting.",
+    "teacher": "Woman, about 45, American, low tired voice, dry, sounds like a real teacher in the last hour of a Friday. Completely natural, no acting.",
+    "guy": "Man, about 30, American, relaxed ordinary voice, polite, a little unsure, sounds like somebody you meet at the store. Completely natural, no acting.",
+    "lady": "Woman, about 30, American, relaxed friendly voice, sounds like a real neighbor at the door. Completely natural, no acting.",
+    "kid": "Boy, about ten, American, low energy, matter of fact, talks like a tired adult. Real child, natural, no acting, not cute, not a cartoon.",
+    "officer": "Man, about 45, American, low slow calm voice, sounds like a real police officer near the end of his shift. Completely natural, no acting.",
 }
 HOW = {"neutral": "matter of fact, relaxed", "happy": "cheerful and completely unashamed, smiling", "angry": "really angry, raising the voice", "smug": "pleased with himself or herself, a small laugh in the voice", "sad": "quiet and hurt, voice close to breaking",
        "shocked": "cannot believe it, almost yelling", "deadpan": "flat, instant, brutally honest, no emotion at all", "nervous": "panicking, too fast, trying to sound normal", "evil": "low and slow, enjoying it, almost whispering", "disgust": "grossed out", "proud": "very proud, as if this were a great achievement"}
+# Everybody but the storyteller talks like a real person in the room: loud, theatrical voices were tried, and they were cringe.
+CALM = {"neutral": "casual, matter of fact", "happy": "in a good mood, laughing a little, not loud", "angry": "annoyed, talking fast, like arguing with friends for real", "smug": "casual, sure of himself or herself, as if this is obvious", "sad": "quiet, a little hurt, not crying",
+        "shocked": "in disbelief, talking fast, half laughing", "deadpan": "flat, quick, not even looking up", "nervous": "a bit too quick, trying to sound normal", "evil": "quiet, calm, slightly amused", "disgust": "dry, put off", "proud": "pleased, a quick laugh, not loud"}
 PACE = {"sad": 2.7, "evil": 2.8, "deadpan": 3.2}  # words a second; everything else is quicker
 
 
@@ -43,7 +46,8 @@ def key(who, text, how):
 
 
 def direction(s):
-    how = s.get("how") or HOW.get(s.get("mood"), HOW["neutral"])
+    moods = HOW if s.get("who", "jay") == "jay" else CALM
+    how = s.get("how") or moods.get(s.get("mood"), moods["neutral"])
     return f"{'Telling a friend what happened, fed up: ' if s.get('aside') else ''}{how}"
 
 

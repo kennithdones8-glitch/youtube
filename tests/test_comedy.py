@@ -198,7 +198,8 @@ def test_acted_lines_are_quick_and_a_computer_without_actors_uses_the_plain_voic
     a = actor.tighten(slow, sr, 5)
     assert 1.6 * sr < len(a) < 2.5 * sr and abs(a).max() < .5
     assert "Telling a friend" in actor.direction({"aside": True, "mood": "sad"}) and actor.direction({"how": "whispering"}) == "whispering"
-    assert set(actor.VOICES) == set(comedy.CAST) - {"biscuit"} and set(actor.HOW) == set(comedy.MOODS)
+    assert set(actor.VOICES) == set(comedy.CAST) - {"biscuit"} and set(actor.HOW) == set(actor.CALM) == set(comedy.MOODS)
+    assert actor.direction({"who": "moose", "mood": "angry"}) == actor.CALM["angry"] != actor.direction({"who": "jay", "mood": "angry"})  # only the storyteller lets go
     monkeypatch.setattr(actor, "able", lambda: "they need 16 GB of memory")
     assert st.actors("none", []) is None
     monkeypatch.setattr(actor, "able", lambda: None)
