@@ -57,7 +57,7 @@ def words(text, size, loc, mat, rot=(math.pi / 2, 0, 0), parent=None, depth=.012
     return o
 
 
-def room(wall, floor, w=9.0, d=6.2, back=2.6, h=9.0, skirt=WHITE, side=True):
+def room(wall, floor, w=9.0, d=6.2, back=2.6, h=9.0, skirt=WHITE, side=True, open_=False):
     grey = (.68, .65, .62)  # walls stay quiet, so that the people carry the colour
     wall = tuple(a * .42 + b * .58 for a, b in zip(wall, grey))
     f = box("floor", (w + 6, d + 8, .1), (0, back - d / 2 - 2, -.05), floor, 0)
@@ -65,7 +65,7 @@ def room(wall, floor, w=9.0, d=6.2, back=2.6, h=9.0, skirt=WHITE, side=True):
     box("wall", (w + 6, .12, h), (0, back, h / 2), m, 0)
     box("skirting", (w + 6, .06, .22), (0, back - .08, .11), paint(skirt), .02)
     if side:
-        for q in (-1, 1):
+        for q in (-1,) if open_ else (-1, 1):  # open: the lens stands where the right wall was
             box("wall", (.12, d + 1, h), (q * w / 2, back - d / 2, h / 2), m, 0)
             box("skirting", (.06, d + 1, .22), (q * (w / 2 - .08), back - d / 2, .11), paint(skirt), .02)
     return f
@@ -432,12 +432,43 @@ def street(c):
     for i in range(12):  # fence
         x = -8.6 + .42 * i
         box("picket", (.22, .06, .95), (x, 1.9, .50), tr, .03) if x < -3.2 else None
-    box("mailpost", (.09, .09, 1.0), (2.75, .35, .5), paint(WOOD, .7), .01)
-    ball("mailbox", (.20, .34, .17), paint(BLUE, .35, .4), (2.75, .25, 1.12), seg=24, p=3)
+    if not c.get("fans"):
+        box("mailpost", (.09, .09, 1.0), (2.75, .35, .5), paint(WOOD, .7), .01)
+        ball("mailbox", (.20, .34, .17), paint(BLUE, .35, .4), (2.75, .25, 1.12), seg=24, p=3)
     if night:
         st.world_color((.012, .02, .07), 1.0)
+    if c.get("sign"):  # not a house today
+        box("signboard", (2.9, .10, .72), (.6, 3.78, 2.86), paint((.04, .16, .34), .4, .2), .03)
+        words(c["sign"], .46, (.6, 3.71, 2.86), paint((.95, .80, .40), .4))
+    if c.get("fans"):  # the best party anybody has ever seen
+        n = c.get("frames", 60)
+        spots = [(-1.5, 1.15), (-.75, 1.45), (.05, 1.2), (.75, 1.55), (-2.15, 1.0), (-3.2, 2.5), (-2.5, 1.7), (-1.75, 2.6), (-1.1, 1.9), (1.35, 2.6), (1.95, 1.9), (3.35, 2.5), (-3.9, 1.6), (-.35, 2.9), (4.1, 1.8), (2.7, 3.0)]
+        fans([(x, y, .58, -math.pi / 2) for x, y in spots], c, True)
+        horse(2.75, .95, .95, .95, n)
+        cols = ((1, .3, .5), (.3, .8, 1), (1, .8, .2), (.5, 1, .4))
+        pts = [(-4.2 + .28 * i, 1.9, 3.15 - .24 * abs(math.sin(i * math.pi / 6))) for i in range(31)]
+        st.tube("wire", pts, .012, paint(BLACK, .8, 0))
+        for i, p in enumerate(pts):
+            ball("bulb", (.06, .06, .08), st.glow(f"party{i % 4}", cols[i % 4], 5), (p[0], p[1], p[2] - .08), seg=10)
+        for i, x in enumerate((-2.6, 1.0, 3.4)):
+            st.light("POINT", (x, 1.4, 2.6), (x, 2, 0), 60, cols[i], .3)
+    if c.get("cop"):  # a police car on the lawn
+        e = st.empty("policecar", (-2.75, 1.35, 0))
+        body, white, dark = paint((.03, .04, .09), .25, .6), paint((.86, .87, .88), .3, .5), paint((.05, .06, .08), .15, .6)
+        ball("body", (1.35, .62, .42), body, (0, 0, .62), e, 40, 5)
+        ball("cabin", (.72, .54, .40), white, (.05, 0, 1.12), e, 36, 4)
+        ball("glass", (.62, .56, .24), dark, (.05, 0, 1.18), e, 36, 4)
+        box("doorwhite", (.95, 1.26, .42), (.05, 0, .68), white, .04, parent=e)
+        for a in (-.82, .82):
+            for q in (-1, 1):
+                ball("wheel", (.27, .10, .27), dark, (a, q * .56, .27), e, 28, 3)
+                ball("hub", (.12, .11, .12), white, (a, q * .565, .27), e, 18)
+        for q, col in ((-1, (1, .06, .04)), (1, (.08, .20, 1))):
+            ball("siren", (.17, .13, .09), st.glow(f"siren{q}", col, 7), (.05 + q * .20, 0, 1.56), e, 18)
+            st.light("POINT", (-2.7 + q * .3, .7, 1.8), (0, 0, 0), 45, col, .2)
     return dict(marks={"left": (-.82, -.85, 28, None), "right": (.82, -.85, -28, None), "center": (0, -.9, 0, None), "back": (.02, .45, 0, None), "far": (1.8, .9, -20, None), "front": (0, -2.0, 0, None), "door": (.6, 3.25, 0, None), "floor": (.05, -1.5, -6, None)},
-                wide=((0, -7.8, 1.65), (0, 0, 1.12), 44), tree=(-2.2, 1.6), hang=(3.80, 3.5), gifts=(-1.7, 1.1), outside=True)
+                wide=((0, -7.8, 1.65), (0, 0, 1.12), 44), tree=(-2.2, 1.6), hang=(3.80, 3.5), gifts=(-1.7, 1.1), outside=True,
+                views={"horse": ((2.9, -4.2, 1.70), (2.45, .8, 1.42), 46), "party": ((-.5, -4.6, 1.95), (-.4, 1.4, 1.22), 34)} if c.get("fans") else {})
 
 
 def car(c):
@@ -495,9 +526,80 @@ def car(c):
                 wide=((0, -6.4, 1.70), (0, 0, 1.38), 50), tree=None, hang=None, gifts=None, outside=True, inside_car=True)
 
 
+def stands(c):
+    """What the lens at the side of the court looks at: three rows of benches along the wall."""
+    wood, dark = paint((.80, .46, .20), .4, .2), paint((.16, .17, .20), .6)
+    box("pad", (.10, 11, 1.5), (-5.42, -2, .95), paint((.05, .13, .30), .6), .03)
+    box("stripe", (.02, 11, .16), (-5.42, -2, 1.86), paint((.62, .06, .05), .5), 0)
+    for i in range(3):
+        box("bench", (.62, 8.6, .10), (-3.75 - .62 * i, -2.6, .42 + .42 * i), wood, .02)
+        box("riser", (.05, 8.6, .40 + .42 * i), (-3.47 - .62 * i, -2.6, .20 + .21 * i), dark, 0)
+    fans([(-3.80 - .62 * i, -6.4 + .84 * j, .47 + .42 * i, 0) for i in range(3) for j in range(10)], c)
+
+
+def fans(seats, c, stand=False):
+    """People who care a lot, on every (x, y, height, turn): in the stands, or on their feet at a party."""
+    rnd = random.Random(8)
+    skins = [(.80, .52, .36), (.42, .22, .12), (.62, .36, .20), (.88, .62, .46), (.26, .13, .07)]
+    tops = [(.80, .10, .08), (.80, .10, .08), (.08, .22, .55), (.86, .84, .78), (.90, .55, .08), (.10, .40, .30)]
+    hairs = [(.05, .03, .02), (.30, .14, .05), (.70, .42, .14), (.62, .20, .05)]
+    eye, dot = paint((.90, .88, .85), .3), paint((.01, .01, .01), .3)
+    n = c.get("frames", 60)
+    for x, y, z, turn in seats:
+        if rnd.random() > .16:
+            o = st.empty("fan", (x, y, z))
+            o.rotation_euler.z = turn + rnd.uniform(-.15, .15)
+            skin, hair = paint(rnd.choice(skins), .5), paint(rnd.choice(hairs), .6)
+            top = paint(rnd.choice(tops), .8)
+            for r, m, at in (((.19, .23, .30), top, (0, 0, .28)), ((.27, .29, .29), skin, (0, 0, .82)), ((.30, .325, .27), hair, (-.075, 0, .955)), ((.13, .09, .09), top, (.12, .11, .06)), ((.13, .09, .09), top, (.12, -.11, .06))):
+                ball("fan", r, m, at, o, 20)
+            for q in (-1, 1):
+                ball("fan", .062, eye, (.235, q * .095, .84), o, 12)
+                ball("fan", .030, dot, (.288, q * .090, .845), o, 10)
+            up = rnd.random() < .45
+            for q in (-1, 1):
+                a = ball("fan", (.065, .065, .20), top, (.04, q * (.27 if up else .23), .72 if up else .30), o, 12)
+                a.rotation_euler.x = -q * (.35 if up else -.2)
+            if stand:
+                for q in (-1, 1):
+                    ball("fan", (.085, .085, .36), paint(rnd.choice(((.05, .07, .16), (.10, .09, .08), (.30, .22, .13))), .8), (0, q * .11, -.22), o, 14)
+            v, p = rnd.uniform(8, 13), rnd.uniform(0, 6)
+            for f in range(0, n + 1, 1):
+                o.location.z = z + (.07 if up else .02) * abs(math.sin(f / 30 * v + p))
+                o.keyframe_insert("location", index=2, frame=f)
+
+
+def horse(x, y, turn=0.0, k=1.0, n=60):
+    """There is no reason for the horse."""
+    e = st.empty("horse", (x, y, 0))
+    e.scale, e.rotation_euler.z = (k,) * 3, turn
+    coat, dark, pale = paint((.36, .16, .06), .6, .1), paint((.05, .025, .015), .8), paint((.80, .66, .50), .6)
+    ball("barrel", (.62, .30, .34), coat, (0, 0, 1.12), e, 36)
+    for a, b in ((-.40, -.15), (-.40, .15), (.40, -.15), (.40, .15)):
+        capsule("leg", .10, .065, .72, coat, e).location = (a, b, .92)
+        ball("hoof", (.085, .085, .08), dark, (a, b, .08), e, 16)
+    neck = capsule("neck", .22, .15, .62, coat, e)
+    neck.location, neck.rotation_euler = (-.48, 0, 1.22), (0, math.radians(180 - 28), 0)
+    h = st.empty("horsehead", (-.80, 0, 1.92), e)
+    ball("skull", (.24, .17, .19), coat, (0, 0, 0), h, 28)
+    ball("nose", (.19, .13, .13), pale, (-.27, 0, -.09), h, 24)
+    for q in (-1, 1):
+        ball("eye", (.055, .035, .06), paint(WHITE, .2), (-.10, q * .145, .07), h, 16)
+        ball("pupil", (.030, .02, .035), paint(BLACK, .2), (-.115, q * .172, .07), h, 12)
+        ball("ear", (.045, .035, .10), coat, (.08, q * .09, .22), h, 14)
+        ball("nostril", .022, dark, (-.42, q * .055, -.07), h, 10)
+    for i in range(7):
+        ball("mane", (.10, .055, .13), dark, (.10 + .055 * i - .02, 0, .16 - .13 * i), h, 14)
+    capsule("tail", .09, .04, .62, dark, e).location = (.62, 0, 1.22)
+    for f in range(0, n + 1):  # nods along to the music
+        h.rotation_euler.y = .12 * math.sin(f / 30 * 6)
+        h.keyframe_insert("rotation_euler", index=1, frame=f)
+    return e
+
+
 def gym(c):
     """A school gym: a shining floor with lines, benches along the wall, a hoop and a scoreboard."""
-    room((.62, .60, .56), planks((.62, .33, .13), .30), w=11.0, back=3.4)
+    room((.62, .60, .56), planks((.62, .33, .13), .30), w=11.0, d=10.5 if c.get("court") else 6.2, back=3.4, open_=bool(c.get("court")))
     line, red = paint(WHITE, .4, .2), paint((.62, .06, .05), .5)
     for x in (-1.55, 1.55):
         box("lane", (.07, 3.4, .012), (x, 1.5, .004), line, 0)
@@ -520,8 +622,10 @@ def gym(c):
         for s in (0, 1):
             p, q = (a, b) if s else (b, a)
             st.tube("net", [(.28 * math.cos(p), 2.16 + .28 * math.sin(p), 3.0), (.22 * math.cos((p + q) / 2), 2.16 + .22 * math.sin((p + q) / 2), 2.78), (.17 * math.cos(q), 2.16 + .17 * math.sin(q), 2.58)], .008, line)
+    if c.get("court"):
+        stands(c)
     # benches in steps on both sides
-    for q in (-1, 1):
+    for q in () if c.get("court") else (-1, 1):
         for i in range(3):
             box("bench", (2.1, .62, .10), (q * 3.95, 2.75 - .62 * (2 - i), .42 + .40 * i), paint((.80, .46, .20), .4, .2), .02)
             box("riser", (2.1, .05, .40 + .40 * i), (q * 3.95, 3.02 - .62 * (2 - i), .20 + .20 * i), paint((.16, .17, .20), .6), 0)
@@ -530,8 +634,10 @@ def gym(c):
     words(c.get("sign") or "02   58", .42, (-2.05, 3.20, 3.47), st.glow("digits", (1, .16, .04), 2.4), depth=.002)
     box("banner", (1.25, .04, 1.30), (1.95, 3.30, 3.50), red, .01)
     words(c.get("board") or "GO GEESE", .24 if len(c.get("board") or "GO GEESE") < 9 else .17, (1.95, 3.265, 3.50), paint(WHITE, .6, 0), depth=.002)
-    ball("spare", .19, paint((.80, .27, .05), .6), (3.0, .9, .19), seg=28)
-    seat = .47
+    if not c.get("court"):
+        ball("spare", .19, paint((.80, .27, .05), .6), (3.0, .9, .19), seg=28)
+    if c.get("fans") and not c.get("court"):
+        fans([(q * (3.1 + .72 * k), 2.70 - .62 * (2 - i), .47 + .40 * i, -math.pi / 2) for q in (-1, 1) for i in range(3) for k in range(3)], c)
     return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (.02, .45, 0, None), "far": (1.75, .3, -20, None), "front": (0, -2.0, 0, None), "floor": (.05, -1.5, -6, None)},
                 wide=((0, -7.6, 1.75), (0, 0, 1.46), 36), tree=(-2.6, 1.9), hang=(4.6, 4.2), gifts=(-2.2, 1.2))
 
@@ -660,6 +766,41 @@ def prop(kind, hand=None):
         box("sheet", (.42, .012, .56), (0, 0, .05), paint((.92, .90, .84), .8, 0), 0, rot=(-.15, 0, 0), parent=e)
         for i in range(6):
             box("line", (.30 - .05 * (i % 3), .004, .020), (-.02 * (i % 3), -.020 + .012 * i - .03, .24 - .075 * i), paint((.20, .20, .28), .8, 0), 0, rot=(-.15, 0, 0), parent=e)
+    elif kind == "keys":
+        st.tube("ring", [(.09 * math.cos(a), 0, .10 + .09 * math.sin(a)) for a in (TAU * i / 20 for i in range(22))], .014, paint(STEEL, .2, .5), e)
+        for i, (r, m) in enumerate(((-.45, paint(GOLD, .3, .4)), (.05, paint(STEEL, .25, .4)), (.5, paint(BLACK, .4)))):
+            k = st.empty("key", (0, -.012 * i, .02), e)
+            k.rotation_euler.y = r
+            ball("bow", (.055, .014, .055), m, (0, 0, -.05), k, 18)
+            box("blade", (.028, .012, .16), (0, 0, -.17), m, .004, parent=k)
+    elif kind == "remote":
+        box("remote", (.13, .05, .40), (0, 0, 0), paint((.05, .05, .06), .4, .2), .03, parent=e)
+        ball("power", (.022, .012, .022), st.glow("power", (1, .10, .05), 1.6), (0, -.028, .15), e, 12)
+        for i in range(8):
+            ball("key", (.018, .010, .014), paint((.62, .62, .64), .5), (-.032 + .064 * (i % 2), -.027, .09 - .055 * (i // 2)), e, 10)
+    elif kind == "hotdog":
+        for q in (-1, 1):
+            ball("bun", (.24, .06, .075), paint((.80, .44, .14), .55), (0, .045 * q, -.02), e, 28, 2.6)
+        ball("sausage", (.28, .045, .05), paint((.58, .14, .06), .35, .3), (0, 0, .045), e, 28, 2.4)
+        st.tube("mustard", [(-.20 + .04 * i, -.02 + .022 * (-1) ** i, .092) for i in range(11)], .013, paint((.95, .66, .04), .4, .2), e)
+    elif kind == "bag":
+        ball("sack", (.24, .19, .24), soft((.30, .20, .12)), (0, 0, -.04), e, 32, 2.6)
+        ball("neck", (.12, .10, .09), soft((.30, .20, .12)), (0, 0, .22), e, 24)
+        st.tube("rope", [(.115 * math.cos(a), .10 * math.sin(a), .20) for a in (TAU * i / 16 for i in range(18))], .018, paint((.80, .66, .38), .8), e)
+    elif kind == "flowers":
+        st.lathe("wrap", [(1e-4, -.30), (.05, -.30), (.17, .02), (.16, .03), (1e-4, .0)], paint((.90, .88, .82), .7, 0), 24, e)
+        for i in range(11):
+            a, r = 2.4 * i, .045 * math.sqrt(i) + .01
+            x, y, z = r * math.cos(a), r * math.sin(a) * .8, .13 - r * .35
+            for k in range(5):
+                ball("petal", (.040, .040, .028), paint(((.86, .16, .26), (.95, .60, .66), (.95, .90, .80))[i % 3], .6), (x + .034 * math.cos(TAU * k / 5), y + .034 * math.sin(TAU * k / 5), z), e, 10)
+            ball("heart", .022, paint(GOLD, .5), (x, y, z + .02), e, 10)
+        for i in range(5):
+            ball("leaf", (.07, .03, .05), paint((.10, .34, .10), .7), (.16 * math.cos(1.25 * i), .14 * math.sin(1.25 * i), .03), e, 12)
+    elif kind == "pen":
+        o = capsule("pen", .022, .012, .26, paint((.04, .12, .42), .35, .3), e)
+        o.location = (0, 0, .13)
+        st.tube("chain", [(.0, 0, .14), (.06, 0, .22), (.10, 0, .12), (.16, 0, .16), (.20, 0, .02)], .010, paint(STEEL, .2, .5), e)
     elif kind == "gift":
         box("gift", (.40, .40, .34), (0, 0, 0), paint(RED, .4, .2), .02, parent=e)
         box("ribbon", (.08, .41, .35), (0, 0, 0), paint(GOLD, .3, .3), .01, parent=e)
@@ -713,7 +854,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers")
 
 
 class Dog:

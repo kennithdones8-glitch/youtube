@@ -1,6 +1,6 @@
 """The voice actors. Runs in its own environment (.voice-env), started by ufiles.actor: python act.py job.json
 
-Every voice is designed from a written description, so nobody's voice is copied. Prints one JSON line per finished line.
+Every line is said in the voice of a short recording. Those were designed from written descriptions, so nobody's voice is copied. Prints one JSON line per finished line.
 """
 import json
 import os
@@ -25,9 +25,15 @@ def load(dev):
     return Qwen3TTSModel.from_pretrained(path, device_map=dev, dtype=kind, attn_implementation="sdpa")
 
 
+voices = {}
+
+
 def speak(m, items, seed):
+    for x in items:
+        if x["clip"] not in voices:
+            voices[x["clip"]] = m.create_voice_clone_prompt(ref_audio=x["clip"], ref_text=x["said"])[0]
     torch.manual_seed(seed)
-    waves, sr = m.generate_voice_design(text=[x["text"] for x in items], language=["English"] * len(items), instruct=[x["how"] for x in items], max_new_tokens=60 + 14 * max(len(x["text"].split()) for x in items))
+    waves, sr = m.generate_voice_clone(text=[x["text"] for x in items], language=["English"] * len(items), voice_clone_prompt=[voices[x["clip"]] for x in items], max_new_tokens=60 + 14 * max(len(x["text"].split()) for x in items))
     return [(w, sr) for w in waves]
 
 
@@ -41,7 +47,7 @@ devs = ["cuda"] if torch.cuda.is_available() else ["mps"] if torch.backends.mps.
 for dev in [*devs, "cpu"]:  # the graphics card if it works, else the processor
     try:
         m = load(dev)
-        w, sr = speak(m, [{"text": "Okay, so listen.", "how": job["items"][0]["how"]}], 1)[0]
+        w, sr = speak(m, [{**job["items"][0], "text": "Okay, so listen."}], 1)[0]
         if not fine({"text": "Okay, so listen."}, w, sr):
             raise RuntimeError("no usable sound")
         break

@@ -47,7 +47,8 @@
     "officer": "left",
     "nana": "right",
     "jay": "back"
-   }
+   },
+   "cop": true
   },
   {
    "place": "kitchen",
@@ -59,6 +60,16 @@
     "nana": "left",
     "jay": "right"
    }
+  },
+  {
+   "place": "street",
+   "people": [
+    "nana"
+   ],
+   "at": {
+    "nana": "center"
+   },
+   "sign": "BANK"
   }
  ],
  "lines": [
@@ -109,14 +120,15 @@
   },
   {
    "who": "jay",
-   "line": "She's in there for two minutes. She comes back with a bag. She's not walking, by the way. I've never seen her run.",
-   "scene": 0,
+   "line": "She's in there for two minutes. She comes back with a bag. And she's running. I've never seen my nana run.",
+   "scene": 4,
    "aside": true,
-   "show": "jay",
-   "act": "stare",
-   "mood": "shocked",
-   "cam": "close",
-   "how": "slow, suspicious"
+   "show": "nana",
+   "act": "run",
+   "mood": "evil",
+   "cam": "full",
+   "how": "slow, suspicious",
+   "prop": "bag"
   },
   {
    "who": "nana",
@@ -257,7 +269,7 @@
   },
   {
    "who": "jay",
-   "line": "So I get inside, and I open the bag. I have to know. And it's pens. It's four hundred bank pens.",
+   "line": "So I get inside, and I open the bag. I have to know what we stole. And it's pens. It's four hundred bank pens.",
    "scene": 3,
    "aside": true,
    "show": "jay",
@@ -265,7 +277,7 @@
    "mood": "shocked",
    "cam": "wide",
    "how": "slow, confused",
-   "prop": "box",
+   "prop": "bag",
    "react": {
     "nana": [
      "crossed",
@@ -280,9 +292,10 @@
    "who": "jay",
    "line": "Nana, these are free!",
    "scene": 3,
-   "act": "explain",
+   "act": "hold",
    "mood": "shocked",
-   "cam": "close"
+   "cam": "close",
+   "prop": "pen"
   },
   {
    "who": "nana",

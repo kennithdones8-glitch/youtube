@@ -72,15 +72,17 @@
    "scene": 0,
    "act": "idle",
    "mood": "neutral",
-   "cam": "close"
+   "cam": "close",
+   "look": "jay"
   },
   {
    "who": "jay",
-   "line": "It's right there. It's touching your foot.",
+   "line": "This remote? It was next to your foot.",
    "scene": 0,
-   "act": "point",
+   "act": "hold",
    "mood": "angry",
-   "cam": "close"
+   "cam": "close",
+   "prop": "remote"
   },
   {
    "who": "moose",
@@ -96,7 +98,7 @@
   },
   {
    "who": "jay",
-   "line": "So I say no. I'm teaching him a lesson. I hide the snacks. I go sit down. And the doorbell rings.",
+   "line": "So I say no. I'm teaching him a lesson. I put it back on the floor. Get it yourself. And then the doorbell rings.",
    "scene": 0,
    "aside": true,
    "show": "jay",
@@ -136,7 +138,7 @@
    "mood": "deadpan",
    "cam": "full",
    "how": "slow, every step hurts him",
-   "prop": "box"
+   "prop": "remote"
   },
   {
    "who": "moose",
@@ -168,7 +170,7 @@
   },
   {
    "who": "jay",
-   "line": "He orders him six more times. A blanket. A sock. One single grape. At midnight he has him turn off a lamp.",
+   "line": "He orders him six more times. A blanket. A sock. One single grape. At midnight, he orders him to turn off the lamp.",
    "scene": 1,
    "aside": true,
    "show": "moose",

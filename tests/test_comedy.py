@@ -197,9 +197,11 @@ def test_acted_lines_are_quick_and_a_computer_without_actors_uses_the_plain_voic
     slow = np.concatenate([np.zeros(sr), tone(1), np.zeros(sr), tone(1), np.zeros(sr)])
     a = actor.tighten(slow, sr, 5)
     assert 1.6 * sr < len(a) < 2.5 * sr and abs(a).max() < .5
-    assert "Telling a friend" in actor.direction({"aside": True, "mood": "sad"}) and actor.direction({"how": "whispering"}) == "whispering"
-    assert set(actor.VOICES) == set(comedy.CAST) - {"biscuit"} and set(actor.HOW) == set(actor.CALM) == set(comedy.MOODS)
-    assert actor.direction({"who": "moose", "mood": "angry"}) == actor.CALM["angry"] != actor.direction({"who": "jay", "mood": "angry"})  # only the storyteller lets go
+    said = json.loads((actor.CLIPS / "said.json").read_text())
+    assert set(actor.VOICES) == set(said) == {p.stem for p in actor.CLIPS.glob("*.flac")} == set(comedy.CAST) - {"biscuit"}  # one recording each, for good
+    assert actor.key("jay", "Hello.") == actor.key("jay", "Hello.") != actor.key("moose", "Hello.")  # and no mood in it
+    s = lambda line, who="jay", **k: {"line": line, "who": who, "pause": 0, **k}  # noqa: E731
+    assert actor.breaths([s(0), s(0), s(1, "moose"), s(2), s(2), s(3, pause=.4), s(3)]) == [[0, 1], [2], [3, 4], [5], [6]]
     monkeypatch.setattr(actor, "able", lambda: "they need 16 GB of memory")
     assert st.actors("none", []) is None
     monkeypatch.setattr(actor, "able", lambda: None)
