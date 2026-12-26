@@ -16,12 +16,12 @@ def _light(info, night, ctx):
         st.world_color((.50, .70, .95), .75)
         st.light("SUN", (-4, -6, 7), (0, 0, 0), 3.4, (1, .90, .74), .05)
     elif not out:
-        st.world_color((.20, .22, .34) if night else (.62, .70, .95), .22 if night else .28)
+        st.world_color((.20, .22, .34) if night else (.80, .80, .95), .24 if night else .50)
     # one warm lamp, low and from the side, so faces have a bright and a dark half and shadows are long; cool light fills the rest
     k = .62 if out and not night else 1
-    warm = (1, .76, .53) if not night else (1, .68, .44)
-    for loc, to, e, c, size in (((-4.6, -4.4, 3.5), (.3, .2, 1.1), 620 * k, warm, .8), ((4.4, -4.4, 2.2), (0, 0, 1.2), 150 * k, (.62, .70, 1), 3.5), ((2.6, 1.4, 4.4), (0, -.9, 1.3), 80, (1, .78, .56), .9), ((-2.6, 1.3, 4.4), (0, -.9, 1.3), 70, (.50, .66, 1), 1.0)):
-        o = st.light("AREA", loc, to, e * (.62 if info.get("inside_car") else 1), c, size)
+    warm = (1, .80, .58) if not night else (1, .68, .44)
+    for loc, to, e, c, size in (((-4.6, -4.4, 3.5), (.3, .2, 1.1), 620 * k, warm, .8), ((4.4, -4.4, 2.2), (0, 0, 1.2), (150 if night else 130) * k, (.66, .70, 1) if night else (.95, .86, .84), 3.5), ((2.6, 1.4, 4.4), (0, -.9, 1.3), 80, (1, .78, .56), .9), ((-2.6, 1.3, 4.4), (0, -.9, 1.3), 70, (.50, .66, 1), 1.0)):
+        o = st.light("AREA", loc, to, e * (1.12 if e > 500 and not night else 1) * (.62 if info.get("inside_car") else 1), c, size)
         o.visible_glossy = size > 2
         if loc[1] > 0:
             o.data.spread = 1.6  # keep the back lights off the wall
@@ -59,8 +59,8 @@ def build(spec):
         k = size[who]
         if who == "biscuit":
             return Vector((x, y - .3, .98 + (seat or 0) + lift))
-        big = people.CAST[who].get("big", .93)
-        base = (seat / k + .10) if seat is not None else .72
+        big = people.CAST[who].get("big", people.HEAD)
+        base = (seat / k + .10) if seat is not None else people.HIP
         return Vector((x, y - .2 * k, (base + .06 + .60 + .37 * big) * k + lift))
 
     shot = spec["camera"]
@@ -114,6 +114,12 @@ def build(spec):
         cam.keyframe_insert("rotation_quaternion", frame=f)
     cd.lens, cd.clip_end = lens, 300
     cd.dof.use_dof, cd.dof.focus_distance, cd.dof.aperture_fstop = True, rel.length * .985, 2.2 if kind == "close" else 4.5
+    for who, at in info.get("crowd", ()):  # classmates in the background, wherever a seat is free
+        if who not in spots and at in marks and at not in taken and kind != "low":
+            x, y, yaw, seat = marks[at]
+            spots[who], size[who] = (x, y, math.radians(yaw), seat, 0), people.CAST[who]["size"]
+            crew_look = shot.get("on")
+            spec["cast"].append({"who": who, "at": at, "act": "idle", "mood": "deadpan", "look": crew_look})
     hidden = set()
     if kind in ("close", "low"):  # whoever would stand in front of the lens steps out of this cut
         a, b = Vector((pos.x, pos.y)), Vector(spots[on][:2])
@@ -122,6 +128,12 @@ def build(spec):
             v, ray = Vector(at) - a, b - a
             return v.dot(ray) / ray.length < ray.length - .25 and abs(v.x * ray.y - v.y * ray.x) / ray.length < .95
         hidden = {w for w, s in spots.items() if w != on and blocks(s[:2])}
+        ray = (b - a).normalized()
+        for w, _ in info.get("crowd", ()):  # nobody sits exactly behind the head we look at
+            if w in spots and w != on and w not in hidden:
+                v = Vector(spots[w][:2]) - a
+                if abs(v.x * ray.y - v.y * ray.x) / v.length < .13:
+                    hidden.add(w)
         taken = [Vector(s[:2]) for w, s in spots.items() if w not in hidden and s[3] is not None]
         for x, y, objs in info.get("sets", ()):  # and so do empty desks and chairs
             if blocks((x, y)) and all((Vector((x, y)) - q).length > .3 for q in taken):
@@ -172,6 +184,6 @@ def build(spec):
     st.grade(bloom=.22, threshold=1.6, exposure=-.22)
     scn.view_settings.look = "None"
     scn.view_settings.view_transform = "Khronos PBR Neutral"  # keeps the toy colours full
-    scn.view_settings.exposure = -.15  # deep colours, and whites that keep their shape
+    scn.view_settings.exposure = -.15 if night else -.02  # deep colours, and whites that keep their shape
     scn.frame_set(0)
     return cam

@@ -12,22 +12,23 @@ from mathutils import Euler, Matrix, Vector
 import studio as st
 from studio import TAU
 
-P = 2.35  # how square the heads are: 2 = ball
+HIP, HEAD = .98, .75  # leg length, and how large a grown-up's head is
+P = 2.12  # how square the heads are: 2 = ball
 SKIN = {"deep": (.185, .074, .036), "brown": (.37, .165, .078), "tan": (.50, .25, .125), "light": (.78, .46, .30), "pink": (.86, .52, .38)}
 EYES = {"brown": (.20, .075, .022), "green": (.09, .24, .07), "blue": (.08, .22, .42), "hazel": (.30, .17, .04), "grey": (.20, .27, .32)}
 HAIR = {"black": (.012, .009, .009), "dark": (.045, .020, .010), "brown": (.13, .050, .018), "ginger": (.52, .13, .022), "blond": (.75, .45, .12), "grey": (.40, .39, .40)}
 
 CAST = {
     "jay": dict(skin="brown", hair="black", style="twists", top=("hoodie", (.90, .43, .02)), legs=(.035, .055, .12), shoes=(.88, .86, .80), glasses=True, size=1.0),
-    "moose": dict(eyes="blue", skin="light", hair="ginger", style="mop", top=("track", (.045, .30, .27)), legs=(.045, .30, .27), shoes=(.92, .20, .06), stache=True, freckles=True, size=1.06, wide=1.22),
+    "moose": dict(eyes="blue", skin="light", hair="ginger", style="mop", top=("track", (.045, .30, .27)), legs=(.50, .33, .17), shoes=(.92, .20, .06), stache=True, freckles=True, size=1.06, wide=1.22),
     "nia": dict(eyes="hazel", skin="deep", hair="dark", style="buns", top=("jacket", (.30, .12, .55)), legs=(.02, .02, .03), shoes=(.95, .75, .10), lashes=True, size=.96),
-    "pip": dict(eyes="hazel", skin="brown", hair="black", style="puffs", top=("overalls", (.85, .10, .16)), legs=(.05, .17, .48), shoes=(.95, .80, .20), lashes=True, gap=True, size=.70, big=1.12),
+    "pip": dict(eyes="hazel", skin="brown", hair="black", style="puffs", top=("overalls", (.85, .10, .16)), legs=(.05, .17, .48), shoes=(.95, .80, .20), lashes=True, gap=True, size=.72, big=.92),
     "mom": dict(skin="brown", hair="dark", style="bob", top=("cardigan", (.05, .36, .22)), legs=(.33, .20, .11), shoes=(.75, .15, .12), lashes=True, size=1.02),
     "boss": dict(eyes="grey", skin="pink", hair="grey", style="bald", top=("shirt", (.55, .72, .90)), legs=(.10, .085, .07), shoes=(.05, .03, .02), stache=True, tie=(.70, .05, .05), size=1.04, wide=1.15),
     "teacher": dict(eyes="hazel", skin="tan", hair="dark", style="bob", top=("cardigan", (.50, .10, .22)), legs=(.05, .06, .10), shoes=(.05, .03, .02), glasses=True, lashes=True, size=1.0),
     "guy": dict(eyes="green", skin="tan", hair="brown", style="mop", top=("shirt", (.16, .36, .62)), legs=(.10, .10, .11), shoes=(.85, .85, .82), size=1.0),
     "lady": dict(eyes="green", skin="light", hair="blond", style="long", top=("shirt", (.86, .32, .36)), legs=(.06, .09, .20), shoes=(.9, .9, .88), lashes=True, size=.97),
-    "kid": dict(skin="light", hair="brown", style="mop", top=("shirt", (.25, .58, .20)), legs=(.12, .16, .28), shoes=(.85, .25, .12), freckles=True, size=.70, big=1.12),
+    "kid": dict(skin="light", hair="brown", style="mop", top=("shirt", (.25, .58, .20)), legs=(.12, .16, .28), shoes=(.85, .25, .12), freckles=True, size=.72, big=.92),
     "officer": dict(skin="deep", hair="black", style="buzz", top=("shirt", (.045, .085, .22)), legs=(.03, .045, .10), shoes=(.02, .02, .02), badge=True, hat="police", size=1.05, wide=1.1),
 }
 MOODS = {  # brow height, brow tilt (+ = angry), upper lid, lower lid, mouth curve, pupil size
@@ -92,7 +93,7 @@ def face_skin(who, c):
     n, b = st.Nodes(m.node_tree), m.node_tree.nodes["Principled BSDF"]
     co = n.add("ShaderNodeTexCoord").outputs["Object"]
     base, red = b.inputs["Base Color"].links[0].from_socket, tuple(min(1, x * k) for x, k in zip(c, (1.25, .50, .46)))
-    for spot, size, k in (((-.29, -.34, -.12), .16, .45), ((.29, -.34, -.12), .16, .45), ((0, -.44, -.07), .10, .25)):
+    for spot, size, k in (((-.29, -.34, -.12), .15, .20), ((.29, -.34, -.12), .15, .20), ((0, -.44, -.07), .10, .10)):
         d = n.add("ShaderNodeVectorMath", {0: co, 1: spot}, operation="DISTANCE").outputs["Value"]
         base = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: d, 1: size, 2: .02, 3: 0, 4: k}, interpolation_type="SMOOTHSTEP").outputs[0], "Color1": base, "Color2": (*red, 1)}).outputs[0]
     n.link(base, b.inputs["Base Color"])
@@ -103,7 +104,7 @@ def iris(name, c):
     """An eyeball with a painted iris: rays, a dark edge, light that gathers at the bottom. The object's own "iris" number makes it wide or small."""
     if name in bpy.data.materials:
         return bpy.data.materials[name]
-    m = plastic(name, c, .12, .8)
+    m = plastic(name, c, .30, .15)
     n, b = st.Nodes(m.node_tree), m.node_tree.nodes["Principled BSDF"]
     co = n.add("ShaderNodeTexCoord").outputs["Object"]
     s = n.add("ShaderNodeSeparateXYZ", {0: co})
@@ -114,9 +115,9 @@ def iris(name, c):
     ray = n.add("ShaderNodeTexNoise", {"Vector": n.add("ShaderNodeCombineXYZ", {0: math_("MULTIPLY", math_("ARCTAN2", z, x), 5.0), 1: math_("MULTIPLY", rad, 9.0)}).outputs[0], "Scale": 2.2, "Detail": 2}).outputs[0]
     lit = math_("ADD", math_("MULTIPLY", ray, .9), math_("MULTIPLY", z, -6.5))
     col = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: lit, 1: .15, 2: .85}).outputs[0], "Color1": (*(v * .16 for v in c), 1), "Color2": (*(min(1, v * .85 + .01) for v in c), 1)}).outputs[0]
-    col = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: rad, 1: .080, 2: .088}).outputs[0], "Color1": col, "Color2": (.012, .008, .008, 1)}).outputs[0]
-    col = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: rad, 1: .060, 2: .054}).outputs[0], "Color1": col, "Color2": (.003, .003, .004, 1)}).outputs[0]
-    white = n.add("ShaderNodeMapRange", {0: rad, 1: .091, 2: .095}).outputs[0]
+    col = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: rad, 1: .081, 2: .085}).outputs[0], "Color1": col, "Color2": (.012, .008, .008, 1)}).outputs[0]
+    col = n.add("ShaderNodeMixRGB", {"Fac": n.add("ShaderNodeMapRange", {0: rad, 1: .080, 2: .077}).outputs[0], "Color1": col, "Color2": (.003, .003, .004, 1)}).outputs[0]
+    white = n.add("ShaderNodeMapRange", {0: rad, 1: .085, 2: .088}).outputs[0]
     white = math_("MAXIMUM", white, math_("GREATER_THAN", s.outputs[1], 0.0))
     n.link(n.add("ShaderNodeMixRGB", {"Fac": white, "Color1": col, "Color2": (.90, .88, .85, 1)}).outputs[0], b.inputs["Base Color"])
     return m
@@ -234,7 +235,7 @@ def _key(o, path, v, f):
 class Person:
     def __init__(self, who, extra=None):
         c = self.c = {**CAST[who], **(extra or {})}
-        self.who, self.w, self.big = who, c.get("wide", 1), c.get("big", .93)
+        self.who, self.w, self.big = who, c.get("wide", 1), c.get("big", HEAD)
         self.root = st.empty("person_" + who)
         self.root.scale = (c["size"],) * 3
         self.skin = skin(c["skin"], SKIN[c["skin"]])
@@ -282,11 +283,11 @@ class Person:
         if style in ("mop", "fringe"):  # a side parting; the big side goes up and over
             px = -.17
             for deg, z, w, vol in ((8, -.20, .15, 1.13), (45, -.20, .15, 1.15), (80, -.12, .14, 1.17), (108, -.03, .13, 1.19), (128, .10, .125, 1.23), (142, .20, .12, 1.27)):
-                sweep((px, .22 * math.cos(math.radians(deg)) - .04, .42), ring(deg, z), w, .085, vol, .10, .045, 1.05)
+                sweep((px, .22 * math.cos(math.radians(deg)) - .04, .42), ring(deg, z), w, .085, vol, .10, .045, 1.05, grooves=1, deep=.07)
             for deg, z, w, vol in ((-30, -.20, .14, 1.12), (-66, -.18, .13, 1.12), (-98, -.07, .12, 1.13), (-124, .07, .105, 1.14), (-144, .20, .08, 1.13)):
-                sweep((px, .22 * math.cos(math.radians(deg)) - .04, .42), ring(deg, z), w, .07, vol, -.05, .03, 1.05)
+                sweep((px, .22 * math.cos(math.radians(deg)) - .04, .42), ring(deg, z), w, .07, vol, -.05, .03, 1.05, grooves=1, deep=.07)
             for deg, z, w in ((62, .20, .12), (100, .27, .115), (134, .31, .10)):  # a second layer on top
-                sweep((px + .04, .16 * math.cos(math.radians(deg)), .44), ring(deg, z), w, .075, 1.27, .16, .06, 1.14)
+                sweep((px + .04, .16 * math.cos(math.radians(deg)), .44), ring(deg, z), w, .075, 1.27, .16, .06, 1.14, grooves=1, deep=.07)
         elif style in ("bob", "long"):  # a middle parting, long smooth sides that turn in at the jaw
             z0 = -.36 if style == "bob" else -.62
             for q in (-1, 1):
@@ -304,7 +305,7 @@ class Person:
                     if hat:
                         keep = next(i for i, p in enumerate(pts) if p.z < .30)
                         pts, nrm = pts[keep:], nrm[keep:]
-                    lock(pts, nrm, w * rnd.uniform(.94, 1.06), .075, m, h, 3, lambda s: min(1, .5 + 1.6 * s) * max(0, 1 - max(0, (s - .72) / .285) ** 2.6) ** .5)
+                    lock(pts, nrm, w * rnd.uniform(.94, 1.06), .075, m, h, 1, lambda s: min(1, .5 + 1.6 * s) * max(0, 1 - max(0, (s - .72) / .285) ** 2.6) ** .5)
         elif style in ("puffs", "buns"):  # combed back tight into the puffs, row by row
             to = (.36, .06, .36) if style == "puffs" else (.22, .06, .46)
             for q in (-1, 1):
@@ -319,75 +320,80 @@ class Person:
     # ------------------------------------------------ body
     def body(self, kind, col):
         w = self.w
-        self.hip = st.empty("hip", (0, 0, .72), self.root)
+        self.hip = st.empty("hip", (0, 0, HIP), self.root)
         self.chest = st.empty("chest", (0, 0, .06), self.hip)
         light, dark = tuple(min(1, x * 1.5 + .05) for x in col), tuple(x * .55 for x in col)
         trim, white = plastic(f"trim_{self.who}", dark, .7), plastic("trim_white", (.88, .87, .83), .6)
-        prof = [(.0, -.17), (.20, -.17), (.285, -.10), (.315, .05), (.305, .24), (.265, .42), (.19, .54), (.10, .60), (.0, .61)]
-        prof = [(max(1e-4, r * w), z) for r, z in prof]
-        prof = [tuple(Vector(prof[i]).lerp(Vector(prof[i + 1]), k / 4)) for i in range(len(prof) - 1) for k in range(4)] + [prof[-1]]
-        o = st.lathe("torso", prof, self.top, 40, self.chest)
-        o.scale.y = .80
-        s = o.modifiers.new("s", "SMOOTH")
-        s.factor, s.iterations = .5, 6
-        ball("seat", (.29 * w, .235 * w, .19), self.legm, (0, 0, -.06), self.hip)
-        front = lambda z: -(.80 * w * .315) - .004 if z < .25 else -(.80 * w * .29)
+        o = ball("torso", (.262 * w, .185, .315), self.top, (0, 0, .235), self.chest, 48, 4.6)
+        for x in o.data.vertices:  # a little narrower at the shoulders
+            x.co.x *= 1 - .10 * max(0, x.co.z / .315)
+        cream = plastic("cream", (.90, .80, .62), .75, 0)
+        band = cloth(f"band_{self.who}", tuple(x * .62 for x in col))
+        if kind != "overalls":
+            ball("hem", (.270 * w, .193, .046), band, (0, 0, -.045), self.chest, 40, 5)
+        ball("seat", (.235 * w, .165, .13), self.legm, (0, 0, -.03), self.hip, 32, 3.4)
+        front = lambda z: -.186
         if kind in ("hoodie", "track"):
             for i in range(2 if kind == "hoodie" else 1):  # the hood lying on the shoulders, or a collar
-                st.tube("hood", [((.21 + .03 * i) * w * math.cos(a), .02 + (.19 + .035 * i) * math.sin(a), .53 - .05 * i + .03 * math.sin(a)) for a in (TAU * k / 16 - .001 for k in range(18))], .062 - .012 * i, self.top, self.chest)
+                st.tube("hood", [((.150 + .025 * i) * math.cos(a), .02 + (.125 + .025 * i) * math.sin(a), .555 - .035 * i + .035 * math.sin(a)) for a in (TAU * k / 16 - .001 for k in range(18))], .046 - .006 * i, self.top if i == 0 else band, self.chest)
         if kind == "hoodie":
             for q in (-1, 1):
-                st.tube("cord", [(q * .06, front(.4) + .035, .50), (q * .065, front(.4) - .015, .42), (q * .07, front(.3) - .012, .30)], .011, white, self.chest)
-            ball("pocket", (.185 * w, .06, .10), self.top, (0, front(0) + .045, -.02), self.chest, 28, 4)
+                st.tube("cord", [(q * .055, front(.4) + .02, .50), (q * .058, front(.4) - .012, .43), (q * .060, front(.3) - .012, .30)], .012, white, self.chest)
+            ball("pocket", (.140 * w, .020, .065), band, (0, front(0) - .002, .09), self.chest, 28, 5)
         if kind in ("track", "jacket"):
-            st.tube("zip", [(0, front(.4) + .02, .50), (0, front(.3) - .012, .30), (0, front(.1) - .01, .1), (0, front(0) + .02, -.12)], .012, white, self.chest)
-        cream = plastic("cream", (.90, .80, .62), .75, 0)
+            st.tube("zip", [(0, front(.4) + .02, .52), (0, front(.4) - .006, .46), (0, front(.3) - .006, .20)], .011, white, self.chest)
+            ball("pull", (.017, .012, .026), white, (0, front(.3) - .014, .455), self.chest, 14, 4)
         if kind in ("jacket", "cardigan"):
-            st.tube("neckline", [(.158 * w * math.cos(a), .02 + .145 * math.sin(a), .545 + .02 * math.sin(a)) for a in (TAU * k / 16 for k in range(18))], .044, cream, self.chest)
+            st.tube("neckline", [(.128 * math.cos(a), .01 + .118 * math.sin(a), .552 + .012 * math.sin(a)) for a in (TAU * k / 16 for k in range(18))], .034, cream if kind == "cardigan" else band, self.chest)
         if kind == "cardigan":
-            for z in (.38, .27, .16):
+            for z in (.42, .30, .18):
                 ball("button", .019, cream, (0, front(z) - .010, z), self.chest, 12)
         if kind in ("jacket", "cardigan"):
             o.data.materials.append(cream)
             for f in o.data.polygons:
-                f.material_index = int(.035 < f.center.z < .105)
+                f.material_index = int(kind == "cardigan" and -.13 < f.center.z < -.07)
         if kind == "overalls":
             den = self.legm
-            ball("bib", (.21, .055, .19), den, (0, front(.2) + .035, .16), self.chest, p=3.5)
+            ball("bib", (.175, .030, .17), den, (0, front(.2) - .002, .13), self.chest, p=5)
             for q in (-1, 1):
-                st.tube("strap", [(q * .15, front(.3) - .008, .28), (q * .17, front(.4) + .02, .42), (q * .16, -.02, .57), (q * .13, .20, .44)], .028, den, self.chest)
-                ball("clip", .028, plastic("goldclip", (.95, .60, .08), .3), (q * .145, front(.3) - .03, .29), self.chest, 12)
+                st.tube("strap", [(q * .13, front(.3) - .010, .27), (q * .14, front(.4) - .004, .42), (q * .14, -.10, .555), (q * .13, .06, .56), (q * .12, .19, .40)], .024, den, self.chest)
+                ball("clip", .028, plastic("goldclip", (.95, .60, .08), .3), (q * .13, front(.3) - .034, .28), self.chest, 12)
         if kind == "shirt":
             for q in (-1, 1):
-                o = ball("collar", (.085, .03, .045), self.top, (q * .075, front(.4) + .055, .515), self.chest, 16)
+                o = ball("collar", (.075, .026, .040), self.top, (q * .066, -.125, .555), self.chest, 16)
                 o.rotation_euler = (.5, q * .55, 0)
         if self.c.get("tie"):
             t = plastic("tie_" + self.who, self.c["tie"], .5)
-            ball("knot", (.040, .03, .035), t, (0, front(.4) + .025, .475), self.chest, 16)
-            ball("tie", (.052, .018, .20), t, (0, front(.3) - .002, .26), self.chest, 20, 2.4)
+            ball("knot", (.040, .03, .035), t, (0, front(.4) + .010, .505), self.chest, 16)
+            ball("tie", (.052, .018, .20), t, (0, front(.3) - .006, .29), self.chest, 20, 2.4)
         if self.c.get("badge"):
-            ball("badge", (.042, .018, .048), plastic("goldclip", (.95, .60, .08), .3), (.14 * w, front(.3) + .015, .34), self.chest, 12)
+            ball("badge", (.042, .018, .048), plastic("goldclip", (.95, .60, .08), .3), (.13 * w, front(.3) - .004, .38), self.chest, 12)
         if self.c.get("apron"):
             a = plastic("apron", self.c["apron"], .75)
-            ball("apron", (.235 * w, .05, .30), a, (0, front(.1) + .035, .07), self.chest, p=3.5)
+            ball("apron", (.215 * w, .030, .30), a, (0, front(.1) - .002, .09), self.chest, p=3.5)
             tag = st.box("tag", (.13, .02, .06), (.12, front(.2) - .022, .27), white, .008, parent=self.chest)
             tag.rotation_euler.x = -.1
-        self.arm = {q: Limb("arm", .088 * (1 + (w - 1) * .5), .30, .27, self.top, self.top, self.chest) for q in (-1, 1)}
-        self.leg = {q: Limb("leg", .105 * (1 + (w - 1) * .5), .28, .30, self.legm, self.legm, self.root) for q in (-1, 1)}
+        self.arm = {q: Limb("arm", .074 * (1 + (w - 1) * .4), .32, .30, self.top, self.skin if kind in ("shirt", "overalls") and not self.c.get("tie") else self.top, self.chest) for q in (-1, 1)}
+        self.leg = {q: Limb("leg", .090 * (1 + (w - 1) * .4), .42, .42, self.legm, self.legm, self.root) for q in (-1, 1)}
         self.hand, self.foot = {}, {}
         for q in (-1, 1):
             h = self.hand[q] = st.empty("hand", (q * .42, 0, 0), self.chest)
-            ball("palm", (.082, .062, .088), self.skin, (0, 0, -.055), h, 24)
-            ball("thumb", (.030, .030, .050), self.skin, (-q * .066, -.022, -.045), h, 16).rotation_euler = (0, -q * .6, 0)
-            for i in range(3):
-                ball("finger", (.027, .034, .052), self.skin, ((i - 1) * .047, -.008, -.120), h, 16)
+            ball("palm", (.078, .070, .082), self.skin, (0, 0, -.045), h, 28)
+            ball("thumb", (.028, .028, .042), self.skin, (-q * .062, -.036, -.045), h, 16).rotation_euler = (0, -q * .6, 0)
             o = self.aim = getattr(self, "aim", {})
             o[q] = capsule("aim", .028, .025, .12, self.skin, h, 14)
             o[q].location = (0, -.010, -.115)
-            st.tube("cuff", [(.090 * math.cos(a), .090 * math.sin(a), .012) for a in (TAU * k / 12 for k in range(14))], .020, trim if kind != "shirt" else self.top, h)
+            if self.arm[q].b.data.materials[0] == self.top:
+                ball("cuff", (.080, .080, .036), band, (0, 0, .030), h, 24, 3.5)
+            else:  # short sleeves: a stripe at the elbow
+                ball("sleeve", (.086, .086, .11), self.top, (0, 0, -.25), self.arm[q].a, 24, 3.6)
+                ball("stripe", (.0875, .0875, .010), cream, (0, 0, -.315), self.arm[q].a, 24, 3.6)
             s = self.foot[q] = st.empty("foot", (q * .14, 0, 0), self.root)
-            ball("shoe", (.112, .175, .092), self.shoe, (0, -.050, .070), s, 28, 2.6)
-            ball("sole", (.120, .185, .035), white, (0, -.050, .026), s, 28, 3)
+            ball("shoe", (.098, .155, .072), self.shoe, (0, -.055, .085), s, 32, 4)
+            ball("ankle", (.090, .095, .075), self.shoe, (0, 0, .135), s, 28, 3.4)
+            for k in range(2):
+                st.tube("lace", [(-.045, -.118 - .035 * k, .152 - .004 * k), (0, -.120 - .035 * k, .160 - .004 * k), (.045, -.118 - .035 * k, .152 - .004 * k)], .007, cream, s)
+            ball("sole", (.106, .166, .026), band if sum(self.c["shoes"]) > 2 else white, (0, -.055, .024), s, 32, 5)
 
     # ------------------------------------------------ face
     def fy(self, x, z):
@@ -396,30 +402,29 @@ class Person:
         return -b * max(.02, 1 - abs(x / a) ** P - abs(z / c) ** P) ** (1 / P)
 
     def face(self):
-        self.R = (.455, .425, .455)
+        self.R = (.450, .425, .475)
         self.head = st.empty("head", (0, -.005, .60 + .40 * self.big), self.chest)
         self.head.scale = (self.big,) * 3
-        ball("neck", (.13, .13, .13), self.skin, (0, 0, .60), self.chest, 20)
+        ball("neck", (.105, .105, .13), self.skin, (0, 0, .60), self.chest, 20)
         ball("skull", self.R, face_skin(self.c["skin"], SKIN[self.c["skin"]]), (0, 0, -.02), self.head, 72, P)
         for q in (-1, 1):
             e = ball("ear", (.060, .078, .100), self.skin, (q * .455, .03, -.05), self.head, 20)
             e.rotation_euler = (0, q * .15, 0)
-        nose = plastic("nose_" + self.c["skin"], tuple(min(1, x * k) for x, k in zip(SKIN[self.c["skin"]], (1.10, .74, .70))), .55, .05, 0, .18)
-        ball("nose", (.070, .066, .062), nose, (0, self.fy(0, -.085) - .026, -.085), self.head, 20)
+        nose = plastic("nose_" + self.c["skin"], tuple(min(1, x * k) for x, k in zip(SKIN[self.c["skin"]], (1.06, .90, .86))), .55, .05, 0, .18)
+        ball("nose", (.052, .055, .050), nose, (0, self.fy(0, -.080) - .024, -.080), self.head, 20)
         lidline = plastic("lidline", (.085, .018, .014), .6, 0)
         ball_, glint = iris("iris_" + self.c.get("eyes", "brown"), EYES[self.c.get("eyes", "brown")]), st.glow("glint", (1, 1, 1), 2.2) if not bpy.data.materials.get("glint") else bpy.data.materials["glint"]
         lidm = self.skin
         self.eye, self.lid, self.low, self.brow = {}, {}, {}, {}
         for q in (-1, 1):
-            x, z, r = q * .172, .050, .150
-            hold = st.empty("eyehold", (x, self.fy(x, z) + .072, z), self.head)
+            x, z, r = q * .184, .040, .138
+            hold = st.empty("eyehold", (x, self.fy(x, z) + .050, z), self.head)
             hold.rotation_euler.z = q * .16
-            hold.scale = (1, .84, 1.06)
+            hold.scale = (1, .92, 1.04)
             e = self.eye[q] = st.empty("gaze", parent=hold)
             d = ball("eyeball", r, ball_, (0, 0, 0), e, 48)
             d["iris"] = 1.0
-            ball("glint", (.015, .006, .020), glint, (-.030, -r + .005, .040), e, 14).visible_shadow = False
-            ball("glint", (.006, .004, .006), glint, (.022, -r + .002, -.024), e, 10).visible_shadow = False
+            ball("glint", (.021, .006, .025), glint, (.032, -r + .008, .038), e, 14).visible_shadow = False
             self.pup = getattr(self, "pup", {})
             self.pup[q] = d
             for name, up in (("lid", 1), ("low", -1)):  # half shells that turn over the eye
@@ -429,9 +434,9 @@ class Person:
                 f = [(len(v) - 1, i, (i + 1) % n) for i in range(n)] + [(j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n) for j in range(8) for i in range(n)]
                 o = st.mesh_obj(name, v, f, lidm, parent=hold)
                 m = o.modifiers.new("t", "SOLIDIFY")
-                m.thickness, m.offset = .010, 1
+                m.thickness, m.offset = .016, 1
                 getattr(self, name)[q] = o
-                if up > 0:  # the dark line where the lid ends
+                if up > 0 and self.c.get("lashes"):  # the dark line where the lid ends
                     st.tube("lidline", [(R * 1.02 * math.cos(a), R * 1.02 * math.sin(a), .001) for a in (math.radians(-172 + 164 * k / 14) for k in range(15))], .0062, lidline, o)
                 if up > 0 and self.c.get("lashes"):
                     lash = lidline
@@ -440,22 +445,22 @@ class Person:
                         a = math.radians(-22 - 20 * k) if q > 0 else math.radians(-158 + 20 * k)
                         st.tube("lash", [(R * math.cos(a), R * math.sin(a), 0), (R * 1.22 * math.cos(a), R * 1.22 * math.sin(a), .03)], .0075, lash, o)
             b = self.brow[q] = st.empty("brow", (x, self.fy(x, .235) - .012, .235), self.head)
-            fat = .022 if self.c.get("lashes") else .032
-            bx = [q * u for u in (-.105, -.05, .01, .07, .118)]
-            lock([(u, self.fy(x + u, .235) - self.fy(x, .235), z) for u, z in zip(bx, (-.012, .012, .022, .012, -.020))], [(0, -1, .2)] * 5, fat, .026, clay("brow_" + self.c["hair"], tuple(v * .8 for v in HAIR[self.c["hair"]])), b, 1, lambda s: min(1, .72 + 1.2 * s) * max(0, 1 - max(0, (s - .3) / .72) ** 2) ** .5, .08, "browhair")
+            fat = .017 if self.c.get("lashes") else .026
+            bx = [q * u for u in (-.082, -.04, 0, .04, .082)]
+            lock([(u, self.fy(x + u, .235) - self.fy(x, .235), z) for u, z in zip(bx, (-.004, .003, .006, .003, -.004))], [(0, -1, .2)] * 5, fat, .026, clay("brow_" + self.c["hair"], tuple(v * .8 for v in HAIR[self.c["hair"]])), b, 1, lambda s: max(.02, 1 - abs(2 * s - 1) ** 5) ** .4, .0, "browhair")
         self.mouth()
         for q in (-1, 1):
             x = q * .275
             if self.c.get("freckles"):
                 for i, (a, b) in enumerate(((.03, .02), (-.03, .025), (0, -.015))):
                     fx = x - q * .05 + a
-                    ball("freckle", (.010, .006, .010), plastic("freckle", tuple(k * .55 for k in SKIN[self.c["skin"]]), .6, 0), (fx, self.fy(fx, b - .115) + .0045, b - .115), self.head, 8)
+                    ball("freckle", (.009, .006, .009), plastic("freckle", tuple(k * .55 for k in SKIN[self.c["skin"]]), .6, 0), (fx, self.fy(fx, b - .115) + .0045, b - .115), self.head, 8)
 
     def mouth(self):
         N, Z = 48, -.225
         inner, tongue, teeth, lip = plastic("mouthin", (.10, .008, .010), .6, 0), plastic("tongue", (.75, .14, .14), .45), plastic("teeth", (.93, .91, .86), .25, .4), plastic("lip_" + self.c["skin"], tuple(x * .12 + y for x, y in zip(SKIN[self.c["skin"]], (.035, .004, .008))), .6, 0)
         # width, how far the top goes up, how far the bottom goes down, curve
-        S = {"Basis": (.080, .003, .003, 0), "A": (.098, .028, .100, 0), "E": (.128, .026, .048, .008), "O": (.056, .046, .062, 0), "Smile": (.120, .004, .012, .044), "Frown": (.092, .003, .003, -.036)}
+        S = {"Basis": (.074, .002, .002, 0), "A": (.098, .028, .100, 0), "E": (.128, .026, .048, .008), "O": (.056, .046, .062, 0), "Smile": (.120, .004, .012, .044), "Frown": (.092, .003, .003, -.036)}
 
         def ring(k, grow=0.0, push=.004):
             w, up, dn, cu = S[k]
@@ -472,7 +477,7 @@ class Person:
         fc = [(i, i + 1, N - 2 - i, N - 1 - i) for i in range(half - 1)]
 
         def lips(k):
-            return ring(k, -.001, .005) + ring(k, .006, .014) + ring(k, .014, .001)
+            return ring(k, -.001, .005) + ring(k, .004, .010) + ring(k, .009, .001)
 
         def bar(k):  # upper teeth: a strip that hangs from the top of the mouth
             w, up, dn, cu = S[k]
@@ -535,13 +540,13 @@ class Person:
                     ball("tuft", (.095, .095, .10), m, p, h, 16)
         elif style == "twists":
             cap(1.03, .30, -.20)
-            for i in range(46):
-                ph, th = math.acos(1 - .74 * (i + .5) / 46), i * 2.39996
+            for i in range(30):
+                ph, th = math.acos(1 - .74 * (i + .5) / 30), i * 2.39996
                 if ph > .80 and math.cos(th) < -.35:
                     continue
                 p = on(th, ph, 1.07)
                 d = Vector((p.x * .7, p.y * .7 + .04, p.z + .12)).normalized()
-                o = capsule("twist", .070, .060, .060, m, h, 18)
+                o = capsule("twist", .100, .092, .050, m, h, 22)
                 o.rotation_mode, o.location, o.rotation_quaternion = "QUATERNION", p + d * .075, (-d + Vector((rnd.uniform(-.25, .25), rnd.uniform(-.25, .25), 0))).to_track_quat("-Z", "Y")
         elif style in ("mop", "fringe"):
             cap(1.045, .375, -.20, -.04)
@@ -572,9 +577,9 @@ class Person:
         if c.get("glasses"):
             m = plastic("frames_" + self.who, (.012, .010, .012), .28, .5)
             for q in (-1, 1):
-                x, z = q * .176, .050
-                st.tube("rim", [(x + .168 * math.cos(t), self.fy(x, z) - .080 + .14 * (q * .168 * math.cos(t)), z + .168 * math.sin(t)) for t in (TAU * i / 24 for i in range(26))], .0135, m, h)
-                st.tube("temple", [(q * .342, self.fy(.172, z) - .05, z + .03), (q * .44, -.12, z + .03), (q * .47, .05, z)], .012, m, h)
+                x, z = q * .184, .040
+                st.tube("rim", [(x + .158 * math.cos(t), self.fy(x, z) - .088 + .20 * (q * .158 * math.cos(t)), z + .158 * math.sin(t)) for t in (TAU * i / 24 for i in range(26))], .0135, m, h)
+                st.tube("temple", [(q * .342, self.fy(.184, z) - .055, z + .03), (q * .44, -.12, z + .03), (q * .47, .05, z)], .012, m, h)
             st.tube("bridge", [(-.02, self.fy(0, .06) - .055, .075), (0, self.fy(0, .06) - .065, .085), (.02, self.fy(0, .06) - .055, .075)], .013, m, h)
         if c.get("band") and not c.get("hat"):
             m = cloth("band_" + self.who, c["band"])
@@ -645,7 +650,7 @@ class Person:
             jump = Q.get("jump", 0)
             root = Vector((*at, jump)) + Matrix.Rotation(yaw, 3, "Z") @ Vector(Q.get("move", (0, 0, 0)))
             _key(self.root, "location", root, f)
-            hz = (seat / s + .10) if seat is not None else .72 - Q.get("squat", 0) + lift
+            hz = (seat / s + .10) if seat is not None else HIP - Q.get("squat", 0) + lift
             _key(self.hip, "location", Vector((.02 * b2 * (seat is None) + Q.get("sway", 0), 0, hz + .006 * b1)), f)
             cr = Vector(Q.get("chest", (0, 0, 0)))
             _key(self.chest, "rotation_euler", Euler((cr.x + .03 * emph, cr.y + .02 * b2, cr.z)), f)
@@ -673,10 +678,10 @@ class Person:
                 self.pup[q]["iris"] = k
                 self.pup[q].keyframe_insert('["iris"]', frame=f)
                 # the shells turn about x: 0 = hidden behind, 1 = closed
-                _key(self.lid[q], "rotation_euler", Euler((math.radians(-44 + 66 * up), 0 if shut > .5 else -q * m[1] * .55 * min(1, up * 3), 0)), f)
-                _key(self.low[q], "rotation_euler", Euler((math.radians(60 - 74 * max(m[3], .25 * shut)), 0, 0)), f)
+                _key(self.lid[q], "rotation_euler", Euler((math.radians(-50 + 72 * up), 0 if shut > .5 else -q * m[1] * .55 * min(1, up * 3), 0)), f)
+                _key(self.low[q], "rotation_euler", Euler((math.radians(50 - 64 * max(m[3], .25 * shut)), 0, 0)), f)
                 bh, bt = m[0] + .35 * emph + Q.get("brow", 0), m[1]
-                _key(self.brow[q], "location", Vector((q * (.172 - .012 * max(0, bt)), self.fy(.172, .245 + .05 * bh) - .014, .250 + .050 * bh)), f)
+                _key(self.brow[q], "location", Vector((q * (.178 - .012 * max(0, bt)), self.fy(.178, .235 + .05 * bh) - .012, .238 + .050 * bh)), f)
                 _key(self.brow[q], "rotation_euler", Euler((0, -q * bt * .95, 0)), f)
             # the mouth: opening follows the voice, its shape wanders between vowels
             v = .5 + .5 * math.sin(t * 11 + ph) if loud > .05 else 0
@@ -693,15 +698,17 @@ class Person:
                 for kb in self.keys:
                     kb[k].value = lips[k]
                     kb[k].keyframe_insert("value", frame=f)
-            self.limbs(Q, f, seat, b1, emph, walk, jump, cr, hz)
+            self.limbs(Q, f, seat, b1, emph, walk, jump, cr, hz, act)
 
-    def limbs(self, Q, f, seat, b1, emph, walk, jump, cr, hz):
+    def limbs(self, Q, f, seat, b1, emph, walk, jump, cr, hz, act=""):
         w = self.w
         for q, side in ((-1, "R"), (1, "L")):  # R is their right hand: screen left
-            top = Vector((q * .275 * w, 0, .43))
-            x, y, z, *more = Q.get("hand" + side, (.40, -.06, -.06))
-            if seat is not None and "hand" + side not in Q:
-                x, y, z = .17, -.36, .02
+            top = Vector((q * .285 * w, 0, .455))
+            x, y, z, *more = Q.get("hand" + side, REST)
+            if seat is not None and ("hand" + side not in Q or act == "idle"):
+                x, y, z = (.17, -.40, .24) if seat > .58 else (.17, -.36, .02)  # on the desk, or in the lap
+            if z > .60:  # what reaches for the head follows its size
+                x, y, z = x * .88, y * .80, .60 + (z - .60) * (self.big / .93)
             z += .012 * b1
             end, d = self.arm[q].pose(top, (q * x * (w if x > .2 else 1), y, z), (q * .8, .7, -.5) if not more else (q * more[0], more[1], more[2]), f)
             h = self.hand[q]
@@ -709,15 +716,15 @@ class Person:
             _key(h, "location", end, f)
             _key(h, "rotation_quaternion", (d + Vector(Q.get("palm" + side, (0, 0, 0)))).to_track_quat("-Z", "Y"), f)
             _key(self.aim[q], "scale", Vector((1, 1, 1)) * (max(.01, Q.get("finger", 0)) if q < 0 else .01), f)
-            hip = Vector((q * .135 * w + self.hip.location.x * .5, 0, hz - .06))
+            hip = Vector((q * .128 * w + self.hip.location.x * .5, 0, hz - .06))
             if seat is not None:
                 kick = .05 * math.sin(f * .12 + q) if self.c["size"] < .8 else 0
-                ft = Vector((q * .16 * w, -.50 + kick, max(.12, hz - .10 - .58 * 0 - .56) if hz > .75 else .10))
+                ft = Vector((q * .16 * w, -.44 + kick, max(.12, hz - .10 - .58 * 0 - .56) if hz > .75 else .10))
                 bend = (0, -1, .6)
             else:
                 st_ = math.sin(walk + (0 if q > 0 else math.pi)) if walk else 0
                 li = max(0, math.cos(walk + (0 if q > 0 else math.pi))) * .13 if walk else 0
-                ft = Vector((q * (.150 * w + Q.get("stance", 0)), -st_ * .26, .115 + li + (.02 if jump else 0)))
+                ft = Vector((q * (.138 * w + Q.get("stance", 0)), -st_ * .26, .115 + li + (.02 if jump else 0)))
                 bend = (q * .25, -1, .1)
             e, d = self.leg[q].pose(hip, ft, bend, f)
             _key(self.foot[q], "location", Vector((e.x, e.y, e.z - .115)), f)
@@ -733,7 +740,7 @@ def mix(a, b, k):
     return tuple(x + (y - x) * k for x, y in zip(a, b))
 
 
-REST = (.40, -.06, -.06)
+REST = (.335, -.035, -.17)
 
 
 def _idle(t, d, b1, b2, e):
