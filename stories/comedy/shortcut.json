@@ -66,7 +66,7 @@
  "lines": [
   {
    "who": "jay",
-   "line": "My homeboy's got a f***ing shortcut to everything! School's ten minutes away, bro, like straight down the road, and he stops, and he goes,",
+   "line": "School's ten minutes away, and we walked for three hours. It's straight down the road, bro, and my homeboy stops, and he goes,",
    "scene": 0,
    "aside": true,
    "show": "moose",
@@ -75,7 +75,7 @@
    "cam": "close",
    "how": "dry, low energy, telling a friend",
    "then": [
-    "School's ten minutes",
+    "It's straight down",
     "point",
     "smug",
     "wide"

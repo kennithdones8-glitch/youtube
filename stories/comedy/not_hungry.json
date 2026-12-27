@@ -42,24 +42,30 @@
  "lines": [
   {
    "who": "jay",
-   "line": "My homeboy's never f***ing hungry till I order! We're at Big Bun, and I ask him three times, bro, do you want anything at all?",
+   "line": "I keep buying burgers, and I haven't eaten one. We're at Big Bun, and I ask my homeboy three times, bro, do you want anything at all?",
    "scene": 0,
    "aside": true,
-   "show": "moose",
-   "act": "shrug",
-   "mood": "happy",
+   "show": "jay",
+   "act": "explain",
+   "mood": "sad",
    "cam": "close",
    "how": "dry, low energy, telling a friend",
    "react": {
-    "jay": [
-     "point",
-     "neutral"
+    "moose": [
+     "shrug",
+     "happy"
     ],
     "boss": [
      "still",
      "deadpan"
     ]
-   }
+   },
+   "then": [
+    "We're at Big Bun",
+    "explain",
+    "neutral",
+    "wide"
+   ]
   },
   {
    "who": "moose",
