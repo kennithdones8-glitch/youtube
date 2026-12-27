@@ -29,6 +29,18 @@ def test_only_the_opening_and_close_ups_cost_more():
     assert {p[3] for p in parts(260, [[0, "face"]], 2, 720, 10, True, False)} == {720}
 
 
+@pytest.mark.parametrize("n", (95, 150, 234, 261))
+def test_his_full_turn_is_drawn_frame_by_frame(n):
+    for seed in (0, 1, 2):
+        plan, fast = pipeline.angles(n, None, seed), pipeline.spin("celebrate", n, 30)
+        old, got = parts(n, plan, 2, 720, 10, False, True), parts(n, plan, 2, 720, 10, False, True, fast)
+        assert got[0][0] == 0 and got[-1][1] == n and all(a[1] == b[0] for a, b in zip(got, got[1:]))
+        real = set(frames_of({"parts": got}))
+        assert set(range(*fast)) <= real and set(frames_of({"parts": old})) <= real  # frames that exist are used again
+        assert all(b in real and b - 1 in real for a, b, step, *_ in got[:-1] if step > 1 and b not in {p[0] for p in plan})
+    assert pipeline.spin("walk", n, 30) is None
+
+
 def test_a_shot_that_was_begun_is_finished_the_same_way(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA", tmp_path)
     st = Studio(DB(tmp_path / "s.db"), dict(config.DEFAULTS), SimpleNamespace(available=lambda: False))
