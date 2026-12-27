@@ -1,0 +1,86 @@
+"""Fetch the scanned rocks, trees, ground and skies the sets are built from (Poly Haven, public domain CC0, free, no account).
+
+python scripts/scans.py           fetch what is missing, checked against the checksums in assets/scans.json
+python scripts/scans.py --list    rewrite assets/scans.json from Poly Haven (after adding a piece to WANT)
+Only plain downloads: nothing about you or your videos is sent.
+"""
+import hashlib
+import json
+import os
+import sys
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LIST, LIB = ROOT / "assets" / "scans.json", ROOT / "data" / "scans"
+WANT = {
+    "sky": ("2k", ["misty_pines", "belfast_sunset_puresky", "qwantani_dusk_2_puresky", "qwantani_sunset_puresky"]),
+    "surface": ("2k", ["forest_leaves_03", "forest_ground_04", "mossy_rock", "river_small_rocks", "large_sandstone_blocks_01"]),
+    "model": ("1k", ["rock_moss_set_01", "rock_moss_set_02", "fir_tree_01", "fir_sapling_medium", "fern_02", "dead_tree_trunk_02", "grass_medium_01", "wooden_crate_02"]),
+    "large model": ("2k", ["rock_face_02"]),
+}
+
+
+def get(url):
+    err = None
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "scan-fetch/1.0"}), timeout=120) as r:
+                return r.read()
+        except OSError as e:
+            err = e
+    raise err
+
+
+def listing():
+    out = {}
+    for kind, (res, names) in WANT.items():
+        for a in names:
+            f = json.loads(get("https://api.polyhaven.com/files/" + a))
+            if kind == "sky":
+                got = {f"{a}/{a}.hdr": f["hdri"][res]["hdr"]}
+            elif kind == "surface":
+                got = {}
+                for q in ("Diffuse", "Rough", "Displacement"):
+                    e = f[q][res].get("jpg") or f[q][res]["png"]
+                    got[f"{a}/{q}{Path(e['url']).suffix}"] = e
+            else:
+                e = f["blend"][res]["blend"]
+                got = {f"{a}/{a}.blend": e, **{f"{a}/{p}": x for p, x in e.get("include", {}).items()}}
+            out.update({p: {"url": e["url"], "md5": e["md5"], "size": e["size"]} for p, e in got.items()})
+    return out
+
+
+def fetch(item, lib=LIB):
+    path, e = item
+    dst = (lib / path).resolve()
+    if lib.resolve() not in dst.parents or not e["url"].startswith("https://dl.polyhaven.org/"):
+        raise ValueError(f"Not a scan file: {path}")
+    if dst.exists() and dst.stat().st_size == e["size"]:
+        return 0
+    b = get(e["url"])
+    if hashlib.md5(b).hexdigest() != e["md5"]:
+        raise ValueError(f"{path} arrived damaged")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(dst.name + ".part")
+    tmp.write_bytes(b)
+    os.replace(tmp, dst)
+    return len(b)
+
+
+def main():
+    if "--list" in sys.argv:
+        LIST.write_text(json.dumps(listing(), indent=1, sort_keys=True) + "\n")
+    files = json.loads(LIST.read_text())
+    todo = {p: e for p, e in files.items() if not (LIB / p).exists() or (LIB / p).stat().st_size != e["size"]}
+    if todo:
+        print(f"Fetching {len(todo)} scanned rocks, trees and skies ({sum(e['size'] for e in todo.values()) / 1e6:.0f} MB)", flush=True)
+    with ThreadPoolExecutor(6) as pool:
+        for _ in pool.map(fetch, todo.items()):
+            pass
+    print(f"Scans ready: {len(files)} files, {sum(e['size'] for e in files.values()) / 1e6:.0f} MB")
+
+
+if __name__ == "__main__":
+    main()

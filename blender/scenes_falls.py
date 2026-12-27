@@ -11,6 +11,7 @@ import scenes_pigeon as pg
 import scenes_sky as sky
 import scenes_wave as wv
 import scenes_wow as wow
+import scans as sc
 import scenes_crystal as cr
 import studio as st
 
@@ -211,7 +212,8 @@ FX, FY = 3.05, 3.9                                         # the open falls
 def kettle_split(ctx):
     """A gorge in the autumn north woods: the river splits on a nose of dark rock. On the right it falls into a pool like any waterfall; on the left it pours into a hole in the stone and is gone."""
     F, r = ctx.frames, random.Random(50)
-    sky._daysky((.060, .170, .400), (.92, .84, .74), .85, .55)
+    day = ctx.p.get("light", "mist")
+    sc.mood(day, (1.5, 3, 1.5))
     TOP = 4.9
 
     def h(x, y):
@@ -234,37 +236,53 @@ def kettle_split(ctx):
         z += (-3.2 - z) * st.smooth((KR + .08 * st.fbm(x, y, .6, 3, 2) - d) / .14)
         flat = _bump(x, y, -1.1, -2.5, 1.4)
         return z * (1 - flat) + .20 * flat + .05 * st.fbm(x, y, .5, 4, 8) * (1 - flat)
-    st.terrain("gorge", 26, 640, h, _wetrock(), (1, 6))
-    _river(ctx, "plungepool", 16, (2.0, 1.0), -.02, (.15, -.6), ((FX, 3.2, 2.6), (FX - .2, 1.6, 1.8)))
+    st.terrain("gorge", 30, 640, h, sc.ground("gorge", -.02, .30, dark=.52, cool=(.86, .92, .90)), (1, 7))
+    sc.water(ctx, -.02, h, 16, (2.0, 1.0), (-.10, .7), ((FX, 3.1, 4.2),))
     wm = _watermat(ctx, "rivermfall", 4.4)
     lipz = TOP - .35
     _sheet([(FX, 7.6, lipz + .16), (FX, 5.2, lipz + .10), (FX, 4.45, lipz - .15), (FX, 4.05, lipz - 1.3), (FX, 3.75, 2.0), (FX, 3.55, .0)], [.78, .74, .74, .80, .92, 1.08], wm, 2, .14)
     _sheet([(FX - .1, 4.35, lipz - .2), (FX - .15, 3.90, lipz - 1.4), (FX - .2, 3.50, 1.6), (FX - .2, 3.30, .0)], [.40, .48, .60, .72], wm, 7, .16)
     _sheet([(KX + .1, 7.6, lipz + .16), (KX + .1, 5.2, lipz + .10), (KX + .1, 4.55, lipz - .15), (KX + .05, 4.0, lipz - 1.0), (KX, 3.45, 2.2), (KX, 3.2, .4)], [.55, .50, .48, .48, .46, .46], wm, 4, .14)
     _sheet([(KX, 4.4, lipz - .25), (KX - .02, 3.75, lipz - 1.3), (KX - .02, 3.2, 2.0), (KX, 3.05, .6)], [.26, .30, .34, .34], wm, 9, .16)
-    _spray(ctx, r, (FX - .1, 3.2, .05), .9, 110, 1.15)
-    _spray(ctx, r, (KX, 3.0, 1.75), .35, 40, .75, 1.3)
-    _woods(r, 46, (-9, 12), (6.2, 20), h, lambda x, y, z: z > 3.9 and abs(x - KX) > .9 and abs(x - FX) > 1.2, (.42, .80), .5)
-    _woods(r, 10, (-7, -3.2), (.5, 6), h, lambda x, y, z: z > 3.6, (.40, .65), .6)
-    for i in range(26):
-        x, y = r.uniform(-3.2, 5.2), r.uniform(-.9, 1.4)
-        if math.hypot(x + 1.1, y + 2.4) < 1.5 or x < .3 and y < .2:
-            continue
-        s = r.uniform(.10, .38)
-        o = st.rock("boulder", (s, s * .85, s * .62), _wetrock(), i, 3, .3)
-        o.location, o.rotation_euler = (x, y, h(x, y) + s * .2), (0, 0, r.uniform(0, 6))
-    _leaves(ctx, r, 60, ((-4, 5), (-3.4, .6)), h)
-    st.light("SUN", (-5, -5, 9), (1.5, 4, 2), 3.0, (1, .90, .74), .04)
-    st.light("AREA", (5, -4.5, 5.5), (1.6, 3, 2), 300, (.62, .78, 1), 3.4).visible_glossy = False
-    st.light("AREA", (-3.6, -4.8, 4.6), (.6, 3, 2.4), 260, (1, .90, .76), 3).visible_glossy = False
+    sc.mist(ctx, (FX - .1, 3.0, .0), 1.0, .9)
+    sc.mist(ctx, (KX, 2.75, 1.85), .30, .42, 5, .24, seed=9)
+    wall, rk = sc.face(.15), sc.rocks()
+    for x, y, z, yaw, k in ((-2.95, 2.75, -.5, 16, 1.16), (6.25, 2.55, -.5, -16, 1.16), (-7.0, 2.4, -.4, 44, 1.2), (10.0, 2.2, -.4, -46, 1.2)):
+        sc.put(wall, (x, y, z), (0, 0, math.radians(yaw)), k)
+    sc.put(wall, (1.75, 3.25, -.6), (0, 0, .10), (.24, .55, 1.16))                 # the nose that splits the river
+    for i in range(15):                                                            # the stone pot, built of old blocks
+        a = math.pi * (1.0 + 1.0 * i / 14)
+        k = r.uniform(.60, .82)
+        for lay in (0, 1):
+            z = (.02, .82)[lay] + r.uniform(-.08, .08)
+            d = 1.52 - .16 * lay
+            sc.put(rk[r.randrange(6)], (KX + d * math.cos(a), KY + d * .92 * math.sin(a), z), (r.uniform(-.2, .2), r.uniform(-.2, .2), r.uniform(0, 6.3)), k * (1, .86)[lay])
+    away = lambda x, y, d=1.3: math.hypot(x + 1.1, y + 2.5) > d
+    for x, y, k, i in ((4.9, 1.9, .75, 0), (5.4, .2, .6, 3), (-2.9, 1.6, .8, 2), (-3.5, -.3, .6, 4), (1.6, 1.0, .42, 8), (3.6, .2, .34, 10), (.9, -.4, .30, 11), (4.2, -1.5, .5, 1), (2.4, -2.2, .30, 7)):
+        sc.put(rk[i], (x, y, h(x, y) - .1 * k), (0, 0, r.uniform(0, 6.3)), k)
+    sc.scatter(r, rk, 130, lambda r: (lambda x, y: (x, y) if away(x, y, .9) else None)(r.uniform(-3.5, 5.5), r.uniform(-4, 1.6)), h, (.03, .11), .02, .3)
+    sc.woods(r, 60, (-10, 13), (6.4, 21), h, lambda x, y, z: z > 3.9 and abs(x - KX) > 1.1 and abs(x - FX) > 1.4, (.34, .60))
+    sc.woods(r, 7, (-8, -3.8), (0, 6), h, lambda x, y, z: z > 1.0, (.32, .5))
+    sc.woods(r, 7, (6.2, 11), (0, 6), h, lambda x, y, z: z > 1.0, (.32, .5))
+    fern, grass = sc.green()
+    small = sc.firs()[2]
+    sc.scatter(r, small, 26, lambda r: (lambda x, y: (x, y) if h(x, y) > 1.2 and abs(x - KX) > 1.9 and abs(x - FX) > 1.2 else None)(r.uniform(-6, 9), r.uniform(1, 7)), h, (.16, .34), .05)
+    bank = lambda r: (lambda x, y: (x, y) if away(x, y) and h(x, y) > .06 and not math.hypot(x - KX, y - KY) < 1.9 else None)(r.uniform(-4.6, 5.6), r.uniform(-4.6, 4.5))
+    sc.scatter(r, fern, 170, bank, h, (.45, 1.05), .02, .2)
+    sc.scatter(r, grass, 620, lambda r: (lambda p: p if p and p[1] < 2.5 else None)(bank(r)), h, (.6, 1.2))
+    sc.scatter(r, fern, 60, lambda r: (lambda x: (x, r.uniform(5.2, 6.6)) if abs(x - KX) > .9 and abs(x - FX) > 1.1 else None)(r.uniform(-5, 8)), h, (.6, 1.2))
+    log, = sc.load("dead_tree_trunk_02", ["dead_tree_trunk_02_LOD2"])
+    sc.tint(log, (.85, .85, .80), .8, .7)
+    sc.put(log, (3.9, -.75, .28), (.05, .10, 2.7), .85)
+    sc.sway(ctx)
     st.camera((-.5, -8.0, 3.5), (.30, 1.7, 2.45), ctx.move, ctx.amount, F, 28, (1.4, 3.0, 2.2), 7)
-    st.grade((.70, .76, .78), 12, 60, .24, .5, 1.0, .06)
+    sc.finish(day)
 
 
 def kettle_hole(ctx):
     """Right above the hole: a smooth stone cauldron, white water spinning down into the dark. Sticks and ping-pong balls go in, and none come out."""
     F, fps, r = ctx.frames, ctx.fps, random.Random(7)
-    sky._daysky((.080, .180, .380), (.88, .84, .78), .85, .6)
+    sc.mood("mist", (1.5, 2, 0))
     X, Y, R = 1.45, 1.2, 1.95
     fall = [(X + .6, 9.5, 2.55), (X + .6, 8.4, 2.5), (X + .5, 5.4, 2.1), (X + .35, 4.2, 1.55), (X + .25, 3.2, .5), (X + .2, 2.7, -1.3)]
 
@@ -280,7 +298,8 @@ def kettle_hole(ctx):
         d = math.hypot((x - X) / 1.05, (y - Y) / .92)
         z = .22 * st.fbm(x, y, 1.6, 6, 4) + .10 * st.fbm(x, y, .45, 4, 9)
         z += 1.9 * st.smooth((y - 3.9 - .6 * st.fbm(x, y, 1.6, 4, 2)) / 1.2) + 1.3 * st.smooth((x - 4.2) / 1.2)
-        z = _step(z, .34, .5) * .55 + z * .45
+        k = .55 * (1 - st.smooth((y - 5.5) / 2))
+        z = _step(z, .34, .5) * k + z * (1 - k)
         z += .16 * math.exp(-((d - R - .25) / .35) ** 2) + .30 * st.smooth((y - Y) / 1.5)
         w = R + .10 * st.fbm(x, y, .9, 4, 6)
         z += -4.6 * st.smooth((w - d) / .42)
@@ -289,7 +308,7 @@ def kettle_hole(ctx):
             z = min(z, mz - .24 + 3.2 * max(0, abs(x - mx) - .80 - .22 * st.fbm(x, y, .8, 4, 12)))
         f = _bump(x, y, -1.15, -2.0, 1.25)
         return z * (1 - f) + .02 * f
-    st.terrain("stone", 17, 620, h, _wetrock("kettlerock", (.030, .026, .025), (.185, .155, .135), True, .22), (.8, 2.4))
+    st.terrain("stone", 25, 760, h, sc.ground("kettlerock", -9, .45, dark=.46, moss=.95, cool=(.84, .92, .90)), (.8, 7.0))
     wm = _watermat(ctx, "rivermfall", 4.4)
     _sheet(fall, [1.0, 1.0, .88, .80, .78, .86], wm, 3, .16)
     _sheet([(x - .05, y - .10, z + .05) for x, y, z in fall], [.6, .6, .52, .50, .52, .60], wm, 8, .20)
@@ -337,33 +356,40 @@ def kettle_hole(ctx):
             e.keyframe_insert("location", frame=f)
             e.keyframe_insert("rotation_euler", frame=f)
             e.keyframe_insert("scale", frame=f)
-    _spray(ctx, r, (X + .15, 2.55, -.45), .75, 90, .8, 1.5)
-    _spray(ctx, r, (X + .12, 2.05, -.75), .50, 60, .75, .9)
-    _spray(ctx, r, (X + .16, 2.25, -.65), .60, 30, .85, .7)
-    _woods(r, 26, (-9, 11), (6.4, 15), lambda x, y: 1.9, lambda x, y, z: abs(x - X - .5) > 1.7, (.5, .9), .6)
-    _leaves(ctx, r, 70, ((-4.5, 5), (-3.2, 4)), h)
-    for i in range(14):
-        x, y, s = r.uniform(-4, 5), r.uniform(-1, 4.4), r.uniform(.10, .30)
-        if math.hypot((x - X), (y - Y)) < R + .5 or math.hypot(x + 1.1, y + 2.1) < 1.3:
-            continue
-        o = st.rock("boulder", (s, s * .85, s * .62), _wetrock(), i, 3, .3)
-        o.location = (x, y, h(x, y) + s * .2)
-    st.light("SUN", (-5, -5, 9), (1.5, 2, 0), 3.0, (1, .90, .74), .04)
-    st.light("AREA", (4.6, -3.4, 5.5), (X, Y, -.6), 300, (.62, .80, 1), 2.6).visible_glossy = False
+    sc.mist(ctx, (X + .15, 2.45, -.7), .7, .62, 9, .30, 64)
+    rk = sc.rocks(-9, (.70, .80, .76), .60, .50)
+    clear = lambda x, y: math.hypot((x - X) / 1.05, (y - Y) / .92) > R + .18 and math.hypot(x + 1.15, y + 2.0) > 1.0 and not (y > 2.7 and abs(x - bed(y)[0]) < 1.0)
+    for i in range(30):                                                            # broken blocks round the rim
+        a = TAU * i / 30 + r.uniform(-.08, .08)
+        d = R + r.uniform(.30, .60)
+        x, y, k = X + 1.05 * d * math.cos(a), Y + .92 * d * math.sin(a), r.uniform(.16, .42)
+        if clear(x, y):
+            sc.put(rk[r.randrange(13)], (x, y, h(x, y) - .16 * k), (r.uniform(-.2, .2), r.uniform(-.2, .2), r.uniform(0, 6.3)), k)
+    for x, y, k, i in ((-2.6, 2.6, .9, 0), (-3.4, .4, .8, 2), (4.9, 2.6, 1.0, 4), (5.0, .2, .7, 1), (-1.3, 4.3, .8, 5), (4.0, 4.7, .9, 3), (3.9, -1.9, .55, 6)):
+        sc.put(rk[i], (x, y, h(x, y) - .15 * k), (0, 0, r.uniform(0, 6.3)), k)
+    spot = lambda r: (lambda x, y: (x, y) if clear(x, y) else None)(r.uniform(-4.5, 6), r.uniform(-4.2, 6.5))
+    sc.scatter(r, rk, 110, spot, h, (.03, .11), .02, .3)
+    fern, grass = sc.green()
+    sc.scatter(r, fern, 330, lambda r: (lambda p: p if p and math.hypot(p[0] - X, p[1] - Y) > R + .55 and (p[1] > 1 or p[0] < -2 or p[0] > 3.6 or p[1] < -3) else None)(spot(r)), h, (.55, 1.25), .02, .2)
+    sc.scatter(r, grass, 900, spot, h, (.5, 1.1))
+    sc.scatter(r, sc.firs()[2], 30, lambda r: (lambda x, y: (x, y) if clear(x, y) and (abs(x - 1.5) > 4 or y > 5) else None)(r.uniform(-6, 9), r.uniform(1.5, 9)), h, (.18, .40), .05)
+    sc.woods(r, 60, (-10, 12), (6.8, 17), h, lambda x, y, z: abs(x - X - .5) > 1.6, (.36, .62), 11)
+    sc.sway(ctx)
     q = st.light("AREA", (X - .6, Y - 1.0, 4.6), (X, Y, -1.5), 150, (.80, .92, 1), 1.4)
     q.visible_glossy = q.visible_camera = False
     st.camera((-.5, -6.6, 5.6), (.40, 1.4, .45), ctx.move, ctx.amount, F, 26, (1.5, 1.4, .2), 6)
-    st.grade((.70, .76, .78), 11, 55, .22, .5, 1.0, .05)
+    sc.finish("mist")
 
 
 def kettle_under(ctx):
     """Down inside, under water: a pillar of bubbles hammers into a round stone chamber, and whatever fell in is spun round and round and ground to splinters."""
     F, fps, r = ctx.frames, ctx.fps, random.Random(11)
     st.world_color((.006, .030, .036), .7)
-    wall = _wetrock("drownedrock", (.012, .026, .026), (.090, .130, .115), False, .35)
+    wall = sc.rockskin("drownedrock", "mossy_rock", .26, .62, (.55, .95, .95))
     cr._cavern(wall, 9, 6.6, 12, 7.4, 3)
     X, Y = 1.55, 3.0
-    fl_ = _get("gravelbed", (.030, .040, .036), (.150, .165, .140), (.6, .85), 1.4, .9, 20)
+    fl_ = sc.rockskin("gravelbed", "river_small_rocks", .50, .75, (.60, .95, .95))
+    rk = sc.rocks(None, (.50, .86, .86), .7, .6)
     h = lambda x, y: .14 * st.fbm(x, y, 1.2, 6, 3) * (1 - _bump(x, y, -1.1, -2.5, 1.6)) - .55 * _bump(x, y, X, Y, 1.7)
     st.terrain("bed", 22, 260, h, fl_, (0, 3))
     for i in range(70):
@@ -371,8 +397,12 @@ def kettle_under(ctx):
         x, y = X + d * math.cos(a), Y + d * math.sin(a)
         if math.hypot(x + 1.1, y + 2.4) < 1.2 or y < -2.6:
             continue
-        o = st.rock("cobble", (s, s * .85, s * .62), wall, i, 3, .15)
-        o.location, o.rotation_euler = (x, y, h(x, y) + s * .25), (0, 0, a)
+        sc.put(rk[r.randrange(13)], (x, y, h(x, y) - .02), (r.uniform(-.3, .3), r.uniform(-.3, .3), a), s * 1.1)
+    face = sc.face(None, (.50, .86, .86), .6, .6)
+    for x, y, z, yaw, k in ((-3.6, 5.6, -.8, 34, 1.15), (6.2, 5.8, -.8, -34, 1.2), (1.2, 8.0, -.6, 0, 1.3), (-5.4, 1.2, -.8, 74, 1.1), (7.6, 1.4, -.8, -74, 1.1)):
+        sc.put(face, (x, y, z), (0, 0, math.radians(yaw)), k)
+    for x, y, k, i in ((-2.9, .6, .7, 0), (4.6, .4, .8, 2), (-2.6, 3.4, .9, 4), (5.4, 3.0, .9, 5), (3.3, -1.6, .4, 8)):
+        sc.put(rk[i], (x, y, h(x, y) - .1), (0, 0, r.uniform(0, 6.3)), k)
     bub = dr.hide(dr.ball("bubble", 1, dr.glass("bubbleglass", (.75, .95, .95), 1.4), (0, 0, 0), None, 1, 12))
     for i in range(420):                                     # driven down, then curling up and out
         a, ph, sp, s = r.uniform(0, TAU), r.random(), r.uniform(.28, .46), r.uniform(.014, .070) * (1.5 if i % 23 == 0 else 1)
@@ -390,23 +420,25 @@ def kettle_under(ctx):
             o.location = (X + d * math.cos(t), Y + d * math.sin(t), z)
             o.keyframe_insert("location", frame=f)
     # plume of white water
-    wm = _watermat(ctx, "plumewater", 5.2, .55, (.70, .93, .95), (.06, .22, .24), (4.0, .6), .55)
+    wm = _watermat(ctx, "plumewater", 5.2, .40, (.66, .93, .95), (.06, .22, .24), (7.0, .42), .45)
     A, J = 60, 40
-    for k_, (r0, sc) in enumerate(((.42, 1.0), (.66, .92))):
+    for k_, (r0, sink) in enumerate(((.42, 1.0), (.66, .92))):
         v, uvs = [], []
         for j in range(J + 1):
             u = j / J
-            rr = r0 * (1 + 1.1 * u ** 3) * (1 + .18 * st.fbm(u * 5, k_, 1, 4, 2))
+            rr = r0 * (1 + .45 * u ** 3) * (1 + .18 * st.fbm(u * 5, k_, 1, 4, 2))
             for i in range(A + 1):
                 t = TAU * i / A
                 q = rr * (1 + .20 * st.fbm(math.cos(t) * 1.6, math.sin(t) * 1.6 + u * 3, 1, 4, 5 + k_))
-                v.append((X + q * math.cos(t + u * 1.5), Y + q * math.sin(t + u * 1.5), 7.2 - 6.6 * sc * u))
+                v.append((X + q * math.cos(t + u * 1.5), Y + q * math.sin(t + u * 1.5), 7.2 - 6.6 * sink * u))
                 uvs.append((3 * i / A * rr / r0, 6.6 * u))
         o = st.mesh_obj("plume", v, [(j * (A + 1) + i, j * (A + 1) + i + 1, (j + 1) * (A + 1) + i + 1, (j + 1) * (A + 1) + i) for j in range(J) for i in range(A)], wm, True)
         o.visible_shadow = False
         lay = o.data.uv_layers.new(name="flow")
         for lp in o.data.loops:
             lay.data[lp.index].uv = uvs[lp.vertex_index]
+    for z, w, k, t in ((.35, .9, 1.25, .55), (1.3, .5, .9, .40), (2.6, .2, .55, .24), (4.2, .1, .42, .16)):   # the jet breaks up into clouds of tiny bubbles
+        sc.mist(ctx, (X, Y - .5, z), w, k, 6, t, 88, int(z * 10), (.60, .95, .94))
     # trapped things going round
     wood, balls = _get("driftstick", (.070, .042, .024), (.230, .150, .090), (.7, .9), 4, .6, 20), [_get("pong%d" % i, a_, b_, (.25, .4), 3, .05) for i, (a_, b_) in enumerate((((.78, .76, .70), (.92, .90, .84)), ((.72, .26, .020), (.92, .42, .05))))]
     for i in range(54):
@@ -441,9 +473,10 @@ def kettle_under(ctx):
 def kettle_lake(ctx):
     """Lake Superior at dusk: a cold inland sea, a lighthouse on a cliff, and a pale glow welling up from under the water, as if a hidden river came out down there."""
     F, fps, r = ctx.frames, ctx.fps, random.Random(80)
-    sky._daysky((.030, .060, .180), (.96, .46, .30), .75, .60)
+    sc.mood("dusk", (1.5, 5, 0))
     gs._ocean(ctx, -.25, 6, .20, .7, (.006, .022, .040), (.035, .110, .150), .18, size=100, res=16)
-    rock = _wetrock("shorerock", (.024, .020, .022), (.150, .115, .105), True, .25)
+    rock = sc.ground("shorerock", -.22, .55, dark=.55)
+    crag = sc.rockskin("cragrock", "mossy_rock", .22, .55, wet=-.2)
 
     def h(x, y):
         near = .30 * st.smooth((1.2 - y - 1.1 * st.fbm(x, y, 2.0, 5, 3)) / 1.0) - .75 * st.smooth((y - .2 - 1.0 * st.fbm(x, y, 1.8, 5, 6)) / 1.4)
@@ -455,10 +488,10 @@ def kettle_lake(ctx):
         d = 1 - math.hypot((x - 6.4) / 4.8, (y - 15) / 5.2) + .16 * st.fbm(x, y, 2.4, 5, 2)
         z = 4.6 * st.smooth(d / .22) + .5 * st.fbm(x, y, 2, 5, 4)
         return _step(z, .8, .6) * .6 + z * .4 - .9
-    st.terrain("cliff", 16, 420, cliff, rock, (7, 15))
+    st.terrain("cliff", 16, 420, cliff, crag, (7, 15))
     lx, ly = 3.9, 13.6
     lz = cliff(lx, ly)
-    white, brick, black = _get("lightwhite", (.52, .50, .45), (.76, .74, .68), (.6, .8), 2, .3), dr.blocks("lightbrick", (.22, .15, .085), (.44, .32, .19), (.30, .28, .24), (4, 4, 4), 1.0, .5, (.7, .9)), _get("signiron", (.008, .008, .009), (.028, .028, .030), (.35, .6), 6, .4, metallic=.4)
+    white, brick, black = _get("lightwhite", (.52, .50, .45), (.76, .74, .68), (.6, .8), 2, .3), sc.rockskin("lightbrick", "large_sandstone_blocks_01", .55, .95, (1, .97, .90)), _get("signiron", (.008, .008, .009), (.028, .028, .030), (.35, .6), 6, .4, metallic=.4)
     st.lathe("tower", [(0, -1), (.80, -1), (.72, 1.9), (.84, 1.95), (.84, 2.08), (0, 2.08)], brick, 8).location = (lx, ly, lz)
     st.lathe("gallery", [(0, 2.08), (.98, 2.08), (.98, 2.16), (0, 2.16)], white, 32).location = (lx, ly, lz)
     st.lathe("lampglass", [(.46, 2.16), (.46, 2.95)], dr.glass("lampglass", (1, .85, .6), 1.2), 10).location = (lx, ly, lz)
@@ -483,7 +516,22 @@ def kettle_lake(ctx):
     st.mesh_obj("houseroof", [(lx + 1.15, ly - .3, 0), (lx + 2.85, ly - .3, 0), (lx + 2.85, ly + 1.1, 0), (lx + 1.15, ly + 1.1, 0), (lx + 1.15, ly + .4, .62), (lx + 2.85, ly + .4, .62)], [(0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5)], black, False).location.z = cliff(lx + 2.0, ly + .4) + .95
     for q in (-.35, .35):
         st.box("housewindow", (.26, .03, .34), (lx + 2.0 + q, ly - .205, cliff(lx + 2, ly + .4) + .50), st.glow("cabin", (1, .70, .36), 3.0), 0)
-    _woods(r, 30, (3.0, 13), (13.5, 20), cliff, lambda x, y, z: z > 2.6 and math.hypot(x - lx, y - ly) > 1.5 and math.hypot(x - lx - 2, y - ly) > 1.8, (.30, .55), .2)
+    wall, rk = sc.face(-.1), sc.rocks(-.15)
+    for x, y, z, yaw, k in ((4.2, 9.7, -1.1, -10, 1.06), (8.5, 8.7, -1.1, 4, 1.12), (2.2, 12.6, -1.1, -58, 1.04), (12.4, 9.8, -1.1, 24, 1.1)):
+        sc.put(wall, (x, y, z), (0, 0, math.radians(yaw)), k)
+    for i in range(38):
+        a = r.uniform(3.1, 6.1)
+        sc.put(rk[r.randrange(13)], (6.4 + 5.9 * math.cos(a), 14.2 + 6.3 * math.sin(a), -.60), (0, 0, r.uniform(0, 6.3)), r.uniform(.4, 1.1))
+    house = lambda x, y: math.hypot(x - lx, y - ly) > 1.5 and math.hypot(x - lx - 2, y - ly) > 1.9
+    sc.woods(r, 34, (3.0, 13), (13.0, 20), cliff, lambda x, y, z: z > 2.6 and house(x, y) and y > ly + .8, (.20, .34), 0)
+    fern, grass = sc.green()
+    dry = lambda r: (lambda x, y: (x, y) if h(x, y) > .02 and math.hypot(x + 1.1, y + 2.5) > 1.2 else None)(r.uniform(-5, 6), r.uniform(-5, 1.6))
+    for x, y, k, i in ((-3.1, .3, .8, 0), (-2.4, 1.5, .5, 8), (3.7, .2, .9, 2), (4.6, -1.0, .8, 4), (2.3, .9, .5, 1), (.5, 1.3, .34, 10), (1.5, -1.2, .26, 11), (-3.4, -1.8, .7, 5), (3.1, -2.8, .4, 7), (.4, -.2, .2, 9)):
+        sc.put(rk[i], (x, y, h(x, y) - .12 * k), (0, 0, r.uniform(0, 6.3)), k)
+    sc.scatter(r, rk, 420, lambda r: (lambda x, y: (x, y) if math.hypot(x + 1.1, y + 2.5) > .9 else None)(r.uniform(-5, 6), r.uniform(-4.8, 1.9)), h, (.03, .16), .02, .3)
+    sc.scatter(r, grass, 420, dry, h, (.5, 1.1))
+    sc.scatter(r, fern, 40, lambda r: (lambda p: p if p and (p[0] < -2 or p[0] > 2.4) else None)(dry(r)), h, (.4, .8), .02, .2)
+    sc.sway(ctx)
     # the glow under the waves
     gm, n, b = st.material("welling")
     co = n.add("ShaderNodeTexCoord").outputs["Object"]
@@ -502,18 +550,17 @@ def kettle_lake(ctx):
             o.keyframe_insert("rotation_euler", frame=f)
     q = st.light("POINT", (1.5, 5.6, .7), (0, 0, 0), 130, (.20, 1, .88), .6)
     q.visible_camera = q.visible_glossy = False
-    st.light("SUN", (-8, 6, 1.8), (1.5, 5, 0), 2.2, (1, .52, .32), .03)
     st.light("AREA", (-4.0, -4.8, 4.6), (.2, .6, .6), 230, (1, .78, .60), 2.8).visible_glossy = False
     st.light("AREA", (4.8, -4.2, 5.2), (1, 2.6, .4), 260, (.44, .62, 1), 3.2).visible_glossy = False
     st.camera((-.5, -8.0, 2.4), (.25, 1.7, 2.35), ctx.move, ctx.amount, F, 28, (1.6, 6, 2.0), 7)
-    st.grade((.62, .38, .36), 18, 80, .30, .6, 1.0, .06)
+    sc.finish("dusk")
 
 
 def kettle_meter(ctx):
-    """Two hydrologists standing in the river with a measuring staff and a meter on a tripod. show=above: over the falls, it reads 123. show=below: past the falls, where the water boils up again, 121."""
+    """The scientists' measuring staff standing in the river, and their meter on a tripod. show=above: over the falls, it reads 123. show=below: past the falls, where the water boils up again, 121."""
     F, fps, r = ctx.frames, ctx.fps, random.Random(123)
     below = ctx.p.get("show", "above") == "below"
-    sky._daysky((.055, .170, .420), (.94, .84, .70), .88, .45)
+    sc.mood("gold", (1.5, 3, 0))
 
     def bank(y):
         return 2.1 + .9 * math.sin(y * .22 + (.6 if below else 0)) + .6 * st.smooth((y - 8) / 12)
@@ -526,39 +573,24 @@ def kettle_meter(ctx):
         z = -.62 + 1.0 * st.smooth(d / .9) + 2.4 * st.smooth((d - .8) / 4.5) * st.smooth((y + 1) / 5)
         f = _bump(x, y, -1.1, -2.5, 1.5)
         return (z + .14 * st.fbm(x, y, .9, 6, 3)) * (1 - f) + .28 * f
-    st.terrain("banks", 70, 560, h, _wetrock("riverbank", (.034, .028, .022), (.190, .155, .115), True, .5), (0, 26))
+    st.terrain("banks", 70, 560, h, sc.ground("riverbank", -.10, .12), (0, 26))
     BX, BY = 2.6, 4.9
-    _river(ctx, "riverrun", 50, (1.5, 18), -.10, (.10, -1.4), ((BX, BY, 2.6), (.75, 2.95, .62), (1.95, 3.75, .62)) if below else ((3.3, 6.5, 1.4), (.4, 9.0, 1.2), (.75, 2.95, .62), (1.95, 3.75, .62)), (.014, .024, .020), still=.55)
-    for i in range(44):
+    sc.water(ctx, -.10, h, 50, (1.5, 18), (-.08, 1.3), ((BX, BY, 3.2), (1.18, 2.6, .7)) if below else ((3.3, 6.5, 1.6), (.4, 9.0, 1.4), (1.18, 2.6, .7)), rough=.5, res=260)
+    rk = sc.rocks(0)
+    for i in range(70):
         y = r.uniform(.6, 20)
         x = cx(y) + r.choice((-1, 1)) * bank(y) * r.uniform(.72, 1.25) if i % 3 else cx(y) + r.uniform(-1.6, 1.6)
-        s = r.uniform(.14, .46)
-        if math.hypot(x - 1.4, y - 2.6) < 1.5 or (below and math.hypot(x - BX, y - BY) < 1.7):
+        k = r.uniform(.14, .50)
+        if math.hypot(x - 1.4, y - 2.6) < 1.6 or (below and math.hypot(x - BX, y - BY) < 1.8):
             continue
-        o = st.rock("boulder", (s, s * .85, s * .62), _wetrock(), i, 3, .3)
-        o.location, o.rotation_euler = (x, y, max(-.12, h(x, y)) + s * .16), (0, 0, r.uniform(0, 6))
+        sc.put(rk[r.randrange(13)], (x, y, max(-.30, h(x, y)) - .1 * k), (0, 0, r.uniform(0, 6.3)), k)
+    for x, y, k, i in ((-3.2, 1.0, .8, 0), (-3.6, 4.2, 1.0, 2), (5.0, 1.2, .8, 4), (5.6, 4.6, 1.1, 5), (.9, -1.0, .22, 9), (3.6, -1.3, .34, 11)):
+        sc.put(rk[i], (x, y, h(x, y) - .12 * k), (0, 0, r.uniform(0, 6.3)), k)
     if below:                                                 # water welling up from under the bed
-        m = _get("boilfoam", (.60, .68, .70), (.86, .92, .94), (.2, .5), 3, .5)
-        for i in range(9):
-            a, d = TAU * i / 9, 0 if i == 0 else r.uniform(.5, 1.0)
-            o = dr.ball("boil", 1, m if i % 2 else _get("boildark", (.030, .060, .054), (.110, .170, .155), (.05, .15), 2, .4), (BX + d * math.cos(a), BY + d * .7 * math.sin(a), -.12), None, 1, 30)
-            for f in range(0, F + 3, 3):
-                q = .5 + .5 * math.sin(f / fps * 2.4 + i * 1.7)
-                o.scale = (.50 + .16 * q, .40 + .12 * q, .10 + .13 * q)
-                o.keyframe_insert("scale", frame=f)
-        _spray(ctx, r, (BX, BY, .0), .5, 50, .5, .7)
-    # the two scientists, in waders
-    wade = _get("waders", (.030, .040, .026), (.095, .115, .075), (.5, .75), 4, .4, 20)
-    for i, (x, y, yaw, arms) in enumerate(((.75, 3.1, .55, ((1.35, .5), (1.2, .7))), (1.95, 3.9, -.25, ((1.0, 1.3), (.9, 1.35))))):
-        g, hh = cr._miner((x, y, -.42), yaw, i, 1.05, arms, False)
-        for q in (-1, 1):
-            st.tube("waderleg", [(q * .105, 0, .98), (q * .125, -.03, .55), (q * .135, 0, .0)], .135, wade, g, lambda u: 1.0 - .10 * math.sin(u * 9) * u)
-            st.tube("brace", [(q * .09, -.185, 1.18), (q * .10, -.17, 1.36), (q * .11, -.04, 1.51), (q * .09, .12, 1.42)], .016, wade, g)
-        st.lathe("waderbib", [(0, .62), (.20, .63), (.262, .70), (.258, .85), (.248, .97), (.240, 1.08), (.225, 1.20), (.205, 1.205)], wade, 32, g).scale = (1.13, .90, 1)
-        for f in range(0, F + 3, 3):
-            t = f / fps
-            g.rotation_euler = (.02 * math.sin(t * 1.3 + i), .02 * math.sin(t * 1.1 + 2 * i), yaw + .08 * math.sin(t * .8 + i))
-            g.keyframe_insert("rotation_euler", frame=f)
+        sc.boil(ctx, BX, BY, -.09)
+        sc.mist(ctx, (BX, BY, .0), .6, .5, 6, .20)
+    for q in sc.load("wooden_crate_02", ["wooden_crate_02_crate", "wooden_crate_02_lid"]):  # their gear
+        sc.put(q, (3.55, .45, h(3.55, .45) - .02), (0, 0, .5), .9)
     steel, yel = _get("wellsteel", (.12, .13, .14), (.32, .34, .36), (.3, .55), 4, .3, metallic=.6), _get("meteryellow", (.52, .36, .020), (.82, .60, .060), (.3, .5), 3, .15)
     red = _get("staffred", (.42, .030, .020), (.68, .070, .045), (.4, .6), 4, .1)
     white = _get("staffwhite", (.60, .60, .57), (.82, .82, .78), (.4, .6), 4, .1)
@@ -594,12 +626,20 @@ def kettle_meter(ctx):
     st.tube("cable", [(MX - .1, MY + .1, 1.35), (MX - .5, MY + 1.2, .35), (sx + .05, sy - .1, 1.2)], .014, _get("aperture", (.004, .004, .005), (.012, .012, .014), (.7, .9)))
     # sun through the trees
     keep = lambda x, y, z: z > .75 and abs(x - cx(y)) > bank(y) + 1.0
-    _woods(r, 90, (-14, 17), (3.5, 34), h, keep, (.55, 1.1), .45)
-    _leaves(ctx, r, 70, ((-4.5, 5), (-3.4, 1.0)), h)
-    st.light("SUN", (-6, -5, 8), (1.5, 3, 0), 3.2, (1, .86, .64), .03)
+    sc.woods(r, 230, (-14, 17), (4, 40), h, keep, (.40, .72), 14)
+    fern, grass = sc.green()
+    dry = lambda r: (lambda x, y: (x, y) if h(x, y) > .06 and math.hypot(x + 1.1, y + 2.5) > 1.25 and math.hypot(x - MX, y - MY) > .5 else None)(r.uniform(-5, 6.5), r.uniform(-4.6, 9))
+    sc.scatter(r, rk, 160, lambda r: (lambda p: p if p and p[1] < 2 else None)(dry(r)), h, (.03, .11), .02, .3)
+    sc.scatter(r, fern, 300, dry, h, (.45, 1.1), .02, .2)
+    sc.scatter(r, grass, 900, lambda r: (lambda p: p if p and p[1] < 3.5 else None)(dry(r)), h, (.6, 1.2))
+    sc.scatter(r, sc.firs()[2], 40, lambda r: (lambda x, y: (x, y) if keep(x, y, h(x, y) + .3) else None)(r.uniform(-8, 11), r.uniform(1.5, 16)), h, (.2, .5), .05)
+    log, = sc.load("dead_tree_trunk_02", ["dead_tree_trunk_02_LOD2"])
+    sc.tint(log, (.85, .85, .80), .8, .7)
+    sc.put(log, (-1.9, 5.4, h(-1.9, 5.4) + .30), (0, .10, .5), .95)
+    sc.sway(ctx)
     st.light("AREA", (4.8, -4.4, 5.2), (1.5, 2, .8), 260, (.62, .80, 1), 3).visible_glossy = False
     st.camera((-.5, -8.0, 2.4), (.25, 1.7, 2.00), ctx.move, ctx.amount, F, 29, (1.7, 2.0, 1.4), 6)
-    st.grade((.80, .74, .60), 18, 80, .26, .5, 1.0, .03)
+    sc.finish("gold", .8)
 
 
 ALL = (kettle_split, kettle_hole, kettle_under, kettle_lake, kettle_meter)
