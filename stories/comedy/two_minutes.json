@@ -194,7 +194,7 @@
   },
   {
    "who": "jay",
-   "line": "I'm waiting on my homeboy! He's two f***ing minutes away!",
+   "line": "He's two f***ing minutes away, officer!",
    "scene": 2,
    "act": "explain",
    "mood": "nervous",
@@ -239,7 +239,7 @@
   },
   {
    "who": "nana",
-   "line": "Oh, honey. He left an hour ago.",
+   "line": "Oh, honey. He left half an hour ago.",
    "scene": 3,
    "act": "idle",
    "mood": "happy",

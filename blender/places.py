@@ -854,9 +854,10 @@ def prop(kind, hand=None):
     elif kind == "brownie":
         st.lathe("plate", [(1e-4, -.06), (.14, -.06), (.25, -.03), (.24, -.015), (1e-4, -.04)], paint(WHITE, .2, .5), 36, e)
         box("brownie", (.20, .16, .10), (0, 0, .015), paint((.10, .035, .014), .75), .02, rot=(0, 0, .3), parent=e)
-    elif kind == "plate":
+    elif kind in ("plate", "dish"):  # a dish is an empty plate
         st.lathe("plate", [(1e-4, 0), (.16, 0), (.28, .04), (.27, .055), (.15, .02), (1e-4, .02)], paint(WHITE, .2, .5), 36, e)
-        ball("food", (.13, .13, .06), paint((.70, .30, .06), .6), (0, 0, .06), e, 20)
+        if kind == "plate":
+            ball("food", (.13, .13, .06), paint((.70, .30, .06), .6), (0, 0, .06), e, 20)
     elif kind == "mic":
         capsule("mic", .035, .025, .26, paint(BLACK, .35), e)
         ball("micball", .065, paint(STEEL, .4), (0, 0, .05), e, 20)
@@ -865,7 +866,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish")
 
 
 class Dog:

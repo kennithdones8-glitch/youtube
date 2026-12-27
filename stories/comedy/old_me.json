@@ -44,7 +44,7 @@
    "at": {
     "jay": "right",
     "moose": "left",
-    "mom": "back"
+    "mom": "center"
    }
   },
   {
@@ -154,7 +154,7 @@
   },
   {
    "who": "jay",
-   "line": "The old you is wearing your f***ing hoodie!",
+   "line": "The old you is wearing my f***ing hoodie!",
    "scene": 1,
    "act": "explain",
    "mood": "angry",
@@ -170,7 +170,7 @@
    "mood": "angry",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
-   "prop": "plate",
+   "prop": "dish",
    "react": {
     "jay": [
      "still",
@@ -191,7 +191,7 @@
    "act": "hold",
    "mood": "angry",
    "cam": "close",
-   "prop": "plate"
+   "prop": "dish"
   },
   {
    "who": "jay",
