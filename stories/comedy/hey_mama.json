@@ -192,18 +192,19 @@
   },
   {
    "who": "jay",
-   "line": "And then I see the new family picture, and it's her, and it's him, and it's the f***ing dog! And I'm like, Mom, where the f*** am I?!",
+   "line": "And then he shows me the new family picture, and it's her, and it's him, and it's the f***ing dog! And I'm like, Mom, where the f*** am I?!",
    "scene": 1,
    "aside": true,
-   "show": "jay",
-   "act": "point",
-   "mood": "shocked",
+   "show": "moose",
+   "act": "hold",
+   "mood": "proud",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
+   "prop": "photo",
    "react": {
-    "moose": [
-     "hips",
-     "proud"
+    "jay": [
+     "point",
+     "shocked"
     ],
     "mom": [
      "still",

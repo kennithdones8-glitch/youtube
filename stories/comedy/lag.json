@@ -83,7 +83,7 @@
    "mood": "angry",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
-   "prop": "controller",
+   "prop": "upsidedown",
    "react": {
     "jay": [
      "crossed",
@@ -98,7 +98,7 @@
    "act": "hold",
    "mood": "deadpan",
    "cam": "close",
-   "prop": "controller"
+   "prop": "upsidedown"
   },
   {
    "who": "jay",
@@ -115,7 +115,7 @@
    "act": "hold",
    "mood": "smug",
    "cam": "close",
-   "prop": "controller"
+   "prop": "upsidedown"
   },
   {
    "who": "jay",
@@ -295,7 +295,7 @@
   },
   {
    "who": "jay",
-   "line": "So I come out of detention, it's dark, I'm f***ing starving, and he's standing there, and he's not moving, bro, he's not even blinking, and I'm like, bro? Bro, what the f*** are you doing?",
+   "line": "So I come out of detention, everybody's gone, I'm f***ing starving, and he's standing there, and he's not moving, bro, he's not even blinking, and I'm like, bro? Bro, what the f*** are you doing?",
    "scene": 4,
    "aside": true,
    "show": "moose",

@@ -505,6 +505,7 @@ def car(c):
         st.tube("roofrail", [(q * 1.36, -.6, 2.76), (q * 1.36, 2.1, 2.76)], .09, body)
     ball("roof", (1.42, 1.5, .10), body, (0, .75, 2.82), seg=40, p=6)
     ball("dash", (1.58, .36, .20), trim, (0, -1.02, .84), seg=44, p=4)
+    st.light("AREA", (0, .35, 2.55), (0, 1.75, 1.2), 26, (1, .90, .78), .8)  # so the back seat is not a cave
     # the bonnet: friendly round lights, a grille that smiles, a number plate
     ball("bonnet", (1.60, .72, .34), body, (0, -1.72, .52), seg=48, p=5)
     ball("nose", (1.62, .40, .40), body, (0, -2.06, .24), seg=48, p=5)
@@ -810,11 +811,14 @@ def prop(kind, hand=None):
         box("ribbon", (.08, .41, .35), (0, 0, 0), paint(GOLD, .3, .3), .01, parent=e)
         for q in (-1, 1):
             ball("bow", (.09, .05, .06), paint(GOLD, .3, .3), (q * .08, 0, .21), e, 14)
-    elif kind == "controller":
+    elif kind in ("controller", "upsidedown"):
         ball("pad", (.17, .05, .085), paint((.88, .87, .84), .35, .2), (0, 0, 0), e, 28, 3)
         for q in (-1, 1):
             ball("grip", (.06, .05, .10), paint((.88, .87, .84), .35, .2), (q * .13, 0, -.07), e, 20)
             ball("stick", .025, paint(BLACK, .4), (q * .06, -.05, -.01), e, 12)
+        if kind == "upsidedown":  # held the wrong way up, grips in the air
+            for o in e.children:
+                o.location.z, o.rotation_euler.x = -o.location.z, math.pi
     elif kind == "money":
         for i in range(5):
             box("note", (.34, .010, .16), (0, .004 * i, .02 * i), paint((.22, .46, .22), .8, 0), .002, rot=(0, .14 * (i - 2), 0), parent=e)
@@ -874,6 +878,20 @@ def prop(kind, hand=None):
         ball("lava", (.055, .055, .03), paint((.95, .16, .01), .4), (0, 0, .135), e, 20)
         for x, y, z in ((.05, -.055, .09), (.08, -.09, .03), (-.04, -.085, .06), (-.06, -.125, -.01), (0, -.08, .09)):
             ball("lava", (.028, .028, .05), paint((.95, .16, .01), .4), (x, y, z), e, 14)
+    elif kind == "photo":  # a family picture in a gold frame: mom, a boy with brown hair and the dog
+        box("frame", (.56, .04, .44), (0, 0, 0), paint((.80, .48, .08), .35, .3), .02, parent=e)
+        box("print", (.47, .02, .35), (0, -.018, 0), paint((.45, .70, .90), .7), .005, parent=e)
+        for x, z, skin, hair, top in ((-.12, .03, (.30, .13, .06), (.06, .025, .012), (.02, .30, .14)), (.06, .03, (.90, .55, .38), (.20, .075, .025), (.02, .32, .26))):
+            ball("torso", (.075, .012, .10), paint(top, .7), (x, -.034, z - .15), e, 20)
+            ball("hair", (.075, .012, .075), paint(hair, .7), (x, -.034, z + .025), e, 20)
+            ball("head", (.062, .014, .062), paint(skin, .6), (x, -.040, z), e, 20)
+            for q in (-1, 1):
+                ball("eye", (.011, .006, .014), paint(BLACK, .4), (x + q * .022, -.054, z + .005), e, 10)
+        ball("dog", (.055, .014, .055), paint((.75, .73, .72), .8), (.18, -.036, -.09), e, 16)
+        for q in (-1, 1):
+            ball("dogear", (.016, .012, .032), paint((.23, .22, .25), .8), (.18 + q * .05, -.040, -.08), e, 10)
+            ball("eye", (.009, .006, .011), paint(BLACK, .4), (.18 + q * .02, -.052, -.08), e, 10)
+        ball("dognose", (.012, .008, .009), paint(BLACK, .4), (.18, -.053, -.10), e, 10)
     elif kind == "mic":
         capsule("mic", .035, .025, .26, paint(BLACK, .35), e)
         ball("micball", .065, paint(STEEL, .4), (0, 0, .05), e, 20)
@@ -882,7 +900,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "volcano")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "volcano", "photo", "upsidedown")
 
 
 class Dog:
