@@ -1,0 +1,319 @@
+{
+ "title": "My homeboy started a podcast in math class",
+ "angle": "Moose brings a microphone to a math test. Everybody wants to be on the show, and Jay goes on it once.",
+ "category": "School",
+ "style": "",
+ "caption": "HE ASKED ME ON AIR 😭",
+ "hashtags": [
+  "podcast",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "classroom",
+   "people": [
+    "jay",
+    "moose",
+    "teacher"
+   ],
+   "at": {
+    "moose": "seat2",
+    "jay": "seat3",
+    "teacher": "teacher"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose",
+    "nia"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "nia": "back"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "classroom",
+   "people": [
+    "jay",
+    "moose",
+    "teacher"
+   ],
+   "at": {
+    "moose": "seat2",
+    "jay": "seat3",
+    "teacher": "teacher"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My homeboy started a f***ing podcast in math class! We got a test, bro, it's dead quiet, and he pulls a microphone out of his backpack, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "prop": "mic",
+   "react": {
+    "jay": [
+     "facepalm",
+     "deadpan"
+    ],
+    "teacher": [
+     "still",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Welcome back to the show, everybody.",
+   "scene": 0,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "mic"
+  },
+  {
+   "who": "jay",
+   "line": "Welcome back?! This is the first f***ing episode!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Today's guest is failing math. Say hi, Jay.",
+   "scene": 0,
+   "act": "hold",
+   "mood": "happy",
+   "cam": "close",
+   "prop": "mic"
+  },
+  {
+   "who": "jay",
+   "line": "I'm not failing sh*t! Get that out of my face!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So the teacher walks over, and I'm like, finally, she's gonna f***ing end him, and he puts the mic right up to her, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "prop": "mic",
+   "react": {
+    "jay": [
+     "still",
+     "smug"
+    ],
+    "teacher": [
+     "crossed",
+     "angry"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "So what made you give up, Ms. Hart?",
+   "scene": 0,
+   "act": "hold",
+   "mood": "neutral",
+   "cam": "close",
+   "prop": "mic",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "And she doesn't even yell, bro! She just looks out the f***ing window for ten seconds, and she goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "teacher",
+   "act": "still",
+   "mood": "sad",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ],
+    "moose": [
+     "hold",
+     "neutral",
+     "mic"
+    ]
+   }
+  },
+  {
+   "who": "teacher",
+   "line": "I wanted to be a dancer.",
+   "scene": 0,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "What the f*** is happening right now?!",
+   "scene": 0,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "hit": "scratch"
+  },
+  {
+   "who": "jay",
+   "line": "So now it's lunch, and there's a line down the whole f***ing hallway, everybody wants to be on the show, and Nia's crying into the mic, and Nia doesn't even have f***ing feelings!",
+   "scene": 1,
+   "aside": true,
+   "show": "nia",
+   "act": "hold",
+   "mood": "sad",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "mic",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ],
+    "moose": [
+     "still",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "nia",
+   "line": "I just feel so heard right now.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "sad",
+   "cam": "close",
+   "prop": "mic"
+  },
+  {
+   "who": "jay",
+   "line": "So I'm like, fine, put me on, ask me anything, I'm an open f***ing book, and he looks me dead in my eyes, and he goes,",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "evil",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "mic",
+   "react": {
+    "jay": [
+     "hips",
+     "proud"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Who peed in my pool last summer?",
+   "scene": 2,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "mic",
+   "hit": "sting",
+   "late": true,
+   "pause": 0.45
+  },
+  {
+   "who": "jay",
+   "line": "Turn it off. Turn the f***ing thing off!",
+   "scene": 2,
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And he doesn't turn it off, bro! The whole f***ing school heard that! And on Monday we get our tests back, and I got a forty, and he got a hundred, and I'm like, how?!",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "prop": "paper",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "teacher": [
+     "still",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "teacher",
+   "line": "He's letting me dance in the intro.",
+   "scene": 3,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "He didn't write one f***ing answer!",
+   "scene": 3,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Welcome back to the show, pool boy.",
+   "scene": 3,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "mic",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

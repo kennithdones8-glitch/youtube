@@ -79,14 +79,20 @@
  "lines": [
   {
    "who": "jay",
-   "line": "So it's New Year's Day, and my homeboy's outside my house, flexing at f***ing nothing, and he goes,",
+   "line": "My homeboy says he's a new f***ing man! It's New Year's Day, bro, and he's outside my house, flexing at nothing, and he goes,",
    "scene": 0,
    "aside": true,
    "show": "moose",
    "act": "flex",
    "mood": "proud",
-   "cam": "wide",
+   "cam": "close",
    "how": "dry, low energy, telling a friend",
+   "then": [
+    "It's New Year's Day",
+    "flex",
+    "proud",
+    "wide"
+   ],
    "react": {
     "jay": [
      "crossed",

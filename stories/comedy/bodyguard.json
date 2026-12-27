@@ -1,0 +1,329 @@
+{
+ "title": "My homeboy thinks he's my bodyguard",
+ "angle": "Moose watched one movie, and now nobody can get near Jay. Then Jay fires him on the wrong day.",
+ "category": "Friends",
+ "style": "",
+ "caption": "STEP BACK SIR 😭",
+ "hashtags": [
+  "bodyguard",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "classroom",
+   "people": [
+    "jay",
+    "moose",
+    "teacher"
+   ],
+   "at": {
+    "moose": "seat2",
+    "jay": "seat3",
+    "teacher": "teacher"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose",
+    "nia"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "nia": "back"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "back"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose",
+    "tony"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "back",
+    "tony": "left"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My homeboy thinks he's my f***ing bodyguard! He watched one movie, bro, and now he's walking in front of me in the hallway, clearing out nobody, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "walk",
+   "mood": "angry",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "facepalm",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Step back, sir. He's coming through.",
+   "scene": 0,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "That's a locker! You're talking to a f***ing locker!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So we get to class, and the teacher's trying to hand me my test, and this motherf***er grabs it out of the air, and he smells it, and he goes,",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "angry",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "prop": "paper",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ],
+    "teacher": [
+     "still",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "It's clean, boss. But it's an F.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "paper",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "Don't tell the whole f***ing class!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And then Nia comes up to me after class, and she's smiling, bro, she never f***ing smiles, and she goes,",
+   "scene": 2,
+   "aside": true,
+   "show": "nia",
+   "act": "idle",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "happy"
+    ],
+    "moose": [
+     "crossed",
+     "angry"
+    ]
+   }
+  },
+  {
+   "who": "nia",
+   "line": "Hey, Jay. Can I get a hug?",
+   "scene": 2,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "ding"
+  },
+  {
+   "who": "moose",
+   "line": "Step back, ma'am. Do you have an appointment?",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "angry",
+   "cam": "close",
+   "hit": "scratch"
+  },
+  {
+   "who": "jay",
+   "line": "She doesn't need a f***ing appointment!",
+   "scene": 2,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I get home, I'm starving, my mom made burgers, I'm about to take one f***ing bite, and he comes out of nowhere, and he eats the whole thing,",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "neutral",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "burger",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "mom": [
+     "still",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "It's not poison, boss. You're safe.",
+   "scene": 3,
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "You ate all of it! What if it was f***ing poison?!",
+   "scene": 3,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Then I'd be a hero, boss.",
+   "scene": 3,
+   "act": "flex",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I'm done, bro. I fire him. And the very next day, this big motherf***er Tony walks up to me, and he wants his forty f***ing dollars, and I look back, and I'm like, Moose! Help!",
+   "scene": 4,
+   "aside": true,
+   "show": "tony",
+   "act": "crossed",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ],
+    "moose": [
+     "still",
+     "neutral"
+    ]
+   },
+   "hit": "sting",
+   "late": true
+  },
+  {
+   "who": "tony",
+   "line": "Where's my money, little man?",
+   "scene": 4,
+   "act": "crossed",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Sorry, sir. I don't work here anymore.",
+   "scene": 4,
+   "act": "shrug",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "And he steps back, bro! He holds my f***ing backpack for the guy! And now I'm on the floor, looking at the lights, and he leans over, and he goes,",
+   "scene": 4,
+   "aside": true,
+   "show": "jay",
+   "act": "cower",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "then": [
+    "And now I'm on the floor",
+    "fall",
+    "dazed"
+   ],
+   "react": {
+    "tony": [
+     "crossed",
+     "smug"
+    ],
+    "moose": [
+     "still",
+     "neutral"
+    ]
+   },
+   "hit": "thud"
+  },
+  {
+   "who": "moose",
+   "line": "Step back, sir. He needs air.",
+   "scene": 4,
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

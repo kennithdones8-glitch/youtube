@@ -49,6 +49,7 @@ SELF = {"jay": "nervous", "moose": "happy", "nia": "deadpan", "pip": "happy", "m
 # what people wear changes from story to story; their faces, hair and glasses never do
 WARDROBE = {"jay": ((.90, .43, .02), (.12, .24, .52), (.62, .10, .08), (.78, .76, .70)), "moose": ((.045, .30, .27), (.55, .09, .06), (.80, .46, .05), (.16, .18, .40)), "nia": ((.30, .12, .55), (.05, .30, .30), (.75, .22, .10), (.80, .28, .42)),
             "pip": ((.85, .10, .16), (.95, .62, .10), (.20, .50, .30), (.55, .25, .60)), "mom": ((.05, .36, .22), (.62, .14, .20), (.14, .28, .50), (.72, .42, .10))}
+CAMS = ("wide", "full", "two", "close", "low")
 ONCE = ("backflip", "fall", "faint", "enter", "leave", "spin", "shoot")  # done once, not again in every cut of a long line
 # basketball that is really played (blender/plays.py), and the seconds each needs until the ball has landed
 PLAYS = {"drive": 1.5, "three": 2.5, "far": 2.9, "miss": 2.4, "cross": 2.0, "dunk": 2.1, "race": 2.6, "lead": 2.0, "drop": 1.5, "back": 1.6, "steal": 3.2}
@@ -159,8 +160,8 @@ def tidy(s):
         x["show"] = x.get("show") if x.get("show") in folks else None
         x["hit"] = ok(x.get("hit"), HITS, None)
         x["prop"] = ok(x.get("prop"), THINGS, None)
-        t = x.get("then")  # [words, act, mood]: from these words on there is a new picture, so nobody is on the floor before they fall
-        x["then"] = [t[0], ok(t[1], ACTS, None), ok(t[2], MOODS, None)] if isinstance(t, (list, tuple)) and len(t) == 3 and x["line"].find(bleep(str(t[0]))) > 0 else None
+        t = x.get("then")  # [words, act, mood, camera if it changes]: from these words on there is a new picture, so nobody is on the floor before they fall
+        x["then"] = [t[0], ok(t[1], ACTS, None), ok(t[2], MOODS, None), *(t[3:4] if t[-1] in CAMS else [])] if isinstance(t, (list, tuple)) and len(t) in (3, 4) and x["line"].find(bleep(str(t[0]))) > 0 else None
         x["voice"] = x.get("voice") if x.get("voice") in CAST and x["voice"] != "biscuit" else None  # said in another voice: a fake accent that slips
         g = x.get("play") if isinstance(x.get("play"), dict) and s["scenes"][x["scene"]]["place"] == "gym" else None
         x["play"] = {k: g[k] for k in ("kind", "by", "on")} if g and g.get("kind") in PLAYS and g.get("by") in folks and g.get("on") in folks and g["by"] != g["on"] else None
@@ -241,7 +242,7 @@ def direct(s, seed=1):
                     m["prop"] = x["react"][p][2]
                 if p == x.get("tears"):
                     m["tears"] = True
-                if p == star and x["prop"] and not turned:
+                if p == star and x["prop"] and not (turned and act != "hold"):
                     m["prop"] = x["prop"]
                 elif (c.get("holds") or {}).get(p):
                     m["prop"] = c["holds"][p]
@@ -250,6 +251,8 @@ def direct(s, seed=1):
                     m["speaks"] = True
                 cast.append(m)
             kind = x.get("cam") if k == 0 or turned or x["act"] in ROOM and x["act"] not in ONCE else None
+            if turned and len(then) == 4:
+                kind = then[3]
             if x.get("cam") in ("horse", "party"):  # the whole line looks at it
                 kind = x["cam"]
             if not kind:

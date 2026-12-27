@@ -582,10 +582,10 @@ def test_a_line_can_turn_into_a_second_picture():
     from ufiles import comedy
     def story(then):
         s = json.loads((comedy.STORIES / "light_weight.json").read_text())
-        next(x for x in s["lines"] if x.get("then"))["then"] = then
+        s["lines"][16]["then"] = then
         return comedy.direct(comedy.finish(s), 4)["shots"]
     new, old = story(["and my back goes pop", "fall", "shocked"]), story(None)
-    a, b = next((x, y) for x, y in zip(new, new[1:]) if y["id"].endswith("b"))
+    a, b = [(x, y) for x, y in zip(new, new[1:]) if y["id"].endswith("b")][-1]
     jay = lambda s: next(m for m in s["cast"] if m["who"] == "jay")
     assert jay(a)["act"] == "hold" and jay(b)["act"] == "fall" and "prop" not in jay(b)
     assert a["hit"] is None and b["hit"] == "pop" and a["line"] == b["line"]

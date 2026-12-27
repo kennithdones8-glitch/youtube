@@ -66,14 +66,20 @@
  "lines": [
   {
    "who": "jay",
-   "line": "So we're late for school, and it's ten f***ing minutes away, like straight down the road, and my homeboy stops, and he goes,",
+   "line": "My homeboy's got a f***ing shortcut to everything! School's ten minutes away, bro, like straight down the road, and he stops, and he goes,",
    "scene": 0,
    "aside": true,
    "show": "moose",
    "act": "point",
    "mood": "smug",
-   "cam": "wide",
+   "cam": "close",
    "how": "dry, low energy, telling a friend",
+   "then": [
+    "School's ten minutes",
+    "point",
+    "smug",
+    "wide"
+   ],
    "react": {
     "jay": [
      "still",
