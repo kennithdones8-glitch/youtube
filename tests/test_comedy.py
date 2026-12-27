@@ -63,14 +63,14 @@ def test_a_story_is_refused_for_the_right_reasons():
 
 def test_a_new_comedy_channel_opens_with_stories_that_fit_the_season(st):
     names = lambda: st.db.get("comedy_seen")  # noqa: E731
-    assert "driving_test" in names() and all(j["status"] == "script review" for j in st.db.q("SELECT status FROM jobs"))
+    assert "two_minutes" in names() and all(j["status"] == "script review" for j in st.db.q("SELECT status FROM jobs"))
     st.db.set("comedy_seen", None)
-    assert "haunted_house" in comedy.starters(st, date(2027, 10, 5)) and "honest_moose" not in names()
+    assert "got_a_guy" in comedy.starters(st, date(2027, 10, 5)) and not {"old_me", "driving_test"} & set(names())  # the older stories are kept, not offered
     for j in st.db.q("SELECT id FROM jobs"):
         st.set(j["id"], "ready")
     assert "You wrote, directed or changed 0 of the last" in json.dumps(money.page(st), default=str)  # they came with the studio
     assert comedy.starters(st, date(2027, 10, 6)) == []  # each is offered once
-    assert comedy.starters(st, date(2028, 1, 3)) == ["honest_moose"]  # a season that runs over New Year
+    assert comedy.starters(st, date(2028, 1, 3)) == ["old_me"]  # a season that runs over New Year
 
 
 def test_what_is_coming_up():
@@ -152,7 +152,7 @@ def test_new_ideas_follow_the_calendar_and_do_not_repeat(st):
         seen["p"] = prompt
         return {"ideas": [{"title": t, "angle": f"It gets worse. Twist: it does not, says {t}.", "surprise": 9, "relatable": 30, "visual": 6} for t in ("He became the mayor", "He became the mayor!", "New one")]}
     st.llm = SimpleNamespace(writer=lambda m: SimpleNamespace(ask=ask))
-    assert len(comedy.ideas(st, "Friends")) == 2 and "My best friend took his driving test" in seen["p"]
+    assert len(comedy.ideas(st, "Friends")) == 2 and "My homeboy is always two minutes away" in seen["p"]
     assert max(t["total"] for t in st.db.q("SELECT total FROM topics WHERE origin='discovery'")) == 67
 
 

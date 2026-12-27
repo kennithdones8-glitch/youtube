@@ -922,10 +922,10 @@ def stock(st, today=None):
     """Hand-written premises: a small free model writes good lines, but thinks of weak ideas. Seasonal ones appear in their weeks and leave after them."""
     db, cats = st.db, {c.lower(): c for c in st.cfg["categories"]}
     have = {r["title"] for r in db.q("SELECT title FROM topics")}
-    for cat, title, angle, when_ in json.loads((STORIES / "premises.json").read_text()):
+    for i, (cat, title, angle, when_) in enumerate(json.loads((STORIES / "premises.json").read_text())):  # the first in the list is used first
         fits = not when_ or in_season(*when_.split(), today)
         if title not in have and fits and cat.lower() in cats:
-            db.run("INSERT INTO topics(title,category,angle,query,scores,total,origin,created) VALUES(?,?,?,?,?,?,?,?)", title, cats[cat.lower()], angle, "", json.dumps({"surprise": 9, "visual": 9}), 100 if when_ else 90, "premise", time.time())
+            db.run("INSERT INTO topics(title,category,angle,query,scores,total,origin,created) VALUES(?,?,?,?,?,?,?,?)", title, cats[cat.lower()], angle, "", json.dumps({"surprise": 9, "visual": 9}), 100 if when_ else 90 - i / 100, "premise", time.time())
         elif title in have and when_:
             db.run("UPDATE topics SET status=? WHERE title=? AND origin='premise' AND status=?", *(("candidate", title, "resting") if fits else ("resting", title, "candidate")))
 
@@ -933,7 +933,7 @@ def stock(st, today=None):
 def starters(st, today=None):
     """The hand-written stories that come with the studio, each offered once to every comedy channel."""
     seen, new = st.db.get("comedy_seen") or [], []
-    order = [x for x in (STORIES / "order.txt").read_text().split() if x]
+    order = (STORIES / "order.txt").read_text().split("--")[0].split()  # below the line: older stories, kept but no longer offered
     stock(st, today)
     for name in reversed(order):  # the first in the list is loaded last, so it is the one on top
         a, b = json.loads((STORIES / f"{name}.json").read_text()).get("dates") or ("01-01", "12-31")
