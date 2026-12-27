@@ -1,0 +1,318 @@
+{
+ "title": "My homeboy got a job at the burger place",
+ "angle": "Moose works at Big Bun now, and everything is on the house. Nobody asked whose house.",
+ "category": "Friends",
+ "style": "",
+ "caption": "IT'S ON THE HOUSE 😭",
+ "hashtags": [
+  "firstjob",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "burger",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "behind"
+   }
+  },
+  {
+   "place": "burger",
+   "people": [
+    "jay",
+    "moose",
+    "guy"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "behind",
+    "guy": "left"
+   }
+  },
+  {
+   "place": "burger",
+   "people": [
+    "jay",
+    "moose",
+    "boss"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "boss": "behind"
+   }
+  },
+  {
+   "place": "burger",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "behind",
+    "moose": "left"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So my homeboy got a f***ing job, bro, at Big Bun, and I walk in, and this motherf***er's behind the counter, eating a customer's burger, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "burger",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Welcome to Big Bun. It's on the house.",
+   "scene": 0,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "burger"
+  },
+  {
+   "who": "jay",
+   "line": "What's on the house?! I didn't even f***ing order!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Everything, bro. I work here now.",
+   "scene": 0,
+   "act": "shrug",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So he gives me two burgers, then four burgers, then a whole f***ing bag, and I'm like, bro, does your boss know about this sh*t?",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "bag",
+   "react": {
+    "jay": [
+     "hold",
+     "nervous",
+     "burger"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Don't worry about it. It's on the house.",
+   "scene": 0,
+   "act": "shrug",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Then this random guy walks up, and my homeboy gives him the f***ing menu off the wall, bro! The whole f***ing menu!",
+   "scene": 1,
+   "aside": true,
+   "show": "guy",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "menu",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "moose": [
+     "wave",
+     "happy"
+    ]
+   },
+   "hit": "sting"
+  },
+  {
+   "who": "moose",
+   "line": "Have a good day, sir! It's on the house!",
+   "scene": 1,
+   "act": "wave",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "How the f*** are people supposed to order?!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So one hour later, there's no burgers, there's no cups, there's one f***ing pen left in the whole place, and the boss comes out, and he looks around, and he goes,",
+   "scene": 2,
+   "aside": true,
+   "show": "boss",
+   "act": "still",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ],
+    "moose": [
+     "hold",
+     "proud",
+     "pen"
+    ]
+   }
+  },
+  {
+   "who": "boss",
+   "line": "Where is my restaurant?",
+   "scene": 2,
+   "act": "still",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "It's on the house, boss.",
+   "scene": 2,
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "boss",
+   "line": "And who's paying for the house, son?",
+   "scene": 2,
+   "act": "explain",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "My homeboy is. I wrote it all down.",
+   "scene": 2,
+   "act": "hold",
+   "mood": "happy",
+   "cam": "close",
+   "prop": "paper"
+  },
+  {
+   "who": "jay",
+   "line": "You said it was on the f***ing house!",
+   "scene": 2,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Yeah, bro. Your house.",
+   "scene": 2,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "paper",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "And it's my real f***ing address, bro! It's nine hundred dollars! And I got four dollars and a library card!",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "hold",
+   "mood": "shocked",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "prop": "paper"
+  },
+  {
+   "who": "boss",
+   "line": "Can you mop, son?",
+   "scene": 2,
+   "act": "idle",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "thud"
+  },
+  {
+   "who": "jay",
+   "line": "So now I work at Big f***ing Bun, and it's my first day, and guess who walks in,",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "walk",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "dazed"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Let me get two burgers, bro.",
+   "scene": 3,
+   "act": "point",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "That's six f***ing dollars.",
+   "scene": 3,
+   "act": "idle",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Nah, bro. It's on the house.",
+   "scene": 3,
+   "act": "lean",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}
