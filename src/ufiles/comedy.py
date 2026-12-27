@@ -710,6 +710,16 @@ def same(a, b):
     return bool(a and b) and len(a & b) / min(len(a), len(b)) > .75 and min(len(a), len(b)) > 2 or a == b
 
 
+def near(a, b):
+    """The same line, and about as long."""
+    return same(a, b) and .5 <= len(a.split()) / max(1, len(b.split())) <= 2
+
+
+def again(line, before):
+    """Is this said already? A short line may come back up to six times: that is the running joke."""
+    return sum(near(line, x) for x in before) > (6 if len(line.split()) <= 8 else 0)
+
+
 def style(topic):
     """How a premise wants to be told: "contest" (rounds, hearts and scorecards), "told" (only Jay's calm voice), or "" for a normal scene with everybody talking."""
     f, shape = json.loads((STORIES / "formula.json").read_text()), (topic.get("query") or "").removeprefix("mix:").split("|")[0]
@@ -797,7 +807,7 @@ def write(st, topic, seed=11):
                         form, ms, min(1.0, .75 + .08 * k), seed=seed * 7 + 31 * n + k, max_tokens=700)
             for x in r["lines"]:
                 s = re.sub(r"^\s*(?:\((?:telling)\)|[\w .]{2,14}(?: \(telling\))?:)\s*", "", " ".join(x["line"].split())).strip("\"“” ")
-                if len(s.split()) and not any(same(s, y["line"]) for y in lines + best) and not any(same(s, y["line"]) for y in ex) and not same(s, twist):
+                if len(s.split()) and not again(s, [y["line"] for y in lines + best]) and not (best and same(s, best[-1]["line"])) and not any(same(s, y["line"]) for y in ex) and not same(s, twist):
                     best.append({"who": x["who"], "line": bleep(s)[:260], "scene": n, "aside": how == "told" or bool(x["telling"]) and x["who"] == "jay", "mood": x["feels"]})
             if len(best) >= 3 and size(best) >= .85 * w:
                 break
@@ -845,7 +855,7 @@ def write(st, topic, seed=11):
 def dull(s):
     """What a machine gets wrong and a person does not: loops, no storyteller, one room, one voice."""
     ls, bad = [x["line"] for x in s["lines"]], []
-    if any(same(a, b) for i, a in enumerate(ls) for b in ls[i + 1:]):
+    if any(again(a, ls[:i]) for i, a in enumerate(ls)) or any(near(a, b) for a, b in zip(ls, ls[1:])):
         bad.append("It says the same thing twice.")
     if s.get("style") == "told":
         return bad

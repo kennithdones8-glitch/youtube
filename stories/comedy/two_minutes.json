@@ -1,0 +1,346 @@
+{
+ "title": "My homeboy is always two minutes away",
+ "angle": "Jay waits outside for Moose, who is always two minutes away, while the free burgers run out.",
+ "category": "Friends",
+ "style": "",
+ "caption": "he said TWO MINUTES 😭",
+ "hashtags": [
+  "late",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "car",
+   "people": [
+    "jay"
+   ],
+   "at": {
+    "jay": "driver"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "moose"
+   ],
+   "at": {
+    "moose": "center"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "officer"
+   ],
+   "at": {
+    "jay": "right",
+    "officer": "left"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "nana"
+   ],
+   "at": {
+    "jay": "right",
+    "nana": "left"
+   }
+  },
+  {
+   "place": "burger",
+   "people": [
+    "moose",
+    "boss"
+   ],
+   "at": {
+    "moose": "left",
+    "boss": "till"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay"
+   ],
+   "at": {
+    "jay": "center"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So Big Bun's giving out free f***ing burgers till seven o'clock, and I'm parked outside my homeboy's house like a taxi, so I call this motherf***er,",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "phone",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "phone"
+  },
+  {
+   "who": "moose",
+   "line": "Bro, I'm two minutes away.",
+   "scene": 1,
+   "act": "phone",
+   "mood": "smug",
+   "cam": "full",
+   "prop": "phone"
+  },
+  {
+   "who": "jay",
+   "line": "Bro, I can hear the f***ing shower!",
+   "scene": 0,
+   "act": "phone",
+   "mood": "angry",
+   "cam": "close",
+   "prop": "phone"
+  },
+  {
+   "who": "moose",
+   "line": "That's rain.",
+   "scene": 1,
+   "act": "phone",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "phone",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "It's raining inside your f***ing house?!",
+   "scene": 0,
+   "act": "phone",
+   "mood": "shocked",
+   "cam": "close",
+   "prop": "phone"
+  },
+  {
+   "who": "jay",
+   "line": "So twenty minutes go by, I'm starving, I just ate a f***ing ketchup packet, so I call him again,",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "phone",
+   "mood": "sad",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "prop": "phone"
+  },
+  {
+   "who": "moose",
+   "line": "I'm like two minutes away, bro.",
+   "scene": 1,
+   "act": "phone",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "phone"
+  },
+  {
+   "who": "jay",
+   "line": "You said that twenty f***ing minutes ago!",
+   "scene": 0,
+   "act": "phone",
+   "mood": "angry",
+   "cam": "close",
+   "prop": "phone"
+  },
+  {
+   "who": "moose",
+   "line": "That was a different two minutes.",
+   "scene": 1,
+   "act": "phone",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "phone",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "Then this cop walks up, and he's like,",
+   "scene": 2,
+   "aside": true,
+   "show": "officer",
+   "act": "walk",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "officer",
+   "line": "Son, you've been parked here for an hour.",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "I'm waiting on my homeboy! He's two f***ing minutes away!",
+   "scene": 2,
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And he gives me a ticket! Eighty f***ing dollars! For a free burger!",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "hold",
+   "mood": "shocked",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "prop": "paper",
+   "react": {
+    "officer": [
+     "still",
+     "deadpan"
+    ]
+   },
+   "hit": "cash"
+  },
+  {
+   "who": "jay",
+   "line": "So I go bang on his f***ing door, and his grandma opens it.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "stomp",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "nana": [
+     "still",
+     "happy"
+    ]
+   },
+   "hit": "thud"
+  },
+  {
+   "who": "nana",
+   "line": "Oh, honey. He left an hour ago.",
+   "scene": 3,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "He what?! Then who the f*** was in the shower?!",
+   "scene": 3,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "nana",
+   "line": "That was me, baby.",
+   "scene": 3,
+   "act": "idle",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "So I call this motherf***er one more time,",
+   "scene": 5,
+   "aside": true,
+   "show": "jay",
+   "act": "phone",
+   "mood": "angry",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "prop": "phone"
+  },
+  {
+   "who": "moose",
+   "line": "Bro, where are you? They're down to the last burger.",
+   "scene": 4,
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "prop": "burger",
+   "react": {
+    "boss": [
+     "still",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Where the f*** am I?! I'm at your house!",
+   "scene": 5,
+   "act": "phone",
+   "mood": "angry",
+   "cam": "close",
+   "prop": "phone"
+  },
+  {
+   "who": "moose",
+   "line": "Why are you at my house? I'm not even there.",
+   "scene": 4,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "burger"
+  },
+  {
+   "who": "jay",
+   "line": "Do not eat that burger! Do not f***ing touch it!",
+   "scene": 5,
+   "act": "phone",
+   "mood": "shocked",
+   "cam": "close",
+   "prop": "phone"
+  },
+  {
+   "who": "moose",
+   "line": "Then hurry up, bro. How far are you?",
+   "scene": 4,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "burger"
+  },
+  {
+   "who": "jay",
+   "line": "I'm, like, two minutes away.",
+   "scene": 5,
+   "act": "phone",
+   "mood": "sad",
+   "cam": "close",
+   "prop": "phone",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

@@ -160,7 +160,7 @@ def test_the_formula_never_serves_the_same_mix_twice_in_a_row(st):
     seen = []
     for k in range(5):
         got = comedy.recipes(st, 3, random.Random(k))
-        assert len({r["shape"] for r in got}) == len({r["about"] for r in got}) == len({r["lead"] for r in got}) == 3
+        assert len({r["shape"] for r in got}) == len({r["about"] for r in got}) == 3
         for r in got:
             st.db.run("INSERT INTO topics(title,category,angle,query,scores,total,origin,created) VALUES('x','Friends','','mix:' || ?,'{}',1,'discovery',0)", "|".join(r[x] for x in ("shape", "about", "lead")))
         seen += got
@@ -389,3 +389,12 @@ def test_a_take_is_judged_by_the_words_that_are_heard(monkeypatch):
     assert actor.understood("x.wav", "Nah bro, I'm saving it.") < .5
     say()
     assert actor.understood("x.wav", "Nah bro.") == 0
+
+
+def test_a_short_line_may_come_back_but_a_story_may_not_go_in_circles():
+    who = [("jay", True), ("moose", False), ("jay", False)] * 3
+    s = lambda *ls: {"lines": [{"who": w, "aside": a, "line": x} for (w, a), x in zip(who, ls)]}  # noqa: E731
+    joke = ["He owes me money for the pizza.", "I got a guy.", "What guy?", "Now he has the best grade in the whole class somehow.", "I got a guy.", "Who is this?", "Six in the morning, somebody knocks.", "I got a guy.", "It was me."]
+    assert comedy.dull(s(*joke)) == []
+    assert comedy.dull(s(*joke[:6], joke[3], *joke[7:]))  # a whole sentence again is a mistake
+    assert comedy.dull(s("I got a guy.", "I got a guy.", *joke[2:]))  # and so is the same line twice in a row

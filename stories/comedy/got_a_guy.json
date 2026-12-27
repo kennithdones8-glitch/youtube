@@ -1,0 +1,494 @@
+{
+ "title": "My homeboy always says he's got a guy",
+ "angle": "Moose is broke, but he always has a guy who takes care of it. Jay finds out who the guy is.",
+ "category": "Friends",
+ "style": "",
+ "caption": "WHO IS THE GUY 😭",
+ "hashtags": [
+  "homeboy",
+  "comedy",
+  "school",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "classroom",
+   "people": [
+    "jay",
+    "moose",
+    "teacher"
+   ],
+   "at": {
+    "jay": "seat3",
+    "moose": "seat2",
+    "teacher": "teacher"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "burger",
+   "people": [
+    "jay",
+    "moose",
+    "boss"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "boss": "till"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "moose",
+    "nia",
+    "teacher"
+   ],
+   "at": {
+    "moose": "left",
+    "nia": "right",
+    "teacher": "back"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "nana",
+    "teacher",
+    "nia"
+   ],
+   "at": {
+    "jay": "left",
+    "nana": "right",
+    "teacher": "back",
+    "nia": "far"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So my homeboy's broke as f***, like this motherf***er's owed me five dollars since second grade,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "shrug",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "facepalm",
+     "angry"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "but every time something goes wrong, he's like,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "lean",
+   "mood": "smug",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "flow": true,
+   "react": {
+    "jay": [
+     "crossed",
+     "angry"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Relax, bro. I got a guy.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "You don't got sh*t! You got a f***ing bus pass!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So we got this history paper due, six f***ing pages, and this dude didn't write one word,",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "idle",
+   "mood": "dazed",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ],
+    "teacher": [
+     "crossed",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "and I'm like, bro, what the f*** are you gonna do?!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close",
+   "flow": true
+  },
+  {
+   "who": "moose",
+   "line": "Relax. I got a guy, bro.",
+   "scene": 1,
+   "act": "idle",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "And this motherf***er gets an A! Six pages, no mistakes!",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "prop": "paper",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   },
+   "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "And I got a zero, for f***ing copying! Copying who?!",
+   "scene": 2,
+   "act": "hold",
+   "mood": "angry",
+   "cam": "close",
+   "prop": "paper",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "So then we go eat, and he gets three burgers and a f***ing milkshake, and I know for a fact he's got zero dollars,",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "burger",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ],
+    "boss": [
+     "still",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Relax, my guy's got it.",
+   "scene": 3,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "burger",
+   "hit": "cash",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "Who the f*** is this guy?! Bro, I want a guy! Where do I get a f***ing guy?!",
+   "scene": 3,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "He's great, bro. He's kinda slow, though.",
+   "scene": 3,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "burger",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.45
+  },
+  {
+   "who": "jay",
+   "line": "So now the whole f***ing school's coming up to him.",
+   "scene": 4,
+   "aside": true,
+   "show": "moose",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "nia": [
+     "still",
+     "deadpan"
+    ],
+    "teacher": [
+     "still",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "nia",
+   "line": "My laptop's broken, and I need a ride to work.",
+   "scene": 4,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Bro, I got a guy.",
+   "scene": 4,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "teacher",
+   "line": "I'm moving on Saturday, and I have forty boxes.",
+   "scene": 4,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Oh, I got a guy.",
+   "scene": 4,
+   "act": "hips",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.25
+  },
+  {
+   "who": "jay",
+   "line": "And then Saturday, it's like six in the f***ing morning, and somebody's knocking on my door,",
+   "scene": 5,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "dazed",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "nana": [
+     "hold",
+     "neutral",
+     "bag"
+    ],
+    "teacher": [
+     "hold",
+     "deadpan",
+     "box"
+    ],
+    "nia": [
+     "crossed",
+     "deadpan"
+    ]
+   },
+   "hit": "thud"
+  },
+  {
+   "who": "nana",
+   "line": "Hi, baby. Are you the guy?",
+   "scene": 5,
+   "act": "hold",
+   "mood": "happy",
+   "cam": "close",
+   "prop": "bag"
+  },
+  {
+   "who": "jay",
+   "line": "What guy?! What f***ing guy?!",
+   "scene": 5,
+   "act": "shrug",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "nana",
+   "line": "The guy, sweetheart. You're driving me to the airport.",
+   "scene": 5,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "bag",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "And I look behind her, and there's a whole f***ing line! My teacher's out there with a f***ing box!",
+   "scene": 5,
+   "aside": true,
+   "show": "teacher",
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "prop": "box",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "nana": [
+     "hold",
+     "neutral",
+     "bag"
+    ],
+    "nia": [
+     "crossed",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "And this motherf***er's on my lawn, counting money!",
+   "scene": 6,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "prop": "money",
+   "flow": true,
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ]
+   },
+   "hit": "cash",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "So I check my bank account, and it's three f***ing burgers and a milkshake.",
+   "scene": 6,
+   "aside": true,
+   "show": "jay",
+   "act": "phone",
+   "mood": "shocked",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "prop": "phone"
+  },
+  {
+   "who": "jay",
+   "line": "I'm the guy! I've been the f***ing guy this whole time!",
+   "scene": 6,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "hit": "sting"
+  },
+  {
+   "who": "moose",
+   "line": "See? I told you he was slow.",
+   "scene": 6,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "money",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.45
+  },
+  {
+   "who": "jay",
+   "line": "I'm done, bro! I need a new f***ing best friend!",
+   "scene": 6,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Relax, bro. I got a guy.",
+   "scene": 6,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

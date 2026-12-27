@@ -70,8 +70,8 @@ for i, x in enumerate(job["items"]):
     if os.path.exists(x["out"]):
         continue
     best = None
-    for go in range(4):
-        w = speak(m, x, job.get("seed", 1) * 1000 + 10 * i + go)
+    for go in range(4 if len(x["text"].split()) > 6 else 10):  # a few words go wrong more often, and cost little
+        w = speak(m, x, job.get("seed", 1) * 1000 + 20 * i + go)
         far = stray(x, w, m.sr) if fine(x, w, m.sr) else 99
         if best is None or far < best[0]:
             best = far, w

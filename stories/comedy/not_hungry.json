@@ -1,0 +1,303 @@
+{
+ "title": "My homeboy said he's not hungry",
+ "angle": "Moose does not want anything. Then he eats everything Jay buys.",
+ "category": "Friends",
+ "style": "",
+ "caption": "he said he was GOOD 😭",
+ "hashtags": [
+  "foodie",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "burger",
+   "people": [
+    "jay",
+    "moose",
+    "boss"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "boss": "till"
+   }
+  },
+  {
+   "place": "burger",
+   "people": [
+    "jay",
+    "moose",
+    "boss"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "boss": "till"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So I'm at Big Bun with my homeboy, and I ask this motherf***er three f***ing times, bro, do you want anything? Anything at all?",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "shrug",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "point",
+     "neutral"
+    ],
+    "boss": [
+     "still",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Nah. I'm good.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "You sure? 'Cause I'm not f***ing sharing!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Bro. I'm good.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I get my food, I look at my phone for one f***ing second, I look up, and this motherf***er's holding my burger!",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "burger",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "boss": [
+     "still",
+     "deadpan"
+    ]
+   },
+   "hit": "scratch",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "What the f*** are you doing?!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Relax, bro. Just a bite.",
+   "scene": 0,
+   "act": "hold",
+   "mood": "happy",
+   "cam": "close",
+   "prop": "burger"
+  },
+  {
+   "who": "jay",
+   "line": "That's not a bite! That's the whole f***ing burger!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I go buy another one, and I'm like, bro, last chance, do you want one?",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "prop": "burger",
+   "react": {
+    "moose": [
+     "lean",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Nah, bro. I'm good.",
+   "scene": 0,
+   "act": "lean",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "And he eats that one too! And he's drinking my f***ing milkshake! And he's looking me dead in my eyes!",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "prop": "cup"
+  },
+  {
+   "who": "boss",
+   "line": "Sir, that's your fourth burger. Are you okay?",
+   "scene": 0,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "No! I'm f***ing starving! I haven't eaten sh*t!",
+   "scene": 0,
+   "act": "headgrab",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So now I got zero dollars, my stomach's making whale noises, and this motherf***er gets up, and he buys himself a burger. He had f***ing money!",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "burger",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "boss": [
+     "still",
+     "deadpan"
+    ]
+   },
+   "hit": "cash",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "And it smells so f***ing good, bro, so I just reach over, real slow,",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "sneak",
+   "mood": "nervous",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "hold",
+     "happy",
+     "burger"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Bro. What are you doing?",
+   "scene": 1,
+   "act": "hold",
+   "mood": "shocked",
+   "cam": "close",
+   "prop": "burger",
+   "hit": "thud"
+  },
+  {
+   "who": "jay",
+   "line": "Just a bite, bro.",
+   "scene": 1,
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "I asked if you wanted one.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "burger"
+  },
+  {
+   "who": "jay",
+   "line": "No the f*** you didn't!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "You gotta speak up when you're hungry, bro.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "burger",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "boss",
+   "line": "You want anything, son?",
+   "scene": 1,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Nah. I'm good.",
+   "scene": 1,
+   "act": "still",
+   "mood": "sad",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

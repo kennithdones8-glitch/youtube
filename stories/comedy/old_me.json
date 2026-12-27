@@ -1,0 +1,342 @@
+{
+ "title": "My homeboy said new year, new me",
+ "angle": "Moose owes Jay forty dollars, but that was the old him. So Jay tries it too.",
+ "category": "Holidays",
+ "style": "",
+ "caption": "THAT WAS THE OLD ME 😭",
+ "hashtags": [
+  "newyear",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "back"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "back"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So it's New Year's Day, and my homeboy's outside my house, flexing at f***ing nothing, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "flex",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "crossed",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "New year, new me.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "That's great, bro! You owe me forty f***ing dollars!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Nah. That was the old me.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "What the f*** do you mean, the old you?! It was Tuesday!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So we go inside, and he's playing with my controller, the one this motherf***er broke, and I'm like, bro, you said you'd pay for that sh*t!",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "controller",
+   "react": {
+    "jay": [
+     "point",
+     "angry"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "That was the old me.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "controller"
+  },
+  {
+   "who": "jay",
+   "line": "The old you is wearing your f***ing hoodie!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Then my mom walks in, and she's holding an empty f***ing plate.",
+   "scene": 2,
+   "aside": true,
+   "show": "mom",
+   "act": "hold",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "plate",
+   "react": {
+    "jay": [
+     "still",
+     "nervous"
+    ],
+    "moose": [
+     "hold",
+     "happy",
+     "brownie"
+    ]
+   },
+   "hit": "thud"
+  },
+  {
+   "who": "mom",
+   "line": "Who ate all my brownies?",
+   "scene": 2,
+   "act": "hold",
+   "mood": "angry",
+   "cam": "close",
+   "prop": "plate"
+  },
+  {
+   "who": "jay",
+   "line": "Him! He's holding one! He's f***ing chewing!",
+   "scene": 2,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "That was the old me, Mama.",
+   "scene": 2,
+   "act": "hold",
+   "mood": "happy",
+   "cam": "close",
+   "prop": "brownie"
+  },
+  {
+   "who": "mom",
+   "line": "Aw. Well, I like the new you, baby.",
+   "scene": 2,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.25
+  },
+  {
+   "who": "jay",
+   "line": "Mom?! Are you f***ing serious?!",
+   "scene": 2,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I'm like, you know what? Two can play that sh*t. New year, new f***ing me.",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend"
+  },
+  {
+   "who": "jay",
+   "line": "So I take his bike, the one that's been in my garage since summer, and I sell it. Forty f***ing dollars!",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "money",
+   "flow": true,
+   "react": {
+    "moose": [
+     "still",
+     "shocked"
+    ]
+   },
+   "hit": "cash",
+   "late": true
+  },
+  {
+   "who": "moose",
+   "line": "Bro, where's the blue bike? You said you'd keep it safe!",
+   "scene": 3,
+   "act": "shrug",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "That was the old me.",
+   "scene": 3,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "money",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "moose",
+   "line": "Bro. That's not my bike.",
+   "scene": 3,
+   "act": "still",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "Then whose f***ing bike is it?!",
+   "scene": 3,
+   "act": "shrug",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "mom",
+   "line": "Jay! Where is my bike?!",
+   "scene": 4,
+   "act": "point",
+   "mood": "angry",
+   "cam": "full",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ],
+    "moose": [
+     "still",
+     "happy"
+    ]
+   },
+   "hit": "thud"
+  },
+  {
+   "who": "moose",
+   "line": "Tell her, bro.",
+   "scene": 4,
+   "act": "lean",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "That was, uh, that was the old me?",
+   "scene": 4,
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}
