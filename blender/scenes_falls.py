@@ -587,14 +587,7 @@ def kettle_meter(ctx):
     for x, y, k, i in ((-3.2, 1.0, .8, 0), (-3.6, 4.2, 1.0, 2), (5.0, 1.2, .8, 4), (5.6, 4.6, 1.1, 5), (.9, -1.0, .22, 9), (3.6, -1.3, .34, 11)):
         sc.put(rk[i], (x, y, h(x, y) - .12 * k), (0, 0, r.uniform(0, 6.3)), k)
     if below:                                                 # water welling up from under the bed
-        m = _get("boilfoam", (.60, .68, .70), (.86, .92, .94), (.2, .5), 3, .5)
-        for i in range(9):
-            a, d = TAU * i / 9, 0 if i == 0 else r.uniform(.5, 1.0)
-            o = dr.ball("boil", 1, m if i % 2 else _get("boildark", (.030, .060, .054), (.110, .170, .155), (.05, .15), 2, .4), (BX + d * math.cos(a), BY + d * .7 * math.sin(a), -.12), None, 1, 30)
-            for f in range(0, F + 3, 3):
-                q = .5 + .5 * math.sin(f / fps * 2.4 + i * 1.7)
-                o.scale = (.50 + .16 * q, .40 + .12 * q, .10 + .13 * q)
-                o.keyframe_insert("scale", frame=f)
+        sc.boil(ctx, BX, BY, -.09)
         sc.mist(ctx, (BX, BY, .0), .6, .5, 6, .20)
     for q in sc.load("wooden_crate_02", ["wooden_crate_02_crate", "wooden_crate_02_lid"]):  # their gear
         sc.put(q, (3.55, .45, h(3.55, .45) - .02), (0, 0, .5), .9)

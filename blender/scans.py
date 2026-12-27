@@ -186,6 +186,60 @@ def water(ctx, z, h, size=34, center=(0, 7), flow=(0, 1.0), foam=(), deep=(.014,
     return o
 
 
+def boil(ctx, x, y, z, reach=1.7, up=.16):
+    """Water welling up from below: a low churning mound that melts into the stream, broken foam sliding outward over it."""
+    N, R, vs, fs = 72, 40, [(0, 0, 0)], []
+    for j in range(1, R + 1):
+        for i in range(N):
+            a, d = 2 * math.pi * i / N, reach * j / R
+            vs.append((d * math.cos(a), d * .72 * math.sin(a), up * .55 * (1 - st.smooth(d / reach))))
+    for i in range(N):
+        fs.append((0, 1 + i, 1 + (i + 1) % N))
+        for j in range(R - 1):
+            a, b = 1 + j * N, 1 + (j + 1) * N
+            fs.append((a + i, b + i, b + (i + 1) % N, a + (i + 1) % N))
+    m, n, b = st.material("boilwater")
+    q = n.add("ShaderNodeTexCoord").outputs["Object"]
+    d = n.math("DIVIDE", n.add("ShaderNodeVectorMath", {0: n.add("ShaderNodeVectorMath", {0: q, 1: (1, 1.39, 0)}, operation="MULTIPLY").outputs[0]}, operation="LENGTH").outputs["Value"], reach)
+    m1 = n.add("ShaderNodeMapping", {"Vector": q, "Scale": (1.7, 1.9, 1)})
+    m2 = n.add("ShaderNodeMapping", {"Vector": q, "Scale": (6, 6.6, 1)})
+    _run(ctx, m, m1, (0, .10, .75))                           # sliding through the noise in depth makes it churn on the spot
+    _run(ctx, m, m2, (.1, .25, 1.6))
+    big = n.add("ShaderNodeTexNoise", {"Vector": m1.outputs[0], "Scale": 1.0, "Detail": 5, "Roughness": .6, "Distortion": 1.6}).outputs[0]
+    fine = n.add("ShaderNodeTexNoise", {"Vector": m2.outputs[0], "Scale": 1.0, "Detail": 6, "Roughness": .68, "Distortion": .9}).outputs[0]
+    mid = _ramp(n, d, .15, 1.0, 1, 0)
+    f = _ramp(n, n.math("ADD", n.math("ADD", n.math("MULTIPLY", big, .5), n.math("MULTIPLY", fine, .5)), n.math("MULTIPLY", mid, .16)), .50, .74)
+    f = n.math("MULTIPLY", f, n.math("POWER", mid, .5))
+    n.link(_mix(n, f, (.030, .052, .046, 1), (.66, .72, .72, 1)), b.inputs["Base Color"])
+    n.link(_ramp(n, f, 0, 1, .06, .75), b.inputs["Roughness"])
+    b.inputs["IOR"].default_value = 1.33
+    n.link(n.add("ShaderNodeBump", {"Height": n.math("ADD", n.math("MULTIPLY", big, .5), n.math("MULTIPLY", fine, .5)), "Strength": .8, "Distance": .16}).outputs[0], b.inputs["Normal"])
+    rim = n.math("MULTIPLY", _ramp(n, d, .62, .98, 1, 0), _ramp(n, n.math("ADD", big, _ramp(n, d, .4, 1, .5, -.1)), .35, .65))
+    n.link(n.add("ShaderNodeMixShader", {0: rim, 1: n.add("ShaderNodeBsdfTransparent").outputs[0], 2: b.outputs[0]}).outputs[0], m.node_tree.nodes["Material Output"].inputs["Surface"])
+    o = st.mesh_obj("boil", vs, fs, m)
+    o.location = (x, y, z)
+    for g in o.data.polygons:
+        g.use_smooth = True
+    g = o.vertex_groups.new(name="mid")
+    for i, v in enumerate(vs):
+        g.add([i], 1 - st.smooth(math.hypot(v[0], v[1] / .72) / reach), "REPLACE")
+    e = bpy.data.objects.new("boildrive", None)
+    bpy.context.scene.collection.objects.link(e)
+    for t in (0, ctx.frames):
+        e.location = (x, y, z - .85 * t / ctx.fps)
+        e.keyframe_insert("location", frame=t)
+    for c in e.animation_data.action.fcurves:
+        for k in c.keyframe_points:
+            k.interpolation = "LINEAR"
+    for size, amt in ((.62, up * 1.5), (.24, up * .6)):
+        t = bpy.data.textures.new("boiltex", "CLOUDS")
+        t.noise_scale, t.noise_depth = size, 3
+        w = o.modifiers.new("churn", "DISPLACE")
+        w.texture, w.texture_coords, w.texture_coords_object = t, "OBJECT", e
+        w.strength, w.mid_level, w.direction, w.vertex_group = amt, .42, "Z", "mid"
+    return o
+
+
 def mist(ctx, p, wide=1.3, k=1.0, n_=9, thick=.34, tilt=78, seed=4, color=(.80, .85, .87)):
     """Spray drifting off the foot of a fall: soft cards facing the lens, feathered to nothing at the rim."""
     r = random.Random(seed)
