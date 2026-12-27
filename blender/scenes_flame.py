@@ -1,223 +1,201 @@
-"""Eternal Flame Falls: a flame that burns behind a waterfall. The falls by day and lit at night, inside the grotto, the shale far below, the kettle and the cup of tea, and a hillside that has always burned."""
+"""Eternal Flame Falls: a flame that burns behind a waterfall. The falls by day and lit at night, inside the grotto, the shale far below, a pot at the boil beside a cup of tea, and a hillside that has always burned. Built from real scanned rock."""
 import math
 import random
 
-import bpy
-from mathutils import Vector
-
 import dressing as dr
+import scans as sc
 import scenes_falls as fa
-import scenes_ghost as gs
-import scenes_green as gr
 import scenes_hell as hl
-import scenes_pigeon as pg
-import scenes_sky as sky
 import studio as st
 
 TAU = math.tau
 _get, _bump = fa._get, fa._bump
+GX, GZ, GY = 1.50, 1.62, 3.0                              # the grotto mouth
+AWAY = lambda x, y, d=1.3: math.hypot(x + 1.1, y + 2.5) > d
 
 
-def _shale(name="shale", dark=(.016, .017, .019), light=(.125, .120, .115), moss=.6, layer=7.0, wet=.22):
-    """Thin-bedded grey rock: hundreds of level layers, broken edges, damp shine, moss on the shelves."""
-    if name in bpy.data.materials:
-        return bpy.data.materials[name]
-    m, n, b = st.material(name)
-    co = n.add("ShaderNodeTexCoord").outputs["Object"]
-    a = n.add("ShaderNodeTexNoise", {"Vector": co, "Scale": .8, "Detail": 11, "Roughness": .66}).outputs[0]
-    bed = n.add("ShaderNodeTexNoise", {"Vector": n.add("ShaderNodeMapping", {"Vector": co, "Scale": (.55, .55, layer)}).outputs[0], "Scale": 1.5, "Detail": 10, "Roughness": .70, "Distortion": .15}).outputs[0]
-    grit = n.add("ShaderNodeTexNoise", {"Vector": co, "Scale": 18, "Detail": 6, "Roughness": .75}).outputs[0]
-    k = n.math("ADD", n.math("MULTIPLY", bed, .62), n.math("ADD", n.math("MULTIPLY", a, .24), n.math("MULTIPLY", grit, .14)))
-    col = n.ramp(k, [(.38, dark), (.50, tuple((p + q) / 2.4 for p, q in zip(dark, light))), (.62, light)])
-    if moss:
-        up = n.add("ShaderNodeSeparateXYZ", {0: n.add("ShaderNodeNewGeometry").outputs["Normal"]}).outputs[2]
-        g = n.math("MULTIPLY", n.add("ShaderNodeMapRange", {"Value": up, "From Min": .45, "From Max": .85}).outputs[0], n.add("ShaderNodeMapRange", {"Value": a, "From Min": .46, "From Max": .60}).outputs[0])
-        col = n.add("ShaderNodeMix", {0: n.math("MULTIPLY", g, moss), 6: col, 7: n.ramp(grit, [(.35, (.014, .034, .008)), (.65, (.075, .125, .026))])}, data_type="RGBA").outputs[2]
-    n.link(col, b.inputs["Base Color"])
-    n.link(n.add("ShaderNodeMapRange", {"Value": a, "From Min": .35, "From Max": .65, "To Min": wet, "To Max": .75}).outputs[0], b.inputs["Roughness"])
-    n.link(n.add("ShaderNodeBump", {"Height": k, "Strength": 1.0, "Distance": .16}).outputs[0], b.inputs["Normal"])
-    return m
+def _ravine(night):
+    """Shale ravine: a curved wall of thin grey layers with a hollow low in it. Returns the ground height and the wall's depth."""
+    rel = sc.heights("cliff_side")
 
+    def face(x, z):
+        y = 3.35 - .085 * max(0, abs(x - GX) - 1.3) ** 2 + .35 * st.fbm(x, z * .6, 2.6, 4, 5)
+        y += .30 * fa._step(z + .35 * st.fbm(x, z, 1.8, 3, 8), .95, .9) - .30        # ledges: each course stands a little further back
+        q = ((x - GX) / (1.02 + .18 * st.fbm(z, x, .8, 3, 2))) ** 2 + ((z - GZ) / (.92 + .14 * st.fbm(x, z, .7, 3, 4))) ** 2
+        y += 1.35 * max(0, 1 - q) ** .5 - .16 * math.exp(-((q - 1.25) / .35) ** 2)   # the hollow and the lip round it
+        return y - .55 * (rel(x * .22, z * .22) - .5)
+    sc.cliff("shalewall", sc.bedrock("shale", val=.62 if night else .60, moss=.85, wet=(GX, 1.15)), (-5.8, 8.2), (-.6, 5.7), face, 520, 330)
 
-GX, GY, GZ = 1.50, 3.05, 1.55                              # the grotto mouth
-
-
-def _ravine():
-    """Shale ravine: a stepped fall of ledges with a small hollow low in the face. Returns the ground height."""
     def h(x, y):
-        n1 = st.fbm(x, y, 2.4, 6, 5)
-        d = y - 3.1 - .55 * n1 - .10 * (x - GX) ** 2 * .35
-        z = 5.6 * st.smooth(d / 2.3) ** .72
-        side = st.smooth((abs(x - 1.1 + .6 * st.fbm(y, x, 2.4, 4, 6)) - 3.9 + .22 * min(0, y - 3)) / 1.9)
-        z = max(z, 5.9 * side * st.smooth((y + 5.2) / 3.6))
-        z += .22 * st.fbm(x, y, .8, 5, 9)
-        z = fa._step(z, .30, .9) * .78 + z * .22
-        bed = -.20 + .42 * st.smooth((.9 - y - .8 * st.fbm(x, y, 1.6, 5, 5)) / 1.0)
-        z = max(z, bed)
+        w = 3.7 - .085 * max(0, abs(x - GX) - 1.3) ** 2 + .35 * st.fbm(x, 3, 2.6, 4, 5) + 1.0
+        z = 5.35 * st.smooth((y - w) / .35) + .10 * max(0, y - w)
+        z = z + .22 * st.fbm(x, y, 1.3, 5, 9)
+        d = math.hypot((x - GX) / 1.9, (y - 1.9) / 1.35)
+        z -= .55 * st.smooth((1.25 - d) / .5) + .32 * _bump(x, 0, 2.7 + .35 * math.sin(y), 0, .9) * st.smooth((2 - y) / 1.5) * st.smooth((y + 5.5) / 3)
         f = _bump(x, y, -1.1, -2.5, 1.4)
-        return z * (1 - f) + .20 * f + .03 * st.fbm(x, y, .4, 4, 8) * (1 - f)
-    st.terrain("ravine", 24, 620, h, _shale(), (1, 5))
-    return h
+        return z * (1 - f) + .16 * f
+    st.terrain("ravine", 34, 560, h, sc.ground("ravinefloor", -.12, .10, "cliff_side", .34, .8, (.62, .82, 1.1)), (1, 8))
+    return h, face
 
 
-def _grotto(ctx, lit, k=1.0):
-    """The hollow, as an overhanging shell of rock with a black inside; the flame stands on its floor."""
-    rock, dark = _shale(), _get("grottodark", (.006, .006, .007), (.030, .027, .024), (.7, .9), 3, .6)
-    A, v = 40, []
-    for ring, (sc, dy) in enumerate(((1.72, .34), (1.52, -.10), (1.26, -.16), (1.10, .06))):
-        for i in range(A):
-            a = TAU * i / A
-            q = sc * (1 + .13 * st.fbm(math.cos(a) * 1.7, math.sin(a) * 1.7, 1, 4, 3 + (ring > 1)))
-            v.append((GX + .74 * q * math.cos(a), GY + dy, GZ + (.66 * q * math.sin(a) if math.sin(a) > 0 else .46 * q * math.sin(a))))
-    st.mesh_obj("grottolip", v, [(j * A + i, j * A + (i + 1) % A, (j + 1) * A + (i + 1) % A, (j + 1) * A + i) for j in range(3) for i in range(A)], rock, True)
-    v2, D = [], 10
-    for j in range(D + 1):
-        u = j / D
-        for i in range(A):
-            a = TAU * i / A
-            q = 1.12 * math.sqrt(max(0, 1 - u ** 2.4)) * (1 + .10 * st.fbm(math.cos(a) * 2, math.sin(a) * 2 + u * 2, 1, 4, 7))
-            v2.append((GX + .74 * q * math.cos(a), GY + .05 + 1.0 * u, GZ + (.66 * q * math.sin(a) if math.sin(a) > 0 else .46 * q * math.sin(a))))
-    st.mesh_obj("grottohole", v2, [(j * A + i, (j + 1) * A + i, (j + 1) * A + (i + 1) % A, j * A + (i + 1) % A) for j in range(D) for i in range(A)], dark, True)
-    if lit:
-        hl._fires(ctx, [(GX - .06, GY - .02, GZ - .46, 1.28 * k), (GX + .24, GY + .10, GZ - .44, .84 * k), (GX - .32, GY + .10, GZ - .42, .72 * k)], 3)
-        hl._glowlamp(ctx, (GX, GY + .10, GZ - .02), 26 * k, .18, 2, (1, .42, .10), .10)
-        hl._glowlamp(ctx, (GX, GY - .85, GZ - .30), 34 * k, .5, 5, (1, .42, .10), .10)
-
-
-def _fallwater(ctx, dens=.80):
-    wm = fa._watermat(ctx, "ravinefall", 3.6, dens, (.84, .90, .94), (.16, .19, .20), (12, .36), .08)
-    zs = [(7.4, 5.75), (5.45, 5.55), (4.70, 4.9), (4.10, 3.95), (3.45, 3.05), (2.72, 2.30), (2.52, 1.4), (2.42, .55), (2.30, -.10)]
-    fa._sheet([(GX + .04, y, z) for y, z in zs], [.55, .62, .72, .85, .95, 1.00, 1.05, 1.10, 1.18], wm, 3, .10, cols=34)
-    fa._sheet([(GX - 1.0, y + .08, z) for y, z in zs[2:]], [.16, .22, .26, .26, .24, .28, .32], wm, 6, .07)
-    fa._sheet([(GX + 1.25, y + .06, z) for y, z in zs[2:]], [.14, .20, .22, .24, .20, .24, .30], wm, 8, .07)
+def _fallwater(ctx, face, dens=.80):
+    wm = fa._watermat(ctx, "ravinefall", 3.6, dens, (.84, .90, .94), (.16, .19, .20), (12, .36), .05)
+    out = lambda x, z, d: min(face(x, z), face(x - .3, z), face(x + .3, z), face(GX + 1.25, z)) - d
+    zs = (5.5, 4.9, 4.2, 3.5, 2.9, 2.3, 1.6, .9, .3, -.2)
+    y0 = [out(GX, z, .10 + .05 * i) for i, z in enumerate(zs)]
+    y0 = [min(q, min(y0[:i + 1])) for i, q in enumerate(y0)]                         # water never flows back into the wall
+    fa._sheet([(GX + .04, 6.4, 5.55)] + [(GX + .04, y, z) for y, z in zip(y0, zs)], [.42, .46, .58, .74, .88, .98, 1.05, 1.08, 1.12, 1.16, 1.2], wm, 3, .10, cols=40)
+    for dx, w, sd, a in ((-1.02, .26, 6, 1), (1.12, .22, 8, 2)):                    # threads that leave the main fall and spread
+        fa._sheet([(GX + dx * min(1, .25 + .30 * i), out(GX + dx, z, .08) + .02, z) for i, z in enumerate(zs[a:])], [w * min(1, .10 + .28 * i) for i in range(len(zs) - a)], wm, sd, .07)
 
 
 def flame_falls(ctx):
-    """A small shale ravine in the woods: water slides down the ledges like a curtain, and in a hollow behind it, a real flame is burning. show=day: autumn light. show=night: the flame lights the water from behind. show=out: night, and the hollow is dark."""
+    """A small shale ravine in the woods: water slides down the ledges like a curtain, and in a hollow behind it, a real flame is burning. show=day: misty light. show=night: the flame lights the water from behind. show=out: night, and the hollow is dark."""
     F, r = ctx.frames, random.Random(35)
     show = ctx.p.get("show", "day")
-    night = show != "day"
+    night, lit = show != "day", show != "out"
+    look = "night" if night else "mist"
+    sc.mood(look, (1.5, 3, 1.5), None, 1.0 if night else .85)
+    h, face = _ravine(night)
+    _fallwater(ctx, face, .60)
+    if lit:
+        g = GZ - .80
+        sc.fire(ctx, [(GX - .06, GY + .45, g, 1.45), (GX + .36, GY + .50, g + .02, .95), (GX - .42, GY + .50, g + .03, .85), (GX + .1, GY + .30, g, .70)], 3, dim=1.0 if night else 1.5)
+        hl._glowlamp(ctx, (GX, GY + .40, GZ - .25), 60 if night else 85, .22, 2, (1, .40, .10), .12)
+        hl._glowlamp(ctx, (GX, GY - 1.0, GZ - .50), 60 if night else 30, .5, 5, (1, .42, .12), .12)
+    sc.water(ctx, -.16, h, 14, (2.0, .2), (-.10, .7), ((GX, 2.3, 2.3),))
+    sc.mist(ctx, (GX, 2.1, -.15), .8, .55, 8, .26)
+    rk, wall = sc.rocks(), sc.face(.15, (.80, .84, .90), .35, .55)
+    for x, y, z, yaw, k in ((-4.6, 1.2, -.7, 48, 1.15), (7.2, 1.0, -.7, -48, 1.15), (-7.6, -1.4, -.8, 66, 1.3), (9.6, -1.6, -.8, -66, 1.3)):
+        sc.put(wall, (x, y, z), (0, 0, math.radians(yaw)), k)
+    for x, y, k, i in ((-2.7, 1.5, .8, 0), (4.4, 1.5, .8, 3), (3.6, .5, .5, 2), (-3.4, -.1, .6, 4), (.15, 1.55, .36, 8), (3.0, 1.9, .5, 10), (4.8, -1.0, .55, 1), (.5, .7, .24, 11), (3.4, -1.7, .28, 7)):
+        sc.put(rk[i], (x, y, h(x, y) - .12 * k), (0, 0, r.uniform(0, 6.3)), k)
+    slab, = sc.load("namaqualand_boulders_01", ["namaqualand_boulders_01_b_LOD1"])
+    sc.tint(slab, (.72, .80, .92), .15, .50, -.05)
+    sc.scatter(r, [slab], 60, lambda r: (lambda x, y: (x, y) if AWAY(x, y, 1.1) and abs(x - GX) > .5 else None)(r.uniform(-3.6, 5.2), r.uniform(-1.6, 2.4)), h, (.35, 1.2), .03, .15)
+    sc.scatter(r, rk, 130, lambda r: (lambda x, y: (x, y) if AWAY(x, y, .9) else None)(r.uniform(-3.5, 5.5), r.uniform(-4, 2.2)), h, (.03, .11), .02, .3)
+    sc.woods(r, 70, (-10, 13), (5.6, 20), h, lambda x, y, z: z > 4.6 and abs(x - GX) > 1.0, (.34, .62))
+    sc.woods(r, 6, (-9, -5.0), (-1, 5), h, lambda x, y, z: True, (.36, .55))
+    sc.woods(r, 6, (7.4, 11), (-1, 5), h, lambda x, y, z: True, (.36, .55))
+    fern, grass = sc.green()
+    small = sc.firs()[2]
+    bank = lambda r: (lambda x, y: (x, y) if AWAY(x, y) and h(x, y) > .02 and math.hypot(x - GX, y - 2) > 1.7 else None)(r.uniform(-4.6, 5.8), r.uniform(-4.6, 2.6))
+    sc.scatter(r, fern, 150, bank, h, (.45, 1.05), .02, .2)
+    sc.scatter(r, grass, 520, bank, h, (.6, 1.2))
+    for i in range(46):                                      # ferns rooted in the ledges and along the rim
+        x, z = r.uniform(-4, 7), r.choice((r.uniform(1.2, 5.2), 5.45))
+        if abs(x - GX) > 1.35:
+            sc.put(fern[i % 4], (x, face(x, z) + .02, z), (r.uniform(.3, .8), 0, r.uniform(-.8, .8)), r.uniform(.4, .8))
+    sc.scatter(r, small, 14, lambda r: (lambda x: (x, r.uniform(5.2, 6.4)) if abs(x - GX) > .9 else None)(r.uniform(-5, 8)), h, (.18, .34), .05)
+    log, = sc.load("dead_tree_trunk_02", ["dead_tree_trunk_02_LOD2"])
+    sc.tint(log, (.85, .85, .80), .8, .7)
+    sc.put(log, (4.1, -.2, h(4.1, -.2) + .22), (.05, .08, 2.5), .75)
+    sc.sway(ctx)
     if night:
-        st.world_stars(.6, (.006, .012, .030))
-    else:
-        sky._daysky((.080, .180, .380), (.92, .84, .72), .80, .55)
-    h = _ravine()
-    _grotto(ctx, show != "out")
-    _fallwater(ctx, .74)
-    fa._river(ctx, "ravinepool", 13, (1.6, .8), .02, (.1, -.5), ((GX, 2.2, 1.7),), (.012, .018, .018))
-    fa._spray(ctx, r, (GX, 2.05, .05), .95, 70, .70, .9)
-    fa._woods(r, 40, (-9, 12), (5.6, 17), h, lambda x, y, z: z > 4.9 and abs(x - GX) > 1.6, (.42, .80), .6)
-    fa._woods(r, 9, (-7, -3.0), (0, 6), h, lambda x, y, z: z > 4.2, (.40, .62), .7)
-    for i in range(24):
-        x, y, s = r.uniform(-3.0, 5.2), r.uniform(-.9, 2.2), r.uniform(.10, .36)
-        if math.hypot(x + 1.1, y + 2.4) < 1.5 or abs(x - GX) < .9 and y > .8 or x < .3 and y < .2:
-            continue
-        o = st.rock("slabrock", (s, s * .85, s * .34), _shale(), i, 3, .3)
-        o.location, o.rotation_euler = (x, y, h(x, y) + s * .12), (r.uniform(-.2, .2), 0, r.uniform(0, 6))
-    fa._leaves(ctx, r, 80, ((-4, 5), (-3.4, 1.2)), h)
-    if night:
-        st.light("SUN", (-5, 3, 8), (1.5, 3, 1), .55 if show != "out" else .8, (.56, .72, 1), .05)
-        st.light("AREA", (-3.8, -4.8, 4.8), (.2, .6, 1), 90, (.60, .74, 1), 3).visible_glossy = False
-        st.light("AREA", (4.8, -4.2, 5.4), (1.4, 2.5, 2), 120, (.40, .58, 1), 3.2).visible_glossy = False
-        st.light("AREA", (.4, 1.6, 7.6), (GX, 3.6, 2.4), 130, (.56, .74, 1), 2.4).visible_glossy = False
-        if show != "out":
-            hl._glowlamp(ctx, (GX - .1, 1.6, 1.2), 55, .8, 7, (1, .52, .20), .10)
-    else:
-        st.light("SUN", (-5, -5, 9), (1.5, 4, 2), 3.6, (1, .90, .74), .06)
-        st.light("AREA", (5, -4.5, 5.5), (1.6, 3, 2), 460, (.62, .78, 1), 3.4).visible_glossy = False
-        st.light("AREA", (-3.6, -4.8, 4.6), (.6, 3, 2.4), 420, (1, .90, .76), 3).visible_glossy = False
+        for p, t, e, c, w in (((-3.8, -4.8, 4.8), (.2, .6, 1), 60, (.60, .74, 1), 3), ((.4, 1.2, 7.8), (GX, 3.4, 2.4), 90, (.56, .74, 1), 2.4)):
+            q = st.light("AREA", p, t, e, c, w)
+            q.visible_glossy = q.visible_camera = False
     st.camera((-.5, -8.0, 2.8), (.30, 1.7, 2.45), ctx.move, ctx.amount, F, 29, (1.4, 2.6, 1.8), 6)
-    st.grade((.05, .08, .14) if night else (.70, .76, .78), 11, 55, .34 if night else .20, .45, 1.1, .14 if night else .10)
+    sc.finish(look, .8, -.10 if not night else -.40)
 
 
 def flame_inside(ctx):
     """Inside the hollow, looking out: the flame dances on bare rock, and beyond it the falling water shines like glass."""
     F, fps, r = ctx.frames, ctx.fps, random.Random(8)
-    st.world_color((.014, .016, .020), .5)
-    rock = _shale("grottoshale", (.018, .015, .014), (.170, .128, .100), 0, 5.0, .30)
-    # a wide stone mouth: thick ring of ledges with the light outside
-    A, rings, v = 90, ((9.0, -7.0), (6.6, -2.0), (5.0, 1.0), (4.1, 3.6), (3.55, 5.2), (3.6, 6.2), (4.6, 6.9), (12, 7.4)), []
-    M = []
+    sc.mood("mist", (1.2, 8, 2), None, .55)
+    rock = sc.bedrock("grottoshale", scale=.20, sat=.16, val=.58, cool=(1, .97, .94))
+    rel = sc.heights("cliff_side")
+    A, v, M = 260, [], []
+    rings = ((10.0, -9.5), (7.4, -4.0), (5.3, 0.5), (4.1, 3.2), (3.45, 5.0), (3.5, 6.0), (4.6, 6.8), (13, 7.4))
     for (R0, y0), (R1, y1) in zip(rings, rings[1:]):
-        for q in range(14):
-            u = q / 14
+        for q in range(26):
+            u = q / 26
             M.append((R0 + (R1 - R0) * u, y0 + (y1 - y0) * u))
-    M.append(rings[-1])
-    for R, y in M:
+    for R, y in M:                                            # a mouth of stacked ledges with the day outside
         for i in range(A):
             a = TAU * i / A
-            q = R * (1 + .16 * st.fbm(math.cos(a) * 1.8, math.sin(a) * 1.8 + y * .25, 1, 5, 4))
-            z = 2.7 + q * .92 * math.sin(a)
-            z = fa._step(z, .38, .8) * .6 + z * .4
-            v.append((1.1 + q * .92 * math.cos(a), y, max(z, -.3)))
+            q = R * (1 + .20 * st.fbm(math.cos(a) * 1.8, math.sin(a) * 1.8 + y * .25, 1, 5, 4))
+            z = 2.7 + q * .90 * math.sin(a)
+            z = fa._step(z, .55, .8) * .5 + z * .5
+            q -= .50 * (rel(y * .20 + .3, z * .20) - .5)
+            v.append((1.1 + q * .92 * math.cos(a), y, max(z, -.35)))
     st.mesh_obj("mouth", v, [(j * A + i, j * A + (i + 1) % A, (j + 1) * A + (i + 1) % A, (j + 1) * A + i) for j in range(len(M) - 1) for i in range(A)], rock, True)
 
     def h(x, y):
-        z = .16 * st.fbm(x, y, 1.3, 6, 3)
-        z = fa._step(z + .45 * _bump(x, y, 1.5, 2.6, 1.5), .13, .9) * .8 + z * .2
-        return z * (1 - _bump(x, y, -1.1, -2.5, 1.5))
-    st.terrain("floor", 20, 420, h, rock, (0, 0))
+        z = .22 * st.fbm(x, y, 1.3, 6, 3)
+        z = fa._step(z + .42 * _bump(x, y, 1.5, 2.6, 1.7), .16, .9) * .8 + z * .2
+        z -= .9 * st.smooth((y - 5.8) / 2.5)
+        return z * (1 - _bump(x, y, -1.1, -2.5, 1.5)) + .02 * st.fbm(x, y, .3, 4, 3)
+    st.terrain("floor", 26, 520, h, sc.bedrock("grottofloor", "dark_rock", .24, .8, 1.35, (1, .97, .94), wet=(GX, .2)), (0, 2))
+    slab, b2 = sc.load("namaqualand_boulders_01", ["namaqualand_boulders_01_b_LOD1", "namaqualand_boulders_01_a_LOD1"])
+    sc.tint(slab, (.86, .84, .86), .30, .45)
+    sc.tint(b2, (.86, .84, .86), .30, .45)
+    ring = 11
+    for i in range(ring):                                     # broken stone round the fire
+        a = TAU * i / ring
+        sc.put((slab, b2)[i % 2], (1.5 + 1.15 * math.cos(a), 2.6 + .8 * math.sin(a), h(1.5 + 1.15 * math.cos(a), 2.6 + .8 * math.sin(a)) - .05), (0, 0, a * 2), r.uniform(.7, 1.15))
+    sc.scatter(r, [slab, b2], 110, lambda r: (lambda x, y: (x, y) if AWAY(x, y, 1.1) and math.hypot(x - 1.5, y - 2.6) > 1.3 else None)(r.uniform(-4.4, 6), r.uniform(-4.5, 5.6)), h, (.12, .9), .03, .3)
+    for x, y, k in ((-3.2, 1.8, 2.6), (4.9, 1.4, 2.8), (-3.8, -.6, 2.0), (5.2, -1.2, 1.9), (4.0, 4.2, 2.0), (-2.4, 4.3, 1.8)):
+        sc.put((slab, b2)[k > 2.2], (x, y, h(x, y) - .1), (0, 0, r.uniform(0, 6)), k)
     z0 = h(1.5, 2.5)
-    hl._fires(ctx, [(1.5, 2.5, z0, 1.9), (1.95, 2.7, z0, 1.2), (1.05, 2.75, z0, 1.05), (1.6, 2.1, z0, .7), (2.3, 2.4, z0, .55)], 5)
-    hl._glowlamp(ctx, (1.5, 2.3, 1.2), 420, .5, 1, (1, .50, .17), .09)
-    hl._glowlamp(ctx, (1.2, .8, 2.6), 160, 1.0, 4, (1, .54, .22), .09)
-    # the curtain and the day beyond it
-    m, n, b = st.material("daybeyond")
-    g = n.add("ShaderNodeSeparateXYZ", {0: n.add("ShaderNodeTexCoord").outputs["Generated"]}).outputs
-    a = n.add("ShaderNodeTexNoise", {"Vector": n.add("ShaderNodeTexCoord").outputs["Object"], "Scale": .55, "Detail": 7}).outputs[0]
-    n.link(n.add("ShaderNodeEmission", {"Color": n.ramp(n.math("ADD", g[2], n.math("MULTIPLY", n.math("SUBTRACT", a, .5), .6)), [(.15, (.030, .055, .030)), (.45, (.20, .24, .09)), (.62, (.55, .42, .16)), (.85, (.72, .82, .90))]), "Strength": .85}).outputs[0], m.node_tree.nodes["Material Output"].inputs["Surface"])
-    st.box("beyond", (22, .05, 16), (1.1, 12, 4), m, 0)
-    wm = fa._watermat(ctx, "curtain", 5.0, .72, (.80, .90, .98), (.16, .26, .30), (5.0, .20), .30)
-    for i, (y, w, sd) in enumerate(((6.7, 4.2, 2), (7.2, 4.6, 9))):
-        fa._sheet([(1.1, y, 9), (1.1, y, 5), (1.1, y - .1, 2.5), (1.1, y - .15, -.6)], [w] * 4, wm, sd, .25, cols=70)
-    q = st.light("AREA", (1.1, 9.0, 4.6), (1.1, 0, .6), 900, (.72, .88, 1), 5)
+    sc.fire(ctx, [(1.5, 2.55, z0, 2.3), (2.0, 2.7, z0, 1.45), (1.0, 2.75, z0, 1.35), (1.6, 2.2, z0, .85), (2.35, 2.4, z0, .65), (.75, 2.4, z0, .6)], 5, dim=.85)
+    hl._glowlamp(ctx, (1.5, 2.3, 1.1), 330, .45, 1, (1, .46, .15), .10)
+    hl._glowlamp(ctx, (1.2, .9, 2.4), 110, 1.0, 4, (1, .52, .20), .10)
+    # the curtain, and the ravine beyond it
+    out = lambda x, y: -1.0 + 1.6 * st.smooth((y - 13) / 6) + .3 * st.fbm(x, y, 2, 4, 3) + 3.2 * st.smooth((abs(x - 1.1) - 3.0) / 4)
+    st.terrain("beyond", 40, 160, out, sc.ground("beyondfloor", -3, .1), (1, 28))
+    sc.woods(r, 90, (-9, 11), (13, 32), out, lambda x, y, z: abs(x - 1.1) > .9, (.40, .75), 20)
+    wm = fa._watermat(ctx, "curtain", 5.0, .62, (.80, .90, .98), (.16, .26, .30), (5.0, .20), .22)
+    for y, w, sd in ((6.9, 4.4, 2), (7.4, 4.8, 9)):
+        fa._sheet([(1.1, y, 9), (1.1, y, 5), (1.1, y - .1, 2.5), (1.1, y - .15, -1.4)], [w] * 4, wm, sd, .25, cols=70)
+    sc.mist(ctx, (1.1, 6.6, -.6), 1.8, 1.0, 8, .30)
+    q = st.light("AREA", (1.1, 9.4, 5.2), (1.1, 0, .4), 1050, (.72, .86, 1), 5)
     q.visible_camera = False
     drop = dr.hide(dr.ball("drip", 1, st.glow("dropglow", (.90, .95, 1), 1.0), (0, 0, 0), None, 1, 8))
-    for i in range(26):                                      # drips from the roof
+    for i in range(22):                                      # drips from the roof
         x, y, ph, sp = r.uniform(-2, 4.5), r.uniform(3.0, 6), r.random(), r.uniform(.5, .9)
         o = dr.copy(drop, (x, y, 5), (0, 0, 0), .02)
         for f in range(0, F + 2, 2):
             u = (f / fps * sp + ph) % 1
             o.location.z = 5.6 - 5.6 * u * u
-            o.scale = (.012, .012, .02 + .10 * u)
+            o.scale = (.008, .008, .016 + .08 * u)
             o.keyframe_insert("location", frame=f)
             o.keyframe_insert("scale", frame=f)
-    dr.embers(ctx, (1.5, 2.5, z0 + .8), 26, 3)
-    st.light("AREA", (-3.6, -4.6, 4.4), (0, 0, .8), 120, (1, .78, .56), 2.2).visible_glossy = False
-    st.light("AREA", (4.2, -4.0, 4.8), (1, 1.6, .8), 120, (.56, .72, 1), 2.6).visible_glossy = False
+    dr.embers(ctx, (1.5, 2.5, z0 + .8), 22, 3)
+    sc.sway(ctx)
+    for p, t, e, c, w in (((-3.6, -4.6, 4.4), (0, 0, .8), 110, (1, .78, .56), 2.2), ((4.2, -4.0, 4.8), (1, 1.6, .8), 90, (.56, .72, 1), 2.6)):
+        q = st.light("AREA", p, t, e, c, w)
+        q.visible_glossy = q.visible_camera = False
     st.camera((-.5, -8.0, 2.2), (.25, 1.7, 2.45), ctx.move, ctx.amount, F, 28, (1.5, 2.5, 1.6), 5)
-    st.grade(bloom=.7, threshold=1.0, exposure=.14)
+    st.grade((.50, .60, .62), 13, 40, .45, .55, 1.1, .30, .6)
 
 
 def flame_deep(ctx):
     """Far underground, a cut through dark shale: thin layers bent and split by a fault, and beads of glowing gas creeping up the cracks toward a spark of light at the top."""
     F, fps, r = ctx.frames, ctx.fps, random.Random(400)
     st.world_color((.012, .010, .012), .5)
-    rock = _shale("deepshale", (.014, .013, .015), (.190, .155, .130), 0, 6.0, .28)
-    # a wall in relief: layers step in and out, offset across the fault
-    FX = lambda z: 1.3 + .42 * (z - 3) * .55 + .25 * math.sin(z * 1.3)
-    N, K, v = 300, 300, []
-    for j in range(K + 1):
-        z = -.4 + 9.4 * j / K
-        for i in range(N + 1):
-            x = -6.5 + 14 * i / N
-            s = z + (.75 if x > FX(z) else 0) + .30 * st.fbm(x, 0, 4, 3, 2) + .10 * x
-            lay = st.fbm(s * 2.6, 0, .55, 4, 7)
-            y = 4.6 - .55 * lay - .28 * st.fbm(x, z, 1.0, 5, 3) + .10 * abs(x - 1) ** 1.4 * -.35
-            g = math.exp(-((x - FX(z)) / .12) ** 2)
-            v.append((x, y + .95 * g, z))
-    st.mesh_obj("strata", v, [(j * (N + 1) + i, j * (N + 1) + i + 1, (j + 1) * (N + 1) + i + 1, (j + 1) * (N + 1) + i) for j in range(K) for i in range(N)], rock, True)
-    h = lambda x, y: (.14 * st.fbm(x, y, 1.2, 6, 3) + .10 * st.fbm(x, y, .4, 4, 5)) * (1 - _bump(x, y, -1.1, -2.5, 1.5))
-    st.terrain("floor", 22, 320, h, rock, (0, 0))
-    for i in range(40):
-        x, y, s = r.uniform(-4, 6), r.uniform(.6, 4), r.uniform(.10, .50)
-        o = st.rock("slabrock", (s, s * .8, s * .30), rock, i, 3, .3)
-        o.location, o.rotation_euler = (x, y, h(x, y) + s * .15), (r.uniform(-.4, .4), r.uniform(-.3, .3), r.uniform(0, 6))
+    rel = sc.heights("cliff_side")
+    # a wall in relief: layers step in and out, broken and offset across the fault
+    FX = lambda z: 1.3 + .42 * (z - 3) * .55 + .25 * math.sin(z * 1.3) + .10 * st.fbm(z, 1, .5, 3, 6)
+    slip = lambda x, z: (.85 if x > FX(z) else 0) + .16 * x + .45 * st.fbm(x, z * .3, 5, 3, 2)
+
+    def face(x, z):
+        g = math.exp(-((x - FX(z)) / .14) ** 2)
+        return 4.6 - .95 * (rel(x * .20, (z + slip(x, z)) * .20) - .5) - .35 * st.fbm(x, z, 1.6, 4, 3) - .05 * abs(x - 1) ** 1.6 + 1.0 * g
+    sc.cliff("strata", sc.bedrock("deepshale", scale=.20, sat=.24, val=.60, cool=(1, .96, .92), shift="slip"), (-7, 8.5), (-.5, 11.5), face, 560, 440, ("slip", slip))
+    h = lambda x, y: (.16 * st.fbm(x, y, 1.2, 6, 3) + .10 * st.fbm(x, y, .4, 4, 5)) * (1 - _bump(x, y, -1.1, -2.5, 1.5))
+    st.terrain("floor", 24, 420, h, sc.bedrock("deepfloor", "dark_rock", .24, .8, 1.3, (1, .96, .92)), (0, 0))
+    slab, b2 = sc.load("namaqualand_boulders_01", ["namaqualand_boulders_01_b_LOD1", "namaqualand_boulders_01_a_LOD1"])
+    for q in (slab, b2):
+        sc.tint(q, (.92, .86, .80), .40, .45)
+    sc.scatter(r, [slab, b2], 150, lambda r: (lambda x, y: (x, y) if AWAY(x, y, 1.15) else None)(r.uniform(-5, 6.5), r.uniform(-4.5, 4.2)), h, (.10, .9), .03, .3)
+    for x, y, k in ((-3.0, 2.6, 2.6), (4.6, 2.4, 2.8), (-3.8, .4, 2.0), (5.2, -.4, 2.0), (3.2, 3.2, 1.6), (-.4, 3.4, 1.5)):
+        sc.put((slab, b2)[k > 2.2], (x, y, h(x, y) - .1), (0, 0, r.uniform(0, 6)), k)
     # gas: beads that join the fault from the sides and climb it
-    gas = [st.glow("gasbead%d" % i, c, s) for i, (c, s) in enumerate((((.20, .62, 1), 5.0), ((.40, .85, 1), 4.0), ((1, .62, .22), 5.0)))]
+    gas = [st.glow("gasbead%d" % i, c, s) for i, (c, s) in enumerate((((.10, .40, 1), 2.2), ((.22, .62, 1), 1.8), ((1, .50, .14), 2.4)))]
     bead = [dr.hide(dr.ball("bead", 1, g, (0, 0, 0), None, 1, 14)) for g in gas]
-    for i in range(230):
-        z0, sd, ph, sp, s = r.uniform(-.2, 4.6), r.choice((-1, 1)), r.random(), r.uniform(.10, .17), r.uniform(.016, .048)
+    for i in range(420):
+        z0, sd, ph, sp, s = r.uniform(-.2, 4.6), r.choice((-1, 1)), r.random(), r.uniform(.10, .17), r.uniform(.008, .034)
         x0 = FX(z0) + sd * r.uniform(.8, 3.6)
         o = dr.copy(bead[i % 2 if i % 9 else 2], (0, 0, 0), (0, 0, 0), .01)
         o.visible_shadow = False
@@ -234,9 +212,8 @@ def flame_deep(ctx):
             o.location, o.scale = (x, y, z), (max(.001, k),) * 3
             o.keyframe_insert("location", frame=f)
             o.keyframe_insert("scale", frame=f)
-    st.tube("faultglow", [(FX(z), 5.15, z) for z in [q * .3 for q in range(0, 30)]], .045, st.glow("faultlight", (.16, .48, .95), 2.4))
-    for z in (1.0, 2.6, 4.2, 5.8, 7.2):
-        q = st.light("POINT", (FX(z), 3.6, z), (0, 0, 0), 26, (.32, .68, 1), .3)
+    for z in (.6, 1.5, 2.4, 3.3, 4.2, 5.1, 6.0, 6.9, 7.8, 8.7):
+        q = st.light("POINT", (FX(z), 4.35, z), (0, 0, 0), 15, (.22, .55, 1), .12)
         q.visible_camera = q.visible_glossy = False
     q = st.light("SPOT", (FX(8) + .2, 3.0, 9.4), (FX(4), 3.8, 3), 1500, (1, .60, .26), .4)
     q.data.spot_size, q.data.spot_blend, q.visible_camera = .7, .9, False
@@ -248,139 +225,138 @@ def flame_deep(ctx):
 
 
 def flame_tea(ctx):
-    """A geologist's camp table at dusk: a slab of shale with a thermometer, an iron kettle at a rolling boil, and beside it a cup of tea that is only warm."""
-    F, fps, r = ctx.frames, ctx.fps, random.Random(100)
-    sky._daysky((.060, .090, .220), (.98, .56, .34), .70, .5)
-    ground = _get("leaflitter", (.050, .034, .018), (.185, .125, .062), (.85, .98), 1.4, .9, 22)
-    h = lambda x, y: .10 * st.fbm(x, y, 1.7, 6, 2) * (1 - _bump(x, y, -1.1, -2.5, 1.5)) + 1.2 * st.smooth((y - 12) / 9)
-    st.terrain("clearing", 60, 360, h, ground, (0, 22))
-    wood = gs._wood("tablewood", (.080, .046, .024), (.265, .170, .098))
-    TX, TY, T = 1.18, -.30, 1.50
-    for i in range(5):
-        st.box("tableplank", (3.5, .30, .08), (TX, TY - .62 + i * .31, T - .04), wood, .012)
-    for x in (-1.5, 1.5):
-        st.tube("tableleg", [(TX + x - .2, TY - .6, 0), (TX + x, TY, T * .5), (TX + x + .15, TY + .55, T - .06)], .045, wood)
-        st.tube("tableleg", [(TX + x - .2, TY + .6, 0), (TX + x, TY, T * .5), (TX + x + .15, TY - .55, T - .06)], .045, wood)
-    iron, brass = _get("signiron", (.008, .008, .009), (.028, .028, .030), (.35, .6), 6, .4, metallic=.4), _get("lampbrass", (.33, .21, .06), (.60, .42, .15), (.2, .35), 5, .2, metallic=1)
-    # burner and kettle
-    KX_, KY_ = TX - .95, TY + .05
-    st.lathe("burner", [(0, 0), (.22, 0), (.24, .03), (.16, .07), (.10, .10), (.10, .16), (0, .16)], brass, 32).location = (KX_, KY_, T)
-    for i in range(3):
-        a = TAU * i / 3 + .4
-        st.tube("trivet", [(KX_ + .26 * math.cos(a), KY_ + .26 * math.sin(a), T), (KX_ + .27 * math.cos(a), KY_ + .27 * math.sin(a), T + .2), (KX_ + .16 * math.cos(a), KY_ + .16 * math.sin(a), T + .38)], .014, iron)
-    hl._fires(ctx, [(KX_ + .09 * math.cos(a), KY_ + .09 * math.sin(a), T + .15, .22) for a in (0, 1.6, 3.2, 4.7)], 6)
-    e = st.empty("kettle", (KX_, KY_, T + .39))
-    st.lathe("kettlebody", [(0, 0), (.30, 0), (.37, .06), (.40, .20), (.36, .36), (.24, .47), (.16, .50), (.16, .53), (0, .53)], _get("kettleenamel", (.010, .045, .075), (.035, .110, .170), (.10, .22), 3, .1), 48, e)
-    L = st.empty("lid", (0, 0, .53), e)
-    st.lathe("kettlelid", [(0, 0), (.18, 0), (.17, .03), (.08, .07), (.03, .09), (.05, .13), (0, .16)], _get("kettleenamel", (.010, .045, .075), (.035, .110, .170), (.10, .22), 3, .1), 36, L)
-    st.tube("spout", [(-.34, 0, .16), (-.52, 0, .28), (-.62, 0, .47)], .055, _get("kettleenamel", (.010, .045, .075), (.035, .110, .170), (.10, .22), 3, .1), e, lambda u: 1.3 - .55 * u)
-    st.tube("bail", [(0, -.33, .34), (0, -.24, .72), (0, 0, .90), (0, .24, .72), (0, .33, .34)], .022, iron, e)
-    for f in range(0, F + 1):
-        L.location.z = .53 + .022 * abs(math.sin(f * 1.7)) * (.6 + .4 * math.sin(f * .31))
-        L.rotation_euler = (.05 * math.sin(f * 1.3), .06 * math.sin(f * 1.9), 0)
+    """A geologist's camp at sunset: a brass pot at a rolling boil over the fire, and on a boulder beside it a cup of tea that is only warm."""
+    F, r = ctx.frames, random.Random(100)
+    sc.mood("gold", (1.5, 2, 0), None, .9)
+    PX, PY = 2.35, .85                                        # the fire
+    h = lambda x, y: (.16 * st.fbm(x, y, 1.9, 6, 2) + .02 * st.fbm(x, y, .4, 4, 4)) * (1 - _bump(x, y, -1.1, -2.5, 1.5)) * (1 - _bump(x, y, PX, PY, 1.2)) + 2.2 * st.smooth((y - 11) / 12)
+    st.terrain("clearing", 60, 520, h, sc.ground("campfloor", -3, .06), (0, 22))
+    pit, = sc.load("stone_fire_pit", ["stone_fire_pit"])
+    sc.put(pit, (PX, PY, .26), (0, 0, .4), (1.36, 1.36, 1.15))
+    br = sc.load("dry_branches_medium_01", ["dry_branches_medium_01_a", "dry_branches_medium_01_b", "dry_branches_medium_01_c"])
+    sc.tint(br[0], (.50, .42, .38), .7, .5)
+    for i in range(11):                                       # firewood, leaning in
+        a = TAU * i / 11 + .2
+        sc.put(br[i % 3], (PX + .34 * math.cos(a), PY + .34 * math.sin(a), .30 + .05 * (i % 3)), (-.42, 0, a + math.pi / 2), .62)
+    rk = sc.rocks(None)
+    for i in range(3):                                        # three stones carry the pot
+        a = TAU * i / 3 + .5
+        sc.put(rk[6 + i * 2], (PX + .52 * math.cos(a), PY + .52 * math.sin(a), .22), (0, 0, a), .62)
+    pot, lid = sc.load("brass_pot_01", ["brass_pot_01", "brass_pot_01_lid"])
+    PZ, PK = .86, 3.3
+    sc.put(pot, (PX, PY, PZ), (0, 0, .3), PK)
+    L = sc.put(lid, (PX, PY, PZ + .24 * PK), (0, 0, .3), PK)
+    for f in range(0, F + 1):                                 # the lid rattles
+        L.location.z = PZ + .24 * PK + .030 * abs(math.sin(f * 1.7)) * (.6 + .4 * math.sin(f * .31))
+        L.rotation_euler = (.045 * math.sin(f * 1.3), .055 * math.sin(f * 1.9), .3)
         L.keyframe_insert("location", frame=f)
         L.keyframe_insert("rotation_euler", frame=f)
-    pm = pg._smokemat("steampuff", (.80, .84, .88), .40)
-    puff = dr.hide(dr.ball("steamball", 1, pm, (0, 0, 0), None, 1, 22))
-
-    def steam(p, n, v, k, T_, side=0.0):
-        for i in range(n):
-            ph, a = i / n, r.uniform(0, 6)
-            o = dr.copy(puff, p, (a, a * 2, 0), .01)
-            o.visible_shadow = False
-            for f in range(0, F + 2, 2):
-                u = (f / fps / T_ + ph) % 1
-                o.location = (p[0] + side * u ** .6 + .10 * math.sin(a + u * 5) * u, p[1] + .1 * u, p[2] + v * u)
-                o.scale = (max(.001, k * (.18 + u) * st.smooth(u / .1) * st.smooth((1 - u) / .5)),) * 3
-                o.keyframe_insert("location", frame=f)
-                o.keyframe_insert("scale", frame=f)
-    steam((KX_ - .63, KY_, T + .88), 16, 1.7, .42, 1.5, -.55)
-    steam((KX_, KY_, T + .98), 8, 1.1, .22, 1.4)
-    # the cup of tea
-    CXX, CYY = TX + .15, TY - .25
-    china = _get("china", (.62, .60, .55), (.84, .82, .77), (.08, .16), 2, .03)
-    st.lathe("saucer", [(0, .01), (.16, .01), (.27, .05), (.28, .06), (.16, .03), (0, .03)], china, 48).location = (CXX, CYY, T)
-    st.lathe("teacup", [(0, .03), (.09, .03), (.10, .05), (.16, .13), (.19, .26), (.20, .32), (.188, .32), (.175, .25), (.14, .13), (0, .07)], china, 48).location = (CXX, CYY, T)
-    st.tube("cuphandle", [(CXX + .185, CYY, T + .27), (CXX + .29, CYY, T + .26), (CXX + .28, CYY, T + .16), (CXX + .165, CYY, T + .14)], .015, china)
-    st.lathe("tea", [(0, .275), (.180, .275)], _get("teabrown", (.14, .040, .010), (.26, .090, .022), (.03, .08), 1, .02), 40).location = (CXX, CYY, T)
-    steam((CXX, CYY, T + .30), 5, .55, .10, 3.2)
-    # the slab of shale with a dial thermometer pushed in
-    slab = _shale("deepshale", (.010, .010, .012), (.105, .090, .080), 0, 6.0, .28)
-    for i in range(7):
-        s = .50 - .025 * i
-        k = 11
-        rim = [(s * r.uniform(.88, 1.08) * math.cos(TAU * q / k), .66 * s * r.uniform(.88, 1.08) * math.sin(TAU * q / k)) for q in range(k)]
-        z = T + .055 * i
-        st.mesh_obj("slab", [(TX + 1.05 + a, TY + .05 + b_, z) for a, b_ in rim] + [(TX + 1.05 + a * .98, TY + .05 + b_ * .98, z + .052) for a, b_ in rim], [(q, (q + 1) % k, k + (q + 1) % k, k + q) for q in range(k)] + [tuple(range(k, 2 * k))], slab, False)
-    st.tube("probe", [(TX + 1.05, TY - .02, T + .36), (TX + 1.05, TY - .06, T + .55), (TX + 1.05, TY - .10, T + .74)], .014, _get("boltsteel", (.30, .31, .32), (.55, .56, .57), (.2, .4), 5, .2, metallic=.9))
-    d = st.empty("dial", (TX + 1.05, TY - .14, T + .92))
-    d.rotation_euler = (-.25, 0, 0)
-    for nm, prof, mt, y in (("dialcase", [(0, 0), (.24, 0), (.25, .03), (.24, .07), (0, .07)], brass, .04), ("dialface", [(0, .075), (.215, .075)], china, .04)):
-        o = st.lathe(nm, prof, mt, 40, d)
-        o.location, o.rotation_euler = (0, y, 0), (math.pi / 2, 0, 0)
-    ink, red = _get("posterink", (.006, .006, .008), (.018, .018, .022), (.6, .8)), _get("valvered", (.30, .022, .016), (.56, .055, .040), (.25, .45), 4, .2)
-    for i in range(13):
-        a = math.radians(225 - 270 * i / 12)
-        st.tube("tick", [(.17 * math.cos(a), -.040, .17 * math.sin(a)), (.185 * math.cos(a), -.040, .185 * math.sin(a)), (.20 * math.cos(a), -.040, .20 * math.sin(a))], .005 if i % 3 else .009, ink if i < 9 else red, d)
-    nd = st.empty("needle", (0, -.045, 0), d)
-    st.tube("needlebar", [(0, 0, -.04), (0, 0, .06), (0, 0, .16)], .007, red, nd)
-    for f in range(0, F + 4, 4):
-        nd.rotation_euler = (0, -1.05 + .02 * math.sin(f * .3), 0)
-        nd.keyframe_insert("rotation_euler", frame=f)
-    # hammer, notebook, lantern, forest
-    st.tube("hammerhandle", [(TX + .55, TY + .50, T + .03), (TX + .85, TY + .58, T + .03), (TX + 1.25, TY + .66, T + .03)], .022, wood)
-    st.box("hammerhead", (.09, .34, .07), (TX + 1.25, TY + .66, T + .04), iron, .015, (0, 0, .2))
-    st.box("notebook", (.44, .32, .03), (TX - .25, TY + .45, T + .015), _get("bookgreen", (.012, .040, .024), (.035, .085, .055), (.6, .8), 4, .3), .01, (0, 0, .3))
-    LX = TX + 1.55
-    st.lathe("lantern", [(0, 0), (.13, 0), (.13, .06), (.09, .08), (.12, .24), (.09, .34), (.07, .36), (.10, .40), (0, .46)], dr.glass("lampglass", (1, .85, .6), 1.2), 28).location = (LX, TY + .45, T)
-    dr.flame(ctx, (LX, TY + .45, T + .10), .13, 60, None, 4)
-    fa._woods(r, 70, (-12, 15), (5.5, 24), h, lambda x, y, z: abs(x - 1) > 1.4 or y > 12, (.6, 1.15), .4)
-    fa._leaves(ctx, r, 90, ((-4.5, 5), (-3.4, 3)), h)
-    q = st.light("AREA", (KX_, KY_ - .6, T + 1.4), (KX_, KY_, T + .4), 26, (1, .62, .30), .6)
-    q.visible_camera = q.visible_glossy = False
-    st.light("AREA", (-3.4, -4.4, 4.6), (1.0, .8, 1.4), 270, (1, .78, .54), 2.4)
-    st.light("AREA", (4.6, -3.4, 5.0), (1.6, 1.2, 1.4), 240, (.50, .64, 1), 2.8).visible_glossy = False
-    st.light("SUN", (-7, 6, 3), (1.5, 2, 1), 1.4, (1, .58, .34), .03)
-    st.camera((-.5, -7.2, 2.7), (.45, 1.5, 1.85), ctx.move, ctx.amount, F, 31, (1.5, -.4, 1.8), 4.5)
-    st.grade((.62, .42, .34), 14, 60, .30, .6, 1.0, .10)
+    sc.fire(ctx, [(PX, PY - .35, .26, 1.05), (PX - .42, PY - .10, .26, 1.0), (PX + .44, PY - .10, .26, .95), (PX - .20, PY - .42, .24, .66), (PX + .25, PY - .42, .24, .70), (PX, PY + .4, .3, 1.2)], 6, 1.1, 0, .9)
+    hl._glowlamp(ctx, (PX, PY - .30, .55), 60, .25, 1, (1, .42, .12), .12)
+    sc.steam(ctx, (PX - .30, PY - .30, PZ + .24 * PK), 4, .9, 2.3, .42, 3, -.10)
+    sc.steam(ctx, (PX + .36, PY - .20, PZ + .24 * PK), 3, .8, 2.0, .36, 8, .16)
+    # the boulder with the tea on it
+    slab, b2 = sc.load("namaqualand_boulders_01", ["namaqualand_boulders_01_b_LOD1", "namaqualand_boulders_01_a_LOD1"])
+    for q in (slab, b2):
+        sc.tint(q, (.90, .90, .92), .6, .62)
+    BX, BY = .72, -.75
+    sc.put(slab, (BX, BY, -.05), (0, 0, 1.45), (3.0, 2.6, 3.4))
+    cup, sau = sc.load("tea_set_01", ["tea_set_01_cup_small_01", "tea_set_01_saucer_circular_04"])
+    K, T = 4.4, sc.top(BX, BY, 3) + .01
+    sc.put(sau, (BX, BY, T), (0, 0, 0), K)
+    sc.put(cup, (BX, BY, T + .008 * K), (0, 0, -.9), K)
+    st.lathe("tea", [(0, 0), (.040 * K, 0)], _get("teabrown", (.14, .040, .010), (.26, .090, .022), (.03, .08), 1, .02), 40).location = (BX, BY, T + .058 * K)
+    sc.steam(ctx, (BX, BY - .02, T + .062 * K), 2, .55, .75, .20, 5, .10)
+    # a broken slab of shale, the hammer that split it, a lantern, notes
+    sh = sc.bedrock("handshale", scale=.9, sat=.15, val=.42, cool=(.90, .95, 1))
+    for i in range(6):
+        s, k = .46 - .02 * i, 11
+        rim = [(s * r.uniform(.86, 1.08) * math.cos(TAU * q / k), .68 * s * r.uniform(.86, 1.08) * math.sin(TAU * q / k)) for q in range(k)]
+        x, y, z = 1.62, -1.35, h(1.62, -1.35) + .02 + .055 * i
+        st.mesh_obj("slab", [(x + a, y + b, z) for a, b in rim] + [(x + a * .98, y + b * .98, z + .050) for a, b in rim], [(q, (q + 1) % k, k + (q + 1) % k, k + q) for q in range(k)] + [tuple(range(k, 2 * k))], sh, False)
+    ham, = sc.load("cross_pein_hammer", ["cross_pein_hammer"])
+    sc.put(ham, (1.98, -1.62, h(1.9, -1.5) + .36), (0, 1.80, .15), 3.0)
+    lan, gl = sc.load("Lantern_01", ["Lantern_01", "Lantern_01_glass"])
+    sc.put(b2, (3.75, -.55, -.06), (0, 0, .6), (2.0, 1.7, 2.2))
+    LZ = sc.top(3.75, -.55, 3)
+    for q in (lan, gl):
+        sc.put(q, (3.75, -.55, LZ), (0, 0, .4), 3.1)
+    sc.fire(ctx, [(3.75, -.55, LZ + .072 * 3.1, .16)], 9, .8, 0, 1.2)
+    hl._glowlamp(ctx, (3.75, -.75, LZ + .3), 5, .08, 3, (1, .56, .20), .06)
+    note, = sc.load("binder_notebook", ["binder_notebook"])
+    sc.put(note, (2.75, -1.75, h(2.75, -1.75) + .03), (0, 0, -.35), 3.0)
+    log, = sc.load("dead_tree_trunk_02", ["dead_tree_trunk_02_LOD2"])
+    sc.tint(log, (.85, .85, .80), .8, .7)
+    sc.put(log, (3.2, 3.3, .32), (0, .04, .25), 1.0)
+    clear = lambda x, y: AWAY(x, y, 1.25) and math.hypot(x - PX, y - PY) > 1.35 and not (.0 < x < 3.6 and -2.4 < y < 0)
+    for x, y, k, i in ((-3.4, 1.8, .9, 0), (-4.2, -.2, .7, 3), (5.4, 1.6, .9, 4), (.2, 3.4, .5, 9), (5.0, -1.6, .5, 1)):
+        sc.put(rk[i], (x, y, h(x, y) - .1 * k), (0, 0, r.uniform(0, 6.3)), k)
+    sc.woods(r, 150, (-14, 17), (5.0, 34), h, lambda x, y, z: abs(x - 1) > 1.5 or y > 16, (.42, .74), 14)
+    fern, grass = sc.green()
+    spot = lambda r: (lambda x, y: (x, y) if clear(x, y) else None)(r.uniform(-5, 6.5), r.uniform(-4.6, 7))
+    sc.scatter(r, rk, 140, lambda r: (lambda p: p if p and p[1] < 3 else None)(spot(r)), h, (.03, .10), .02, .3)
+    sc.scatter(r, fern, 170, lambda r: (lambda p: p if p and math.hypot(p[0] - PX, p[1] - PY) > 2.2 else None)(spot(r)), h, (.45, 1.1), .02, .2)
+    sc.scatter(r, grass, 620, lambda r: (lambda p: p if p and p[1] < 4 else None)(spot(r)), h, (.6, 1.2))
+    sc.scatter(r, sc.firs()[2], 22, lambda r: (lambda x, y: (x, y) if abs(x - 1) > 2.5 else None)(r.uniform(-8, 11), r.uniform(4, 12)), h, (.22, .5), .05)
+    dr.embers(ctx, (PX, PY - .3, 1.0), 24, 3)
+    sc.sway(ctx)
+    st.light("AREA", (4.6, -4.4, 5.0), (1.5, .5, .8), 200, (.62, .78, 1), 3).visible_glossy = False
+    st.camera((-.5, -7.2, 2.7), (.45, 1.5, 1.60), ctx.move, ctx.amount, F, 30, (1.5, -.4, 1.2), 4.5)
+    sc.finish("gold", .8)
 
 
 def flame_hill(ctx):
-    """Night on a bare hillside where gas has burned for longer than anyone remembers: a long low wall of fire, old stones, and two travellers warming their hands."""
+    """Night on a bare hillside where gas has burned for longer than anyone remembers: a long low wall of fire under the last blue of the sky."""
     F, r = ctx.frames, random.Random(66)
-    st.world_stars(1.0, (.004, .007, .018))
-    soil = _get("scorched", (.055, .030, .018), (.235, .140, .080), (.85, .98), 1.2, .8, 16)
+    sc.mood("night", (1.5, 6, 0), None, .26, 9)
+    edge = lambda x: 5.3 + .7 * math.sin(x * .5) + .7 * st.fbm(x, 0, 2, 5, 3)
+    rel = sc.heights("dark_rock")
 
     def h(x, y):
-        w = 5.4 + .6 * math.sin(x * .5) + .5 * st.fbm(x, 0, 2, 4, 3)
-        z = 1.15 * st.smooth((y - w) / .7) + 5.0 * st.smooth((y - w - .4) / 9) + .8 * st.fbm(x, y, 5, 5, 2) * st.smooth((y - w) / 3)
-        return z + .10 * st.fbm(x, y, 1.6, 6, 5) * (1 - _bump(x, y, -1.1, -2.5, 1.6))
-    st.terrain("hill", 70, 460, h, soil, (0, 28))
+        w = edge(x)
+        z = 1.35 * st.smooth((y - w) / .9) + 4.6 * st.smooth((y - w - .4) / 10) + 1.0 * st.fbm(x, y, 4, 5, 2) * st.smooth((y - w) / 3)
+        return z + (.16 * st.fbm(x, y, 1.6, 6, 5) + .10 * (rel(x * .25, y * .25) - .5)) * (1 - _bump(x, y, -1.1, -2.5, 1.6))
+    m, n, b = st.material("scorched")                        # dry earth, burnt black along the fire
+    pos = n.add("ShaderNodeNewGeometry").outputs["Position"]
+    c1, r1, d1 = sc.photo(n, "dry_ground_rocks", .34)
+    c2, r2, d2 = sc.photo(n, "burned_ground_01", .40, .6)
+    y = n.add("ShaderNodeSeparateXYZ", {0: pos}).outputs[1]
+    k = sc._ramp(n, n.math("ADD", n.math("ABSOLUTE", n.math("SUBTRACT", y, 5.4)), n.math("MULTIPLY", n.add("ShaderNodeTexNoise", {"Vector": pos, "Scale": 1.1, "Detail": 7}).outputs[0], 2.2)), 2.0, 3.2, 1, 0)
+    n.link(sc._mix(n, k, sc._mul(n, c1, (.62, .52, .46)), sc._mul(n, c2, (.60, .55, .52))), b.inputs["Base Color"])
+    n.link(sc._mix(n, k, r1, r2), b.inputs["Roughness"])
+    n.link(n.add("ShaderNodeBump", {"Height": sc._mix(n, k, d1, d2), "Strength": 1.0, "Distance": .12}).outputs[0], b.inputs["Normal"])
+    st.terrain("hill", 60, 640, h, m, (0, 22))
+    slab, b2 = sc.load("namaqualand_boulders_01", ["namaqualand_boulders_01_b_LOD1", "namaqualand_boulders_01_a_LOD1"])
+    small = sc.load("namaqualand_rocks_01", [f"namaqualand_rocks_01_{q}_LOD2" for q in "abcd"])
+    for q in (slab, b2, small[0]):
+        sc.tint(q, (.84, .78, .74), .45, .42)
     spots = []
-    for i in range(46):
-        x = -4.6 + 10.8 * i / 45 + r.uniform(-.08, .08)
-        w = 5.4 + .6 * math.sin(x * .5) + .5 * st.fbm(x, 0, 2, 4, 3)
-        spots.append((x, w - .02 + r.uniform(-.12, .2), h(x, w) - .05, r.uniform(.65, 1.45) * (1.25 if .2 < x < 3.4 else .8)))
-    hl._fires(ctx, spots, 9)
-    for i, x in enumerate((-3.4, -1.0, 1.2, 3.2, 5.4)):
-        hl._glowlamp(ctx, (x, 4.7, 1.1), 260, .7, i, (1, .46, .14), .08)
-    stone = dr.blocks("oldstone", (.090, .070, .052), (.240, .195, .150), (.05, .04, .03), (1.6, 1.6, 2.2), 1.0, .7, (.8, .95))
-    for x, y, H in ((-3.2, 3.9, 1.5), (4.6, 3.8, 2.1), (3.9, 3.2, .7)):   # leftovers of a fire shrine
-        st.box("pillar", (.55, .55, H), (x, y, h(x, y) + H / 2), stone, .05, (.02, .03, x))
-    st.box("lintel", (1.7, .5, .30), (4.0, 3.9, 2.35), stone, .04, (0, .12, .1))
-    for i in range(34):
-        x, y, s = r.uniform(-6, 7), r.uniform(1.0, 4.8), r.uniform(.06, .26)
-        o = st.rock("stone", (s, s * .85, s * .6), soil, i, 3, .3)
-        o.location = (x, y, h(x, y) + s * .15)
-    for i, (x, y, yaw, arms) in enumerate(((.85, 3.5, 2.7, ((1.35, .5), (1.35, .5))), (2.25, 3.3, 3.4, ((1.3, .6), (.4, .8))))):
-        g, hh = gr._person((x, y, h(x, y)), yaw, i, 1.0, arms, False, "hair" if i else "coif")
-        gr._breathe(ctx, g, i)
-    dr.embers(ctx, (1.6, 5.2, 1.0), 60, 4)
-    st.light("AREA", (-3.8, -4.8, 4.6), (.2, .4, .8), 130, (1, .74, .52), 2.6).visible_glossy = False
-    st.light("AREA", (4.8, -4.2, 5.4), (1.4, 2.5, 1), 150, (.40, .56, 1), 3.2).visible_glossy = False
-    st.light("SUN", (5, 6, 7), (0, 6, 1), .45, (.50, .66, 1), .05)
+    for i in range(44):
+        x = -5.6 + 13.0 * i / 43 + r.uniform(-.12, .12)
+        w = edge(x) + .05 + r.uniform(-.10, .25)
+        spots.append((x, w, h(x, w) - .06, r.uniform(.55, 1.25) * (1.35 if .2 < x < 3.4 else .85)))
+    sc.fire(ctx, spots, 9, 1.15, .15, .8)
+    for i, x in enumerate((-4.2, -1.8, .6, 2.4, 4.4, 6.6)):
+        hl._glowlamp(ctx, (x, edge(x) - .7, 1.0), 170, .6, i, (1, .42, .12), .10)
+    for i in range(46):                                      # stones along the foot of the flames
+        x = r.uniform(-6, 7.5)
+        y = edge(x) - r.uniform(.15, 1.0)
+        sc.put((slab, b2)[i % 2], (x, y, h(x, y) - .04), (r.uniform(-.2, .2), r.uniform(-.2, .2), r.uniform(0, 6)), r.uniform(.35, 1.2))
+    for x, y, k in ((-3.3, 2.6, 3.0), (5.2, 2.2, 3.2), (-4.4, .2, 2.4), (5.0, -.9, 1.8), (3.6, 3.4, 1.8), (-1.9, 3.6, 1.5)):
+        sc.put((slab, b2)[k > 2.2], (x, y, h(x, y) - .12), (0, 0, r.uniform(0, 6)), k)
+    open_ = lambda r: (lambda x, y: (x, y) if AWAY(x, y, 1.0) and y < edge(x) - .4 else None)(r.uniform(-6, 7), r.uniform(-4.6, 5))
+    sc.scatter(r, small, 420, open_, h, (.25, 1.3), .01, .4)
+    sc.scatter(r, [slab, b2], 60, lambda r: (lambda x: (x, r.uniform(7.5, 15)))(r.uniform(-9, 11)), h, (.8, 3.2), .1)
+    fern, grass = sc.green()
+    sc.scatter(r, grass, 330, lambda r: (lambda p: p if p and p[1] < 3 and AWAY(*p) else None)(open_(r)), h, (.5, 1.1))
+    sc.scatter(r, grass, 160, lambda r: (r.uniform(-8, 10), r.uniform(7.2, 11)), h, (.9, 1.6))
+    dr.embers(ctx, (1.6, 5.2, 1.0), 70, 4)
+    sc.sway(ctx)
+    for p, t, e, c, w in (((-3.8, -4.8, 4.6), (.2, .4, .8), 90, (1, .70, .46), 2.6), ((4.8, -4.2, 5.4), (1.4, 2.5, 1), 90, (.40, .56, 1), 3.2)):
+        q = st.light("AREA", p, t, e, c, w)
+        q.visible_glossy = q.visible_camera = False
     st.camera((-.5, -8.0, 2.2), (.25, 1.7, 2.45), ctx.move, ctx.amount, F, 29, (1.5, 4.4, 1.4), 6)
-    st.grade((.10, .055, .045), 12, 60, .30, .75, 1.0, .12)
+    sc.finish("night", .55, -.35)
 
 
 ALL = (flame_falls, flame_inside, flame_deep, flame_tea, flame_hill)
@@ -389,6 +365,6 @@ SETS = {
     "flame_falls": dict(hero=(1.4, 2.6, 1.8), at=(-1.15, -2.4, None), scale=.80, yaw=28, look=(1.4, 2.8, 2.0), outfit="none", act="amazed", cam=((-.5, -8.0, 2.8), (.30, 1.7, 2.45), 29), calm=.35, front=dict(at=(-.85, -3.0, None), yaw=0), light=((1, .88, .72), (.54, .70, 1), .9)),
     "flame_inside": dict(hero=(1.5, 2.5, 1.6), at=(-1.15, -2.4, 0), scale=.80, yaw=28, look=(1.5, 2.5, 1.8), outfit="none", act="amazed", cam=((-.5, -8.0, 2.2), (.25, 1.7, 2.45), 28), calm=.35, front=dict(at=(-.85, -3.0, 0), yaw=0), light=WARM),
     "flame_deep": dict(hero=(1.4, 3.6, 2.6), at=(-1.15, -2.4, 0), scale=.80, yaw=28, look=(1.4, 3.6, 3.6), outfit="none", act="point", cam=((-.5, -8.0, 2.2), (.25, 1.7, 2.75), 28), calm=.35, front=dict(at=(-.85, -3.0, 0), yaw=0), light=WARM),
-    "flame_tea": dict(hero=(1.5, -.4, 1.8), at=(-1.15, -2.1, None), scale=.80, yaw=28, look=(1.4, -.3, 1.9), outfit="none", act="lean_in", cam=((-.5, -7.2, 2.7), (.45, 1.5, 1.85), 31), calm=.35, front=dict(at=(-.85, -2.6, None), yaw=0), light=WARM),
+    "flame_tea": dict(hero=(1.38, -.1, 1.15), at=(-1.15, -2.1, None), scale=.80, yaw=28, look=(1.6, 0, 1.2), outfit="none", act="lean_in", cam=((-.5, -7.2, 2.7), (.45, 1.5, 1.60), 30), calm=.35, front=dict(at=(-.85, -2.6, None), yaw=0), light=WARM),
     "flame_hill": dict(hero=(1.5, 4.6, 1.4), at=(-1.15, -2.4, None), scale=.80, yaw=28, look=(1.5, 4.6, 1.8), outfit="none", act="amazed", cam=((-.5, -8.0, 2.2), (.25, 1.7, 2.45), 29), calm=.35, front=dict(at=(-.85, -3.0, None), yaw=0), light=WARM),
 }
