@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from test_channels import hub  # noqa: F401
 
-from ufiles import actor, autopilot, channels, comedy, config, money, planner, qc, server
+from ufiles import actor, autopilot, channels, comedy, config, money, planner, qc, server, voice
 
 NEW = {"channel": "Group Chat", "topics": "Friends\nFamily\nWork and school\nHolidays", "color": "#5fd6b4", "format": "comedy"}
 FILES = sorted(p.stem for p in comedy.STORIES.glob("*.json") if p.stem not in ("premises", "formula"))
@@ -197,8 +197,8 @@ def test_acted_lines_are_quick_and_a_computer_without_actors_uses_the_plain_voic
     slow = np.concatenate([np.zeros(sr), tone(1), np.zeros(sr), tone(1), np.zeros(sr)])
     a = actor.tighten(slow, sr, 5)
     assert 1.6 * sr < len(a) < 2.5 * sr and abs(a).max() < .5
-    said = json.loads((actor.CLIPS / "said.json").read_text())
-    assert set(actor.VOICES) == set(said) == {p.stem for p in actor.CLIPS.glob("*.flac")} == set(comedy.CAST) - {"biscuit"}  # one recording each, for good
+    pitch = json.loads((actor.CLIPS / "pitch.json").read_text())
+    assert set(actor.VOICES) == set(pitch) == {p.stem for p in actor.CLIPS.glob("*.flac")} == set(comedy.CAST) - {"biscuit"}  # one recording each, for good
     assert actor.key("jay", "Hello.") == actor.key("jay", "Hello.") != actor.key("moose", "Hello.")  # and no mood in it
     s = lambda line, who="jay", **k: {"line": line, "who": who, "pause": 0, **k}  # noqa: E731
     assert actor.breaths([s(0), s(0), s(1, "moose"), s(2), s(2), s(3, pause=.4), s(3)]) == [[0, 1], [2], [3, 4], [5], [6]]
@@ -357,3 +357,35 @@ def test_every_play_has_its_sound():
         shot = {"start": 0.0, "duration": 3.0, "place": "gym", "night": False, "pause": 0, "hit": "thud", "play": {"kind": kind, "by": "jay", "on": "moose"}}
         x, _ = comedy.mix(voice, [shot], 3)
         assert x.shape[1] == len(voice) and np.isfinite(x).all()
+
+
+def test_what_somebody_says_in_a_row_is_one_breath():
+    x = lambda who, n=10, **k: {"who": who, "line": "word " * n, **k}  # noqa: E731
+    assert comedy.flows([x("jay"), x("jay"), x("moose"), x("jay"), x("jay", 40), x("jay", 5)]) == {1, 5}  # 45 words at most
+    assert comedy.flows([x("jay", pause=.4), x("jay"), x("jay", flow=False), x("jay", 60, flow=True)]) == {3}  # after a pause somebody starts anew, and the story can say so itself
+
+
+def test_a_take_with_wrong_words_is_said_again_and_the_best_one_stays(tmp_path, monkeypatch):
+    rounds = []
+    def run(job, tick):  # noqa: E306
+        rounds.append(len(job["items"]))
+        for x in job["items"]:
+            Path(x["out"]).write_bytes(b"%d" % len(rounds))
+            tick({"done": x["out"]})
+    monkeypatch.setattr(actor, "_run", run)
+    monkeypatch.setattr(actor, "understood", lambda f, text: 1 if text == "Fine." else {b"1": .5, b"2": .7, b"3": .2}[Path(f).read_bytes()])
+    s = lambda who, text: {"who": who, "line": 0, "narration": text, "pause": 0}  # noqa: E731
+    out = actor.act([s("jay", "Fine."), s("moose", "Mumble.")], tmp_path)
+    assert rounds == [2, 1, 1] and [Path(f).read_bytes() for f in out] == [b"1", b"2"]
+    actor.act([s("jay", "Fine."), s("moose", "Mumble.")], tmp_path)
+    assert len(rounds) == 3  # what was recorded before is kept
+
+
+def test_a_take_is_judged_by_the_words_that_are_heard(monkeypatch):
+    say = lambda *w: monkeypatch.setattr(voice, "listen", lambda f: [(x, i * .3, i * .3 + .2) for i, x in enumerate(w)])  # noqa: E731
+    say("Nah", "bro", "I'm", "saving", "it.")
+    assert actor.understood("x.wav", "Nah bro, I'm saving it.") == 1
+    say("Naba", "saving")
+    assert actor.understood("x.wav", "Nah bro, I'm saving it.") < .5
+    say()
+    assert actor.understood("x.wav", "Nah bro.") == 0

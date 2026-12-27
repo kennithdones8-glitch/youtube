@@ -97,6 +97,19 @@ def sentences(text):
 
 
 # ---------------------------------------------------------------- the story
+def flows(lines):
+    """Which lines go on in the same breath as the one before: whatever somebody says in a row, up to 45 words. "flow" in a line decides it by hand."""
+    out, n = set(), 0
+    for i, x in enumerate(lines):
+        a, size = lines[i - 1] if i else {}, len(x["line"].split())
+        same_ = a.get("who") == x["who"] and a.get("voice") == x.get("voice")
+        go = x["flow"] if x.get("flow") is not None else not (a.get("pause") or a.get("play") or x.get("play")) and n + size <= 45
+        n = n + size if same_ and go else size
+        if same_ and go:
+            out.add(i)
+    return out
+
+
 def check(s):
     """What is wrong with a story, in plain words. Empty when it can be filmed."""
     bad = []
@@ -175,6 +188,7 @@ def direct(s, seed=1):
     """Lines into cuts: one for every sentence or so, like a comic strip that moves."""
     rnd, shots, last_scene, last_kind = random.Random(seed), [], None, None
     outfit = {p: WARDROBE[p][seed % 4] for p in WARDROBE if seed % 4}
+    flow = flows(s["lines"])
     for li, x in enumerate(s["lines"]):
         c = s["scenes"][x["scene"]]
         at = {**seats(c["place"], c["people"]), **(c.get("at") or {})}
@@ -249,7 +263,7 @@ def direct(s, seed=1):
             if x["mood"] == "angry" and who == star:
                 cam["shake"] = True
             shots.append({"id": f"S{len(shots) + 1:02d}", "template": "sitcom", "place": c["place"], "night": bool(c.get("night")), "season": s["season"], "params": {k2: c[k2] for k2 in ("broken", "board", "sign", "fans", "cop", "finish") if c.get(k2)}, "item": c.get("item"),
-                          "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "play": play, "how": x.get("how"), "voice": x.get("voice"), "flow": bool(x.get("flow")) and k == 0 and li > 0 and s["lines"][li - 1]["who"] == who, "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
+                          "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "play": play, "how": x.get("how"), "voice": x.get("voice"), "flow": k == 0 and li in flow, "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
                           "hearts": x.get("hearts") if k == len(parts) - 1 else {w: [v[0], v[0]] for w, v in (x.get("hearts") or {}).items()}, "emphasis": "", "fact_ids": [], "transition": "cut", "sfx": None, "seed": seed + len(shots), "host": {"on": False, "meow": False}})
             last_scene, last_kind = x["scene"], kind
     return {"shots": shots}
@@ -571,13 +585,14 @@ def when(today=None):
 
 
 FORMULA = """How these stories work:
-- Jay tells it straight to his friends, fast and fed up. His first line says something absurd as plain fact ("My best friend just got hired as a school principal.").
-- Moose does the worst possible thing with total confidence. It gets worse three times, each time bigger than you expect.
-- Other people react like normal people would. That is where the laughs are. Short lines. People interrupt.
-- Something small said early comes back at the end.
-- The LAST line is a twist: it changes what the whole story meant, or Jay ends up paying for it. Never explain the joke, never end on a lesson.
-- Concrete beats vague: a number, a brand-new silly rule, a name for the dog.
-- Swear lightly, two to five times in the whole story, written with stars: f***ing, sh*t, a**, b****. Never slurs; never jokes about race, religion, bodies, disability, sex, or real people."""
+- Jay, 17, is ranting to his friends about something his homeboy just did. He is in it, it happens now ("and I look back, and this motherf***er is walking!"). He talks in long run-on sentences with "so", "and" and "and I'm like", the way people really talk.
+- It is about something small and real that everybody knows: school, a bet for a sandwich, gym class, a group chat, being broke, somebody's mom. Never spies, magic or millionaires.
+- His homeboy Moose says something dumb with total confidence, in very few words, and never admits anything.
+- One joke runs through all of it: a short thing Moose says early, again in the middle when it is worse, and as the very last line, where it means something new.
+- It gets worse three times. Jay ends up paying for it, out of his own pocket if possible.
+- Mostly the two of them talk. Somebody else says a line only when it is funnier than Jay telling it.
+- Concrete beats vague: eighty feet, a six dollar chicken sandwich. Never explain the joke, never end on a lesson.
+- Jay swears all the time, like a real teenager: in about every other thing he says, written with stars: f***ing, motherf***er, sh*t, a**. Never slurs; never jokes about race, religion, bodies, disability, sex, or real people."""
 
 
 TREND_DAYS = 14  # a trend is old after this
@@ -758,7 +773,7 @@ def write(st, topic, seed=11):
                    f"\n\nFor each of the {len(parts)} moments, choose the place it happens in and the two or three people who are there. jay is the storyteller and does not have to be there. Use boss, teacher, officer, lady, guy or kid when a stranger is needed.",
                    obj(moments=arr(obj(place=enum(PLACES), people=arr(enum([k for k in CAST if k != "biscuit"]), 2, 3)), len(parts), len(parts))), ms, .3, seed=seed)["moments"]
     how = style(topic)
-    ex = json.loads((STORIES / {"contest": "last_slice.json", "told": "you_too.json"}.get(how, "driving_test.json")).read_text())["lines"]
+    ex = json.loads((STORIES / {"contest": "last_slice.json", "told": "you_too.json"}.get(how, "saving_it.json")).read_text())["lines"]
     extra = {"contest": "\nThis one is a competition. It has rounds with silly rules, people judge it, and both sides take it far too seriously.\n",
              "told": "\nThis one is told by Jay alone, calmly, to a friend. Nobody else speaks: he says what they said. Short plain sentences. It is funny because he stays serious.\n"}.get(how, "")
     head = (f"{FORMULA}\n{extra}\nThe people: {cast}\n\nThis is how a moment sounds. Learn the rhythm, never copy the words:\n{_sample(ex[3:9])}\n\nAnd an ending:\n{_sample(ex[-6:])}\n\n"
@@ -836,8 +851,8 @@ def dull(s):
         return bad
     if not .08 <= sum(x["aside"] for x in s["lines"]) / len(ls) <= .7:
         bad.append("Jay has to tell it, and the others have to talk.")
-    if len({x["who"] for x in s["lines"]}) < 3:
-        bad.append("Fewer than three people speak.")
+    if len({x["who"] for x in s["lines"]}) < 2:
+        bad.append("Only one person speaks.")
     return bad
 
 

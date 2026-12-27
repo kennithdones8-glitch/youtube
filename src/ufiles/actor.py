@@ -1,8 +1,9 @@
-"""Voice actors for comedy: every line is acted from a written direction ("fed up, talking to a friend"), by a voice that exists nowhere else.
+"""Voice actors for comedy: every line is said like somebody talking to a friend, by a voice that exists nowhere else.
 
-Everybody has one recording in assets/voices, about ten seconds long, and every line in every video is said in exactly that voice by Qwen3-TTS
-(free, Apache-2.0, runs on this computer). The recordings were designed from the descriptions below, so they belong to nobody. Describing the voice
-anew for every line was tried first: the same person sounded like somebody else from one sentence to the next. The program is fetched once. A computer that cannot run it keeps the older, plainer voices: a video never waits for this.
+Everybody has one recording in assets/voices, about ten seconds long, and everything they say in any video is said in that voice by Chatterbox
+(free, MIT, runs on this computer). The recordings were designed from the descriptions below, so they belong to nobody. What somebody says in a row is
+recorded as one long take: said line by line it sounds like a robot. The program is fetched once. A computer that cannot run it keeps the older,
+plainer voices: a video never waits for this.
 """
 import hashlib
 import json
@@ -18,13 +19,13 @@ import psutil
 
 from . import config
 
-MODEL, REVISION = "Qwen/Qwen3-TTS-12Hz-1.7B-Base", "fd4b254389122332181a7c3db7f27e918eec64e3"
+MODEL, REVISION = "ResembleAI/chatterbox", "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18"
 ENV = config.ROOT / ".voice-env"
-CLIPS = config.ROOT / "assets" / "voices"  # who.flac, and in said.json what is said in it and how high they speak
-NEED = 12e9  # free disk for the program and the voices
+CLIPS = config.ROOT / "assets" / "voices"  # who.flac, and in pitch.json how high each of them speaks in a video, in Hz
+NEED = 9e9  # free disk for the program and the voices
 VOICES = {
-    "jay": "Young man, about 24, American, smooth low-mid voice, naturally funny, relaxed, sounds like a friend talking into his phone at 2 am. Understated, dry, quick, mumbles slightly. Completely natural, no acting, no announcer.",
-    "moose": "Man, about 25, American, relaxed low voice, sounds like a real friend hanging out on the couch, half laughing, casual, a little sleepy. Speaks at a normal volume. Completely natural, no acting, no announcer.",
+    "jay": "Black American teenage boy, about 17, ranting to his friends about something that just happened, fed up, fast, animated, funny without trying. Completely natural, no acting, no announcer.",
+    "moose": "American teenage boy, about 17, relaxed low voice, slow, completely sure of himself, half smiling. Completely natural, no acting, no announcer.",
     "nia": "Young woman, about 24, American, low calm voice, bored, very dry, sounds like a friend who is looking at her phone. Completely natural, no acting.",
     "pip": "Girl, about ten, American, low energy, bored, talks like a tired adult, quiet and flat. Real child in a real kitchen, natural, no acting, not cute, not a cartoon.",
     "mom": "Woman, about 45, American, low relaxed voice, tired, dry humor, sounds like a real mom talking from the next room. Completely natural, no acting.",
@@ -68,7 +69,7 @@ def able():
     if psutil.virtual_memory().total < 14e9:
         return "they need 16 GB of memory"
     if not ready() and shutil.disk_usage(config.ROOT).free < NEED:
-        return "they need 12 GB of free disk space"
+        return "they need 9 GB of free disk space"
 
 
 def ready():
@@ -99,18 +100,21 @@ def _run(job, tick=lambda d: None):
 
 
 def install(log=print):
-    """About 6 GB, once: the program, then the voices. Stops nothing if it fails; it is tried again with the next video."""
+    """About 5 GB, once: the program, then the voices. Stops nothing if it fails; it is tried again with the next video."""
     if ready():
         return
     uv = shutil.which("uv") or str(Path.home() / ".local/bin/uv")
-    log("Fetching the voice actors (about 6 GB, once)")
+    log("Fetching the voice actors (about 5 GB, once)")
+    if ENV.exists() and (ENV / "ready").exists():  # the program for the voices from before these
+        shutil.rmtree(ENV)
     if not python():
         subprocess.run([uv, "venv", "-q", "--python", "3.12", str(ENV)], check=True, capture_output=True)
     extra = ["--extra-index-url", "https://download.pytorch.org/whl/cpu", "--index-strategy", "unsafe-best-match"] if platform.system() == "Linux" and not shutil.which("nvidia-smi") else []
-    subprocess.run([uv, "pip", "install", "-q", "--python", str(python()), "qwen-tts==0.1.1", "soundfile", *extra], check=True, capture_output=True)
+    subprocess.run([uv, "pip", "install", "-q", "--python", str(python()), "chatterbox-tts==0.1.7", "setuptools<81", "soundfile", *extra], check=True, capture_output=True)
     _run({"fetch": True, "items": []})
     (ENV / "ready").write_text(REVISION)
-    shutil.rmtree(config.MODELS / "voices" / "hub" / "models--Qwen--Qwen3-TTS-12Hz-1.7B-VoiceDesign", ignore_errors=True)  # the program that made up voices, from before everybody had their own
+    for old in ("VoiceDesign", "Base"):  # the voices from before these, 5 GB each
+        shutil.rmtree(config.MODELS / "voices" / "hub" / f"models--Qwen--Qwen3-TTS-12Hz-1.7B-{old}", ignore_errors=True)
     log("The voice actors are ready")
 
 
@@ -119,10 +123,10 @@ def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
     from .comedy import said
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    lines, items, out = json.loads((CLIPS / "said.json").read_text()), [], []
+    pitch, items, out = json.loads((CLIPS / "pitch.json").read_text()), [], []
     for g in breaths(shots):
         who, text = shots[g[0]].get("voice") or shots[g[0]]["who"], " ".join(said(shots[i]["narration"], loud) for i in g)
-        items.append({"text": text, "clip": str(CLIPS / f"{who}.flac"), "said": lines[who]["said"], "pitch": lines[who]["pitch"], "out": str(folder / (key(who, text) + ".wav"))})
+        items.append({"text": text, "clip": str(CLIPS / f"{who}.flac"), "pitch": pitch[who], "out": str(folder / (key(who, text) + ".wav"))})
         out += [items[-1]["out"]] + [None] * (len(g) - 1)
     todo = {x["out"]: x for x in items if not Path(x["out"]).exists()}
     n = [len(items) - sum(x["out"] in todo for x in items)]
@@ -133,9 +137,29 @@ def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
             tick(n[0], len(items))
         elif "note" in d:
             log("Voice actors, " + d["note"])
-    if todo:
-        _run({"items": list(todo.values())}, got)
+    best = {}
+    for go in range(3):  # a take with wrong words in it is said again
+        if not todo:
+            break
+        _run({"items": list(todo.values()), "seed": go + 1}, got)
+        for f, x in list(todo.items()):
+            right = understood(f, x["text"])
+            if f not in best or right > best[f][0]:
+                best[f] = right, Path(f).read_bytes()
+            if best[f][0] >= .8 or go == 2:
+                Path(f).write_bytes(best[f][1])
+                del todo[f]
+            else:
+                Path(f).unlink()
+                n[0] -= 1
     return out
+
+
+def understood(f, text):
+    """How much of a take is heard as what was written, 0 to 1."""
+    from . import voice
+    heard = voice.listen(f)
+    return voice.align([{"id": "take", "narration": text, "voice_start": 0.0, "duration": heard[-1][2] if heard else 1.0}], heard)[1]
 
 
 def tighten(a, sr, words, mood=None):
