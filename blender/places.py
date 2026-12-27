@@ -892,6 +892,12 @@ def prop(kind, hand=None):
             ball("dogear", (.016, .012, .032), paint((.23, .22, .25), .8), (.18 + q * .05, -.040, -.08), e, 10)
             ball("eye", (.009, .006, .011), paint(BLACK, .4), (.18 + q * .02, -.052, -.08), e, 10)
         ball("dognose", (.012, .008, .009), paint(BLACK, .4), (.18, -.053, -.10), e, 10)
+    elif kind == "menu":  # the menu board, taken off the restaurant wall
+        box("frame", (.78, .05, .50), (0, 0, 0), paint((.05, .03, .025), .5), .02, parent=e)
+        box("card", (.70, .02, .42), (0, -.022, 0), paint((.88, .74, .48), .7), .005, parent=e)
+        for i in range(3):
+            ball("dish", (.055, .010, .034), paint((.85, .32, .04), .6), (-.23, -.036, .12 - .12 * i), e, 20)
+            box("line", (.36 - .06 * (i % 2), .010, .022), (.08, -.034, .12 - .12 * i), paint((.35, .04, .03), .7), .004, parent=e)
     elif kind == "mic":
         capsule("mic", .035, .025, .26, paint(BLACK, .35), e)
         ball("micball", .065, paint(STEEL, .4), (0, 0, .05), e, 20)
@@ -900,7 +906,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "volcano", "photo", "upsidedown")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "volcano", "photo", "upsidedown", "menu")
 
 
 class Dog:

@@ -134,7 +134,7 @@
   },
   {
    "who": "jay",
-   "line": "Then this random guy walks up, and my homeboy gives him the f***ing TV off the wall, bro! The one with the menu on it!",
+   "line": "Then this random guy walks up, and my homeboy gives him the f***ing menu off the wall, bro! The whole f***ing menu!",
    "scene": 1,
    "aside": true,
    "show": "guy",
@@ -142,7 +142,7 @@
    "mood": "happy",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
-   "prop": "monitor",
+   "prop": "menu",
    "react": {
     "jay": [
      "headgrab",
