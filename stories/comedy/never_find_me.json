@@ -1,0 +1,329 @@
+{
+ "title": "My homeboy is too good at hide and seek",
+ "angle": "Moose says nobody will ever find him. By midnight there's a helicopter.",
+ "category": "Friends",
+ "style": "",
+ "caption": "HE SAID I'D NEVER FIND HIM 😭",
+ "hashtags": [
+  "hideandseek",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay"
+   ],
+   "at": {
+    "jay": "center"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay"
+   ],
+   "at": {
+    "jay": "center"
+   },
+   "night": true
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "officer"
+   ],
+   "at": {
+    "jay": "right",
+    "officer": "left"
+   },
+   "night": true
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "center"
+   },
+   "night": true
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "jay",
+    "moose",
+    "officer"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "officer": "center"
+   },
+   "night": true
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So we're playing hide and seek, right, 'cause we're seventeen and we got no f***ing money, and my homeboy looks me in my eyes, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "crossed",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "You'll never find me, bro.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "You've been behind the same f***ing tree since third grade!",
+   "scene": 0,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Not today. You'll never find me.",
+   "scene": 0,
+   "act": "stare",
+   "mood": "evil",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I count to twenty, and I go straight to the tree, and he's not there! Nobody's f***ing there! And I'm like, oh, this motherf***er's been practicing.",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "hit": "scratch",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "So I check the garage, I check the bushes, I check inside the f***ing mailbox, and now it's dark, and I get a text, and it's him, and it says, you'll never find me.",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "phone",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "phone",
+   "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "He can see me! This motherf***er can see me right now!",
+   "scene": 2,
+   "act": "point",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So now it's midnight, and I think he fell in a f***ing hole, bro, so I stop this cop, and I'm crying, and I go,",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "cower",
+   "mood": "sad",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "officer": [
+     "hips",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Officer, you gotta help me! I lost my f***ing homeboy!",
+   "scene": 3,
+   "act": "explain",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "officer",
+   "line": "When did you last see him, son?",
+   "scene": 3,
+   "act": "hips",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "I didn't see him! I had my eyes closed! I was f***ing counting!",
+   "scene": 3,
+   "act": "headgrab",
+   "mood": "nervous",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "So now they got flashlights, they got dogs, they got a f***ing helicopter, everybody's yelling his name, and I run home to get my jacket, and I walk in the kitchen,",
+   "scene": 4,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "plate",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ],
+    "mom": [
+     "still",
+     "happy"
+    ]
+   },
+   "hit": "sting",
+   "late": true
+  },
+  {
+   "who": "mom",
+   "line": "You're late for dinner, Jay. Moose got here at five.",
+   "scene": 4,
+   "act": "hips",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "I started counting at f***ing five!",
+   "scene": 4,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "I got hungry, bro. Did you find me?",
+   "scene": 4,
+   "act": "hold",
+   "mood": "happy",
+   "cam": "close",
+   "prop": "plate"
+  },
+  {
+   "who": "jay",
+   "line": "There's a helicopter outside! It's f***ing looking for you!",
+   "scene": 4,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "They'll never find me, bro.",
+   "scene": 4,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "plate",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "And then the cop walks in, and he looks at him, and he looks at me, and he takes a deep f***ing breath, and he goes,",
+   "scene": 5,
+   "aside": true,
+   "show": "officer",
+   "act": "still",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ],
+    "moose": [
+     "hold",
+     "happy",
+     "plate"
+    ]
+   }
+  },
+  {
+   "who": "officer",
+   "line": "Found you.",
+   "scene": 5,
+   "act": "point",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "ding"
+  },
+  {
+   "who": "moose",
+   "line": "Okay, officer. Now it's your turn to hide.",
+   "scene": 5,
+   "act": "hips",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And he did it, bro! It's been three f***ing days! Nobody can find the cop!",
+   "scene": 4,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

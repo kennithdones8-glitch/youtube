@@ -1,0 +1,341 @@
+{
+ "title": "I bet my homeboy he can't stay quiet",
+ "angle": "Ten dollars says Moose can't be quiet for one day. He takes it very seriously.",
+ "category": "Friends",
+ "style": "",
+ "caption": "HE DIDN'T SAY ONE WORD 😭",
+ "hashtags": [
+  "bet",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose",
+    "teacher"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "teacher": "back"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   },
+   "night": true
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "back"
+   },
+   "night": true
+  }
+ ],
+ "lines": [
+  {
+   "who": "moose",
+   "line": "And then I ate the candle, bro, and it didn't taste like vanilla, so I called the candle company,",
+   "scene": 0,
+   "act": "explain",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Shut the f*** up! Ten dollars says you can't be quiet for one f***ing day!",
+   "scene": 0,
+   "act": "headgrab",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And he doesn't say yes, bro. He doesn't say no. He just looks at me, and he zips his f***ing mouth. He already started!",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "still",
+   "mood": "smug",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   },
+   "hit": "ding",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "So we get to school, and the teacher's standing there, and there's gum on the back of her f***ing pants, and she goes,",
+   "scene": 1,
+   "aside": true,
+   "show": "teacher",
+   "act": "crossed",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "neutral"
+    ],
+    "moose": [
+     "still",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "teacher",
+   "line": "Who put gum on my chair?",
+   "scene": 1,
+   "act": "crossed",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And it was him, bro! It was f***ing him! And I'm like, tell her! Tell her it was you! And he looks at me, and he looks at her, and he goes,",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "point",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "still",
+     "neutral"
+    ],
+    "teacher": [
+     "crossed",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Nothing! This motherf***er just shrugs!",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "shrug",
+   "mood": "neutral",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "teacher",
+   "line": "Two days of detention, Jay.",
+   "scene": 1,
+   "act": "point",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "thud"
+  },
+  {
+   "who": "jay",
+   "line": "That's f***ing crazy! I didn't do sh*t!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "teacher",
+   "line": "Make that a whole week.",
+   "scene": 1,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I come outside, and he's holding up this little piece of paper, and it says, nine hours left, with a f***ing smiley face.",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "paper",
+   "react": {
+    "jay": [
+     "facepalm",
+     "angry"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "When did you even write that?!",
+   "scene": 2,
+   "act": "point",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So that night we're at my house, and he runs in, and he's waving, he's jumping, he's pointing at the kitchen, and I'm like, oh, now you wanna play f***ing charades?",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "cheer",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "crossed",
+     "smug"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Is it a movie? Is it a bird? Is it something hot?",
+   "scene": 3,
+   "act": "think",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And he's sweating, bro, he's crying, and I'm like, he's about to break, I'm about to win ten f***ing dollars, and then it hits midnight, and he takes a breath, and he goes,",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "still",
+   "mood": "dazed",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "hips",
+     "proud"
+    ]
+   },
+   "hit": "ding",
+   "late": true
+  },
+  {
+   "who": "moose",
+   "line": "Bro. Your kitchen's on fire.",
+   "scene": 3,
+   "act": "still",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "Why the f*** didn't you say something?!",
+   "scene": 3,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "You owe me ten dollars, bro.",
+   "scene": 3,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "mom",
+   "line": "Who burned down my kitchen?!",
+   "scene": 4,
+   "act": "stomp",
+   "mood": "angry",
+   "cam": "full",
+   "hit": "thud"
+  },
+  {
+   "who": "jay",
+   "line": "It was him! Tell her, bro! Tell her it was f***ing you!",
+   "scene": 4,
+   "act": "point",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And he looks at me, and he looks at my mom, and this motherf***er just shrugs.",
+   "scene": 4,
+   "aside": true,
+   "show": "moose",
+   "act": "shrug",
+   "mood": "neutral",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "mom": [
+     "crossed",
+     "angry"
+    ]
+   },
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

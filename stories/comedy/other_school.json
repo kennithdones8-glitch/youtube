@@ -1,0 +1,292 @@
+{
+ "title": "My homeboy says he has a girlfriend",
+ "angle": "Her name is Courtney, she goes to another school, and nobody has ever seen her.",
+ "category": "Dating",
+ "style": "",
+ "caption": "SHE GOES TO ANOTHER SCHOOL 😭",
+ "hashtags": [
+  "girlfriend",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose",
+    "nia"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "nia": "back"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So my homeboy says he's got a girlfriend, and I'm like, bro, what's her name? And this motherf***er looks around the room, he looks at my couch, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "stare",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "crossed",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Um. Her name's Courtney.",
+   "scene": 0,
+   "act": "idle",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "You just looked at my f***ing couch!",
+   "scene": 0,
+   "act": "point",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "She goes to another school.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "What f***ing school?!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "The other one, bro.",
+   "scene": 0,
+   "act": "shrug",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "So the next day he's got flowers, bro, and they're from my mom's garden! They still got the f***ing dirt on them!",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "flowers",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "They're for Courtney, bro.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "happy",
+   "cam": "close",
+   "prop": "flowers"
+  },
+  {
+   "who": "jay",
+   "line": "Courtney's not f***ing real!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "She said you'd say that.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "flowers"
+  },
+  {
+   "who": "jay",
+   "line": "So I'm like, okay, call her, call her right now! And he's on the phone, he's laughing, he's like, no, you hang up, and then the f***ing phone rings! While he's talking on it!",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "phone",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "phone",
+   "react": {
+    "jay": [
+     "crossed",
+     "deadpan"
+    ]
+   },
+   "hit": "ding",
+   "late": true
+  },
+  {
+   "who": "moose",
+   "line": "Hold on, baby. My mom's calling.",
+   "scene": 2,
+   "act": "phone",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "phone",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "So I tell everybody, bro. I tell the whole f***ing school he's dating my couch. And then on Friday this girl walks up, and she's beautiful, she smells like a f***ing candle, and she goes,",
+   "scene": 3,
+   "aside": true,
+   "show": "nia",
+   "act": "wave",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ],
+    "moose": [
+     "still",
+     "happy"
+    ]
+   },
+   "hit": "sting",
+   "late": true
+  },
+  {
+   "who": "nia",
+   "line": "Hey, baby. Sorry I'm late.",
+   "scene": 3,
+   "act": "wave",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "It's okay, Courtney.",
+   "scene": 3,
+   "act": "wave",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "No! No f***ing way! How much is he paying you?!",
+   "scene": 3,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "nia",
+   "line": "You must be Jay. He says you've got a girlfriend too.",
+   "scene": 3,
+   "act": "idle",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Yeah! Yeah, I do! She, uh, she goes to another school.",
+   "scene": 3,
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "nia",
+   "line": "I go to the other school. What's her name?",
+   "scene": 3,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "scratch"
+  },
+  {
+   "who": "jay",
+   "line": "Um. Her name's, uh. Her name's Dora.",
+   "scene": 3,
+   "act": "stare",
+   "mood": "nervous",
+   "cam": "close",
+   "pause": 0.3
+  },
+  {
+   "who": "moose",
+   "line": "Bro. You just looked at the door.",
+   "scene": 3,
+   "act": "hips",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}
