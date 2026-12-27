@@ -252,7 +252,7 @@ def stilt_village(ctx):
 
 
 def _mud():
-    return stones._mud("lakebed", (.085, .070, .056), (.235, .200, .165))
+    return stones._mud("lakebed", (.42, .37, .33), 1.0)
 
 
 def _zulia(ctx, loc, W, H):

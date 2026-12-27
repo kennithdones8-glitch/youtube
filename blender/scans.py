@@ -24,6 +24,8 @@ MOODS = {
     "mist": dict(sky="misty_pines", power=.75, turn=40, sun=((-3, 14, 9), 1.6, (1, .93, .80), .06), fog=((.55, .62, .62), 10, 46, .66), ev=.35, warm=.2, light=((1, .93, .84), (.75, .90, 1), .45)),
     "gold": dict(sky="belfast_sunset_puresky", power=.80, turn=0, sun=((-9, -3.5, 5.5), 6.5, (1, .64, .34), .015), fog=((.95, .72, .50), 12, 60, .42), ev=.30, warm=1.3, light=((1, .78, .52), (1, .70, .40), .6)),
     "dusk": dict(sky="qwantani_sunset_puresky", power=.60, turn=0, sun=((-9, 3, 2.6), 3.2, (1, .50, .30), .03), fog=((.60, .40, .38), 16, 90, .42), ev=.30, warm=.8, light=((1, .76, .58), (.60, .66, 1), .6)),
+    "desert": dict(sky="table_mountain_1_puresky", power=.80, turn=100, sun=((-7, -2.0, 3.0), 5.2, (1, .74, .48), .010), fog=((.60, .68, .80), 40, 300, .20), ev=.05, warm=1.0, light=((1, .80, .58), (.70, .80, 1), .6)),
+    "stars": dict(sky="rogland_clear_night", power=.17, turn=-66, sun=((-6, -1, 7), .55, (.60, .74, 1), .02), fog=((.05, .06, .09), 40, 200, .10), ev=.55, warm=-.3, light=((.70, .80, 1), (.60, .75, 1), .35)),
     "night": dict(sky="qwantani_dusk_2_puresky", power=.20, turn=90, sun=((-6, -1, 9), 1.5, (.50, .68, 1), .02), fog=((.06, .11, .16), 9, 42, .62), ev=.95, warm=-1.6, light=((.62, .78, 1), (.55, .75, 1), .35)),
 }
 
