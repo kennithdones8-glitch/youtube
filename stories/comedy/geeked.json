@@ -72,7 +72,7 @@
    "mood": "smug",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
-   "prop": "cup",
+   "prop": "can",
    "react": {
     "jay": [
      "headgrab",
@@ -87,7 +87,7 @@
    "act": "hold",
    "mood": "deadpan",
    "cam": "close",
-   "prop": "cup"
+   "prop": "can"
   },
   {
    "who": "jay",
@@ -246,7 +246,7 @@
    "mood": "deadpan",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
-   "prop": "cup",
+   "prop": "can",
    "react": {
     "moose": [
      "dance",
@@ -265,7 +265,7 @@
    "act": "hold",
    "mood": "neutral",
    "cam": "close",
-   "prop": "cup",
+   "prop": "can",
    "hit": "scratch",
    "late": true,
    "pause": 0.35
@@ -299,7 +299,7 @@
    "mood": "angry",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
-   "prop": "cup",
+   "prop": "can",
    "react": {
     "moose": [
      "still",

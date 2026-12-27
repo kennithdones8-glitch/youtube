@@ -864,6 +864,16 @@ def prop(kind, hand=None):
         for i in range(6):
             box("tooth", (.012, .03, .045), (-.05 + .02 * i, -.01, .195), paint(STEEL, .3, .2), .003, parent=e)
         st.tube("cord", [(0, 0, -.14), (.02, 0, -.22), (.10, .03, -.27), (.16, .08, -.22)], .012, paint(BLACK, .5), e)
+    elif kind == "can":  # a tall energy drink: black with a green flash
+        st.lathe("can", [(1e-4, -.17), (.065, -.17), (.08, -.15), (.08, .13), (.066, .155), (1e-4, .15)], paint((.02, .025, .03), .3, .4), 36, e)
+        st.lathe("band", [(.082, -.07), (.082, .06)], paint((.10, .75, .05), .35, .3), 36, e)
+        st.lathe("lid", [(1e-4, .156), (.064, .156), (.067, .163), (1e-4, .160)], paint(STEEL, .3, .2), 36, e)
+    elif kind == "volcano":  # the school project: a brown cone on a board, with lava running down
+        box("board", (.46, .36, .03), (0, 0, -.12), paint((.62, .42, .22), .7), .01, parent=e)
+        st.lathe("cone", [(.21, -.105), (.17, -.04), (.11, .06), (.065, .14), (.045, .14), (1e-4, .11)], paint((.20, .10, .05), .85), 40, e)
+        ball("lava", (.055, .055, .03), paint((.95, .16, .01), .4), (0, 0, .135), e, 20)
+        for x, y, z in ((.05, -.055, .09), (.08, -.09, .03), (-.04, -.085, .06), (-.06, -.125, -.01), (0, -.08, .09)):
+            ball("lava", (.028, .028, .05), paint((.95, .16, .01), .4), (x, y, z), e, 14)
     elif kind == "mic":
         capsule("mic", .035, .025, .26, paint(BLACK, .35), e)
         ball("micball", .065, paint(STEEL, .4), (0, 0, .05), e, 20)
@@ -872,7 +882,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "volcano")
 
 
 class Dog:

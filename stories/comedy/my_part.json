@@ -32,7 +32,8 @@
    ],
    "at": {
     "jay": "center"
-   }
+   },
+   "night": true
   },
   {
    "place": "living_room",
@@ -41,7 +42,8 @@
    ],
    "at": {
     "moose": "center"
-   }
+   },
+   "night": true
   },
   {
    "place": "kitchen",
@@ -52,7 +54,8 @@
    "at": {
     "jay": "right",
     "moose": "left"
-   }
+   },
+   "night": true
   },
   {
    "place": "hallway",
@@ -153,8 +156,9 @@
    "prop": "pen",
    "react": {
     "jay": [
-     "still",
-     "dazed"
+     "hold",
+     "dazed",
+     "volcano"
     ]
    }
   },
@@ -195,8 +199,9 @@
    "how": "dry, low energy, telling a friend",
    "react": {
     "jay": [
-     "still",
-     "dazed"
+     "hold",
+     "dazed",
+     "volcano"
     ],
     "teacher": [
      "still",
@@ -217,7 +222,7 @@
   },
   {
    "who": "jay",
-   "line": "And everybody goes crazy, bro! They're standing the f*** up! The teacher's crying!",
+   "line": "And the teacher goes crazy, bro! She's clapping, she's screaming, she's f***ing crying!",
    "scene": 4,
    "aside": true,
    "show": "teacher",
