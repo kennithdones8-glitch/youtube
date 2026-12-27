@@ -10,6 +10,7 @@ import random
 from pathlib import Path
 
 import bpy
+import numpy as np
 
 import studio as st
 
@@ -23,6 +24,8 @@ MOODS = {
     "mist": dict(sky="misty_pines", power=.75, turn=40, sun=((-3, 14, 9), 1.6, (1, .93, .80), .06), fog=((.55, .62, .62), 10, 46, .66), ev=.35, warm=.2, light=((1, .93, .84), (.75, .90, 1), .45)),
     "gold": dict(sky="belfast_sunset_puresky", power=.80, turn=0, sun=((-9, -3.5, 5.5), 6.5, (1, .64, .34), .015), fog=((.95, .72, .50), 12, 60, .42), ev=.30, warm=1.3, light=((1, .78, .52), (1, .70, .40), .6)),
     "dusk": dict(sky="qwantani_sunset_puresky", power=.60, turn=0, sun=((-9, 3, 2.6), 3.2, (1, .50, .30), .03), fog=((.60, .40, .38), 16, 90, .42), ev=.30, warm=.8, light=((1, .76, .58), (.60, .66, 1), .6)),
+    "desert": dict(sky="table_mountain_1_puresky", power=.80, turn=100, sun=((-7, -2.0, 3.0), 5.2, (1, .74, .48), .010), fog=((.60, .68, .80), 40, 300, .20), ev=.05, warm=1.0, light=((1, .80, .58), (.70, .80, 1), .6)),
+    "stars": dict(sky="rogland_clear_night", power=.17, turn=-66, sun=((-6, -1, 7), .55, (.60, .74, 1), .02), fog=((.05, .06, .09), 40, 200, .10), ev=.55, warm=-.3, light=((.70, .80, 1), (.60, .75, 1), .35)),
     "night": dict(sky="qwantani_dusk_2_puresky", power=.20, turn=90, sun=((-6, -1, 9), 1.5, (.50, .68, 1), .02), fog=((.06, .11, .16), 9, 42, .62), ev=.95, warm=-1.6, light=((.62, .78, 1), (.55, .75, 1), .35)),
 }
 
@@ -240,6 +243,137 @@ def boil(ctx, x, y, z, reach=1.7, up=.16):
     return o
 
 
+def heights(tex):
+    """A photographed surface's own relief as a function of (across, up) in the same scale photo() lays it on a wall that faces the lens. 0..1"""
+    f = glob.glob(str(LIB / tex / "Displacement") + ".*")
+    im = bpy.data.images.load(f[0], check_existing=True)
+    W, H = im.size
+    px = np.empty(W * H * im.channels, "f")
+    im.pixels.foreach_get(px)
+    a = px.reshape(H, W, im.channels)[:, :, 0]
+    n = W // 256
+    if n > 1:                                                 # averaged, so the mesh does not catch single pixels
+        a = a[:H // n * n, :W // n * n].reshape(H // n, n, W // n, n).mean((1, 3))
+    a = (a - a.min()) / max(1e-6, float(a.max() - a.min()))
+    h, w = a.shape
+
+    def at(u, v):
+        x, y = u % 1 * w, v % 1 * h
+        i, j = int(x) % w, int(y) % h
+        fx, fy, i1, j1 = x - int(x), y - int(y), (i + 1) % w, (j + 1) % h
+        return float((a[j, i] * (1 - fx) + a[j, i1] * fx) * (1 - fy) + (a[j1, i] * (1 - fx) + a[j1, i1] * fx) * fy)
+    return at
+
+
+def bedrock(name, tex="cliff_side", scale=.22, sat=.18, val=.55, cool=(.92, .96, 1), moss=.0, wet=None, shift=None):
+    """Layered rock from a photograph, graded to any stone. moss: how much green sits on ledges. wet: (x, half width) of a damp band. shift: name of a per-point number that slides the layers up."""
+    m, n, b = st.material(name)
+    g = n.add("ShaderNodeNewGeometry")
+    pos = g.outputs["Position"]
+    if shift:
+        pos = n.add("ShaderNodeVectorMath", {0: pos, 1: n.add("ShaderNodeCombineXYZ", {2: n.add("ShaderNodeAttribute", attribute_name=shift).outputs["Fac"]}).outputs[0]}, operation="ADD").outputs[0]
+    c, r, d = photo(n, tex, scale, 0, pos)
+    c = _mul(n, n.add("ShaderNodeHueSaturation", {"Saturation": sat, "Value": val, "Color": c}).outputs[0], cool)
+    fine = n.add("ShaderNodeTexNoise", {"Vector": pos, "Scale": 1.6, "Detail": 8, "Roughness": .7}).outputs[0]
+    c = _mix(n, n.math("MULTIPLY", _ramp(n, fine, .42, .62), .35), c, _mul(n, c, (1.5, 1.32, 1.05)))
+    if moss:
+        up = _ramp(n, n.add("ShaderNodeSeparateXYZ", {0: g.outputs["Normal"]}).outputs[2], .10, .60)
+        mc = _mul(n, photo(n, "forest_ground_04", .5)[0], (.45, .72, .20))
+        c = _mix(n, n.math("MULTIPLY", n.math("MULTIPLY", up, _ramp(n, fine, .44, .54)), moss), c, mc)
+    if wet:
+        w = _ramp(n, n.math("ADD", n.math("ABSOLUTE", n.math("SUBTRACT", n.add("ShaderNodeSeparateXYZ", {0: pos}).outputs[0], wet[0])), n.math("MULTIPLY", fine, .9)), wet[1], wet[1] + .7, 1, 0)
+        c, r = _mix(n, n.math("MULTIPLY", w, .62), c, (.008, .008, .009, 1)), _mix(n, w, r, (.20, .20, .20, 1))
+    n.link(c, b.inputs["Base Color"])
+    n.link(r, b.inputs["Roughness"])
+    n.link(n.add("ShaderNodeBump", {"Height": d, "Strength": .9, "Distance": .10}).outputs[0], b.inputs["Normal"])
+    return m
+
+
+def cliff(name, mat, xs, zs, face, nx=420, nz=330, shift=None):
+    """A wall seen from the front: face(x, z) gives its depth. shift: (name, function of x and z) stored on every point for bedrock()."""
+    v, q = [], []
+    for j in range(nz + 1):
+        z = zs[0] + (zs[1] - zs[0]) * j / nz
+        for i in range(nx + 1):
+            x = xs[0] + (xs[1] - xs[0]) * i / nx
+            v.append((x, face(x, z), z))
+            if shift:
+                q.append(shift[1](x, z))
+    o = st.mesh_obj(name, v, [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(nz) for i in range(nx)], mat, True)
+    if shift:
+        o.data.attributes.new(shift[0], "FLOAT", "POINT").data.foreach_set("value", q)
+    return o
+
+
+def top(x, y, z=9.0):
+    """The height of whatever stands at (x, y) by now."""
+    bpy.context.view_layer.update()
+    ok, p, *_ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), (x, y, z), (0, 0, -1))
+    return p.z if ok else 0.0
+
+
+def fire(ctx, spots, seed=1, k=1.0, blue=.35, dim=1.0):
+    """Open flames as light, the way a lens sees them: soft tongues that tear off at the top, clear and blue at the root. spots: (x, y, z, height)."""
+    r = random.Random(seed)
+    m = bpy.data.materials.get("openflame")
+    if not m:
+        m, n, b = st.material("openflame")
+        co = n.add("ShaderNodeTexCoord").outputs["Object"]
+        x, _, z = n.add("ShaderNodeSeparateXYZ", {0: co}).outputs[:3]
+        rnd = n.math("MULTIPLY", n.add("ShaderNodeObjectInfo").outputs["Random"], 60)
+        def rush(sx, sz, speed, add):
+            v = n.add("ShaderNodeCombineXYZ", {0: x, 1: n.math("ADD", rnd, add), 2: z}).outputs[0]
+            q = n.add("ShaderNodeMapping", {"Vector": v, "Scale": (sx, 1, sz)})
+            _run(ctx, m, q, (0, .55, -speed))
+            return n.add("ShaderNodeTexNoise", {"Vector": q.outputs[0], "Scale": 1.0, "Detail": 3, "Roughness": .55}).outputs[0]
+        big, fine = rush(1.5, 1.7, 2.6, 0), rush(4.2, 2.6, 4.6, 7)
+        bend = n.math("MULTIPLY", n.math("SUBTRACT", big, .5), n.math("MULTIPLY", n.math("POWER", z, .8), 1.5))
+        x2 = n.math("ABSOLUTE", n.math("ADD", x, bend))
+        w = n.math("MULTIPLY", n.math("POWER", n.math("ADD", z, .05), .40), n.math("MULTIPLY", n.math("POWER", n.math("MAXIMUM", n.math("SUBTRACT", 1.0, z), 0.0), .85), .74))
+        body = n.math("SUBTRACT", 1.0, n.math("DIVIDE", x2, n.math("ADD", w, .01)))
+        d = n.math("ADD", body, n.math("MULTIPLY", n.math("SUBTRACT", fine, .54), n.math("ADD", n.math("MULTIPLY", z, 3.0), 1.1)))
+        a = n.add("ShaderNodeMapRange", {0: d, 1: .02, 2: .55, 3: 0, 4: 1}, interpolation_type="SMOOTHSTEP").outputs[0]
+        a = n.math("MULTIPLY", a, _ramp(n, z, .0, .14))
+        a = n.math("MULTIPLY", a, _ramp(n, z, .70, 1.0, 1, 0))
+        heat = n.math("MULTIPLY", n.math("MULTIPLY", a, _ramp(n, d, .0, 1.0, .35, 1)), _ramp(n, z, .25, 1.0, 1, .45))
+        col = n.ramp(heat, [(.0, (.60, .060, .001)), (.30, (1, .20, .003)), (.65, (1, .40, .012)), (1.0, (1, .62, .060))])
+        root = _ramp(n, z, .02, .20, 1, 0)
+        col = _mix(n, n.math("MULTIPLY", root, n.add("ShaderNodeAttribute", attribute_name="blue", attribute_type="OBJECT").outputs["Fac"]), col, (.05, .16, 1, 1))
+        n.link(n.add("ShaderNodeAddShader", {0: n.add("ShaderNodeBsdfTransparent", {0: _mix(n, n.math("MULTIPLY", a, .55), (1, 1, 1, 1), (.80, .40, .10, 1))}).outputs[0], 1: n.add("ShaderNodeEmission", {0: col, 1: n.math("MULTIPLY", n.math("MULTIPLY", a, heat), n.add("ShaderNodeAttribute", attribute_name="hot", attribute_type="OBJECT").outputs["Fac"])}).outputs[0]}).outputs[0], m.node_tree.nodes["Material Output"].inputs["Surface"])
+    base = bpy.data.objects.get("flamecard")
+    if not base:
+        base = st.mesh_obj("flamecard", [(-1, 0, 0), (1, 0, 0), (1, 0, 1), (-1, 0, 1)], [(0, 1, 2, 3)], m, False)
+        base.hide_render = base.hide_viewport = True
+    for x, y, z, h in spots:
+        for i in range(4):
+            o = st.link(bpy.data.objects.new("flamesheet", base.data))
+            q = h * (1.0, .82, .66, .9)[i] * r.uniform(.9, 1.1)
+            o.location = (x + r.uniform(-.16, .16) * h * (i > 0), y + (.10 * i - .15) * h, z - .02 * h)
+            o.scale, o.rotation_euler = (q * .56 * k * r.choice((-1, 1)), 1, q), (0, r.uniform(-.05, .05), r.uniform(-.35, .35))
+            o["blue"], o["hot"] = float(blue), 1.5 * dim
+            o.visible_shadow = o.visible_diffuse = False
+
+
+def steam(ctx, p, n_=5, k=1.0, rise=1.6, thick=.30, seed=3, lean=.12):
+    """Steam that climbs, widens and is gone: soft cards with a pattern running up through them."""
+    r = random.Random(seed)
+    for i in range(n_):
+        m, n, b = st.material("steamcard")
+        co = n.add("ShaderNodeTexCoord").outputs["Object"]
+        x, _, z = n.add("ShaderNodeSeparateXYZ", {0: co}).outputs[:3]
+        mp = n.add("ShaderNodeMapping", {"Vector": co, "Scale": (1.5, 1, 1.5)})
+        _run(ctx, m, mp, (.05, .22, -1.05), (i * 4.7, i * 2.1, 0))
+        ns = n.add("ShaderNodeTexNoise", {"Vector": mp.outputs[0], "Scale": 1.0, "Detail": 4, "Roughness": .5, "Distortion": .8}).outputs[0]
+        bend = n.math("MULTIPLY", n.math("SUBTRACT", ns, .5), n.math("MULTIPLY", z, .9))
+        side = n.math("DIVIDE", n.math("ABSOLUTE", n.math("ADD", n.math("SUBTRACT", x, n.math("MULTIPLY", z, lean)), bend)), n.math("ADD", n.math("MULTIPLY", z, .52), .16))
+        a = n.math("MULTIPLY", n.add("ShaderNodeMapRange", {0: side, 1: .1, 2: 1.0, 3: 1, 4: 0}, interpolation_type="SMOOTHSTEP").outputs[0], _ramp(n, ns, .36, .66))
+        a = n.math("MULTIPLY", n.math("MULTIPLY", a, _ramp(n, z, .0, .10)), n.math("POWER", _ramp(n, z, .15, 1.0, 1, 0), 1.3))
+        b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value, b.inputs["Specular IOR Level"].default_value = (.86, .88, .90, 1), 1, 0
+        n.link(n.add("ShaderNodeMixShader", {0: n.math("MULTIPLY", a, thick), 1: n.add("ShaderNodeBsdfTransparent").outputs[0], 2: b.outputs[0]}).outputs[0], m.node_tree.nodes["Material Output"].inputs["Surface"])
+        o = st.mesh_obj("steamcard", [(-1, 0, 0), (1, 0, 0), (1, 0, 1), (-1, 0, 1)], [(0, 1, 2, 3)], m, False)
+        o.location, o.scale, o.visible_shadow = (p[0] + r.uniform(-.05, .05) * k, p[1] - .06 * i * k, p[2]), (rise * .62 * k * r.choice((-1, 1)), 1, rise * k * r.uniform(.8, 1.1)), False
+
+
 def mist(ctx, p, wide=1.3, k=1.0, n_=9, thick=.34, tilt=78, seed=4, color=(.80, .85, .87)):
     """Spray drifting off the foot of a fall: soft cards facing the lens, feathered to nothing at the rim."""
     r = random.Random(seed)
@@ -324,7 +458,7 @@ def sway(ctx, power=1.0, near=4.0):
 
 
 # ---------------------------------------------------------------- light
-def mood(name, target=(1, 3, 1), sun=None, power=1.0):
+def mood(name, target=(1, 3, 1), sun=None, power=1.0, stars=0.0):
     """Sky photograph and sun. Call finish(name) last for the haze and colour."""
     M = MOODS[name]
     scn = bpy.context.scene
@@ -337,6 +471,12 @@ def mood(name, target=(1, 3, 1), sun=None, power=1.0):
     if not f.exists():
         raise FileNotFoundError(f"The sky “{M['sky']}” is missing. Run scripts/scans.py once to fetch it.")
     e = n.add("ShaderNodeTexEnvironment", {"Vector": v}, image=bpy.data.images.load(str(f), check_existing=True)).outputs[0]
+    if stars:
+        g = n.add("ShaderNodeTexCoord").outputs["Generated"]
+        q = n.add("ShaderNodeTexVoronoi", {"Vector": g, "Scale": 130})
+        big = n.add("ShaderNodeSeparateColor", {0: q.outputs["Color"]}).outputs[0]
+        d = n.math("MULTIPLY", _ramp(n, q.outputs["Distance"], .03, .11, 1, 0), n.math("POWER", big, 7))
+        e = n.add("ShaderNodeMix", {0: 1.0, 6: e, 7: n.add("ShaderNodeCombineColor", {0: n.math("MULTIPLY", d, .85 * stars), 1: n.math("MULTIPLY", d, .92 * stars), 2: n.math("MULTIPLY", d, stars)}).outputs[0]}, data_type="RGBA", blend_type="ADD").outputs[2]
     n.link(n.add("ShaderNodeBackground", {0: e, 1: M["power"] * power}).outputs[0], n.add("ShaderNodeOutputWorld").inputs[0])
     p, s, c, a = M["sun"]
     st.light("SUN", tuple(q + t for q, t in zip(sun or p, target)), target, s, c, a)
