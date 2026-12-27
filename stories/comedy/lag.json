@@ -1,0 +1,325 @@
+{
+ "title": "My homeboy says it was lag",
+ "angle": "Moose blames everything on lag. The game, the locker, the ball in his face. And it works.",
+ "category": "Friends",
+ "style": "",
+ "caption": "THAT WAS LAG 😭",
+ "hashtags": [
+  "gaming",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "jay",
+    "moose",
+    "coach"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "coach": "back"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose",
+    "teacher"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "teacher": "back"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So my homeboy's the worst gamer in the f***ing world, bro, like he dies in the menu, and every single time, he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "controller",
+   "react": {
+    "jay": [
+     "crossed",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Nah, bro. That was lag.",
+   "scene": 0,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "controller"
+  },
+  {
+   "who": "jay",
+   "line": "You're holding it f***ing upside down!",
+   "scene": 0,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Yeah. That's why it's lagging.",
+   "scene": 0,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "controller"
+  },
+  {
+   "who": "jay",
+   "line": "And now he says it about everything! We're in the hallway, and he walks right into a f***ing locker, face first, and he's on the floor, and he goes,",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "down",
+   "mood": "dazed",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "deadpan"
+    ]
+   },
+   "hit": "thud"
+  },
+  {
+   "who": "moose",
+   "line": "Bro, that was lag.",
+   "scene": 1,
+   "act": "idle",
+   "mood": "dazed",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "That was a wall! This is real f***ing life!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Then we're in gym, and the ball hits him in the face, four f***ing times, in the same spot, and coach comes over, and he goes,",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "still",
+   "mood": "dazed",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "facepalm",
+     "sad"
+    ],
+    "coach": [
+     "hips",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "coach",
+   "line": "Son, can you even see the ball?",
+   "scene": 2,
+   "act": "hips",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "My Wi-Fi's really bad today, coach.",
+   "scene": 2,
+   "act": "shrug",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "coach",
+   "line": "Okay, son. Take a break.",
+   "scene": 2,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.25
+  },
+  {
+   "who": "jay",
+   "line": "That worked?! How the f*** did that work?!",
+   "scene": 2,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So then he's late to class, by one f***ing hour, and the teacher's standing there, and I'm like, don't say it, bro, do not f***ing say it,",
+   "scene": 3,
+   "aside": true,
+   "show": "teacher",
+   "act": "crossed",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ],
+    "moose": [
+     "walk",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Sorry, miss. That was lag.",
+   "scene": 3,
+   "act": "wave",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "teacher",
+   "line": "Oh, sweetie. I had that this morning.",
+   "scene": 3,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.25
+  },
+  {
+   "who": "jay",
+   "line": "So I'm like, okay. Okay! So the next day I'm late, two f***ing minutes, and I walk up to her, all calm, and I look her dead in the eyes, and I go,",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "hips",
+   "mood": "smug",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "teacher": [
+     "crossed",
+     "deadpan"
+    ],
+    "moose": [
+     "still",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Sorry, miss. That was lag.",
+   "scene": 3,
+   "act": "wave",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "teacher",
+   "line": "Detention. For the whole week.",
+   "scene": 3,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close",
+   "hit": "thud"
+  },
+  {
+   "who": "jay",
+   "line": "Are you f***ing serious?!",
+   "scene": 3,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I come out of detention, it's dark, I'm f***ing starving, and he's standing there, and he's not moving, bro, he's not even blinking, and I'm like, bro? Bro, what the f*** are you doing?",
+   "scene": 4,
+   "aside": true,
+   "show": "moose",
+   "act": "blink",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "point",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "My bad, bro. That was lag.",
+   "scene": 4,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

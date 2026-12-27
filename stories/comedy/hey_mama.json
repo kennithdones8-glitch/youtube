@@ -1,0 +1,299 @@
+{
+ "title": "My mom likes my homeboy more than me",
+ "angle": "Moose walks into Jay's house, says two words, and becomes the favorite son.",
+ "category": "Family",
+ "style": "",
+ "caption": "whose mom is this 😭",
+ "hashtags": [
+  "mom",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "kitchen",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "center"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "back"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "back"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So my homeboy comes over, right, and he walks straight past me, he doesn't even f***ing look at me, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "wave",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "deadpan"
+    ],
+    "mom": [
+     "still",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Hey, Mama! It smells so good in here.",
+   "scene": 0,
+   "act": "wave",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "mom",
+   "line": "Hey, baby! You look so skinny. Sit down.",
+   "scene": 0,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "He ate here f***ing yesterday!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So she makes him a burger, with cheese, with everything, and then she hands me a plate, and it's f***ing empty, and I'm like, Mom, where's mine?",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "burger",
+   "react": {
+    "jay": [
+     "hold",
+     "sad",
+     "dish"
+    ],
+    "mom": [
+     "still",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "mom",
+   "line": "That one's dirty, Jay. Go wash it.",
+   "scene": 0,
+   "act": "point",
+   "mood": "neutral",
+   "cam": "close",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "Whose f***ing mom is this?!",
+   "scene": 0,
+   "act": "hold",
+   "mood": "shocked",
+   "cam": "close",
+   "prop": "dish"
+  },
+  {
+   "who": "moose",
+   "line": "Thank you, Mama. You're the best.",
+   "scene": 0,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "burger"
+  },
+  {
+   "who": "jay",
+   "line": "So the next day I come home, and he's already in my living room, and he's got a key, bro! He's got a f***ing key to my house!",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "keys",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "mom": [
+     "still",
+     "happy"
+    ]
+   },
+   "hit": "sting"
+  },
+  {
+   "who": "jay",
+   "line": "I don't have a key! I've been using the f***ing window since fifth grade!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "You gotta ask nicely, bro.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "keys"
+  },
+  {
+   "who": "jay",
+   "line": "And then I see the new family picture, and it's her, and it's him, and it's the f***ing dog! And I'm like, Mom, where the f*** am I?!",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "point",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "hips",
+     "proud"
+    ],
+    "mom": [
+     "still",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "mom",
+   "line": "We took it on Tuesday, honey. You were at school.",
+   "scene": 1,
+   "act": "idle",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "He goes to my f***ing school!",
+   "scene": 1,
+   "act": "headgrab",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I go outside to calm down, for one f***ing minute, and they lock the door! So I'm banging on my own f***ing house, and he comes out, and he looks at me, and he goes,",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "cower",
+     "sad"
+    ],
+    "mom": [
+     "still",
+     "neutral"
+    ]
+   },
+   "hit": "thud"
+  },
+  {
+   "who": "moose",
+   "line": "Can I help you, sir?",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "It's me! Let me in my f***ing house!",
+   "scene": 2,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Mama, do we know a Jay?",
+   "scene": 2,
+   "act": "shrug",
+   "mood": "neutral",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "mom",
+   "line": "I don't know, baby. What's he selling?",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Um. Hey, Mama? You look so f***ing pretty today.",
+   "scene": 2,
+   "act": "wave",
+   "mood": "nervous",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

@@ -1,0 +1,294 @@
+{
+ "title": "My homeboy just got his license",
+ "angle": "Moose got his license an hour ago. The burger place is down the street. He knows this road.",
+ "category": "Friends",
+ "style": "",
+ "caption": "HE KNOWS THIS ROAD 😭",
+ "hashtags": [
+  "driving",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "car",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "moose": "driver",
+    "jay": "passenger"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose",
+    "officer"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "officer": "back"
+   }
+  },
+  {
+   "place": "car",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "moose": "driver",
+    "jay": "passenger",
+    "mom": "back"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So my homeboy got his license, like an hour ago, and he's driving me to get one f***ing burger, it's right down the street, and he drives right past it, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "idle",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Relax, bro. I know this road.",
+   "scene": 0,
+   "act": "idle",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "You're on the wrong f***ing side of it!",
+   "scene": 0,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Yeah. There's no traffic over here.",
+   "scene": 0,
+   "act": "idle",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So an hour goes by, bro, I haven't seen a house in forty f***ing minutes, and we pass this cow, and even the cow looks worried!",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "idle",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Bro, that sign was in f***ing French!",
+   "scene": 0,
+   "act": "point",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "I know this road, bro.",
+   "scene": 0,
+   "act": "idle",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "And then this little red light comes on, and it starts beeping, and I'm like, bro, what the f*** is that?",
+   "scene": 0,
+   "aside": true,
+   "show": "jay",
+   "act": "point",
+   "mood": "nervous",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "hit": "ding"
+  },
+  {
+   "who": "moose",
+   "line": "I think that's for Christmas.",
+   "scene": 0,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "It says fuel! It says f***ing fuel!",
+   "scene": 0,
+   "act": "headgrab",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So the car dies, right, and we're standing in front of some random f***ing house, in some other state, and this cop comes out, and he goes,",
+   "scene": 1,
+   "aside": true,
+   "show": "officer",
+   "act": "hips",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ],
+    "moose": [
+     "still",
+     "happy"
+    ]
+   },
+   "hit": "sting"
+  },
+  {
+   "who": "officer",
+   "line": "Son, are you boys lost?",
+   "scene": 1,
+   "act": "hips",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "No, sir. I know this road.",
+   "scene": 1,
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "officer",
+   "line": "Son, this is my driveway.",
+   "scene": 1,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "I'm so f***ing sorry, officer!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So he gives us some gas, and we get back in, and I'm like, okay, it's fine, nobody ever has to f***ing know about this, and then I hear, from the back seat,",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "still",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "idle",
+     "neutral"
+    ],
+    "mom": [
+     "idle",
+     "happy"
+    ]
+   },
+   "hit": "scratch",
+   "late": true
+  },
+  {
+   "who": "mom",
+   "line": "Are we at the store yet?",
+   "scene": 2,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Mom?! How long have you been f***ing back there?!",
+   "scene": 2,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "mom",
+   "line": "It's my car, baby. I fell asleep.",
+   "scene": 2,
+   "act": "idle",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Do you know how to get home?! Please tell me you know how to get f***ing home!",
+   "scene": 2,
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "mom",
+   "line": "Don't worry, honey. Moose knows this road.",
+   "scene": 2,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.25
+  },
+  {
+   "who": "moose",
+   "line": "I've never seen this road before.",
+   "scene": 2,
+   "act": "idle",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

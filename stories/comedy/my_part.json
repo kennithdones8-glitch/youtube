@@ -1,0 +1,297 @@
+{
+ "title": "My homeboy did his part of the project",
+ "angle": "Jay and Moose split a group project right down the middle. Moose does his part.",
+ "category": "Friends",
+ "style": "",
+ "caption": "he did HIS PART 😭",
+ "hashtags": [
+  "groupproject",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose",
+    "teacher"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "teacher": "back"
+   }
+  },
+  {
+   "place": "bedroom",
+   "people": [
+    "jay"
+   ],
+   "at": {
+    "jay": "center"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "moose"
+   ],
+   "at": {
+    "moose": "center"
+   }
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose",
+    "teacher"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "teacher": "back"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So we got this group project, it's half our f***ing grade, and the teacher puts me with my homeboy, and I'm like, bro, we split this sh*t right down the middle, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "point",
+     "deadpan"
+    ],
+    "teacher": [
+     "still",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "I got you, bro. I'll do my part.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I'm up all night, every night, I read four f***ing books, I know everything about volcanoes, I know their f***ing names, and I call him up,",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "phone",
+   "mood": "dazed",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "phone"
+  },
+  {
+   "who": "moose",
+   "line": "I'm doing my part, bro.",
+   "scene": 2,
+   "act": "hold",
+   "mood": "happy",
+   "cam": "full",
+   "prop": "controller"
+  },
+  {
+   "who": "jay",
+   "line": "Why do I hear a f***ing video game?!",
+   "scene": 1,
+   "act": "phone",
+   "mood": "angry",
+   "cam": "close",
+   "prop": "phone"
+  },
+  {
+   "who": "moose",
+   "line": "That's the volcano, bro.",
+   "scene": 2,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "controller",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "So it's two in the morning, I built the whole f***ing thing, I got glue in my eyebrows, and he walks in, and he takes out a pen, and he writes our names on it, and he goes,",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "pen",
+   "react": {
+    "jay": [
+     "still",
+     "dazed"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Okay. I did my part.",
+   "scene": 3,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "pen"
+  },
+  {
+   "who": "jay",
+   "line": "That's it?! That's your f***ing part?!",
+   "scene": 3,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And you spelled my name wrong! It's three f***ing letters!",
+   "scene": 3,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So it's the big day, and I talk for ten minutes, I'm sweating, I'm giving them everything, and nobody's f***ing listening, and then my homeboy steps up, and he goes,",
+   "scene": 4,
+   "aside": true,
+   "show": "moose",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "dazed"
+    ],
+    "teacher": [
+     "still",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Volcanoes are really hot.",
+   "scene": 4,
+   "act": "hips",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "And everybody goes crazy, bro! They're standing the f*** up! The teacher's crying!",
+   "scene": 4,
+   "aside": true,
+   "show": "teacher",
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "moose": [
+     "wave",
+     "proud"
+    ]
+   },
+   "hit": "crowd",
+   "late": true
+  },
+  {
+   "who": "teacher",
+   "line": "Moose, that was beautiful. You get an A.",
+   "scene": 4,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And what the f*** do I get?!",
+   "scene": 4,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "teacher",
+   "line": "I'm sorry, who are you? This says Moose and Joy.",
+   "scene": 4,
+   "act": "idle",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "That's me! I'm Joy! I'm f***ing Joy!",
+   "scene": 4,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "teacher",
+   "line": "Well, Joy didn't come to class today, so Joy fails.",
+   "scene": 4,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "thud"
+  },
+  {
+   "who": "moose",
+   "line": "Bro. You gotta do your part.",
+   "scene": 4,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}
