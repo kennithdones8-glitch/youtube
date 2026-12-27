@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402
+import numpy as np  # noqa: E402
 import cuts  # noqa: E402
 import dressing  # noqa: E402
 import look  # noqa: E402
@@ -62,6 +63,15 @@ def main(spec):
     film(spec, scn, r, lambda f: (cuts.camera_at(angles, f), cast(f))[0])
 
 
+def black(path):
+    """Share of a picture that is pure black."""
+    im = bpy.data.images.load(str(path), check_existing=False)
+    a = np.empty(len(im.pixels), np.float32)
+    im.pixels.foreach_get(a)
+    bpy.data.images.remove(im)
+    return float((a.reshape(-1, 4)[:, :3].max(1) < .012).mean())
+
+
 def film(spec, scn, r, camera):
     """Render the frames that are wanted. camera(f): the camera for frame f."""
     frames = spec["frames"]
@@ -101,6 +111,7 @@ def film(spec, scn, r, camera):
     how = {f: (w, n) for a, b, step, w, n in spec.get("parts") or [] for f in range(a, b, step)}  # size and samples may differ within a shot
     out.mkdir(parents=True, exist_ok=True)
     todo = spec.get("only") or sorted(how) or list(range(0, frames, spec.get("step", 1)))
+    last = None
     for f in todo:
         dst = out / f"{f:05d}.png"
         if dst.exists():
@@ -115,6 +126,14 @@ def film(spec, scn, r, camera):
         tmp = out / f"tmp_{f:05d}.png"
         r.filepath = str(tmp)
         bpy.ops.render.render(write_still=True)
+        dark = black(tmp)
+        if last is not None and dark > last + .12:  # kept data went bad: in a long run a whole floor once turned black and stayed so
+            r.use_persistent_data = False  # start clean, and draw this one again
+            bpy.ops.render.render(write_still=True)
+            r.use_persistent_data = True
+            print(json.dumps({"redrawn": f, "black": [round(dark, 2), round(black(tmp), 2)]}), flush=True)
+            dark = black(tmp)
+        last = dark
         os.replace(tmp, dst)  # a frame only gets its real name once it is complete
         print(json.dumps({"frame": f, "sec": round(time.time() - t, 2)}), flush=True)
         for n in spec.get("try") or []:  # the same picture with fewer samples, to see how few this scene needs
