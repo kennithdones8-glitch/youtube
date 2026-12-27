@@ -1,0 +1,334 @@
+{
+ "title": "My homeboy had one energy drink",
+ "angle": "Moose has never had an energy drink. He finds a can in Jay's fridge, and it hits him in one minute.",
+ "category": "Friends",
+ "style": "",
+ "caption": "HE'S SO CALM 😭",
+ "hashtags": [
+  "geeked",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "kitchen",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose",
+    "biscuit"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "biscuit": "floor"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "back"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So my homeboy's never had an energy drink before, right, and he finds a can in my f***ing fridge, and he drinks the whole thing in one second, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "smug",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "can",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "I don't feel nothing, bro.",
+   "scene": 0,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "can"
+  },
+  {
+   "who": "jay",
+   "line": "Bro, give it a f***ing minute!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So one minute goes by, one f***ing minute, and I walk in, and this motherf***er's doing this,",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "dance",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   },
+   "hit": "sting"
+  },
+  {
+   "who": "moose",
+   "line": "I'm calm, bro. I'm so calm.",
+   "scene": 1,
+   "act": "dance",
+   "mood": "shocked",
+   "cam": "full"
+  },
+  {
+   "who": "jay",
+   "line": "You're f***ing vibrating!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Bro, I can hear the walls talking.",
+   "scene": 1,
+   "act": "stare",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "What the f*** are they saying?!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "They said I'm calm, bro.",
+   "scene": 1,
+   "act": "stare",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "So I turn around for one second, and he already cleaned the whole f***ing kitchen, and now he's in a staring contest with my fridge,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "stare",
+   "mood": "evil",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Bro. The fridge blinked first.",
+   "scene": 0,
+   "act": "stare",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "It doesn't have f***ing eyes!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So now he's outside, running in circles with my dog, and the f***ing dog got tired first!",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "run",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "deadpan"
+    ],
+    "biscuit": [
+     "still",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "I could fight a bear right now, bro!",
+   "scene": 2,
+   "act": "flex",
+   "mood": "evil",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "You cried at a f***ing butterfly last week!",
+   "scene": 2,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "That was before, bro. I'm calm now.",
+   "scene": 2,
+   "act": "flex",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I get my mom, 'cause I think this motherf***er's about to see the future, and she picks up the can, and she looks at it, and she goes,",
+   "scene": 3,
+   "aside": true,
+   "show": "mom",
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "can",
+   "react": {
+    "moose": [
+     "dance",
+     "shocked"
+    ],
+    "jay": [
+     "cower",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "mom",
+   "line": "Baby, this is just sparkling water.",
+   "scene": 3,
+   "act": "hold",
+   "mood": "neutral",
+   "cam": "close",
+   "prop": "can",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "It's what?! It's f***ing water?!",
+   "scene": 3,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Oh. So I'm just like this.",
+   "scene": 3,
+   "act": "still",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.5
+  },
+  {
+   "who": "jay",
+   "line": "So now I'm stressed as f***, bro, my heart's going crazy, so I grab the real one, and I drink the whole f***ing thing,",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "hold",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "can",
+   "react": {
+    "moose": [
+     "still",
+     "deadpan"
+    ],
+    "mom": [
+     "still",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "mom",
+   "line": "Jay, honey, are you okay?",
+   "scene": 3,
+   "act": "idle",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "I'm calm, Mom! I'm so f***ing calm!",
+   "scene": 3,
+   "act": "dance",
+   "mood": "shocked",
+   "cam": "full",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

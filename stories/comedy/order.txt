@@ -6,6 +6,11 @@ shortcut
 light_weight
 grow_back
 cheat_day
+geeked
+my_part
+hey_mama
+lag
+this_road
 saving_it
 --
 last_slice
