@@ -172,6 +172,13 @@ def test_captions_and_alignment():
     assert all(len({x["shot"] for x in c["words"]}) == 1 for c in cards)
 
 
+def test_numbers_heard_as_digits_count_as_heard():
+    for line, heard, want in [("I weigh a hundred and ten!", "I weigh 110", True), ("It's nine hundred dollars!", "It's $900", True), ("Pay two thousand five hundred now", "Pay 2,500 now", True), ("I weigh a hundred and ten!", "I weigh 210", False), ("He took a red car home", "He took 7 home", False)]:
+        n = [(w, k * .3, k * .3 + .3) for k, w in enumerate(heard.split())]
+        _, matched = voice.align([{"id": "S01", "narration": line, "voice_start": 0, "duration": 3.0}], n)
+        assert (matched == 1) == want, line
+
+
 def test_mix_keeps_voice_on_top():
     n = 6 * sound.SR
     v = (np.sin(np.arange(n) * .02) * .15).astype(np.float32)
