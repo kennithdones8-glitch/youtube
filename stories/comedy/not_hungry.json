@@ -63,7 +63,7 @@
   },
   {
    "who": "moose",
-   "line": "Nah. I'm good.",
+   "line": "Nah, bro. I'm good.",
    "scene": 0,
    "act": "hips",
    "mood": "smug",
@@ -79,7 +79,7 @@
   },
   {
    "who": "moose",
-   "line": "Bro. I'm good.",
+   "line": "For real, bro. I'm good.",
    "scene": 0,
    "act": "hips",
    "mood": "smug",
@@ -290,7 +290,7 @@
   },
   {
    "who": "jay",
-   "line": "Nah. I'm good.",
+   "line": "Nah. Nah, I'm good.",
    "scene": 1,
    "act": "still",
    "mood": "sad",
