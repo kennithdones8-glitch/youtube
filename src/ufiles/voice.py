@@ -157,6 +157,28 @@ def key(w):
     return WORDS.get(k, k)
 
 
+UNITS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+UNITS |= {w: 10 * i for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)}
+
+
+def number(words):
+    """The value of a number said in words, such as "a hundred and ten" or "nine hundred dollars"; None if it isn't one."""
+    total = part = 0
+    words = [w for w in words if w not in ("and", "dollars", "dollar", "percent")]
+    for i, w in enumerate(words):
+        if w == "a" and words[i + 1:i + 2] in (["hundred"], ["thousand"]):
+            part = 1
+        elif w in UNITS:
+            part += UNITS[w]
+        elif w == "hundred" and part:
+            part *= 100
+        elif w == "thousand" and part:
+            total, part = total + part * 1000, 0
+        else:
+            return None
+    return total + part if words else None
+
+
 def align(shots, heard):
     """Map each written word to when it was heard; unheard words are spaced between their neighbours."""
     said, times, matched = [w for s in shots for w in s["narration"].split()], [], 0
@@ -171,7 +193,7 @@ def align(shots, heard):
             t0, t1 = heard[j0][1], heard[j1 - 1][2]
             for k in range(i1 - i0):
                 slot[i0 + k] = (t0 + (t1 - t0) * k / (i1 - i0), t0 + (t1 - t0) * (k + 1) / (i1 - i0))
-            if difflib.SequenceMatcher(None, "".join(a[i0:i1]), "".join(b[j0:j1])).ratio() > .55:
+            if difflib.SequenceMatcher(None, "".join(a[i0:i1]), "".join(b[j0:j1])).ratio() > .55 or str(number([flat(w) for w in said[i0:i1]])) == "".join(b[j0:j1]):  # the listener writes 110 for a hundred and ten
                 matched += i1 - i0
     w = 0
     for s in shots:
