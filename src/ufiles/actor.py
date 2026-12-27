@@ -50,7 +50,7 @@ def breaths(shots):
     """Which cuts are said in one breath: [[0], [1, 2], ...]. A line that is cut in two pictures is still one line, or it sounds chopped."""
     out = []
     for i, s in enumerate(shots):
-        if out and shots[i - 1]["line"] == s["line"] and shots[i - 1]["who"] == s["who"] and not shots[i - 1].get("play") and not shots[i - 1]["pause"]:
+        if out and shots[i - 1]["who"] == s["who"] and (s.get("flow") or shots[i - 1]["line"] == s["line"] and not shots[i - 1].get("play") and not shots[i - 1]["pause"]):
             out[-1].append(i)
         else:
             out.append([i])

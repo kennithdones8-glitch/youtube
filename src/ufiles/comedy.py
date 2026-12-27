@@ -249,7 +249,7 @@ def direct(s, seed=1):
             if x["mood"] == "angry" and who == star:
                 cam["shake"] = True
             shots.append({"id": f"S{len(shots) + 1:02d}", "template": "sitcom", "place": c["place"], "night": bool(c.get("night")), "season": s["season"], "params": {k2: c[k2] for k2 in ("broken", "board", "sign", "fans", "cop", "finish") if c.get(k2)}, "item": c.get("item"),
-                          "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "play": play, "how": x.get("how"), "voice": x.get("voice"), "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
+                          "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "play": play, "how": x.get("how"), "voice": x.get("voice"), "flow": bool(x.get("flow")) and k == 0 and li > 0 and s["lines"][li - 1]["who"] == who, "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
                           "hearts": x.get("hearts") if k == len(parts) - 1 else {w: [v[0], v[0]] for w, v in (x.get("hearts") or {}).items()}, "emphasis": "", "fact_ids": [], "transition": "cut", "sfx": None, "seed": seed + len(shots), "host": {"on": False, "meow": False}})
             last_scene, last_kind = x["scene"], kind
     return {"shots": shots}
@@ -277,7 +277,8 @@ def _acted(shots, waves):
         if f is None:  # said in one breath with the cut before
             out.append(None)
             continue
-        whole = [s] + [x for x, g in zip(shots[i + 1:], waves[i + 1:]) if g is None and x["line"] == s["line"]]
+        end = next((k for k in range(i + 1, len(waves)) if waves[k] is not None), len(waves))
+        whole = shots[i:end]
         a, sr = sf.read(f, dtype="float32")
         a = actor.tighten(a if a.ndim == 1 else a.mean(1), sr, sum(len(x["narration"].split()) for x in whole), s.get("mood"))
         n = int(len(a) * SR / sr)

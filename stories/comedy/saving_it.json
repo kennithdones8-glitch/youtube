@@ -91,7 +91,7 @@
  "lines": [
   {
    "who": "jay",
-   "line": "My homeboy's been telling everybody he's the fastest motherf***er in this whole school.",
+   "line": "So my homeboy's been going around telling everybody he's the fastest motherf***er in this whole school.",
    "scene": 0,
    "aside": true,
    "show": "moose",
@@ -108,7 +108,7 @@
   },
   {
    "who": "moose",
-   "line": "I don't run, bro. I glide.",
+   "line": "I don't run, bro, I glide.",
    "scene": 0,
    "act": "hips",
    "mood": "smug",
@@ -124,7 +124,7 @@
   },
   {
    "who": "jay",
-   "line": "So I bet him a chicken sandwich, and now the whole f***ing gym showed up.",
+   "line": "So I bet him a chicken sandwich, and now the whole f***ing gym showed up,",
    "scene": 1,
    "aside": true,
    "show": "moose",
@@ -132,6 +132,7 @@
    "mood": "proud",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
+   "flow": 1,
    "react": {
     "jay": [
      "crossed",
@@ -141,12 +142,11 @@
      "still",
      "deadpan"
     ]
-   },
-   "hit": "crowd"
+   }
   },
   {
    "who": "jay",
-   "line": "And this dude's over there doing some kind of dance.",
+   "line": "and this dude's over there doing some kind of dance,",
    "scene": 1,
    "aside": true,
    "show": "moose",
@@ -154,6 +154,7 @@
    "mood": "dazed",
    "cam": "full",
    "how": "dry, low energy, telling a friend",
+   "flow": 1,
    "react": {
     "jay": [
      "still",
@@ -163,11 +164,12 @@
   },
   {
    "who": "jay",
-   "line": "What the f*** is that?",
+   "line": "and I'm like, what the f*** is that?!",
    "scene": 1,
    "act": "explain",
    "mood": "shocked",
-   "cam": "close"
+   "cam": "close",
+   "flow": 1
   },
   {
    "who": "moose",
@@ -178,11 +180,11 @@
    "cam": "close",
    "hit": "crickets",
    "late": true,
-   "pause": 0.5
+   "pause": 0.45
   },
   {
    "who": "jay",
-   "line": "Coach blows the whistle, and I take the f*** off!",
+   "line": "So Coach blows the whistle and I take the f*** off,",
    "scene": 2,
    "aside": true,
    "show": "jay",
@@ -200,11 +202,12 @@
      "cheer",
      "happy"
     ]
-   }
+   },
+   "hit": "crowd"
   },
   {
    "who": "jay",
-   "line": "I look back, and this motherf***er is walking.",
+   "line": "and I look back, and this motherf***er is walking!",
    "scene": 2,
    "aside": true,
    "show": "moose",
@@ -212,28 +215,29 @@
    "mood": "smug",
    "cam": "full",
    "how": "dry, low energy, telling a friend",
-   "hit": "scratch",
-   "late": true
+   "flow": 1
   },
   {
    "who": "jay",
-   "line": "Bro! Run!",
+   "line": "Bro, run!",
    "scene": 2,
    "act": "headgrab",
    "mood": "angry",
-   "cam": "close"
+   "cam": "close",
+   "flow": 1
   },
   {
    "who": "moose",
-   "line": "Nah. I'm saving it.",
+   "line": "Nah bro, I'm saving it.",
    "scene": 2,
    "act": "hips",
    "mood": "smug",
-   "cam": "close"
+   "cam": "close",
+   "pause": 0.25
   },
   {
    "who": "jay",
-   "line": "Saving it for what? The gym is eighty f***ing feet long!",
+   "line": "Saving it for what?! The gym is like eighty f***ing feet long!",
    "scene": 2,
    "act": "explain",
    "mood": "angry",
@@ -241,7 +245,7 @@
   },
   {
    "who": "jay",
-   "line": "So I'm two steps from the line. Easiest sandwich of my f***ing life.",
+   "line": "So I'm two steps from the line, easiest sandwich of my f***ing life,",
    "scene": 2,
    "aside": true,
    "show": "jay",
@@ -252,7 +256,7 @@
   },
   {
    "who": "jay",
-   "line": "And then I just hear, boom.",
+   "line": "and then I just hear, boom.",
    "scene": 4,
    "aside": true,
    "show": "jay",
@@ -260,6 +264,7 @@
    "mood": "shocked",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
+   "flow": 1,
    "play": {
     "kind": "drop",
     "by": "jay",
@@ -276,7 +281,7 @@
   },
   {
    "who": "moose",
-   "line": "My leg! Bro, my leg! Tell my mom I love her!",
+   "line": "Ah, my leg! Bro, my leg! Tell my mom I love her!",
    "scene": 4,
    "act": "down",
    "mood": "sad",
@@ -290,7 +295,7 @@
   },
   {
    "who": "jay",
-   "line": "Oh, shit. So I run all the way back, 'cause I'm a good f***ing friend.",
+   "line": "Oh shit! So I run all the way back, 'cause I'm a good f***ing friend, and I'm like,",
    "scene": 4,
    "aside": true,
    "show": "jay",
@@ -312,15 +317,16 @@
   },
   {
    "who": "jay",
-   "line": "Bro, are you good? You want me to call somebody?",
+   "line": "bro, are you good? You want me to call somebody?",
    "scene": 4,
    "act": "cower",
    "mood": "nervous",
-   "cam": "close"
+   "cam": "close",
+   "flow": 1
   },
   {
    "who": "moose",
-   "line": "Hey. Which way's the finish line?",
+   "line": "Hey, which way's the finish line?",
    "scene": 4,
    "act": "down",
    "mood": "evil",
@@ -333,11 +339,11 @@
    },
    "hit": "sting",
    "late": true,
-   "pause": 0.4
+   "pause": 0.35
   },
   {
    "who": "jay",
-   "line": "What?",
+   "line": "Wait, what?",
    "scene": 4,
    "act": "still",
    "mood": "shocked",
@@ -345,7 +351,7 @@
   },
   {
    "who": "jay",
-   "line": "And he gets up, and he walks across the f***ing line!",
+   "line": "And this motherf***er gets up, and he just walks across the f***ing line!",
    "scene": 4,
    "aside": true,
    "show": "moose",
@@ -363,7 +369,9 @@
      "cheer",
      "happy"
     ]
-   }
+   },
+   "hit": "crowd",
+   "late": true
   },
   {
    "who": "jay",
@@ -386,7 +394,7 @@
   },
   {
    "who": "jay",
-   "line": "So now I'm in line, buying this dude a six dollar chicken sandwich with my own f***ing money.",
+   "line": "So now I'm in line, buying this dude a six dollar chicken sandwich with my own f***ing money,",
    "scene": 3,
    "aside": true,
    "show": "jay",
@@ -404,7 +412,7 @@
   },
   {
    "who": "jay",
-   "line": "And this motherf***er's just standing there. Holding it.",
+   "line": "and this motherf***er's just standing there, holding it.",
    "scene": 3,
    "aside": true,
    "show": "moose",
@@ -412,6 +420,7 @@
    "mood": "happy",
    "cam": "close",
    "how": "dry, low energy, telling a friend",
+   "flow": 1,
    "prop": "burger"
   },
   {
@@ -420,7 +429,8 @@
    "scene": 3,
    "act": "explain",
    "mood": "shocked",
-   "cam": "close"
+   "cam": "close",
+   "flow": 1
   },
   {
    "who": "moose",
