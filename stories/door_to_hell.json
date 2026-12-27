@@ -115,8 +115,11 @@
     "man"
    ],
    "scene": "crater_floor",
+   "params": {
+    "show": "ropes"
+   },
    "emphasis": "coliseum of fire",
-   "purpose": "the explorer in a silver suit"
+   "purpose": "the ropes he came down on and his soil samples"
   },
   {
    "line": "Now it's going out. New wells are pulling the gas away, and only a few flames are left.",

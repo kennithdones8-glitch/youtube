@@ -1,5 +1,6 @@
 """Persistent production line. Each stage saves its result before the next begins, so nothing finished is ever redone."""
 import json
+import math
 import os
 import re
 import resource
@@ -54,7 +55,13 @@ CLEAN = 7.0  # largest difference, of 255, that still counts as clean: up to her
 TESTED = 24  # samples of the clean preview the others are compared with
 
 
-def parts(n, plan, step, width, samples, first, crisp):
+def spin(action, n, fps):
+    """[first frame, last + 1] of Milo's full turn, or None: too fast to fill in, which gave him ghost eyes. Timed as in blender/host.py."""
+    a, b = {"celebrate": (.38 * n, .38 * n + 1.1 * fps), "dance": (.56 * n, .80 * n)}.get(action, (0, 0))
+    return [max(0, int(a) - 2), min(n, math.ceil(b) + 2)] if b else None
+
+
+def parts(n, plan, step, width, samples, first, crisp, fast=None):
     """[[first frame, last + 1, step, width, samples], ...]: how each stretch of a shot is rendered. Stretches follow the camera angles."""
     big, lean = max(width, FULL), max(4, round(samples * .6))  # more pixels need fewer samples each to look as clean
     out = []
@@ -66,7 +73,21 @@ def parts(n, plan, step, width, samples, first, crisp):
             out.append([a, edge, 1, big, lean])
         if edge < b:
             out.append([edge, b, step, max(width, min(CLOSE, big)), lean] if crisp and kind == "face" else [edge, b, step, width, samples])
-    return out
+    return whole(out, fast) if fast else out
+
+
+def whole(out, fast):
+    """Draws every frame inside fast. The new edges keep to the frames a stretch would have anyway, and the frame before a fast part is always a drawn one."""
+    res = []
+    for a, b, step, *how in out:
+        lo, hi = max(a, fast[0]), min(b, fast[1])
+        if step == 1 or lo >= hi:
+            res.append([a, b, step, *how])
+            continue
+        lo = a if lo - a < 6 else a + (lo - a - 1) // step * step + 1
+        hi = b if b - hi < 6 else a + -(-(hi - a) // step) * step
+        res += [x for x in ([a, lo, step, *how], [lo, hi, 1, *how], [hi, b, step, *how]) if x[1] > x[0]]
+    return res
 
 
 def frames_of(sp):
@@ -361,7 +382,7 @@ class Studio:
         samples = ((self.out(jid, "previews") or {}).get("samples") or {}).get(s["id"], c["samples"])
         return {"host": host, "picture": pic, "look": c["look"], "cuts": plan, "template": s["template"], "params": s["params"], "move": s["camera_move"], "amount": s["camera_amount"], "seed": s["seed"], "frames": n, "fps": c["fps"], "step": c["frame_step"],
                 "width": w, "height": w * 16 // 9, "samples": samples, "engine": c["engine"], "edge": c["edge_light"],
-                "parts": parts(n, plan, c["frame_step"], w, samples, s["start"] < .5, c["crisp"]), **kw}
+                "parts": parts(n, plan, c["frame_step"], w, samples, s["start"] < .5, c["crisp"], spin((host or {}).get("action"), n, c["fps"])), **kw}
 
     def picture(self, jid, s, n):
         """The real photograph for a shot, cut out and timed to the word that names it."""

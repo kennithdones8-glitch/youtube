@@ -25,6 +25,8 @@ MOODS = {
     "gold": dict(sky="belfast_sunset_puresky", power=.80, turn=0, sun=((-9, -3.5, 5.5), 6.5, (1, .64, .34), .015), fog=((.95, .72, .50), 12, 60, .42), ev=.30, warm=1.3, light=((1, .78, .52), (1, .70, .40), .6)),
     "dusk": dict(sky="qwantani_sunset_puresky", power=.60, turn=0, sun=((-9, 3, 2.6), 3.2, (1, .50, .30), .03), fog=((.60, .40, .38), 16, 90, .42), ev=.30, warm=.8, light=((1, .76, .58), (.60, .66, 1), .6)),
     "desert": dict(sky="table_mountain_1_puresky", power=.80, turn=100, sun=((-7, -2.0, 3.0), 5.2, (1, .74, .48), .010), fog=((.60, .68, .80), 40, 300, .20), ev=.05, warm=1.0, light=((1, .80, .58), (.70, .80, 1), .6)),
+    "ember": dict(sky="rogland_clear_night", power=.11, turn=-66, sun=((-6, -1, 7), .12, (.60, .74, 1), .02), fog=((.10, .05, .03), 30, 160, .20), ev=.15, warm=.4, light=((1, .72, .44), (.45, .58, 1), .8)),
+    "dawn": dict(sky="qwantani_sunset_puresky", power=.55, turn=160, sun=((-6, -2.0, 2.6), 3.0, (1, .66, .42), .02), fog=((.62, .50, .48), 34, 200, .34), ev=.10, warm=.6, light=((1, .78, .56), (.62, .74, 1), .7)),
     "stars": dict(sky="rogland_clear_night", power=.17, turn=-66, sun=((-6, -1, 7), .55, (.60, .74, 1), .02), fog=((.05, .06, .09), 40, 200, .10), ev=.55, warm=-.3, light=((.70, .80, 1), (.60, .75, 1), .35)),
     "night": dict(sky="qwantani_dusk_2_puresky", power=.20, turn=90, sun=((-6, -1, 9), 1.5, (.50, .68, 1), .02), fog=((.06, .11, .16), 9, 42, .62), ev=.95, warm=-1.6, light=((.62, .78, 1), (.55, .75, 1), .35)),
 }
@@ -312,7 +314,7 @@ def top(x, y, z=9.0):
     return p.z if ok else 0.0
 
 
-def fire(ctx, spots, seed=1, k=1.0, blue=.35, dim=1.0):
+def fire(ctx, spots, seed=1, k=1.0, blue=.35, dim=1.0, sheets=4):
     """Open flames as light, the way a lens sees them: soft tongues that tear off at the top, clear and blue at the root. spots: (x, y, z, height)."""
     r = random.Random(seed)
     m = bpy.data.materials.get("openflame")
@@ -345,7 +347,7 @@ def fire(ctx, spots, seed=1, k=1.0, blue=.35, dim=1.0):
         base = st.mesh_obj("flamecard", [(-1, 0, 0), (1, 0, 0), (1, 0, 1), (-1, 0, 1)], [(0, 1, 2, 3)], m, False)
         base.hide_render = base.hide_viewport = True
     for x, y, z, h in spots:
-        for i in range(4):
+        for i in range(sheets):
             o = st.link(bpy.data.objects.new("flamesheet", base.data))
             q = h * (1.0, .82, .66, .9)[i] * r.uniform(.9, 1.1)
             o.location = (x + r.uniform(-.16, .16) * h * (i > 0), y + (.10 * i - .15) * h, z - .02 * h)
@@ -354,7 +356,7 @@ def fire(ctx, spots, seed=1, k=1.0, blue=.35, dim=1.0):
             o.visible_shadow = o.visible_diffuse = False
 
 
-def steam(ctx, p, n_=5, k=1.0, rise=1.6, thick=.30, seed=3, lean=.12):
+def steam(ctx, p, n_=5, k=1.0, rise=1.6, thick=.30, seed=3, lean=.12, color=(.86, .88, .90)):
     """Steam that climbs, widens and is gone: soft cards with a pattern running up through them."""
     r = random.Random(seed)
     for i in range(n_):
@@ -368,7 +370,7 @@ def steam(ctx, p, n_=5, k=1.0, rise=1.6, thick=.30, seed=3, lean=.12):
         side = n.math("DIVIDE", n.math("ABSOLUTE", n.math("ADD", n.math("SUBTRACT", x, n.math("MULTIPLY", z, lean)), bend)), n.math("ADD", n.math("MULTIPLY", z, .52), .16))
         a = n.math("MULTIPLY", n.add("ShaderNodeMapRange", {0: side, 1: .1, 2: 1.0, 3: 1, 4: 0}, interpolation_type="SMOOTHSTEP").outputs[0], _ramp(n, ns, .36, .66))
         a = n.math("MULTIPLY", n.math("MULTIPLY", a, _ramp(n, z, .0, .10)), n.math("POWER", _ramp(n, z, .15, 1.0, 1, 0), 1.3))
-        b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value, b.inputs["Specular IOR Level"].default_value = (.86, .88, .90, 1), 1, 0
+        b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value, b.inputs["Specular IOR Level"].default_value = (*color, 1), 1, 0
         n.link(n.add("ShaderNodeMixShader", {0: n.math("MULTIPLY", a, thick), 1: n.add("ShaderNodeBsdfTransparent").outputs[0], 2: b.outputs[0]}).outputs[0], m.node_tree.nodes["Material Output"].inputs["Surface"])
         o = st.mesh_obj("steamcard", [(-1, 0, 0), (1, 0, 0), (1, 0, 1), (-1, 0, 1)], [(0, 1, 2, 3)], m, False)
         o.location, o.scale, o.visible_shadow = (p[0] + r.uniform(-.05, .05) * k, p[1] - .06 * i * k, p[2]), (rise * .62 * k * r.choice((-1, 1)), 1, rise * k * r.uniform(.8, 1.1)), False

@@ -17,8 +17,8 @@ LIST, LIB = ROOT / "assets" / "scans.json", ROOT / "data" / "scans"
 WANT = {
     "sky": ("2k", ["misty_pines", "belfast_sunset_puresky", "qwantani_dusk_2_puresky", "qwantani_sunset_puresky", "table_mountain_1_puresky"]),
     "night sky": ("4k", ["rogland_clear_night"]),
-    "surface": ("2k", ["forest_leaves_03", "forest_ground_04", "mossy_rock", "river_small_rocks", "large_sandstone_blocks_01", "cliff_side", "dark_rock", "burned_ground_01", "dry_ground_rocks", "mud_cracked_dry_riverbed_002", "brown_mud_03", "rock_face_03"]),
-    "model": ("1k", ["rock_moss_set_01", "rock_moss_set_02", "fir_tree_01", "fir_sapling_medium", "fern_02", "dead_tree_trunk_02", "grass_medium_01", "wooden_crate_02", "namaqualand_boulders_01", "namaqualand_rocks_01", "namaqualand_boulder_03", "namaqualand_boulder_04", "namaqualand_boulder_06", "rock_07", "stone_fire_pit", "dry_branches_medium_01", "brass_pot_01", "tea_set_01", "cross_pein_hammer", "Lantern_01", "binder_notebook"]),
+    "surface": ("2k", ["forest_leaves_03", "forest_ground_04", "mossy_rock", "river_small_rocks", "large_sandstone_blocks_01", "cliff_side", "dark_rock", "burned_ground_01", "dry_ground_rocks", "mud_cracked_dry_riverbed_002", "brown_mud_03", "rock_face_03", "sandy_gravel_02", "gravelly_sand", "rock_face", "rock_face_04", "rusty_metal_04", "worn_plaster_wall", "old_wood_floor", "aerial_sand"]),
+    "model": ("1k", ["rock_moss_set_01", "rock_moss_set_02", "fir_tree_01", "fir_sapling_medium", "fern_02", "dead_tree_trunk_02", "grass_medium_01", "wooden_crate_02", "namaqualand_boulders_01", "namaqualand_rocks_01", "namaqualand_boulder_03", "namaqualand_boulder_04", "namaqualand_boulder_06", "rock_07", "wild_rooibos_bush", "metal_office_desk", "Barrel_01", "barrel_03", "modular_industrial_pipes_01", "portable_generator", "magnifying_glass_01", "book_encyclopedia_set_01", "worn_metal_rack", "Camera_01", "cardboard_box_01", "trowel_01", "stone_fire_pit", "dry_branches_medium_01", "brass_pot_01", "tea_set_01", "cross_pein_hammer", "Lantern_01", "binder_notebook"]),
     "large model": ("2k", ["rock_face_02"]),
 }
 
