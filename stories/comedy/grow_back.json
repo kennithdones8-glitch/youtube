@@ -1,0 +1,376 @@
+{
+ "title": "I let my homeboy cut my hair",
+ "angle": "Picture day is tomorrow and Moose says he can cut hair. He cannot.",
+ "category": "Friends",
+ "style": "",
+ "caption": "IT'LL GROW BACK 😭",
+ "hashtags": [
+  "haircut",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "back"
+   },
+   "wear": {
+    "jay": {
+     "shaved": true
+    }
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "nia"
+   ],
+   "at": {
+    "jay": "right",
+    "nia": "left"
+   },
+   "wear": {
+    "jay": {
+     "shaved": true
+    }
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose",
+    "nia"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "nia": "back"
+   },
+   "wear": {
+    "jay": {
+     "shaved": true
+    },
+    "moose": {
+     "shaved": true,
+     "style": "buzz"
+    }
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So tomorrow's picture day, and a haircut's forty f***ing dollars, and my homeboy looks at my head, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "point",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Save your money, bro. I got you.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Bro, have you ever cut f***ing hair before?!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "I did my dog. He loved it.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Your dog lives under the f***ing porch now!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "It'll grow back, bro.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "What do you mean, it'll grow back?! You didn't even f***ing start!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I let him do it, like a f***ing idiot, and he turns it on, and it sounds like a lawnmower, and then I hear him go,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "clippers",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Uh oh. Nah, nah, you're good.",
+   "scene": 0,
+   "act": "hold",
+   "mood": "nervous",
+   "cam": "close",
+   "prop": "clippers",
+   "hit": "scratch",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "Uh oh?! Why the f*** would you say uh oh?!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close",
+   "hit": "sting"
+  },
+  {
+   "who": "moose",
+   "line": "It'll grow back, bro.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "clippers"
+  },
+  {
+   "who": "jay",
+   "line": "So I look at myself, and there's a road, bro! There's a whole f***ing highway on my head!",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend"
+  },
+  {
+   "who": "jay",
+   "line": "And then my mom walks in, and she just stops,",
+   "scene": 1,
+   "aside": true,
+   "show": "mom",
+   "act": "still",
+   "mood": "shocked",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "sad"
+    ],
+    "moose": [
+     "hold",
+     "happy",
+     "clippers"
+    ]
+   },
+   "hit": "thud"
+  },
+  {
+   "who": "mom",
+   "line": "Oh, baby. Is it contagious?",
+   "scene": 1,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "It's not a f***ing disease, Mom! It's a haircut!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So it's picture day, the whole hallway goes quiet, and here comes Nia, and I've liked this girl since sixth f***ing grade,",
+   "scene": 2,
+   "aside": true,
+   "show": "nia",
+   "act": "walk",
+   "mood": "neutral",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ]
+   }
+  },
+  {
+   "who": "nia",
+   "line": "Did you lose a bet?",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "No! It's a style! It's from f***ing Europe!",
+   "scene": 2,
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "So I'm about to kill this motherf***er, right, and he walks in, and he's got the same f***ing haircut!",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "walk",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "nia": [
+     "still",
+     "neutral"
+    ]
+   },
+   "hit": "scratch",
+   "late": true
+  },
+  {
+   "who": "moose",
+   "line": "I did mine too, bro. So you're not alone.",
+   "scene": 3,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Bro. That's actually really f***ing nice.",
+   "scene": 3,
+   "act": "idle",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "nia",
+   "line": "Aw, Moose. That looks so good on you.",
+   "scene": 3,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "ding",
+   "late": true,
+   "pause": 0.25
+  },
+  {
+   "who": "jay",
+   "line": "It's the same f***ing haircut!",
+   "scene": 3,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And she takes his arm, and they go take their f***ing picture together, and I'm like, bro, that was my girl! And he looks back at me, and he goes,",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "walk",
+   "mood": "smug",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "sad"
+    ],
+    "nia": [
+     "idle",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "It'll grow back, bro.",
+   "scene": 3,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

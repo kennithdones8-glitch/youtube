@@ -201,7 +201,7 @@ def build(spec):
             p.root.location.z = (seat or 0) + lift
             crew[who] = p
             continue
-        extra = {k: m[k] for k in ("hat", "apron", "hatcol", "glasses", "stache", "tie", "top", "gown") if m.get(k) is not None}
+        extra = {k: m[k] for k in ("hat", "apron", "hatcol", "glasses", "stache", "tie", "top", "gown", "style", "shaved") if m.get(k) is not None}
         if m.get("wears") and "top" not in extra:  # another shirt than last time
             extra["top"] = (people.CAST[who]["top"][0], tuple(m["wears"]))
         p = crew[who] = people.Person(who, extra)

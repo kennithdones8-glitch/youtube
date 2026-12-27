@@ -858,6 +858,12 @@ def prop(kind, hand=None):
         st.lathe("plate", [(1e-4, 0), (.16, 0), (.28, .04), (.27, .055), (.15, .02), (1e-4, .02)], paint(WHITE, .2, .5), 36, e)
         if kind == "plate":
             ball("food", (.13, .13, .06), paint((.70, .30, .06), .6), (0, 0, .06), e, 20)
+    elif kind == "clippers":  # for a haircut at home: a red body, a steel head with teeth, a cord
+        box("body", (.115, .085, .26), (0, 0, -.02), paint((.80, .03, .02), .35), .035, parent=e)
+        box("steel", (.125, .06, .07), (0, -.01, .145), paint(STEEL, .35, .2), .012, parent=e)
+        for i in range(6):
+            box("tooth", (.012, .03, .045), (-.05 + .02 * i, -.01, .195), paint(STEEL, .3, .2), .003, parent=e)
+        st.tube("cord", [(0, 0, -.14), (.02, 0, -.22), (.10, .03, -.27), (.16, .08, -.22)], .012, paint(BLACK, .5), e)
     elif kind == "mic":
         capsule("mic", .035, .025, .26, paint(BLACK, .35), e)
         ball("micball", .065, paint(STEEL, .4), (0, 0, .05), e, 20)
@@ -866,7 +872,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers")
 
 
 class Dog:

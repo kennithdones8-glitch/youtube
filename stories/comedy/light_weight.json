@@ -1,0 +1,334 @@
+{
+ "title": "My homeboy went to the gym one time",
+ "angle": "Moose has been to the gym once, for eleven minutes. Now he coaches people.",
+ "category": "Friends",
+ "style": "",
+ "caption": "LIGHT WEIGHT BRO 😭",
+ "hashtags": [
+  "gymtok",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "jay",
+    "moose",
+    "coach"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "coach": "back"
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "jay",
+    "moose",
+    "tony"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "tony": "back"
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "jay",
+    "moose",
+    "coach"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "coach": "back"
+   }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "back"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So my homeboy went to the gym one f***ing time, like one time, for eleven minutes, and now he can't even close a door without going,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "flex",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "crossed",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Light weight, bro! Light weight!",
+   "scene": 0,
+   "act": "flex",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "It's a f***ing door, bro! It's not even heavy!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So he makes me come with him, and he walks up to this cardboard box, and he picks it up, and this motherf***er starts sweating,",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "box",
+   "react": {
+    "jay": [
+     "still",
+     "deadpan"
+    ],
+    "coach": [
+     "still",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Light weight, bro! Light weight!",
+   "scene": 1,
+   "act": "hold",
+   "mood": "angry",
+   "cam": "close",
+   "prop": "box"
+  },
+  {
+   "who": "jay",
+   "line": "That's a box! That's an empty f***ing box!",
+   "scene": 1,
+   "act": "point",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "coach",
+   "line": "Son, that's the lost and found.",
+   "scene": 1,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "And then he starts coaching people, bro! He walks up to this angry motherf***er with a mustache, and he goes,",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "point",
+   "mood": "smug",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "cower",
+     "nervous"
+    ],
+    "tony": [
+     "crossed",
+     "angry"
+    ]
+   },
+   "hit": "sting"
+  },
+  {
+   "who": "moose",
+   "line": "Your form's kinda weak, big man.",
+   "scene": 2,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "tony",
+   "line": "What did you just say to me?",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Nothing! He didn't say sh*t! We're leaving!",
+   "scene": 2,
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "My boy Jay lifts way more than you.",
+   "scene": 2,
+   "act": "point",
+   "mood": "proud",
+   "cam": "close",
+   "hit": "scratch",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "I what?! When the f*** did I say that?!",
+   "scene": 2,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "tony",
+   "line": "Okay, little man. Two hundred pounds. Go.",
+   "scene": 2,
+   "act": "point",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "thud"
+  },
+  {
+   "who": "jay",
+   "line": "I weigh a hundred and ten! With my f***ing shoes on!",
+   "scene": 2,
+   "act": "explain",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Light weight, bro.",
+   "scene": 2,
+   "act": "hips",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "So now everybody's watching, and I grab this thing, and I pull, and my back goes pop, bro, like f***ing bubble wrap, and now I'm on the floor,",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "down",
+   "mood": "dazed",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "still",
+     "neutral"
+    ],
+    "coach": [
+     "still",
+     "shocked"
+    ]
+   },
+   "hit": "pop"
+  },
+  {
+   "who": "coach",
+   "line": "Son, what can you move?",
+   "scene": 3,
+   "act": "idle",
+   "mood": "nervous",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "My eyes! I can move my f***ing eyes!",
+   "scene": 3,
+   "act": "down",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So it takes four f***ing people to carry me home, and you know what my homeboy did? He held the door! That's it! He held the f***ing door!",
+   "scene": 4,
+   "aside": true,
+   "show": "moose",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "down",
+     "sad"
+    ],
+    "mom": [
+     "still",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "mom",
+   "line": "Moose, baby, did you carry him all this way?",
+   "scene": 4,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Light weight, Mama.",
+   "scene": 4,
+   "act": "flex",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

@@ -319,6 +319,9 @@ class Person:
                 for deg, z in ((8, -.20), (38, -.20), (68, -.14), (98, .0), (122, .13), (143, .225), (162, .265), (177, .275)):
                     a, b = Vector((q * to[0], to[1], to[2])), Vector(ring(q * deg, z))
                     lock([self.on_head(a.lerp(b, i / 6) + Vector((0, 0, .05 * math.sin(math.pi * i / 6))), 1.035) for i in range(7)], [a.lerp(b, i / 6).normalized() for i in range(7)], .078, .034, m, h, 2, lambda s: .45 + .55 * min(1, 1.6 * s) if s < .9 else 1 - 5 * (s - .9))
+        if c.get("shaved"):  # a haircut by a friend: one bald road over the middle of the head
+            path = [Vector((-.06, .43 * math.cos(a), .46 * math.sin(a) + .02)) for a in (math.radians(25 + 137 * i / 14) for i in range(15))]
+            lock([self.on_head(p, 1.048) for p in path], [p.normalized() for p in path], .115, .030, self.skin, h, 1, lambda s: 1, deep=0, name="road_")
         if c.get("stache"):
             for q in (-1, 1):
                 pts = [(q * x, self.fy(q * x, z) - d, z) for x, z, d in ((.004, -.142, .016), (.05, -.136, .024), (.10, -.150, .020), (.150, -.178, .012), (.178, -.168, .006))]
@@ -564,6 +567,8 @@ class Person:
                 if ph > .80 and math.cos(th) < -.35:
                     continue
                 p = on(th, ph, 1.07)
+                if self.c.get("shaved") and abs(p.x + .06) < .17:
+                    continue
                 d = Vector((p.x * .7, p.y * .7 + .04, p.z + .12)).normalized()
                 o = capsule("twist", .100, .092, .050, m, h, 22)
                 o.rotation_mode, o.location, o.rotation_quaternion = "QUATERNION", p + d * .075, (-d + Vector((rnd.uniform(-.25, .25), rnd.uniform(-.25, .25), 0))).to_track_quat("-Z", "Y")

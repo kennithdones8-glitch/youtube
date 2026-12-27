@@ -2,6 +2,10 @@ got_a_guy
 two_minutes
 old_me
 not_hungry
+shortcut
+light_weight
+grow_back
+cheat_day
 saving_it
 --
 last_slice

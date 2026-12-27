@@ -1,0 +1,307 @@
+{
+ "title": "My homeboy is on a diet",
+ "angle": "Jay and Moose start a diet together on Monday. Moose has a cheat day every day.",
+ "category": "Friends",
+ "style": "",
+ "caption": "it's his CHEAT DAY 😭",
+ "hashtags": [
+  "diet",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "gym",
+   "people": [
+    "jay",
+    "moose",
+    "coach"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "coach": "back"
+   }
+  },
+  {
+   "place": "burger",
+   "people": [
+    "jay",
+    "moose",
+    "boss"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "boss": "behind"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So me and my homeboy start a diet, right, no sugar, no burgers, no f***ing nothing, and it's been one hour, bro, and he's holding a hotdog!",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "hotdog",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ]
+   },
+   "hit": "scratch",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "What the f*** is that?!",
+   "scene": 0,
+   "act": "point",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Relax, bro. It's my cheat day.",
+   "scene": 0,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "hotdog"
+  },
+  {
+   "who": "jay",
+   "line": "It's day one! We started at f***ing breakfast!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Yeah. Cheat day's Monday.",
+   "scene": 0,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "hotdog",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "So Tuesday I'm in the kitchen, eating one leaf, like a f***ing rabbit, and he walks in with my mom's brownies,",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "brownie",
+   "react": {
+    "jay": [
+     "still",
+     "sad"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Bro, it's my cheat day.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "happy",
+   "cam": "close",
+   "prop": "brownie"
+  },
+  {
+   "who": "jay",
+   "line": "That was yesterday! You said cheat day's f***ing Monday!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "That was last week's, bro.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "brownie",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "Wednesday, he's got pizza. Thursday, he's got more f***ing pizza! And I haven't had bread in four days, bro, I'm hearing f***ing music!",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "smug",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "prop": "slice",
+   "react": {
+    "jay": [
+     "headgrab",
+     "dazed"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "When the f*** are you on the diet?!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "When I'm sleeping, bro.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "slice"
+  },
+  {
+   "who": "jay",
+   "line": "So Friday, coach weighs us, and I lost one pound. One f***ing pound! And then my homeboy gets on, and this motherf***er lost ten!",
+   "scene": 2,
+   "aside": true,
+   "show": "coach",
+   "act": "cheer",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "moose": [
+     "flex",
+     "proud"
+    ]
+   },
+   "hit": "ding",
+   "late": true
+  },
+  {
+   "who": "jay",
+   "line": "How?! He ate a f***ing cake in the shower!",
+   "scene": 2,
+   "act": "point",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "coach",
+   "line": "That's discipline, son. You should eat like him.",
+   "scene": 2,
+   "act": "point",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "It's not easy, coach.",
+   "scene": 2,
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "jay",
+   "line": "So I lose it, bro. I run to Big Bun, I get one burger, just one f***ing burger, and it's right here, it's touching my lips, and I hear,",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "burger",
+   "react": {
+    "moose": [
+     "crossed",
+     "deadpan"
+    ],
+    "boss": [
+     "still",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Bro. What are you doing?",
+   "scene": 3,
+   "act": "crossed",
+   "mood": "shocked",
+   "cam": "close",
+   "hit": "thud"
+  },
+  {
+   "who": "jay",
+   "line": "It's my f***ing cheat day!",
+   "scene": 3,
+   "act": "hold",
+   "mood": "nervous",
+   "cam": "close",
+   "prop": "burger"
+  },
+  {
+   "who": "moose",
+   "line": "Nah, bro. Cheat day's Monday.",
+   "scene": 3,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "burger",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

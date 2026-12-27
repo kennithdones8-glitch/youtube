@@ -1,0 +1,343 @@
+{
+ "title": "My homeboy knows a shortcut to school",
+ "angle": "School is ten minutes away, straight down the road. Moose knows a shortcut.",
+ "category": "Friends",
+ "style": "",
+ "caption": "IT'S A SHORTCUT 😭",
+ "hashtags": [
+  "school",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose",
+    "biscuit"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "biscuit": "floor"
+   }
+  },
+  {
+   "place": "store",
+   "people": [
+    "jay",
+    "moose",
+    "boss"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "boss": "back"
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose",
+    "mom"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "back"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "So we're late for school, and it's ten f***ing minutes away, like straight down the road, and my homeboy stops, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "point",
+   "mood": "smug",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Nah, bro. I know a shortcut.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "It's a straight f***ing road, bro! How do you shortcut a straight line?!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Trust me, bro. It's a shortcut.",
+   "scene": 0,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So we cut through somebody's yard, and there's this dog, and he looks at me like I owe him f***ing money,",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "cower",
+   "mood": "nervous",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "hips",
+     "happy"
+    ],
+    "biscuit": [
+     "still",
+     "angry"
+    ]
+   },
+   "hit": "sting"
+  },
+  {
+   "who": "jay",
+   "line": "Why's he only growling at me?! Why the f*** is it always me?!",
+   "scene": 1,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "He can smell fear, bro.",
+   "scene": 1,
+   "act": "hips",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So an hour goes by, and we're walking past this house, right, red roof, blue mailbox, and I'm like,",
+   "scene": 1,
+   "aside": true,
+   "show": "jay",
+   "act": "point",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "still",
+     "neutral"
+    ],
+    "biscuit": [
+     "still",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Bro, we passed this f***ing house already!",
+   "scene": 1,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Nah, that's a different house.",
+   "scene": 1,
+   "act": "shrug",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "It's the same f***ing dog!",
+   "scene": 1,
+   "act": "point",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "They're probably cousins, bro.",
+   "scene": 1,
+   "act": "hips",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.4
+  },
+  {
+   "who": "jay",
+   "line": "So now we're in a supermarket, I don't even know how the f*** we got in here, and he's walking me through the back, and this man goes,",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "sneak",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "walk",
+     "sad"
+    ],
+    "boss": [
+     "still",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "boss",
+   "line": "Son, that's the freezer.",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "It's okay, sir. It's a shortcut.",
+   "scene": 2,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "I can't feel my f***ing legs, bro! I can't feel sh*t!",
+   "scene": 2,
+   "act": "cower",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So it's been three f***ing hours, my phone's dead, I'm pretty sure we were in another state, and he stops, and he's so proud, and he goes,",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "cheer",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "sad"
+    ],
+    "mom": [
+     "still",
+     "shocked"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Told you, bro. We're here.",
+   "scene": 3,
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "That's my house! That's my f***ing house!",
+   "scene": 3,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "hit": "scratch",
+   "late": true
+  },
+  {
+   "who": "mom",
+   "line": "Jay? Why are you not in school?!",
+   "scene": 3,
+   "act": "hips",
+   "mood": "angry",
+   "cam": "close",
+   "hit": "thud"
+  },
+  {
+   "who": "jay",
+   "line": "Ask him! He said he knew a f***ing shortcut!",
+   "scene": 3,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "I found him wandering around, Mama.",
+   "scene": 3,
+   "act": "shrug",
+   "mood": "sad",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "mom",
+   "line": "Thank you, baby. Jay, you're grounded for a month!",
+   "scene": 3,
+   "act": "point",
+   "mood": "angry",
+   "cam": "close",
+   "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "A month?! How the f*** do I get out of this?!",
+   "scene": 3,
+   "act": "headgrab",
+   "mood": "sad",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Bro. I know a shortcut.",
+   "scene": 3,
+   "act": "lean",
+   "mood": "smug",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}
