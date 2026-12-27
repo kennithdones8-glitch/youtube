@@ -13,7 +13,7 @@ import studio as st
 HOOP = Vector((0, 2.16, 3.02))
 SIDE = math.radians(90)  # the way to the lens
 KINDS = ("drive", "three", "far", "miss", "cross", "dunk")
-RACES = ("race", "drop", "back", "steal")  # two people and a finish line, no ball
+RACES = ("race", "lead", "drop", "back", "steal")  # two people and a finish line, no ball
 LINE = .9  # where it lies on the floor
 TAU = 2 * math.pi
 
@@ -209,6 +209,8 @@ class Race:
         u, turn, back = min(1, t / self.d), math.radians(140), math.radians(34)
         if self.kind == "race":  # off they go, one of them faster than the other
             return (.35, -5.6 + 5.0 * u, 0, turn) if who == self.by else (-.55, -5.6 + .62 * min(t, 4) + .06 * t, 0, turn - .2)
+        if self.kind == "lead":  # one of them almost there, nobody behind him
+            return (.35, -3.8 + 2.8 * u, 0, turn) if who == self.by else (-.55, -7.2 + 2.6 * u, 0, turn - .2)
         if self.kind == "drop":  # nearly there, and then a noise behind him
             if who == self.by:
                 k = _k(t, .55, .95)
@@ -231,6 +233,9 @@ class Race:
         sprint = {"walk": t * 15, "handR": (.34, -.22 - .22 * math.sin(t * 15), .22), "handL": (.34, -.22 + .22 * math.sin(t * 15), .22), "chest": (.24, 0, .10 * math.sin(t * 15)), "head": (-.14, 0, 0), "squat": .07}
         if self.kind == "race":
             return sprint if who == self.by else stroll
+        if self.kind == "lead":
+            c = math.sin(t * 11)
+            return {**sprint, "walk": t * 11, "handR": (.34, -.22 - .22 * c, .22), "handL": (.34, -.22 + .22 * c, .22), "chest": (.24, 0, .10 * c)} if who == self.by else stroll
         if self.kind == "drop":
             if who == self.by:
                 k = _k(t, .6, .9)
@@ -253,6 +258,8 @@ class Race:
         if self.kind == "race":
             gap = abs(a - b)
             return (a + b) / 2 + .1, 1.45 + .10 * max(0, gap - 2), max(2.9, min(5.0, gap + 1.8))
+        if self.kind == "lead":  # on the leader, and the finish line coming into the picture
+            return self.way(self.by, t)[1] + .25 + .5 * min(1, t / self.d), 1.3, 3.9
         if self.kind == "drop":
             return -1.0, 1.35, 4.2
         if self.kind == "back":

@@ -51,7 +51,7 @@ WARDROBE = {"jay": ((.90, .43, .02), (.12, .24, .52), (.62, .10, .08), (.78, .76
             "pip": ((.85, .10, .16), (.95, .62, .10), (.20, .50, .30), (.55, .25, .60)), "mom": ((.05, .36, .22), (.62, .14, .20), (.14, .28, .50), (.72, .42, .10))}
 ONCE = ("backflip", "fall", "faint", "enter", "leave", "spin", "shoot")  # done once, not again in every cut of a long line
 # basketball that is really played (blender/plays.py), and the seconds each needs until the ball has landed
-PLAYS = {"drive": 1.5, "three": 2.5, "far": 2.9, "miss": 2.4, "cross": 2.0, "dunk": 2.1, "race": 2.6, "drop": 1.5, "back": 1.6, "steal": 3.2}
+PLAYS = {"drive": 1.5, "three": 2.5, "far": 2.9, "miss": 2.4, "cross": 2.0, "dunk": 2.1, "race": 2.6, "lead": 2.0, "drop": 1.5, "back": 1.6, "steal": 3.2}
 SEASONS = ("", "christmas", "halloween", "birthday")
 SHORT, LONG = 61, 120  # seconds: over a minute, because TikTok pays only for videos longer than that
 WORDS = (205, 300)
@@ -358,8 +358,13 @@ def spec(st, jid, s, **kw):
     step = 1 if s.get("play") or any(m["act"] in ("backflip", "spin", "fall", "dribble", "shoot", "dance", "wave") for m in cast) else c["frame_step"]  # too fast to fill in the frames between
     samples = ((st.out(jid, "previews") or {}).get("samples") or {}).get(s["id"], c["samples"])
     samples = min(samples, 3)  # smooth clay needs no more: half the time of six, and nobody can tell them apart (compared side by side)
+    plan = parts(n, [[0, "main"]], step, w, samples, s["start"] < .5, c["crisp"])
+    if step > 1 and len(plan) == 1 and n > 40 and (s["camera"].get("move") == "crash" or any(m["act"] in ("explain", "headgrab") for m in cast)):  # arms fly up in the first half second: every frame is real, or they smear
+        plan = [[0, 16, 1, *plan[0][3:]], [16, *plan[0][1:]]]
+    elif step > 1 and len(plan) == 1 and n <= 40 and any(m["act"] == "headgrab" for m in cast):
+        plan = [[0, n, 1, *plan[0][3:]]]
     return {"template": "sitcom", "place": s["place"], "night": s["night"], "season": s["season"], "params": s["params"], "item": s.get("item"), "cast": cast, "camera": s["camera"], "hearts": s.get("hearts"), "play": s.get("play"), "seed": s["seed"], "frames": n, "fps": fps, "step": step,
-            "width": w, "height": w * 16 // 9, "samples": samples, "engine": c["engine"], "cuts": [[0, "main"]], "parts": parts(n, [[0, "main"]], step, w, samples, s["start"] < .5, c["crisp"]), **kw}
+            "width": w, "height": w * 16 // 9, "samples": samples, "engine": c["engine"], "cuts": [[0, "main"]], "parts": plan, **kw}
 
 
 # ---------------------------------------------------------------- sound
@@ -506,6 +511,9 @@ def poster(shots):
     return max(early, key=lambda s: loud.get(next((m["mood"] for m in s["cast"] if m["who"] == s["camera"]["on"]), ""), 0) + (s["camera"]["kind"] == "close") + .5 * (s["camera"]["on"] == "moose"))["id"]
 
 
+STEPS = {"race": 9, "lead": 9, "drop": .75, "back": 1.2, "steal": 0}  # until when somebody runs in these
+
+
 def mix(voice, shots, seed, season=""):
     from .sound import _add, _conv
     rng, n = np.random.default_rng(seed), len(voice)
@@ -513,8 +521,13 @@ def mix(voice, shots, seed, season=""):
     for a, b in zip([None] + shots, shots):
         if a and (a["place"], a["night"]) != (b["place"], b["night"]):
             _add(fx, hit("whoosh", rng), b["start"] - .16, 0, .07)
-        if b.get("play"):  # the ball on the floor, the net, and everybody who saw it
-            kind = b["play"]["kind"]
+        kind = b["play"]["kind"] if b.get("play") else None
+        if kind in STEPS:  # sneakers on the floor
+            for j in range(40):
+                at = (j + .5) * np.pi / (11 if kind == "lead" else 15)
+                if at < min(STEPS[kind], b["duration"] - .1):
+                    _add(fx, hit("bounce", rng), b["start"] + at, 0, .045)
+        elif kind:  # the ball on the floor, the net, and everybody who saw it
             k = min(1, b["duration"] / 2.5)
             go = {"three": .5, "miss": .5, "far": .45, "dunk": .6, "cross": 9, "drive": 9}[kind] * k
             for j in range(12):
@@ -528,7 +541,7 @@ def mix(voice, shots, seed, season=""):
                     _add(fx, hit("crowd", rng), b["start"] + end + .05, 0, .13)
         if b.get("hit"):
             k = b["hit"]
-            _add(fx, hit(k, rng), max(0, b["start"] + (.02 if k in ("glass", "thud", "scratch", "sting", "pop", "boing", "whoosh") else b["duration"] - max(.25, b.get("pause", 0)))), 0, .16)
+            _add(fx, hit(k, rng), max(0, b["start"] + (.76 if kind == "drop" and k == "thud" else .02 if k in ("glass", "thud", "scratch", "sting", "pop", "boing", "whoosh") else b["duration"] - max(.25, b.get("pause", 0)))), 0, .16)
     w = int(.05 * SR)
     env = _conv(np.abs(voice), np.ones(w) / w)
     talk = _conv((env > .012).astype(float), np.hanning(int(.25 * SR)) / np.hanning(int(.25 * SR)).sum())

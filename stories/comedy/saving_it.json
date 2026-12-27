@@ -251,8 +251,19 @@
    "show": "jay",
    "act": "run",
    "mood": "proud",
-   "cam": "full",
-   "how": "dry, low energy, telling a friend"
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "play": {
+    "kind": "lead",
+    "by": "jay",
+    "on": "moose"
+   },
+   "react": {
+    "coach": [
+     "cheer",
+     "happy"
+    ]
+   }
   },
   {
    "who": "jay",

@@ -349,3 +349,11 @@ def test_a_bystander_can_hold_something():
     s = json.loads((comedy.STORIES / "couch_delivery.json").read_text())
     shots = comedy.direct(comedy.finish(s), 4)["shots"]
     assert any(m["who"] == "jay" and m.get("prop") == "remote" and x["camera"]["on"] == "tony" for x in shots for m in x["cast"])
+
+
+def test_every_play_has_its_sound():
+    voice = np.random.default_rng(1).normal(0, .1, comedy.SR * 3).astype(np.float32)
+    for kind in comedy.PLAYS:
+        shot = {"start": 0.0, "duration": 3.0, "place": "gym", "night": False, "pause": 0, "hit": "thud", "play": {"kind": kind, "by": "jay", "on": "moose"}}
+        x, _ = comedy.mix(voice, [shot], 3)
+        assert x.shape[1] == len(voice) and np.isfinite(x).all()
