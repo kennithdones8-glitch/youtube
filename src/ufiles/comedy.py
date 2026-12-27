@@ -159,6 +159,8 @@ def tidy(s):
         x["show"] = x.get("show") if x.get("show") in folks else None
         x["hit"] = ok(x.get("hit"), HITS, None)
         x["prop"] = ok(x.get("prop"), THINGS, None)
+        t = x.get("then")  # [words, act, mood]: from these words on there is a new picture, so nobody is on the floor before they fall
+        x["then"] = [t[0], ok(t[1], ACTS, None), ok(t[2], MOODS, None)] if isinstance(t, (list, tuple)) and len(t) == 3 and x["line"].find(bleep(str(t[0]))) > 0 else None
         x["voice"] = x.get("voice") if x.get("voice") in CAST and x["voice"] != "biscuit" else None  # said in another voice: a fake accent that slips
         g = x.get("play") if isinstance(x.get("play"), dict) and s["scenes"][x["scene"]]["place"] == "gym" else None
         x["play"] = {k: g[k] for k in ("kind", "by", "on")} if g and g.get("kind") in PLAYS and g.get("by") in folks and g.get("on") in folks and g["by"] != g["on"] else None
@@ -202,7 +204,12 @@ def direct(s, seed=1):
             parts = parts + [buf] if not parts or len(buf.split()) >= 3 else parts[:-1] + [parts[-1] + " " + buf]
         if x["scene"] != last_scene:
             floor = set()
+        then = x.get("then")
+        if then:
+            a = x["line"].index(bleep(then[0]))
+            parts = [x["line"][:a].strip(), x["line"][a:]]
         for k, text in enumerate(parts):
+            turned = bool(then and k)
             who, aside = x["who"], x["aside"]
             seen = who in at
             star = x["show"] or (who if seen and not (aside and len(at) > 1) else next((p for p in at if p not in (who, "biscuit")), next(iter(at))))
@@ -216,7 +223,9 @@ def direct(s, seed=1):
                     act, mood = x["act"] or ("explain" if p == who and k % 2 else "idle"), x["mood"] or mood
                 if p in floor and p not in x["react"] and (p != star or not x["act"]):
                     act = "down"  # who lies on the floor stays there until they do something else
-                if k and act in ONCE:
+                if turned and p == star:
+                    act, mood = then[1] or act, then[2] or mood
+                elif k and act in ONCE:
                     act = "idle"
                 if p == who and not aside and p != star:
                     act = "idle"
@@ -226,13 +235,13 @@ def direct(s, seed=1):
                     look = x["look"]
                 if act in ROOM and (c["place"] == "car" or at[p].startswith("seat") or at[p] in ("behind", "till")):
                     act = {"dance": "cheer", "spin": "cheer", "backflip": "cheer", "fall": "cower", "down": "cower", "faint": "facepalm", "shoot": "cheer"}.get(act, "idle")
-                (floor.add if act == "down" else floor.discard)(p)
+                (floor.add if act == "down" or turned and p == star and act in ("fall", "faint") else floor.discard)(p)
                 m = {"who": p, "at": at[p], "act": act, "mood": mood, "look": look, **({"wears": outfit[p]} if p in outfit else {}), **((c.get("wear") or {}).get(p) or {})}
                 if p != star and len(x["react"].get(p) or ()) == 3:  # what somebody else in the picture is holding
                     m["prop"] = x["react"][p][2]
                 if p == x.get("tears"):
                     m["tears"] = True
-                if p == star and x["prop"]:
+                if p == star and x["prop"] and not turned:
                     m["prop"] = x["prop"]
                 elif (c.get("holds") or {}).get(p):
                     m["prop"] = c["holds"][p]
@@ -240,7 +249,7 @@ def direct(s, seed=1):
                 if p == who and (not aside or p == star):
                     m["speaks"] = True
                 cast.append(m)
-            kind = x.get("cam") if k == 0 or x["act"] in ROOM and x["act"] not in ONCE else None
+            kind = x.get("cam") if k == 0 or turned or x["act"] in ROOM and x["act"] not in ONCE else None
             if x.get("cam") in ("horse", "party"):  # the whole line looks at it
                 kind = x["cam"]
             if not kind:
@@ -254,7 +263,7 @@ def direct(s, seed=1):
                     kind = "close"
             if star in floor and kind in ("close", "two", "low"):
                 kind = "full"
-            cam = {"kind": kind, "on": star, "side": 1 if len(shots) % 2 else -1, "move": x.get("move") or ("crash" if x["mood"] in ("shocked", "evil") and kind == "close" else "push")}
+            cam = {"kind": kind, "on": star, "side": 1 if (sum(not q["id"].endswith("b") for q in shots) - turned) % 2 else -1, "move": x.get("move") or ("crash" if x["mood"] in ("shocked", "evil") and kind == "close" else "push")}
             if kind == "two" and star != who and who in at:
                 cam["with"] = who
             play = x["play"] if k == 0 else None
@@ -262,9 +271,10 @@ def direct(s, seed=1):
                 cam["kind"] = kind = "wide"
             if x["mood"] == "angry" and who == star:
                 cam["shake"] = True
-            shots.append({"id": f"S{len(shots) + 1:02d}", "template": "sitcom", "place": c["place"], "night": bool(c.get("night")), "season": s["season"], "params": {k2: c[k2] for k2 in ("broken", "board", "sign", "fans", "cop", "finish") if c.get(k2)}, "item": c.get("item"),
-                          "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "play": play, "how": x.get("how"), "voice": x.get("voice"), "flow": k == 0 and li in flow, "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
-                          "hearts": x.get("hearts") if k == len(parts) - 1 else {w: [v[0], v[0]] for w, v in (x.get("hearts") or {}).items()}, "emphasis": "", "fact_ids": [], "transition": "cut", "sfx": None, "seed": seed + len(shots), "host": {"on": False, "meow": False}})
+            n = sum(not q["id"].endswith("b") for q in shots)  # the second picture of a line shares its number, so the cuts after it stay the same
+            shots.append({"id": f"S{n:02d}b" if turned else f"S{n + 1:02d}", "template": "sitcom", "place": c["place"], "night": bool(c.get("night")), "season": s["season"], "params": {k2: c[k2] for k2 in ("broken", "board", "sign", "fans", "cop", "finish") if c.get(k2)}, "item": c.get("item"),
+                          "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "play": play, "how": x.get("how"), "voice": x.get("voice"), "flow": k == 0 and li in flow, "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") or then else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
+                          "hearts": x.get("hearts") if k == len(parts) - 1 else {w: [v[0], v[0]] for w, v in (x.get("hearts") or {}).items()}, "emphasis": "", "fact_ids": [], "transition": "cut", "sfx": None, "seed": seed + n, "host": {"on": False, "meow": False}})
             last_scene, last_kind = x["scene"], kind
     return {"shots": shots}
 

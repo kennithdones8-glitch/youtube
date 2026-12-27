@@ -123,10 +123,15 @@
    "scene": 1,
    "aside": true,
    "show": "moose",
-   "act": "down",
+   "act": "walk",
    "mood": "dazed",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
+   "then": [
+    "face first,",
+    "fall",
+    "dazed"
+   ],
    "react": {
     "jay": [
      "still",
@@ -139,7 +144,7 @@
    "who": "moose",
    "line": "Bro, that was lag.",
    "scene": 1,
-   "act": "idle",
+   "act": "down",
    "mood": "dazed",
    "cam": "close"
   },

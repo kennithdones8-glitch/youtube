@@ -576,3 +576,19 @@ def test_the_opening_label_always_fits_the_screen():
         im = label(3, n)
         assert im.width <= 880, n
         assert im.crop((im.width - 20, 45, im.width, 132)).convert("L").getextrema()[1] < 60, n  # no letter touches the end
+
+
+def test_a_line_can_turn_into_a_second_picture():
+    from ufiles import comedy
+    def story(then):
+        s = json.loads((comedy.STORIES / "light_weight.json").read_text())
+        next(x for x in s["lines"] if x.get("then"))["then"] = then
+        return comedy.direct(comedy.finish(s), 4)["shots"]
+    new, old = story(["and my back goes pop", "fall", "shocked"]), story(None)
+    a, b = next((x, y) for x, y in zip(new, new[1:]) if y["id"].endswith("b"))
+    jay = lambda s: next(m for m in s["cast"] if m["who"] == "jay")
+    assert jay(a)["act"] == "hold" and jay(b)["act"] == "fall" and "prop" not in jay(b)
+    assert a["hit"] is None and b["hit"] == "pop" and a["line"] == b["line"]
+    assert a["narration"] + " " + b["narration"] == next(x for x in old if x["id"] == a["id"])["narration"]  # the voice take stays the same
+    same = lambda shots: {s["id"]: s for s in shots if s["line"] != a["line"] and s["id"] != "S20"}
+    assert same(new) == same(old)  # no other picture is drawn again

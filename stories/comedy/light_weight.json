@@ -258,10 +258,16 @@
    "scene": 3,
    "aside": true,
    "show": "jay",
-   "act": "down",
-   "mood": "dazed",
+   "act": "hold",
+   "mood": "angry",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
+   "prop": "box",
+   "then": [
+    "and my back goes pop",
+    "fall",
+    "shocked"
+   ],
    "react": {
     "moose": [
      "still",

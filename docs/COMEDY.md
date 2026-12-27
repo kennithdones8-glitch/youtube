@@ -12,6 +12,8 @@ The race video (`stories/comedy/saving_it.json`) is the measure for all of them.
 
 Lines of three words or fewer come out croaky. Give them five: "Relax, bro. I got a guy."
 
+When something happens in the middle of a long line, give the line a second picture: `"then": ["and my back goes pop", "fall", "shocked"]`. From those words on the person does the new move, so nobody lies on the floor before they fall. The voice take stays the same.
+
 ## The line, step by step
 | Step | What happens | Stop when |
 |---|---|---|
