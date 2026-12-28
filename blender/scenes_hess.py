@@ -351,7 +351,10 @@ def hess_valley(ctx):
         _flakes(ctx, r)
     st.light("AREA", (-3.4, -4.8, 4.8), (-.4, -.6, .6), 200 if day else 46, (1, .84, .70) if day else (.72, .82, 1), 2.6).visible_glossy = False
     st.light("AREA", (4.8, -4.4, 5.0), (1.4, 1.4, .8), 120 if day else 50, (.60, .74, 1), 3).visible_glossy = False
-    st.camera((-.5, -8.2, 2.7), (.45, 1.9, 3.05), ctx.move, ctx.amount, F, 27, (1.4, 12, 3.0), 8)
+    if show == "one":  # the opening: the light itself, close, over the nearest farms
+        st.camera((-.6, -3.0, 2.5), (1.2, 13.0, 3.45), ctx.move, ctx.amount, F, 44, (1.2, 13.2, 3.8), 8)
+    else:
+        st.camera((-.5, -8.2, 2.7), (.45, 1.9, 3.05), ctx.move, ctx.amount, F, 27, (1.4, 12, 3.0), 8)
     sc.finish("dawn" if day else "stars", 1.0 if day else 1.4, 0)
 
 
