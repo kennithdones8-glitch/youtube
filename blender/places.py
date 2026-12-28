@@ -201,38 +201,18 @@ def tree(x, y, k=1.0, c=(.05, .27, .08)):
 
 
 # ---------------------------------------------------------------- the places
-def slide(text, x, z, y, w=3.0, h=2.0):
-    """A big presentation screen. text: "TITLE|row|row". Every row is as big as it can be."""
-    title, *rows = text.split("|")
-    if len(rows) > 2:  # a ranking: tall, to be read on its own
-        h, z = 3.3, z + .05
-    top = .24 if len(rows) < 3 else .17  # the title's share of the height
-    box("slideframe", (w + .14, .06, h + .14), (x, y - .05, z), paint(BLACK, .4), .03)
-    box("slide", (w, .02, h), (x, y - .09, z), paint((.93, .91, .86), .8, 0), 0)
-    box("slidetop", (w, .02, h * top), (x, y - .10, z + h * (1 - top) / 2), paint((.03, .07, .22), .7, 0), 0)
-    fit = lambda s, most: min(most, w * .90 / (.27 * max(1, len(s))))  # noqa: E731  how big a line may be and still fit across
-    words(title, fit(title, .44), (x, y - .115, z + h * (1 - top) / 2), paint(WHITE, .7, 0), depth=.002)
-    room_ = h * (.94 - top) / max(1, len(rows))
-    for i, r in enumerate(rows):
-        words(r, fit(r, room_ * .78), (x, y - .105, z + h * (.47 - top) - room_ * (i + .5)), paint((.80, .10, .03) if i == 0 else (.03, .07, .22), .7, 0), depth=.002)
-
-
 def living_room(c):
     room((.17, .36, .36), planks((.50, .24, .10)))
-    if c.get("board"):  # somebody has prepared a presentation
-        slide(c["board"], 0, 3.45, 2.55)
-    else:
-        window(-1.9, 2.35, 2.55, night=c["night"])
-        picture(.55, 2.75, 2.55, 1.0, .75, (.80, .34, .10))
-        picture(1.65, 2.55, 2.55, .6, .8, (.10, .18, .42), 2)
+    window(-1.9, 2.35, 2.55, night=c["night"])
+    picture(.55, 2.75, 2.55, 1.0, .75, (.80, .34, .10))
+    picture(1.65, 2.55, 2.55, .6, .8, (.10, .18, .42), 2)
     st.lathe("rug", [(1e-4, .02), (2.2, .02), (2.25, .0)], soft((.82, .62, .36)), 64).location = (0, -.7, 0)
     seat = sofa(.1, 1.35, (.62, .12, .09))
     lamp(2.35, 1.6)
     plant(-2.75, 1.5, 1.2)
     return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (.02, .30, 0, None), "far": (1.75, .2, -22, None), "front": (0, -2.0, 0, None),
                        "seat1": (-.85, 1.10, 0, seat), "seat2": (.1, 1.10, 0, seat), "seat3": (1.05, 1.10, 0, seat), "floor": (.05, -1.45, -6, None)},
-                wide=((0, -7.4, 1.75), (0, 0, 1.08), 45), tree=(-2.35, .6), hang=(2.42, 3.75), gifts=(-1.9, -.1),
-                views={"board": ((0, -4.7, 3.2), (0, 2.5, 3.2), 45)} if c.get("board") else {})
+                wide=((0, -7.4, 1.75), (0, 0, 1.08), 45), tree=(-2.35, .6), hang=(2.42, 3.75), gifts=(-1.9, -.1))
 
 
 def bedroom(c):
@@ -380,7 +360,7 @@ def classroom(c):
             marks[f"seat{i + 1}"] = (x, y - .05, 0, .60)
         else:
             marks[f"seat{i + 1}"] = (x, y - .05, 0, .60)
-    marks.update({"left": (-.66, -1.75, 20, None), "right": (.66, -1.75, -20, None), "center": (0, -1.5, 0, None), "back": (-1.75, -1.15, 24, None), "far": (1.8, -1.25, -24, None), "front": (0, -2.7, 0, None), "teacher": (1.5, -1.5, -20, None), "floor": (1.5, -2.3, -25, None)})
+    marks.update({"left": (-.66, -1.75, 20, None), "right": (.66, -1.75, -20, None), "center": (0, -1.5, 0, None), "back": (-1.75, -1.15, 24, None), "far": (1.8, -1.25, -24, None), "front": (0, -2.7, 0, None), "beside": (-.24, -1.6, 6, None), "teacher": (1.5, -1.5, -20, None), "floor": (1.5, -2.3, -25, None)})
     return dict(marks=marks, sets=sets, crowd=[("lady", "seat1"), ("guy", "seat3"), ("kid", "seat4")], wide=((0, -7.6, 1.65), (0, 0, 1.40), 34), tree=(-3.3, 1.8), hang=(2.42, 3.75), gifts=(-3.0, 1.0))
 
 
@@ -752,10 +732,29 @@ def season(name, info):
 
 
 # ---------------------------------------------------------------- things people hold, and the dog
+CARD = "RECAP"  # what the big card says that somebody holds up in this shot: "TITLE|row|row", see sitcom.build
+
+
+def card(text, e, w=.98, h=.84):
+    """A big presentation card. Every row is as big as it can be, to be read on a phone."""
+    title, *rows = text.split("|")
+    top = .25
+    box("cardedge", (w + .05, .02, h + .05), (0, .012, 0), paint((.03, .07, .22), .6, 0), .02, parent=e)
+    box("card", (w, .03, h), (0, 0, 0), paint((.95, .93, .86), .7, 0), .012, parent=e)
+    box("cardtop", (w, .012, h * top), (0, -.014, h * (1 - top) / 2), paint((.03, .07, .22), .7, 0), 0, parent=e)
+    fit = lambda s, most: min(most, w * .90 / (.40 * max(1, len(s))))  # noqa: E731  how big a line may be and still fit across
+    words(title, fit(title, h * top * .80), (0, -.024, h * (1 - top) / 2), paint(WHITE, .7, 0), parent=e, depth=.002)
+    each = h * (1 - top) / max(1, len(rows))
+    for i, r in enumerate(rows):
+        words(r, fit(r, each * .92), (0, -.020, h * (.5 - top) - each * (i + .5)), paint((.80, .10, .03) if i == len(rows) - 1 else (.03, .07, .22), .7, 0), parent=e, depth=.002)
+
+
 def prop(kind, hand=None):
     """A thing around its own origin, to hold in front of the chest or put on a surface."""
     e = st.empty("prop_" + kind)
-    if kind == "baby":  # somebody's newborn, who looks like he is about to raise the rent
+    if kind == "recap":
+        card(CARD, e)
+    elif kind == "baby":  # somebody's newborn, who looks like he is about to raise the rent
         skin, wrap = paint((.86, .52, .38), .5), soft((.42, .66, .90))
         ball("wrap", (.20, .17, .30), wrap, (0, 0, -.02), e, 32, 2.6)
         ball("fold", (.215, .18, .05), wrap, (0, 0, .16), e, 32, 3)
@@ -973,7 +972,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu")
+THINGS = ("recap", "phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu")
 
 
 class Dog:

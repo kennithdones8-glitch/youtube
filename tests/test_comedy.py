@@ -435,10 +435,10 @@ def test_the_first_sentence_is_the_joke():
         assert comedy.slow(json.loads((comedy.STORIES / f"{f}.json").read_text())) == [], f
 
 
-def test_the_presentation_fills_the_picture_and_is_built():
+def test_the_big_card_fills_the_picture_when_a_number_is_said():
     s = comedy.finish(json.loads((comedy.STORIES / "recap.json").read_text()))
     assert comedy.check(s) + comedy.dull(s) + comedy.slow(s) == []
     shots = comedy.direct(s, 4)["shots"]
-    ranks = [x["params"]["board"] for x in shots if x["camera"]["kind"] == "board" and "BEST" in x["params"]["board"]]
-    assert [r.split("|")[-1] for r in ranks] == ["3. ?", "3. Jay"]  # who came third is not given away
-    assert shots[0]["params"]["board"] == shots[-1]["params"]["board"] and shots[0]["camera"]["kind"] == shots[-1]["camera"]["kind"]  # it loops
+    cards = [x["params"]["card"] for x in shots if x["camera"]["kind"] == "board"]
+    assert "FRIES JAY DONATED|1,104" in cards and cards[-1] == "CANCELLATION FEE|$500"
+    assert all(next(m for m in x["cast"] if m["who"] == x["camera"]["on"])["prop"] == "recap" for x in shots if x["camera"]["kind"] == "board")

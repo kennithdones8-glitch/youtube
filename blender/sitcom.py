@@ -40,6 +40,7 @@ def build(spec):
     cam = st.link(bpy.data.objects.new("cam", cd))
     scn.camera = cam
     marks, spots, crew = info["marks"], {}, {}
+    places.CARD = c.get("card") or places.CARD
     taken = set()
     for m in spec["cast"]:
         want = m.get("at") if m.get("at") in marks else next(k for k in ("left", "right", "center", "seat2", "seat3", "back", "far", "driver", "passenger") if k in marks and k not in taken)
@@ -92,6 +93,8 @@ def build(spec):
         d = Matrix.Rotation(yaw, 3, "Z") @ Vector((0, -1, .045))
         lens, tgt = 60, f + Vector((0, 0, -.27 * k))
         tgt.z -= .10 * (near - 1) * 4 * k
+        if next(m for m in spec["cast"] if m["who"] == on).get("prop") == "recap":  # the number on the card stays clear of the captions
+            tgt.z -= .34 * k
         pos = tgt + d * 3.55 * k * near
         if info.get("inside_car"):
             pos = tgt + Vector(((-.45 if near < 1 else -.15 if near == 1 else -.85) * (math.copysign(1, f.x) if f.x else 1), -3.5 * near, .12))
@@ -106,6 +109,8 @@ def build(spec):
         lens = 48
         tgt = Vector((mid.x, mid.y, .5 * mid.z + .5 * low - .34))
         dist = max(4.4, wide / (36 * 9 / 16) * lens)
+        if "beside" in [m.get("at") for m in spec["cast"]]:  # one holds something up right next to the other: both faces, close
+            dist, tgt.z = 3.9, tgt.z + .06
         side = .10 if shot.get("side", 1) > 0 else -.10
         pos = tgt + Matrix.Rotation(side, 3, "Z") @ Vector((0, -dist, .22))
     elif kind == "wide":
@@ -113,6 +118,9 @@ def build(spec):
         tgt.x = pos.x = (min(xs) + max(xs)) / 2 * .6
     elif kind in info.get("views", {}):  # a look at something else than the people: they stand aside
         pos, tgt, lens = Vector(info["views"][kind][0]), Vector(info["views"][kind][1]), info["views"][kind][2]
+    elif kind == "board":  # the big card in somebody's hands
+        lens, tgt = 60, face(on) + Matrix.Rotation(spots[on][2], 3, "Z") @ Vector((.10, -.45, -.78)) * size[on]
+        pos = tgt + Matrix.Rotation(spots[on][2] * .9, 3, "Z") @ Vector((0, -3.6, .10))
     elif kind == "full":  # one person from head to toe
         f = face(on)
         lens, tgt = 45, Vector((f.x * .9, f.y, .60 * f.z))
@@ -158,7 +166,7 @@ def build(spec):
             crew_look = shot.get("on")
             spec["cast"].append({"who": who, "at": at, "act": "idle", "mood": "deadpan", "look": crew_look})
     hidden = set(spots) if kind in info.get("views", {}) else set()
-    if kind in ("close", "low"):  # whoever would stand in front of the lens steps out of this cut
+    if kind in ("close", "low", "board"):  # whoever would stand in front of the lens steps out of this cut
         a, b = Vector((pos.x, pos.y)), Vector(spots[on][:2])
 
         def blocks(at):

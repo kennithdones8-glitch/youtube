@@ -17,27 +17,23 @@
    "place": "classroom",
    "people": [
     "jay",
-    "moose",
-    "teacher"
+    "moose"
    ],
    "at": {
-    "moose": "right",
-    "jay": "seat3",
-    "teacher": "teacher"
+    "moose": "beside",
+    "jay": "right"
    },
-   "card": "OUR FRIENDSHIP|2026"
+   "card": "RECAP|JAY + MOOSE|2026"
   },
   {
    "place": "classroom",
    "people": [
     "jay",
-    "moose",
-    "teacher"
+    "moose"
    ],
    "at": {
-    "moose": "right",
-    "jay": "seat3",
-    "teacher": "teacher"
+    "moose": "left",
+    "jay": "seat3"
    },
    "card": "FRIES JAY DONATED|1,104"
   },
@@ -45,13 +41,11 @@
    "place": "classroom",
    "people": [
     "jay",
-    "moose",
-    "teacher"
+    "moose"
    ],
    "at": {
-    "moose": "right",
-    "jay": "seat3",
-    "teacher": "teacher"
+    "moose": "left",
+    "jay": "seat3"
    },
    "card": "RIDES JAY GAVE|206"
   },
@@ -59,15 +53,13 @@
    "place": "classroom",
    "people": [
     "jay",
-    "moose",
-    "teacher"
+    "moose"
    ],
    "at": {
-    "moose": "right",
-    "jay": "seat3",
-    "teacher": "teacher"
+    "moose": "left",
+    "jay": "seat3"
    },
-   "card": "JAY'S DRIVER RATING|2 out of 5"
+   "card": "JAY'S DRIVER RATING|2 STARS"
   },
   {
    "place": "street",
@@ -84,13 +76,11 @@
    "place": "classroom",
    "people": [
     "jay",
-    "moose",
-    "teacher"
+    "moose"
    ],
    "at": {
-    "moose": "right",
-    "jay": "seat3",
-    "teacher": "teacher"
+    "moose": "left",
+    "jay": "seat3"
    },
    "card": "TIMES MOOSE SAID|\"I'M OUTSIDE\"|312"
   },
@@ -98,13 +88,11 @@
    "place": "classroom",
    "people": [
     "jay",
-    "moose",
-    "teacher"
+    "moose"
    ],
    "at": {
-    "moose": "right",
-    "jay": "seat3",
-    "teacher": "teacher"
+    "moose": "left",
+    "jay": "seat3"
    },
    "card": "TIMES HE WAS|OUTSIDE|0"
   },
@@ -114,8 +102,46 @@
     "moose"
    ],
    "at": {
-    "moose": "center"
+    "moose": "seat2"
    }
+  },
+  {
+   "place": "classroom",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   },
+   "card": "JAY OWES MOOSE|$480"
+  },
+  {
+   "place": "classroom",
+   "people": [
+    "jay",
+    "moose",
+    "nia"
+   ],
+   "at": {
+    "moose": "left",
+    "jay": "right",
+    "nia": "seat2"
+   },
+   "card": "JAY OWES MOOSE|$480"
+  },
+  {
+   "place": "classroom",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "moose": "beside",
+    "jay": "right"
+   },
+   "card": "CANCELLATION FEE|$500"
   },
   {
    "place": "classroom",
@@ -125,11 +151,27 @@
     "teacher"
    ],
    "at": {
-    "moose": "right",
+    "moose": "left",
     "jay": "seat3",
-    "teacher": "teacher"
+    "teacher": "back"
    },
-   "card": "JAY OWES MOOSE|$480"
+   "card": "RECAP|JAY + MOOSE|2026"
+  },
+  {
+   "place": "classroom",
+   "people": [
+    "jay",
+    "moose",
+    "nia",
+    "teacher"
+   ],
+   "at": {
+    "moose": "left",
+    "jay": "seat3",
+    "nia": "seat2",
+    "teacher": "back"
+   },
+   "card": "FRIES JAY DONATED|1,104"
   },
   {
    "place": "classroom",
@@ -139,25 +181,23 @@
     "nia"
    ],
    "at": {
-    "moose": "right",
-    "jay": "seat3",
+    "moose": "left",
+    "jay": "right",
     "nia": "seat2"
    },
-   "card": "JAY OWES MOOSE|$480"
+   "card": "LAST PAGE|..."
   },
   {
    "place": "classroom",
    "people": [
     "jay",
-    "moose",
-    "nia"
+    "moose"
    ],
    "at": {
-    "moose": "right",
-    "jay": "seat3",
-    "nia": "seat2"
+    "jay": "right",
+    "moose": "left"
    },
-   "card": "CANCELLATION FEE|$500"
+   "card": "YOUR FREE TRIAL|ENDED|IN JANUARY"
   }
  ],
  "lines": [
@@ -169,20 +209,31 @@
    "show": "jay",
    "act": "still",
    "mood": "shocked",
-   "cam": "close",
+   "cam": "two",
    "how": "dry, low energy, telling a friend",
    "react": {
     "moose": [
      "hold",
-     "proud"
+     "proud",
+     "recap"
     ]
    },
    "then": [
     "We're in class",
-    "still",
-    "shocked",
+    "hold",
+    "proud",
     "wide"
-   ]
+   ],
+   "cuts": {
+    "1": {
+     "scene": 11,
+     "show": "moose",
+     "act": "hold",
+     "mood": "proud",
+     "cam": "wide",
+     "prop": "recap"
+    }
+   }
   },
   {
    "who": "moose",
@@ -191,6 +242,7 @@
    "act": "hold",
    "mood": "proud",
    "cam": "board",
+   "prop": "recap",
    "hit": "ding"
   },
   {
@@ -207,18 +259,56 @@
    "scene": 1,
    "act": "hold",
    "mood": "smug",
-   "cam": "close"
+   "cam": "close",
+   "prop": "recap"
   },
   {
    "who": "jay",
    "line": "And the class is clapping, bro! And he flips the card, and it's how many rides I gave this motherf***er, two hundred and six, and I'm like, okay, he's gonna say thank you, and he goes,",
-   "scene": 2,
+   "scene": 12,
    "aside": true,
    "show": "moose",
    "act": "hold",
    "mood": "proud",
    "cam": "board",
-   "how": "dry, low energy, telling a friend"
+   "how": "dry, low energy, telling a friend",
+   "prop": "recap",
+   "cuts": {
+    "0": {
+     "scene": 12,
+     "show": "moose",
+     "act": "hold",
+     "mood": "proud",
+     "cam": "wide"
+    },
+    "1": {
+     "scene": 2,
+     "show": "moose",
+     "act": "hold",
+     "mood": "proud",
+     "cam": "board",
+     "prop": "recap"
+    }
+   },
+   "react": {
+    "nia": [
+     "cheer",
+     "happy"
+    ],
+    "teacher": [
+     "cheer",
+     "happy"
+    ],
+    "moose": [
+     "hold",
+     "proud",
+     "recap"
+    ],
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   }
   },
   {
    "who": "moose",
@@ -227,6 +317,7 @@
    "act": "hold",
    "mood": "deadpan",
    "cam": "board",
+   "prop": "recap",
    "hit": "womp"
   },
   {
@@ -240,7 +331,7 @@
     "0": {
      "scene": 4,
      "show": "jay",
-     "act": "explain",
+     "act": "hold",
      "mood": "angry",
      "cam": "wide",
      "prop": "bike"
@@ -253,7 +344,18 @@
    "scene": 3,
    "act": "hold",
    "mood": "smug",
-   "cam": "close"
+   "cam": "close",
+   "prop": "recap",
+   "cuts": {
+    "1": {
+     "scene": 3,
+     "show": "moose",
+     "act": "hold",
+     "mood": "smug",
+     "cam": "close",
+     "prop": "recap"
+    }
+   }
   },
   {
    "who": "jay",
@@ -264,7 +366,32 @@
    "act": "hold",
    "mood": "neutral",
    "cam": "board",
-   "how": "dry, low energy, telling a friend"
+   "how": "dry, low energy, telling a friend",
+   "cuts": {
+    "0": {
+     "scene": 5,
+     "show": "moose",
+     "act": "hold",
+     "mood": "neutral",
+     "cam": "board",
+     "prop": "recap"
+    },
+    "1": {
+     "scene": 5,
+     "show": "jay",
+     "act": "point",
+     "mood": "happy",
+     "cam": "close"
+    },
+    "2": {
+     "scene": 5,
+     "show": "moose",
+     "act": "hold",
+     "mood": "smug",
+     "cam": "close",
+     "prop": "recap"
+    }
+   }
   },
   {
    "who": "moose",
@@ -273,6 +400,7 @@
    "act": "hold",
    "mood": "deadpan",
    "cam": "board",
+   "prop": "recap",
    "hit": "crickets",
    "late": true
   },
@@ -290,27 +418,57 @@
    "scene": 7,
    "act": "phone",
    "mood": "happy",
-   "cam": "full"
+   "cam": "full",
+   "prop": "phone"
   },
   {
    "who": "jay",
    "line": "So I stand up, in front of everybody, and I'm like, you ate my fries, you broke my bike, you owe me f***ing money! And he goes, hold on, there's one last page,",
-   "scene": 6,
+   "scene": 13,
    "aside": true,
    "show": "jay",
    "act": "point",
    "mood": "angry",
-   "cam": "close",
-   "how": "dry, low energy, telling a friend"
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "hold",
+     "proud",
+     "recap"
+    ]
+   },
+   "cuts": {
+    "1": {
+     "scene": 13,
+     "show": "moose",
+     "act": "hold",
+     "mood": "evil",
+     "cam": "close",
+     "prop": "recap"
+    }
+   }
   },
   {
    "who": "moose",
    "line": "Your free trial of being my friend ended in January. You owe me four hundred and eighty dollars.",
-   "scene": 8,
+   "scene": 14,
    "act": "hold",
    "mood": "deadpan",
    "cam": "board",
-   "hit": "cash"
+   "prop": "recap",
+   "hit": "cash",
+   "late": true,
+   "cuts": {
+    "1": {
+     "scene": 8,
+     "show": "moose",
+     "act": "hold",
+     "mood": "proud",
+     "cam": "board",
+     "prop": "recap"
+    }
+   }
   },
   {
    "who": "jay",
@@ -339,7 +497,28 @@
    "act": "explain",
    "mood": "angry",
    "cam": "close",
-   "how": "dry, low energy, telling a friend"
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "hold",
+     "deadpan",
+     "recap"
+    ],
+    "nia": [
+     "still",
+     "deadpan"
+    ]
+   },
+   "cuts": {
+    "1": {
+     "scene": 9,
+     "show": "moose",
+     "act": "hold",
+     "mood": "deadpan",
+     "cam": "close",
+     "prop": "recap"
+    }
+   }
   },
   {
    "who": "moose",
@@ -348,9 +527,22 @@
    "act": "hold",
    "mood": "proud",
    "cam": "board",
+   "prop": "recap",
    "hit": "womp",
    "late": true,
-   "pause": 0.35
+   "pause": 0.35,
+   "then": [
+    "Numbers don't lie",
+    "hold",
+    "proud",
+    "two"
+   ],
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   }
   }
  ]
 }
