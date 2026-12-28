@@ -64,14 +64,20 @@
  "lines": [
   {
    "who": "jay",
-   "line": "So my homeboy's never had an energy drink before, right, and he finds a can in my f***ing fridge, and he drinks the whole thing in one second, and he goes,",
+   "line": "My homeboy just had his first f***ing energy drink! He finds a can in my fridge, and he drinks the whole thing in one second, and he goes,",
    "scene": 0,
    "aside": true,
    "show": "moose",
    "act": "hold",
    "mood": "smug",
-   "cam": "wide",
+   "cam": "close",
    "how": "dry, low energy, telling a friend",
+   "then": [
+    "He finds a can",
+    "hold",
+    "smug",
+    "wide"
+   ],
    "prop": "can",
    "react": {
     "jay": [

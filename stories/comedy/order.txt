@@ -1,5 +1,8 @@
 got_a_guy
 two_minutes
+npc
+podcast
+bodyguard
 old_me
 not_hungry
 shortcut

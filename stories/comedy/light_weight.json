@@ -79,14 +79,20 @@
  "lines": [
   {
    "who": "jay",
-   "line": "So my homeboy went to the gym one f***ing time, like one time, for eleven minutes, and now he can't even close a door without going,",
+   "line": "My homeboy went to the gym one f***ing time! Like one time, bro, for eleven minutes, and now he can't even close a door without going,",
    "scene": 0,
    "aside": true,
    "show": "moose",
    "act": "flex",
    "mood": "proud",
-   "cam": "wide",
+   "cam": "close",
    "how": "dry, low energy, telling a friend",
+   "then": [
+    "Like one time,",
+    "flex",
+    "proud",
+    "wide"
+   ],
    "react": {
     "jay": [
      "crossed",

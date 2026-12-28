@@ -1,0 +1,291 @@
+{
+ "title": "My homeboy thinks he's a video game character",
+ "angle": "Moose only says one line all day, like a character in a game. Then he starts giving people quests, and they do them.",
+ "category": "School",
+ "style": "",
+ "caption": "GREETINGS TRAVELER 😭",
+ "hashtags": [
+  "npc",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose",
+    "nia"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "nia": "back"
+   }
+  },
+  {
+   "place": "classroom",
+   "people": [
+    "jay",
+    "moose",
+    "teacher"
+   ],
+   "at": {
+    "moose": "seat2",
+    "jay": "seat3",
+    "teacher": "teacher"
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My homeboy thinks he's a f***ing video game character! I walk into school, and he's just standing there, he's not even blinking, and I'm like, what's up, bro, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "stare",
+   "mood": "neutral",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "wave",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Greetings, traveler. Fine weather we're having.",
+   "scene": 0,
+   "act": "stare",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "We're inside! It's a f***ing hallway!",
+   "scene": 0,
+   "act": "point",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Greetings, traveler. Fine weather we're having.",
+   "scene": 0,
+   "act": "stare",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "That's all he says, bro! I ask him for my charger, greetings, traveler! I tell him his shoe's untied, greetings, f***ing traveler! And then Nia walks up to him, and she goes,",
+   "scene": 1,
+   "aside": true,
+   "show": "nia",
+   "act": "idle",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ],
+    "moose": [
+     "stare",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "nia",
+   "line": "Hey, Moose. You wanna hang out Friday?",
+   "scene": 1,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Bro! Say yes! Say f***ing yes!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Greetings, traveler. Fine weather we're having.",
+   "scene": 1,
+   "act": "stare",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "scratch",
+   "late": true,
+   "pause": 0.3
+  },
+  {
+   "who": "jay",
+   "line": "And she walks away, bro! He's liked this girl for two f***ing years! And then we're in math, and the teacher goes,",
+   "scene": 2,
+   "aside": true,
+   "show": "teacher",
+   "act": "still",
+   "mood": "neutral",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "facepalm",
+     "sad"
+    ],
+    "moose": [
+     "stare",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "teacher",
+   "line": "Moose, what's the answer to number four?",
+   "scene": 2,
+   "act": "crossed",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "I have a quest for you, teacher.",
+   "scene": 2,
+   "act": "stare",
+   "mood": "evil",
+   "cam": "close",
+   "hit": "sting"
+  },
+  {
+   "who": "jay",
+   "line": "And she f***ing takes it, bro! He sends her to get ten apples, in the middle of class! She got in her f***ing car!",
+   "scene": 2,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend"
+  },
+  {
+   "who": "jay",
+   "line": "So now everybody's on a quest, coach is out looking for a f***ing sword, and I'm the only motherf***er left in the building, so I'm like, okay, fine, gimme one,",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "shrug",
+   "mood": "deadpan",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "stare",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Bring me one burger, traveler. With cheese.",
+   "scene": 3,
+   "act": "stare",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "That's not a quest! You're just f***ing hungry!",
+   "scene": 3,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "But I go, bro, I don't even know why, I walk two f***ing miles, I spend my last four dollars, and he takes one bite, and he goes,",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "burger",
+   "react": {
+    "jay": [
+     "still",
+     "sad"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Thank you, traveler. Here is your reward.",
+   "scene": 3,
+   "act": "hold",
+   "mood": "proud",
+   "cam": "close",
+   "prop": "burger"
+  },
+  {
+   "who": "jay",
+   "line": "And it's my charger, bro! He gives me my own f***ing charger!",
+   "scene": 3,
+   "aside": true,
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "angry",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "hit": "thud"
+  },
+  {
+   "who": "moose",
+   "line": "Greetings, traveler. Fine weather we're having.",
+   "scene": 3,
+   "act": "stare",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

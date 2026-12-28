@@ -3,6 +3,7 @@
 The race video (`stories/comedy/saving_it.json`) is the measure for all of them.
 
 ## The story, 205 to 300 words
+0. The first sentence is the whole joke in ten words or fewer, with a swear word in it, over a close-up: "My homeboy thinks he's a f***ing video game character!" Then what happened, in one sentence. Never open on "So we're at".
 1. Jay, 17, rants about what his homeboy just did. Present tense, long run-on sentences: "so", "and", "and I'm like".
 2. A small, real stake: a sandwich, forty dollars, a ride.
 3. Moose has one line. It comes early, in the middle when it is worse, and last, when it means something new.
@@ -13,6 +14,18 @@ The race video (`stories/comedy/saving_it.json`) is the measure for all of them.
 Lines of three words or fewer come out croaky. Give them five: "Relax, bro. I got a guy."
 
 When something happens in the middle of a long line, give the line a second picture: `"then": ["and my back goes pop", "fall", "shocked"]`. From those words on the person does the new move, so nobody lies on the floor before they fall. The voice take stays the same.
+
+## What the big accounts do (measured December 27, 2026)
+Nineteen videos by @comicalstories_ (ten videos in two weeks, 83,700 followers, best one 8.7 million views), @dannyissodrunk and @jayyallday. Transcribed here:
+- Seventeen of the nineteen swear within the first two seconds. @comicalstories_ has 5 to 13 swear words a video. Swearing does not keep them off the feed.
+- The first line is the premise, six to ten words: "My homeboy thinks he's ..., ...ing ...". The joke needs no setup.
+- He is obsessed with one thing people are talking about right now (a dance, a song, a film, looksmaxxing), and he will not drop it.
+- Nearly all of it happens at school. Everyone knows the room.
+- Somebody else walks in and makes it worse: a new student, a teacher, a crush. The homeboy never admits anything.
+- The next video remembers the last one ("You were Brazilian on Friday").
+- 44 to 95 seconds, a new picture about every two to four seconds, one video a day or close to it.
+- The caption is a thing people say to a friend, not a title, with #homeboy #comedy #friend #story.
+Take the shape, never their premises, lines or characters.
 
 ## The line, step by step
 | Step | What happens | Stop when |

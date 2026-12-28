@@ -42,13 +42,13 @@
  "lines": [
   {
    "who": "jay",
-   "line": "So I'm at Big Bun with my homeboy, and I ask this motherf***er three f***ing times, bro, do you want anything? Anything at all?",
+   "line": "My homeboy's never f***ing hungry till I order! We're at Big Bun, and I ask him three times, bro, do you want anything at all?",
    "scene": 0,
    "aside": true,
    "show": "moose",
    "act": "shrug",
    "mood": "happy",
-   "cam": "wide",
+   "cam": "close",
    "how": "dry, low energy, telling a friend",
    "react": {
     "jay": [

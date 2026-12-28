@@ -83,14 +83,20 @@
  "lines": [
   {
    "who": "jay",
-   "line": "So tomorrow's picture day, and a haircut's forty f***ing dollars, and my homeboy looks at my head, and he goes,",
+   "line": "My homeboy thinks he's a f***ing barber! Tomorrow's picture day, a haircut's forty dollars, and he looks at my head, and he goes,",
    "scene": 0,
    "aside": true,
    "show": "moose",
    "act": "point",
    "mood": "happy",
-   "cam": "wide",
+   "cam": "close",
    "how": "dry, low energy, telling a friend",
+   "then": [
+    "Tomorrow's picture day",
+    "point",
+    "happy",
+    "wide"
+   ],
    "react": {
     "jay": [
      "still",

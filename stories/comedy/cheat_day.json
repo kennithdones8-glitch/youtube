@@ -64,15 +64,21 @@
  "lines": [
   {
    "who": "jay",
-   "line": "So me and my homeboy start a diet, right, no sugar, no burgers, no f***ing nothing, and it's been one hour, bro, and he's holding a hotdog!",
+   "line": "My homeboy's the worst f***ing dieter in the world! We said no sugar, no burgers, no nothing, and it's been one hour, bro, and he's holding a hotdog!",
    "scene": 0,
    "aside": true,
    "show": "moose",
    "act": "hold",
    "mood": "happy",
-   "cam": "wide",
+   "cam": "close",
    "how": "dry, low energy, telling a friend",
    "prop": "hotdog",
+   "then": [
+    "We said no sugar,",
+    "hold",
+    "happy",
+    "wide"
+   ],
    "react": {
     "jay": [
      "headgrab",
