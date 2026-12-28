@@ -32,6 +32,38 @@ MOODS = {
 }
 
 
+# ---------------------------------------------------------------- made shapes
+def grid(name, V, mask, mat):
+    """Fast mesh from an (rows, cols, 3) array; mask picks the faces to keep."""
+    J, I = V.shape[:2]
+    idx = np.arange(J * I).reshape(J, I)
+    q = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4)
+    if mask is not None:
+        q = q[mask[:-1, :-1].reshape(-1)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.vertices.add(J * I)
+    mesh.vertices.foreach_set("co", V.reshape(-1).astype("f"))
+    mesh.loops.add(len(q) * 4)
+    mesh.loops.foreach_set("vertex_index", q.reshape(-1).astype("i"))
+    mesh.polygons.add(len(q))
+    mesh.polygons.foreach_set("loop_start", np.arange(len(q), dtype="i") * 4)
+    mesh.update(calc_edges=True)
+    mesh.shade_smooth()
+    mesh.materials.append(mat)
+    return st.link(bpy.data.objects.new(name, mesh))
+
+
+def waves(x, z, seed=1, n=26, lo=1.0, hi=22.0):
+    """Cheap array noise: a sum of random waves."""
+    r = random.Random(seed)
+    o = np.zeros_like(x)
+    for i in range(n):
+        f = lo * (hi / lo) ** (i / n)
+        a = r.uniform(0, math.tau)
+        o += np.sin(x * f * math.cos(a) + z * f * math.sin(a) + r.uniform(0, math.tau)) / f ** .8
+    return o * .30
+
+
 # ---------------------------------------------------------------- pieces
 def load(asset, names):
     """Only the named pieces are read: a whole tree file holds gigabytes of parts we never use. Hidden originals; put() places copies that share their mesh."""

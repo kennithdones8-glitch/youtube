@@ -8,7 +8,6 @@ import numpy as np
 
 import dressing as dr
 import scans as sc
-import scenes_derin as de
 import scenes_falls as fa
 import scenes_hell as hl
 import scenes_nazca as nz
@@ -79,7 +78,7 @@ def _chiselled(name="chiselled", tone=(1.0, .70, .52), val=.80, wet=None, raw=No
 
 def _cut(name, P, U, mat=None, mask=None, along=None):
     """A cut face: P is (rows, cols, 3), U is (rows, cols, 2) in metres along and up."""
-    o = de._grid(name, P, mask, mat or _chiselled())
+    o = sc.grid(name, P, mask, mat or _chiselled())
     at = o.data.attributes.new("cut", "FLOAT_VECTOR", "POINT")
     at.data.foreach_set("vector", np.concatenate([U, np.zeros(U.shape[:2] + (1,))], -1).reshape(-1).astype("f"))
     if along is not None:
@@ -205,7 +204,7 @@ def _hall(ctx, wet=True):
     """The great cave: walls, a roof that slopes down to the back, three piers, a hole full of daylight and a stair cut down the right-hand wall."""
     XL, XR, YB, YF = -5.4, 6.6, 13.5, -8.5
     roof = lambda y: 8.7 + .27 * (YB - y)
-    W = de._waves
+    W = sc.waves
     x, k = np.meshgrid(np.linspace(XL - .5, XR + .5, 400), np.linspace(0, 1, 520))
     z = -.2 + k * (roof(YB) + .4)
     _cut("back", np.stack([x, YB - .55 * k + .07 * W(x, z, 3) - _step(z), z], -1), np.stack([x, z], -1))
@@ -312,13 +311,13 @@ def ly_carve(ctx):
     x, k = np.meshgrid(np.linspace(X0, X1, 420), np.linspace(0, 1, 620))
     z = -.1 + 8.6 * k
     edge = np.clip((np.abs(x - 1.5) - 1.9) / .5, 0, 1) ** 2
-    wall = lambda x, z: WY + .10 * de._waves(x, z, 12) - .0116 * (z + .1)
+    wall = lambda x, z: WY + .10 * sc.waves(x, z, 12) - .0116 * (z + .1)
     row = (ZT - z) / BAND
     way = np.floor(row) % 2                                   # left to right, then back again, as a mason would
     u = np.clip((x - X0) / (X1 - X0), 0, 1)
     u = np.where(way > 0, 1 - u, u)
     along = np.where(row < 0, -9.0, np.floor(row) + u)
-    raw = np.clip(row, 0, 1) * .06 * np.abs(de._waves(x * 2.2, z * 2.2, 31, 18, .8, 9))
+    raw = np.clip(row, 0, 1) * .06 * np.abs(sc.waves(x * 2.2, z * 2.2, 31, 18, .8, 9))
     _cut("newface", np.stack([x, wall(x, z) + .9 * edge - raw, z], -1), np.stack([x, z], -1), _chiselled("freshcut", (1.0, .70, .52), .92, None, (0, ROWS, int(T))), None, along)
     for sx in (X0, X1):
         y, k2 = np.meshgrid(np.linspace(WY + .85, 8.2, 60), np.linspace(-.1, 8.5, 160))
@@ -579,7 +578,7 @@ def ly_pond(ctx, door=False):
             q.interpolation = "LINEAR"
     DX, DW, DT = 1.75, .80, -.40
     x, z = np.meshgrid(np.linspace(PX - 2.7, PX + 2.7, 520), np.linspace(-D, .10, 330))
-    y = YW + .13 * de._waves(x, z, 4) - .10 * np.abs(x - DX) - _step(z)
+    y = YW + .13 * sc.waves(x, z, 4) - .10 * np.abs(x - DX) - _step(z)
     inn = np.minimum(DW - np.abs(x - DX) + .02 * np.sin(z * 9), DT - z + .02 * np.sin(x * 11)) if door else -np.ones_like(x)
     y = y + 2.4 * np.clip(inn / .05, 0, 1)
     rk = _chiselled("wetcut", (1.0, .80, .62), .72, -.75)
@@ -711,10 +710,10 @@ def ly_hill(ctx):
         s = np.maximum(s, np.minimum(np.minimum(half - np.abs(x - cx), z - z0), roofz - z))
         sx = cx + sd * w * .30
         s = np.maximum(s, np.minimum(.20 - np.abs(x - sx), z - z0 - H * .7))
-    s = s + .010 * de._waves(x, z, 8, 22, 3, 30)
-    y = CUT + .16 * de._waves(x * .8, z * 1.7, 3, 26, .8, 22) + DEEP * np.clip(s / .022, 0, 1)
+    s = s + .010 * sc.waves(x, z, 8, 22, 3, 30)
+    y = CUT + .16 * sc.waves(x * .8, z * 1.7, 3, 26, .8, 22) + DEEP * np.clip(s / .022, 0, 1)
     rock = _section()
-    de._grid("hillcut", np.stack([x, y, z], -1), None, rock)
+    sc.grid("hillcut", np.stack([x, y, z], -1), None, rock)
     fine = _chiselled("smallcut", (1.0, .72, .54), .8)
     for cx, z0, w, H, sd in caves:                            # combed back walls and pillars
         a, b = np.meshgrid(np.linspace(-.5, .5, 90), np.linspace(0, 1, 120))
@@ -821,7 +820,7 @@ def ly_pots(ctx):
     st.world_color((.018, .016, .018), .5)
     x, k = np.meshgrid(np.linspace(-6, 7.5, 460), np.linspace(0, 1, 520))
     z = -.3 + 9.5 * k
-    _cut("backwall", np.stack([x, 6.8 - .9 * k + .08 * de._waves(x, z, 3) - _step(z), z], -1), np.stack([x, z], -1))
+    _cut("backwall", np.stack([x, 6.8 - .9 * k + .08 * sc.waves(x, z, 3) - _step(z), z], -1), np.stack([x, z], -1))
     _pier(-2.5, 4.9, 9.5, .60, 1.5, -.2)
     _pier(5.0, 4.6, 9.5, .60, 1.5, .3)
     PXX, PYY = 1.7, 1.75                                      # the dug square
