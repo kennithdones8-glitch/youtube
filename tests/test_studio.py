@@ -592,3 +592,16 @@ def test_a_line_can_turn_into_a_second_picture():
     assert a["narration"] + " " + b["narration"] == next(x for x in old if x["id"] == a["id"])["narration"]  # the voice take stays the same
     same = lambda shots: {s["id"]: s for s in shots if s["line"] != a["line"] and s["id"] != "S20"}
     assert same(new) == same(old)  # no other picture is drawn again
+
+
+def test_one_picture_of_a_line_can_be_somewhere_else():
+    from ufiles import comedy
+    s = json.loads((comedy.STORIES / "npc.json").read_text())
+    new = comedy.direct(comedy.finish(json.loads(json.dumps(s))), 4)["shots"]
+    for x in s["lines"]:
+        x.pop("cuts", None)
+    old = comedy.direct(comedy.finish(s), 4)["shots"]
+    assert [(x["id"], x["narration"]) for x in new] == [(x["id"], x["narration"]) for x in old]  # the voice takes stay the same
+    away = next(x for x in new if x["narration"].startswith("And she walks away"))
+    assert away["place"] == "hallway" and away["camera"]["on"] == "nia"
+    assert away["cast"] != next(y for y in old if y["id"] == away["id"])["cast"]

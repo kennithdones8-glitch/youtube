@@ -398,3 +398,29 @@ def test_a_short_line_may_come_back_but_a_story_may_not_go_in_circles():
     assert comedy.dull(s(*joke)) == []
     assert comedy.dull(s(*joke[:6], joke[3], *joke[7:]))  # a whole sentence again is a mistake
     assert comedy.dull(s("I got a guy.", "I got a guy.", *joke[2:]))  # and so is the same line twice in a row
+
+
+def test_somebody_with_only_short_lines_says_them_in_one_take(tmp_path, monkeypatch):
+    long = "So I walk in and he is just standing there and he is not even blinking and I am like what"
+    lines = [("jay", long), ("moose", "I'm calm, bro."), ("jay", "No you're not!"), ("moose", "So calm."), ("moose", "I'm calm, bro."), ("nia", "Hey.")]
+    assert actor.together(lines) == [[0], [1, 3], [2], [5]]  # Jay tells the story; the same line again is the same recording
+    assert len(actor.together([("moose", f"w{i} a b c d e f g h i") for i in range(9)])) == 3  # not longer than a take can be
+
+    import soundfile as sf
+    sr, tone = 24000, lambda sec, hz: .3 * np.sin(np.arange(int(24000 * sec)) * hz / 24000 * 6.283)  # noqa: E731
+    asked = []
+    def run(job, tick):  # noqa: E306
+        for x in job["items"]:
+            asked.append(x["text"])
+            sf.write(x["out"], np.concatenate([tone(1, 200), np.zeros(sr // 2), tone(1, 300)]), sr)
+            tick({"done": x["out"]})
+    monkeypatch.setattr(actor, "_run", run)
+    monkeypatch.setattr(actor, "understood", lambda f, text: 1)
+    monkeypatch.setattr(voice, "listen", lambda f: [("One", 0, .5), ("two.", .5, 1), ("Three", 1.5, 2), ("four.", 2, 2.5)])
+    s = lambda who, text, li: {"who": who, "line": li, "narration": text, "pause": 0}  # noqa: E731
+    out = actor.act([s("moose", "One two.", 0), s("nia", "Bro.", 1), s("moose", "Three four.", 2)], tmp_path)
+    assert asked == ["One two. Three four.", "Bro."]
+    a, b = sf.read(out[0])[0], sf.read(out[2])[0]
+    assert 1 <= len(a) / sr <= 1.5 and abs(len(a) + len(b) - 2.5 * sr) < 2 and abs(a[-1]) < .01  # cut in the silence
+    actor.act([s("moose", "One two.", 0), s("nia", "Bro.", 1), s("moose", "Three four.", 2)], tmp_path)
+    assert len(asked) == 2
