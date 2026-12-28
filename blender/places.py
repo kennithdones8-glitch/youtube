@@ -897,14 +897,14 @@ def prop(kind, hand=None):
         st.tube("bars", [(.32, 0, .78), (.31, 0, .93), (.40, -.02, .97), (.47, -.04, .93)], .022, steel, w)
         ball("grip", (.05, .035, .035), black, (.47, -.04, .93), w, 14)
         ball("pedal", (.06, .05, .02), black, (-.02, -.08, .22), w, 12)
-    elif kind == "barbell":  # a steel bar with two red plates on each side
-        bar = capsule("bar", .022, .022, 1.30, paint(STEEL, .25, .4), e)
-        bar.rotation_euler.y, bar.location.x = math.pi / 2, -.65
+    elif kind == "barbell":  # a steel bar with a big black and a small grey plate on each side
+        bar = capsule("bar", .028, .028, 1.30, paint(STEEL, .25, .4), e)
+        bar.rotation_euler.y, bar.location.x = math.pi / 2, .65  # it hangs down from its own origin, so it is turned to run from right to left
         for q in (-1, 1):
             for x, r in ((.47, .27), (.55, .21)):
                 c = st.empty("side", (q * x, 0, 0), e)
                 c.rotation_euler.y = math.pi / 2
-                st.lathe("weight", [(1e-4, -.035), (r - .02, -.035), (r, -.02), (r, .02), (r - .02, .035), (1e-4, .035)], paint((.70, .03, .03) if r > .25 else (.03, .03, .035), .4, .2), 40, c)
+                st.lathe("weight", [(1e-4, -.035), (r - .02, -.035), (r, -.02), (r, .02), (r - .02, .035), (1e-4, .035)], paint((.018, .018, .022) if r > .25 else (.30, .31, .34), .45, .2), 40, c)
     elif kind == "backpack":
         cloth, dark = soft((.80, .30, .04)), paint((.05, .05, .07), .7)
         ball("pack", (.25, .16, .29), cloth, (0, 0, -.02), e, 32, 3)
