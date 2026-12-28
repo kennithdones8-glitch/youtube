@@ -237,7 +237,7 @@
   },
   {
    "who": "moose",
-   "line": "Fries Jay donated this year: one thousand, one hundred and four.",
+   "line": "Fries Jay donated this year: eleven hundred and four.",
    "scene": 1,
    "act": "hold",
    "mood": "proud",
@@ -264,30 +264,45 @@
   },
   {
    "who": "jay",
-   "line": "And the class is clapping, bro! And he flips the card, and it's how many rides I gave this motherf***er, two hundred and six, and I'm like, okay, he's gonna say thank you, and he goes,",
+   "line": "And the class is clapping, bro! And he flips the card, and it's how many rides I gave him. Two hundred and six rides, bro! And I'm like, okay, this motherf***er's gonna say thank you, and he goes,",
    "scene": 12,
    "aside": true,
    "show": "moose",
    "act": "hold",
    "mood": "proud",
-   "cam": "board",
+   "cam": "wide",
    "how": "dry, low energy, telling a friend",
-   "prop": "recap",
    "cuts": {
     "0": {
      "scene": 12,
      "show": "moose",
      "act": "hold",
      "mood": "proud",
-     "cam": "wide"
+     "cam": "wide",
+     "prop": "recap"
     },
     "1": {
+     "scene": 2,
+     "show": "moose",
+     "act": "hold",
+     "mood": "smug",
+     "cam": "close",
+     "prop": "recap"
+    },
+    "2": {
      "scene": 2,
      "show": "moose",
      "act": "hold",
      "mood": "proud",
      "cam": "board",
      "prop": "recap"
+    },
+    "3": {
+     "scene": 2,
+     "show": "jay",
+     "act": "hips",
+     "mood": "smug",
+     "cam": "close"
     }
    },
    "react": {
@@ -359,13 +374,13 @@
   },
   {
    "who": "jay",
-   "line": "So the next card says, times Moose said, I'm outside: three hundred and twelve. And I'm like, finally, some f***ing honesty! And he flips it over, and he goes,",
+   "line": "So the next card is every time he said, I'm outside. Three hundred and twelve times, bro! And I'm like, finally, some f***ing honesty! And he flips it over, and he goes,",
    "scene": 5,
    "aside": true,
    "show": "moose",
    "act": "hold",
    "mood": "neutral",
-   "cam": "board",
+   "cam": "close",
    "how": "dry, low energy, telling a friend",
    "cuts": {
     "0": {
@@ -373,17 +388,25 @@
      "show": "moose",
      "act": "hold",
      "mood": "neutral",
-     "cam": "board",
+     "cam": "close",
      "prop": "recap"
     },
     "1": {
+     "scene": 5,
+     "show": "moose",
+     "act": "hold",
+     "mood": "proud",
+     "cam": "board",
+     "prop": "recap"
+    },
+    "2": {
      "scene": 5,
      "show": "jay",
      "act": "point",
      "mood": "happy",
      "cam": "close"
     },
-    "2": {
+    "3": {
      "scene": 5,
      "show": "moose",
      "act": "hold",
@@ -490,7 +513,7 @@
   },
   {
    "who": "jay",
-   "line": "So I'm like, that's it, I'm done, cancel it! Cancel the whole f***ing friendship! And he doesn't even blink, bro, he just flips the card,",
+   "line": "So I go, that's it, I'm done, cancel it! Cancel the whole f***ing friendship! And he doesn't even blink, he just flips the card,",
    "scene": 9,
    "aside": true,
    "show": "jay",
