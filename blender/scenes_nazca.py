@@ -6,7 +6,6 @@ import bpy
 import numpy as np
 
 import dressing as dr
-import scenes_derin as de
 import scans as sc
 import scenes_falls as fa
 import scenes_hell as hell
@@ -167,7 +166,7 @@ def _desert(name, X, Y, res, height, d, w, power=1.0, mat=None, edge=1.6, relief
     E = np.clip(1 - np.abs(D - w * edge) / (w * .5), 0, 1)
     P = power(x, y) if callable(power) else np.full_like(x, power)
     z = height(x, y) - relief * (.35 * w * L * P - .30 * w * E * P)
-    o = de._grid(name, np.stack([x, y, z], -1), None, mat or _pampa())
+    o = sc.grid(name, np.stack([x, y, z], -1), None, mat or _pampa())
     o.data.attributes.new("line", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.stack([L, E, P], -1).reshape(-1).astype("f"))
     if along:
         o.data.attributes.new("along", "FLOAT", "POINT").data.foreach_set("value", along(x, y).reshape(-1).astype("f"))
@@ -220,7 +219,7 @@ def _slope(x, y):
     """The hill: flat ground, then an even steep face cut by a few dry gullies beside the drawing, rounded over at the top."""
     t = np.clip((y - 2.2) / 1.2, 0, 1)
     f = np.where(y > 2.2, np.where(y < 3.4, .5 * math.tan(SL) * 1.2 * t * t, .6 * math.tan(SL) + (y - 3.4) * math.tan(SL)), 0)
-    top = 6.9 + .5 * np.sin(x * .33 + 1.2) + .35 * de._waves(x * .9, x * 0, 21, 14, 1, 8) - .012 * (x - 1.5) ** 2
+    top = 6.9 + .5 * np.sin(x * .33 + 1.2) + .35 * sc.waves(x * .9, x * 0, 21, 14, 1, 8) - .012 * (x - 1.5) ** 2
     q = top - f
     f = np.where(q > .7, f, top - .7 * np.exp(-np.clip((.7 - q) / .7, 0, 30)))
     up = np.clip((y - 2.4) / 2, 0, 1)
@@ -228,7 +227,7 @@ def _slope(x, y):
     wob = x + .5 * np.sin(y * .9) + .25 * np.sin(y * 2.3 + 1)
     gully = -.26 * side * up * np.clip(np.sin(wob * 3.1) - .1, 0, 1)
     flat = np.clip(np.hypot(x + 1.1, y + 2.5) / 1.6 - .4, 0, 1)
-    return f + gully + .13 * de._waves(x * .8, y * .8, 6, 16, .6, 9) * np.clip((y - 1) / 3, 0, 1) + (.035 + .045 * side) * de._waves(x, y, 9, 18, 2, 24) * flat
+    return f + gully + .13 * sc.waves(x * .8, y * .8, 6, 16, .6, 9) * np.clip((y - 1) / 3, 0, 1) + (.035 + .045 * side) * sc.waves(x, y, 9, 18, 2, 24) * flat
 
 
 def _z(fn):
@@ -271,7 +270,7 @@ def nz_hill(ctx):
     k = .74
     cs = math.cos(SL)
     art = [np.stack([p[:, 0] + HX0, HY0 + .35 + p[:, 1] * cs], -1) for p in _place(_cat(), 0, 0, k)]
-    n = lambda x, y: de._waves(x * 1.4, y * 1.4, 44, 18, .8, 9)
+    n = lambda x, y: sc.waves(x * 1.4, y * 1.4, 44, 18, .8, 9)
     worn = lambda x, y: np.clip(.30 + .28 * n(x, y), .06, .50)
     X0, X1 = HX0 - .4, HX0 + 10.9 * k
     mat = _pampa("pampaclean", None, (X0 - .3, X1 + .8, int(F * .86), .5)) if show == "clean" else _pampa()
@@ -345,8 +344,8 @@ def nz_plain(ctx):
         return np.minimum(a, b / .12)
     wash = lambda x, y: np.clip(np.sin(x * .33 + 1.4 * np.sin(y * .11)) - .93, 0, 1) * 8 * np.clip((np.abs(x - 4) - 9) / 5, 0, 1)      # dry stream beds
     rim = lambda x, y: np.clip(np.minimum.reduce([x + 34, 40 - x, 70 - y]) / 7, 0, 1)
-    gz = lambda x, y: Z + rim(x, y) * (.22 * de._waves(x * .25, y * .25, 5, 16, .8, 12) + .05 * de._waves(x, y, 8, 16, .8, 10) - .6 * wash(x, y))
-    fade = lambda x, y: np.clip(.86 + .22 * de._waves(x * .6, y * .6, 14, 16, .8, 9), .55, 1)
+    gz = lambda x, y: Z + rim(x, y) * (.22 * sc.waves(x * .25, y * .25, 5, 16, .8, 12) + .05 * sc.waves(x, y, 8, 16, .8, 10) - .6 * wash(x, y))
+    fade = lambda x, y: np.clip(.86 + .22 * sc.waves(x * .6, y * .6, 14, 16, .8, 9), .55, 1)
     _desert("plain", (-34, 40), (2, 70), (1150, 1050), gz, d, 1.0, fade, None, 1.7, .02)
     _far(Z + .28, 104, 8, Z, gap=(-34, 40, 2, 70))
     z = _z(gz)
@@ -384,7 +383,7 @@ def nz_make(ctx):
             q = np.hypot(x - p[0] - t * v[0], y - p[1] - t * v[1])
             u, d = np.where(q < d, i + t, u), np.minimum(d, q)
         return d, u
-    h = lambda x, y: .07 * de._waves(x * .7, y * .7, 12, 16, .7, 12) * np.clip(np.hypot(x + 1.1, y + 2.5) / 1.6 - .4, 0, 1)
+    h = lambda x, y: .07 * sc.waves(x * .7, y * .7, 12, 16, .7, 12) * np.clip(np.hypot(x + 1.1, y + 2.5) / 1.6 - .4, 0, 1)
     keep = {}
 
     def dist(x, y):
@@ -552,10 +551,10 @@ def nz_weave(ctx):
     adobe = _clay("adobe", (1.0, .76, .56), 1.25)
     Y = 4.6
     x, z = np.meshgrid(np.linspace(-6, 7.5, 640), np.linspace(-.1, 7.2, 420))
-    y = Y + .07 * de._waves(x, z, 5, 22, .8, 18) + .02 * np.abs(np.sin(z * 7.5 + .3 * np.sin(x * 2)))          # hand-laid courses under the mud
+    y = Y + .07 * sc.waves(x, z, 5, 22, .8, 18) + .02 * np.abs(np.sin(z * 7.5 + .3 * np.sin(x * 2)))          # hand-laid courses under the mud
     WX, WZ, WW, WH = -2.0, 2.75, .80, .85
     hole = (np.abs(x - WX) < WW - .05 * np.abs(z - WZ) + .03 * np.sin(z * 9)) & (np.abs(z - WZ) < WH + .03 * np.sin(x * 11))
-    de._grid("adobewall", np.stack([x, y, z], -1), ~hole, adobe)
+    sc.grid("adobewall", np.stack([x, y, z], -1), ~hole, adobe)
     for sz, lo in (((.42, .55, 2 * WH + .5), (WX - WW - .16, Y + .33, WZ)), ((.42, .55, 2 * WH + .5), (WX + WW + .16, Y + .33, WZ)), ((2 * WW + .7, .55, .36), (WX, Y + .33, WZ - WH - .14)), ((2 * WW + .7, .55, .36), (WX, Y + .33, WZ + WH + .14))):
         st.box("reveal", sz, lo, adobe, .05)
     st.tube("lintel", [(WX - WW - .35, Y - .02, WZ + WH + .10), (WX, Y - .03, WZ + WH + .12), (WX + WW + .35, Y - .02, WZ + WH + .10)], .085, _wood("roofpole", (.95, .72, .52), .62))
@@ -697,7 +696,7 @@ def nz_drone(ctx):
     ds = [_dist(x, y, g) for g in groups]
     w = .030
     L = np.clip((w * 1.6 - np.minimum.reduce(ds)) / w, 0, 1)
-    o = de._grid("hillface", np.stack([x, y, _slope(x, y)], -1), None, m)
+    o = sc.grid("hillface", np.stack([x, y, _slope(x, y)], -1), None, m)
     o.data.attributes.new("line", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.stack([L, L * 0, np.full_like(L, .80)], -1).reshape(-1).astype("f"))
     o.data.attributes.new("turn", "FLOAT", "POINT").data.foreach_set("value", np.argmin(np.stack(ds), 0).reshape(-1).astype("f"))      # which figure a point belongs to: it lights up in its turn
     clock = n.add("ShaderNodeValue")
