@@ -98,7 +98,7 @@
   },
   {
    "who": "moose",
-   "line": "Relax, bro. It's my cheat day.",
+   "line": "Relax, bro, I'm allowed, it's my cheat day.",
    "scene": 0,
    "act": "hold",
    "mood": "smug",
@@ -145,7 +145,7 @@
   },
   {
    "who": "moose",
-   "line": "Bro, it's my cheat day.",
+   "line": "What? Bro, I told you, it's my cheat day.",
    "scene": 1,
    "act": "hold",
    "mood": "happy",
@@ -248,7 +248,7 @@
   },
   {
    "who": "moose",
-   "line": "It's not easy, coach.",
+   "line": "I'm not gonna lie, coach, it's not easy.",
    "scene": 2,
    "act": "hips",
    "mood": "proud",
@@ -281,7 +281,7 @@
   },
   {
    "who": "moose",
-   "line": "Bro. What are you doing?",
+   "line": "Yo, bro, what are you doing right now?",
    "scene": 3,
    "act": "crossed",
    "mood": "shocked",

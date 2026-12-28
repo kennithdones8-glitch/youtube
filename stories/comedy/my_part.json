@@ -95,7 +95,7 @@
   },
   {
    "who": "moose",
-   "line": "I got you, bro. I'll do my part.",
+   "line": "Bro, chill, I got you, I'll do my part.",
    "scene": 0,
    "act": "hips",
    "mood": "smug",
@@ -115,7 +115,7 @@
   },
   {
    "who": "moose",
-   "line": "I'm doing my part, bro.",
+   "line": "What? I'm doing my part right now, bro.",
    "scene": 2,
    "act": "hold",
    "mood": "happy",

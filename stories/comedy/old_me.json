@@ -273,7 +273,7 @@
   },
   {
    "who": "moose",
-   "line": "Bro, where's the blue bike? You said you'd keep it safe!",
+   "line": "Bro, where's the blue bike at? You literally said you'd keep it safe, bro!",
    "scene": 3,
    "act": "shrug",
    "mood": "shocked",
@@ -331,7 +331,7 @@
   },
   {
    "who": "moose",
-   "line": "Go ahead, bro. Tell your mama.",
+   "line": "Go ahead, bro, go tell your mama, see what she says.",
    "scene": 4,
    "act": "lean",
    "mood": "happy",

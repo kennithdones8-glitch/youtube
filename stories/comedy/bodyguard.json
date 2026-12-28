@@ -96,7 +96,7 @@
   },
   {
    "who": "moose",
-   "line": "Step back, sir. He's coming through.",
+   "line": "Yo, step back, sir, step back, he's coming through!",
    "scene": 0,
    "act": "point",
    "mood": "angry",
@@ -223,7 +223,7 @@
   },
   {
    "who": "moose",
-   "line": "It's not poison, boss. You're safe.",
+   "line": "Okay, it's not poison, boss, you're safe, it's actually really good.",
    "scene": 3,
    "act": "hips",
    "mood": "proud",

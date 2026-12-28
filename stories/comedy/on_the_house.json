@@ -99,7 +99,7 @@
   },
   {
    "who": "moose",
-   "line": "Everything, bro. I work here now.",
+   "line": "Everything, bro, I work here now, I'm basically the boss.",
    "scene": 0,
    "act": "shrug",
    "mood": "proud",
@@ -222,7 +222,7 @@
   },
   {
    "who": "moose",
-   "line": "My homeboy is. I wrote it all down.",
+   "line": "My homeboy is, don't worry, I wrote it all down.",
    "scene": 2,
    "act": "hold",
    "mood": "happy",

@@ -88,7 +88,7 @@
   },
   {
    "who": "moose",
-   "line": "Welcome back to the show, everybody.",
+   "line": "What's up, everybody, welcome back to the show!",
    "scene": 0,
    "act": "hold",
    "mood": "smug",
@@ -105,7 +105,7 @@
   },
   {
    "who": "moose",
-   "line": "Today's guest is failing math. Say hi, Jay.",
+   "line": "Today's guest is failing math, so, Jay, say hi to the people.",
    "scene": 0,
    "act": "hold",
    "mood": "happy",

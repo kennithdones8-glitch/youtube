@@ -106,7 +106,7 @@
   },
   {
    "who": "moose",
-   "line": "Save your money, bro. I got you.",
+   "line": "Nah, bro, save your money, I got you, I do this all the time.",
    "scene": 0,
    "act": "hips",
    "mood": "happy",
@@ -122,7 +122,7 @@
   },
   {
    "who": "moose",
-   "line": "I did my dog. He loved it.",
+   "line": "I did my dog last week, bro, he loved it.",
    "scene": 0,
    "act": "hips",
    "mood": "proud",
@@ -313,7 +313,7 @@
   },
   {
    "who": "moose",
-   "line": "I did mine too, bro. So you're not alone.",
+   "line": "I did mine too, bro, so now you're not alone, we're like twins!",
    "scene": 3,
    "act": "idle",
    "mood": "happy",
