@@ -94,7 +94,8 @@ def build(spec):
         lens, tgt = 60, f + Vector((0, 0, -.27 * k))
         tgt.z -= .10 * (near - 1) * 4 * k
         if next(m for m in spec["cast"] if m["who"] == on).get("prop") == "recap":  # the number on the card stays clear of the captions
-            tgt.z -= .34 * k
+            tgt += Matrix.Rotation(spots[on][2], 3, "Z") @ Vector((.10, -.45, 0)) * k  # and the whole card is in the picture
+            tgt.z = f.z - .74 * k
         pos = tgt + d * 3.55 * k * near
         if info.get("inside_car"):
             pos = tgt + Vector(((-.45 if near < 1 else -.15 if near == 1 else -.85) * (math.copysign(1, f.x) if f.x else 1), -3.5 * near, .12))
