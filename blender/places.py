@@ -872,6 +872,14 @@ def prop(kind, hand=None):
         st.lathe("can", [(1e-4, -.17), (.065, -.17), (.08, -.15), (.08, .13), (.066, .155), (1e-4, .15)], paint((.02, .025, .03), .3, .4), 36, e)
         st.lathe("band", [(.082, -.07), (.082, .06)], paint((.10, .75, .05), .35, .3), 36, e)
         st.lathe("lid", [(1e-4, .156), (.064, .156), (.067, .163), (1e-4, .160)], paint(STEEL, .3, .2), 36, e)
+    elif kind == "charger":  # a phone charger: a black plug with two gold pins, and its cable hanging down
+        dark = paint((.03, .03, .035), .35, .3)
+        box("brick", (.21, .15, .22), (0, 0, .05), dark, .04, parent=e)
+        box("face", (.13, .01, .13), (0, -.075, .05), paint((.10, .10, .12), .4), .01, parent=e)
+        for q in (-1, 1):
+            box("pin", (.035, .03, .13), (q * .055, 0, .21), paint(GOLD, .25, .4), .006, parent=e)
+        st.tube("cable", [(.05 * math.sin(i * .75), -.05, -.06 - .024 * i) for i in range(15)], .017, dark, e)
+        box("end", (.055, .035, .09), (.05 * math.sin(10.5), -.05, -.44), paint(GOLD, .3, .3), .008, parent=e)
     elif kind == "volcano":  # the school project: a brown cone on a board, with lava running down
         box("board", (.46, .36, .03), (0, 0, -.12), paint((.62, .42, .22), .7), .01, parent=e)
         st.lathe("cone", [(.21, -.105), (.17, -.04), (.11, .06), (.065, .14), (.045, .14), (1e-4, .11)], paint((.20, .10, .05), .85), 40, e)
@@ -906,7 +914,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "volcano", "photo", "upsidedown", "menu")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "volcano", "photo", "upsidedown", "menu")
 
 
 class Dog:
