@@ -43,7 +43,7 @@ WHERE = {"living_room": ["roommate", "party", "gift", "couch", "movie", "santa",
 ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot")
 ROOM = ("dance", "spin", "backflip", "fall", "down", "faint", "sneak", "enter", "leave", "walk", "run", "dribble", "shoot")  # what nobody can do in a chair or behind a counter
 MOODS = ("neutral", "happy", "angry", "smug", "sad", "shocked", "deadpan", "nervous", "evil", "disgust", "proud", "dazed")
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "volcano", "photo", "upsidedown", "menu", *(f"score{n}" for n in range(11)))
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", *(f"score{n}" for n in range(11)))
 HITS = ("pop", "whoosh", "boing", "ding", "glass", "thud", "womp", "scratch", "crickets", "drum", "cash", "sting", "crowd")
 SELF = {"jay": "nervous", "moose": "happy", "nia": "deadpan", "pip": "happy", "mom": "neutral", "boss": "sad", "teacher": "deadpan", "officer": "deadpan", "coach": "proud", "ollie": "nervous", "tony": "smug", "nana": "happy", "biscuit": "deadpan"}
 # what people wear changes from story to story; their faces, hair and glasses never do
@@ -162,7 +162,7 @@ def tidy(s):
         x["prop"] = ok(x.get("prop"), THINGS, None)
         t = x.get("then")  # [words, act, mood, camera if it changes]: from these words on there is a new picture, so nobody is on the floor before they fall
         x["then"] = [t[0], ok(t[1], ACTS, None), ok(t[2], MOODS, None), *(t[3:4] if t[-1] in CAMS else [])] if isinstance(t, (list, tuple)) and len(t) in (3, 4) and x["line"].find(bleep(str(t[0]))) > 0 else None
-        x["cuts"] = {str(k): {"scene": v["scene"], "show": v["show"], "act": ok(v.get("act"), ACTS, None), "mood": ok(v.get("mood"), MOODS, None), "cam": v.get("cam") if v.get("cam") in CAMS else None}  # one picture of the line that is somewhere else: {"0": {scene, show, act, mood, cam}}
+        x["cuts"] = {str(k): {"scene": v["scene"], "show": v["show"], "act": ok(v.get("act"), ACTS, None), "mood": ok(v.get("mood"), MOODS, None), "cam": v.get("cam") if v.get("cam") in CAMS else None, **({"prop": v["prop"]} if v.get("prop") in THINGS else {})}  # one picture of the line that is somewhere else: {"0": {scene, show, act, mood, cam, prop}}
                      for k, v in (x.get("cuts") or {}).items() if isinstance(v, dict) and isinstance(v.get("scene"), int) and 0 <= v["scene"] < len(s["scenes"]) and v.get("show") in s["scenes"][v["scene"]]["people"]} if isinstance(x.get("cuts"), dict) else {}
         x["voice"] = x.get("voice") if x.get("voice") in CAST and x["voice"] != "biscuit" else None  # said in another voice: a fake accent that slips
         g = x.get("play") if isinstance(x.get("play"), dict) and s["scenes"][x["scene"]]["place"] == "gym" else None

@@ -261,6 +261,16 @@
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
    "prop": "money",
+   "cuts": {
+    "0": {
+     "scene": 3,
+     "show": "jay",
+     "act": "hold",
+     "mood": "smug",
+     "cam": "full",
+     "prop": "bike"
+    }
+   },
    "flow": true,
    "react": {
     "moose": [

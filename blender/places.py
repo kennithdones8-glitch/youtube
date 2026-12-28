@@ -880,6 +880,45 @@ def prop(kind, hand=None):
             box("pin", (.035, .03, .13), (q * .055, 0, .21), paint(GOLD, .25, .4), .006, parent=e)
         st.tube("cable", [(.05 * math.sin(i * .75), -.05, -.06 - .024 * i) for i in range(15)], .017, dark, e)
         box("end", (.055, .035, .09), (.05 * math.sin(10.5), -.05, -.44), paint(GOLD, .3, .3), .008, parent=e)
+    elif kind == "bike":  # a blue bicycle seen from the side, standing on the floor in front of whoever holds it
+        blue, black, steel = paint((.04, .20, .75), .3, .3), paint((.02, .02, .025), .7), paint(STEEL, .3, .3)
+        w = st.empty("bike", (0, .10, -1.20), e)
+        for x in (-.46, .46):
+            c = st.empty("wheel", (x, 0, .33), w)
+            c.rotation_euler.x = math.pi / 2
+            st.lathe("tyre", [(.27, -.03), (.32, -.03), (.335, 0), (.32, .03), (.27, .03), (.27, -.03)], black, 40, c)
+            for i in range(4):
+                a = math.pi * i / 4
+                st.tube("spoke", [(-.27 * math.cos(a), -.27 * math.sin(a), 0), (.27 * math.cos(a), .27 * math.sin(a), 0)], .008, steel, c)
+        low, seat, bars = (-.04, 0, .30), (-.18, 0, .74), (.32, 0, .80)
+        for a, b in ((low, seat), (seat, bars), (low, bars), (low, (-.46, 0, .33)), (seat, (-.46, 0, .33)), (bars, (.46, 0, .33))):
+            st.tube("frame", [a, tuple((p + q) / 2 for p, q in zip(a, b)), b], .032, blue, w)
+        ball("saddle", (.13, .06, .04), black, (-.20, 0, .80), w, 20)
+        st.tube("bars", [(.32, 0, .78), (.31, 0, .93), (.40, -.02, .97), (.47, -.04, .93)], .022, steel, w)
+        ball("grip", (.05, .035, .035), black, (.47, -.04, .93), w, 14)
+        ball("pedal", (.06, .05, .02), black, (-.02, -.08, .22), w, 12)
+    elif kind == "barbell":  # a steel bar with two red plates on each side
+        bar = capsule("bar", .022, .022, 1.30, paint(STEEL, .25, .4), e)
+        bar.rotation_euler.y, bar.location.x = math.pi / 2, -.65
+        for q in (-1, 1):
+            for x, r in ((.47, .27), (.55, .21)):
+                c = st.empty("side", (q * x, 0, 0), e)
+                c.rotation_euler.y = math.pi / 2
+                st.lathe("weight", [(1e-4, -.035), (r - .02, -.035), (r, -.02), (r, .02), (r - .02, .035), (1e-4, .035)], paint((.70, .03, .03) if r > .25 else (.03, .03, .035), .4, .2), 40, c)
+    elif kind == "backpack":
+        cloth, dark = soft((.80, .30, .04)), paint((.05, .05, .07), .7)
+        ball("pack", (.25, .16, .29), cloth, (0, 0, -.02), e, 32, 3)
+        ball("pocket", (.18, .08, .13), soft((.62, .20, .02)), (0, -.13, -.13), e, 28, 3)
+        st.tube("zip", [(.17 * math.cos(a), -.155 - .02 * math.sin(a), .02 + .16 * math.sin(a)) for a in (math.pi * i / 12 for i in range(13))], .010, dark, e)
+        st.tube("handle", [(.07 * math.cos(a), 0, .25 + .08 * math.sin(a)) for a in (math.pi * i / 10 for i in range(11))], .018, dark, e)
+    elif kind == "note":  # a little handwritten sign: a big nine and a smiley face
+        ink = paint((.05, .06, .20), .8, 0)
+        box("sheet", (.56, .012, .40), (0, 0, .05), paint((.95, .93, .86), .8, 0), 0, parent=e)
+        st.tube("nine", [(-.15 + .055 * math.cos(a), -.014, .11 + .055 * math.sin(a)) for a in (TAU * i / 16 for i in range(17))] + [(-.098, -.014, .04), (-.12, -.014, -.06)], .013, ink, e)
+        st.tube("smiley", [(.11 + .115 * math.cos(a), -.014, .05 + .115 * math.sin(a)) for a in (TAU * i / 28 for i in range(29))], .011, ink, e)
+        st.tube("smile", [(.11 + .065 * math.cos(a), -.014, .045 + .065 * math.sin(a)) for a in (math.pi + math.pi * i / 10 for i in range(11))], .011, ink, e)
+        for q in (-1, 1):
+            ball("dot", (.014, .010, .022), ink, (.11 + q * .040, -.014, .085), e, 12)
     elif kind == "volcano":  # the school project: a brown cone on a board, with lava running down
         box("board", (.46, .36, .03), (0, 0, -.12), paint((.62, .42, .22), .7), .01, parent=e)
         st.lathe("cone", [(.21, -.105), (.17, -.04), (.11, .06), (.065, .14), (.045, .14), (1e-4, .11)], paint((.20, .10, .05), .85), 40, e)
@@ -914,7 +953,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "volcano", "photo", "upsidedown", "menu")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu")
 
 
 class Dog:
