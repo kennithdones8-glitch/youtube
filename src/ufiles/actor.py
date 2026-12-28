@@ -58,6 +58,46 @@ def breaths(shots):
     return out
 
 
+def together(lines, most=45):
+    """Which lines are recorded as one take: [[0], [1, 3, 5], ...]. Somebody who only says a few words at a time starts cold every time, with another
+    pitch and another melody, and that sounds like a robot. So everything they say in a story is said in one go and cut apart afterwards."""
+    talkers = {who for who, text in lines if len(text.split()) > 14}  # whoever tells the story has long runs, and sounds like talking already
+    out, open_ = [], {}
+    for i, (who, text) in enumerate(lines):
+        n = len(text.split())
+        g = open_.get(who)
+        if any(lines[q] == (who, text) for h in out for q in h):
+            continue  # said before: the same recording
+        if who in talkers:
+            out.append([i])
+        elif g and sum(len(lines[q][1].split()) for q in g) + n <= most:
+            g.append(i)
+        else:
+            open_[who] = g = [i]
+            out.append(g)
+    return out
+
+
+def apart(f, texts):
+    """Cuts one take into its lines, each in the quietest place between two of them. Returns the sounds, the rate, and how well each was understood."""
+    import soundfile as sf
+    from . import voice
+    a, sr = sf.read(f, dtype="float32")
+    heard, end = voice.listen(f), len(a) / sr
+    words, _ = voice.align([{"id": "take", "narration": " ".join(texts), "voice_start": 0.0, "duration": end}], heard)
+    n = int(sr * .01)
+    e = np.convolve([np.sqrt(np.mean(a[i:i + n] ** 2)) for i in range(0, len(a) - n, n)], np.ones(5) / 5, "same")
+    cuts, k = [0], 0
+    for text in texts[:-1]:
+        k += len(text.split())
+        x, y = words[k - 1], words[k]
+        lo, hi = int((x["s"] + x["e"]) / 2 / .01), int((y["s"] + y["e"]) / 2 / .01)
+        lo = min(max(lo, cuts[-1] // n + 1), len(e) - 1)
+        cuts.append((lo + int(np.argmin(e[lo:max(lo + 1, hi)]))) * n)
+    cuts.append(len(a))
+    return [a[p:q] for p, q in zip(cuts, cuts[1:])], sr
+
+
 def python():
     return next((p for p in (ENV / "bin/python", ENV / "Scripts/python.exe") if p.exists()), None)
 
@@ -120,37 +160,56 @@ def install(log=print):
 
 def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
     """Every line as sound at 24 kHz: a file for the first cut of each line, None for the cuts that share it. Lines that were acted before are kept."""
+    import soundfile as sf
     from .comedy import said
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    pitch, items, out = json.loads((CLIPS / "pitch.json").read_text()), [], []
+    pitch, lines, where, out = json.loads((CLIPS / "pitch.json").read_text()), [], [], []
     for g in breaths(shots):
-        who, text = shots[g[0]].get("voice") or shots[g[0]]["who"], " ".join(said(shots[i]["narration"], loud) for i in g)
-        items.append({"text": text, "clip": str(CLIPS / f"{who}.flac"), "pitch": pitch[who], "out": str(folder / (key(who, text) + ".wav"))})
-        out += [items[-1]["out"]] + [None] * (len(g) - 1)
-    todo = {x["out"]: x for x in items if not Path(x["out"]).exists()}
-    n = [len(items) - sum(x["out"] in todo for x in items)]
+        lines.append((shots[g[0]].get("voice") or shots[g[0]]["who"], " ".join(said(shots[i]["narration"], loud) for i in g)))
+        where.append(len(out))
+        out += [None] * len(g)
+    takes, file = [], {}
+    for g in together(lines):
+        who, text = lines[g[0]][0], " ".join(lines[i][1] for i in g)
+        x = {"text": text, "clip": str(CLIPS / f"{who}.flac"), "pitch": pitch[who], "parts": {}}
+        for k, i in enumerate(g):
+            file[lines[i]] = x["parts"][lines[i][1]] = str(folder / (key(who, text if len(g) == 1 else f"{k}|{text}") + ".wav"))
+        x["out"] = file[lines[g[0]]] if len(g) == 1 else str(folder / (key(who, text) + "_whole.wav"))
+        takes.append(x)
+    for i, x in zip(where, lines):
+        out[i] = file[x]
+    todo = [x for x in takes if not all(Path(f).exists() for f in x["parts"].values())]
+    n = [len(takes) - len(todo)]
 
     def got(d):
         if "done" in d:
             n[0] += 1
-            tick(n[0], len(items))
+            tick(n[0], len(takes))
         elif "note" in d:
             log("Voice actors, " + d["note"])
     best = {}
     for go in range(3):  # a take with wrong words in it is said again
         if not todo:
             break
-        _run({"items": list(todo.values()), "seed": go + 1}, got)
-        for f, x in list(todo.items()):
-            right = understood(f, x["text"])
-            if f not in best or right > best[f][0]:
-                best[f] = right, Path(f).read_bytes()
-            if best[f][0] >= .8 or go == 2:
-                Path(f).write_bytes(best[f][1])
-                del todo[f]
-            else:
+        _run({"items": [{k: x[k] for k in ("text", "clip", "pitch", "out")} for x in todo], "seed": go + 1}, got)
+        for x in list(todo):
+            f, parts = x["out"], x["parts"]
+            if len(parts) > 1:
+                sounds, sr = apart(f, list(parts))
                 Path(f).unlink()
+                for p, a in zip(parts.values(), sounds):
+                    sf.write(p, a, sr)
+            right = min(understood(p, w) for w, p in parts.items())  # a chain is as good as its worst line
+            if f not in best or right > best[f][0]:
+                best[f] = right, {p: Path(p).read_bytes() for p in parts.values()}
+            if best[f][0] >= .8 or go == 2:
+                for p, b in best[f][1].items():
+                    Path(p).write_bytes(b)
+                todo.remove(x)
+            else:
+                for p in parts.values():
+                    Path(p).unlink()
                 n[0] -= 1
     return out
 
