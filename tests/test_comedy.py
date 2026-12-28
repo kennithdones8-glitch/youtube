@@ -424,3 +424,12 @@ def test_somebody_with_only_short_lines_says_them_in_one_take(tmp_path, monkeypa
     assert 1 <= len(a) / sr <= 1.5 and abs(len(a) + len(b) - 2.5 * sr) < 2 and abs(a[-1]) < .01  # cut in the silence
     actor.act([s("moose", "One two.", 0), s("nia", "Bro.", 1), s("moose", "Three four.", 2)], tmp_path)
     assert len(asked) == 2
+
+
+def test_the_first_sentence_is_the_joke():
+    first = lambda line: {"lines": [{"who": "jay", "aside": True, "line": line}]}  # noqa: E731
+    assert comedy.slow(first("My homeboy thinks he's a barber! Tomorrow's picture day, and he looks at my head,")) == []
+    assert "11 words" in comedy.slow(first("My homeboy is parked outside of my house again right now."))[0]
+    assert "setup" in comedy.slow(first("So my homeboy's broke."))[0]
+    for f in ("npc", "podcast", "bodyguard", "old_me", "not_hungry", "shortcut", "light_weight", "grow_back", "cheat_day", "my_part", "hey_mama", "lag", "this_road", "on_the_house", "never_find_me", "other_school"):
+        assert comedy.slow(json.loads((comedy.STORIES / f"{f}.json").read_text())) == [], f

@@ -56,6 +56,7 @@ PLAYS = {"drive": 1.5, "three": 2.5, "far": 2.9, "miss": 2.4, "cross": 2.0, "dun
 SEASONS = ("", "christmas", "halloween", "birthday")
 SHORT, LONG = 61, 120  # seconds: over a minute, because TikTok pays only for videos longer than that
 WORDS = (205, 300)
+OPENING = 10  # words in the first sentence, at most
 # a bleeped word is written with stars. This harmless one is spoken in its place, and the bleep covers it.
 STAND = {"f": "fudge", "s": "shoot", "a": "ash", "b": "bish", "d": "dang", "h": "heck", "g": "gosh"}
 RAW = {r"\bf+u+c+k(\w*)": r"f***\1", r"\bshit(\w*)": r"sh*t\1", r"\bbitch(\w*)": r"b****\1", r"\basshole(\w*)": r"a**hole\1", r"\bass\b": "a**", r"\bdumbass\b": "dumba**", r"\bbastard(\w*)": r"b******\1", r"\bdick(\w*)": r"d***\1", r"\bpiss(\w*)": r"p***\1"}
@@ -666,7 +667,7 @@ def ideas(st, category, n=6):
     todo = "\n".join(f"{i + 1}. About {m['about']}. Mostly {CAST[m['lead']][3]}'s doing. Shape: {m['how']}" for i, m in enumerate(mix_))
     pen = st.llm.writer(st.cfg["writer_model"])
     r = pen.ask(f"{FORMULA}\n\nThe cast: " + "; ".join(f"{v[3]}: {v[4]}" for v in CAST.values()) + f"\nPlaces: {', '.join(PLACES.values())}\n\nKind of story: {category}\n{season}Already used, do not repeat: {'; '.join(done[:60]) or 'nothing'}\n\n"
-                   f"Write {n} ideas for 80-second stories, one for each line of this list, in this order:\n{todo}\n\nNever name a real person, brand or song. number: which line it is for. title: at most 8 words, the way a friend would text it. angle: exactly three short sentences for three things that happen, each worse than the one before, and then a sentence that begins with \"Twist:\" and turns it around. For example: {example}. Score surprise, relatable and visual from 1 to 10, honestly.",
+                   f"Write {n} ideas for 80-second stories, one for each line of this list, in this order:\n{todo}\n\nNever name a real person, brand or song. number: which line it is for. title: at most 8 words, the way a friend would text it. angle: exactly three short sentences for three things that happen, each worse than the one before, and then a sentence that begins with \"Twist:\" and turns it around. For example: {example}. Score surprise, relatable and visual from 1 to 10, honestly. relatable means: would somebody send it to a friend and say \"this is you\"?",
                    obj(ideas=arr(obj(number=INT, title=STR, angle=STR, surprise=INT, relatable=INT, visual=INT), 3, n)), "You write short comedy for TikTok. You are specific, quick and never explain a joke.", .9, seed=int(time.time()) % 9999)
     added, spun = [], set()
     for t in r["ideas"]:
@@ -865,9 +866,20 @@ def write(st, topic, seed=11):
     cap = rnd.choice(CAPTIONS)
     pen.unload()
     s = finish({"title": topic["title"], "style": how, "caption": cap[:120], "hashtags": ["comedy", "storytime", "animation", *re.sub(r"\band\b", "", topic.get("category") or "").lower().split()[:1]], "season": season, "scenes": joined, "lines": lines})
-    if bad := check(s) + dull(s):
+    if bad := check(s) + dull(s) + slow(s):
         raise RuntimeError("The story did not come out right: " + " ".join(bad))
     return s
+
+
+def slow(s):
+    """Is the first line quick enough? People decide in the first seconds, see docs/STRATEGY.md."""
+    first, bad = sentences(s["lines"][0]["line"])[0], []
+    n = len(first.split())
+    if n > OPENING:
+        bad.append(f"The first sentence has {n} words. Say the whole joke in {OPENING} or fewer.")
+    if re.match(r"so\b", first, re.I):
+        bad.append("It opens with \"So\", which is setup. Start with the joke itself.")
+    return bad
 
 
 def dull(s):

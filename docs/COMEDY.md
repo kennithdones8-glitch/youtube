@@ -1,9 +1,11 @@
 # How a Bro What Happened video is made
 
+The rules for both channels, and what is still being tested, are in [STRATEGY.md](STRATEGY.md). They come first.
+
 The race video (`stories/comedy/saving_it.json`) is the measure for all of them.
 
 ## The story, 205 to 300 words
-0. The first sentence is the whole joke in ten words or fewer, with a swear word in it, over a close-up: "My homeboy thinks he's a f***ing video game character!" Then what happened, in one sentence. Never open on "So we're at".
+0. The first sentence is the whole joke in ten words or fewer, over a close-up (with or without a swear word: that is being tested, see STRATEGY.md): "My homeboy thinks he's a f***ing video game character!" Then what happened, in one sentence. Never open on "So we're at".
 1. Jay, 17, rants about what his homeboy just did. Present tense, long run-on sentences: "so", "and", "and I'm like".
 2. A small, real stake: a sandwich, forty dollars, a ride.
 3. Moose has one line. It comes early, in the middle when it is worse, and last, when it means something new.
@@ -30,7 +32,7 @@ Take the shape, never their premises, lines or characters.
 ## The line, step by step
 | Step | What happens | Stop when |
 |---|---|---|
-| Write | Four stories at once, as JSON | `comedy.check` and `comedy.dull` find nothing |
+| Write | Four stories at once, as JSON | `comedy.check`, `comedy.dull` and `comedy.slow` find nothing |
 | Voices | Long takes, retaken when a word is wrong or croaks | under 95% of the words are understood |
 | Storyboard | One small still for each cut | a picture does not show what is said, or two people look alike |
 | Render | One video at a time, overnight | |
