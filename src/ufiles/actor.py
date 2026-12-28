@@ -61,7 +61,7 @@ def breaths(shots):
 def together(lines, most=45):
     """Which lines are recorded as one take: [[0], [1, 3, 5], ...]. Somebody who only says a few words at a time starts cold every time, with another
     pitch and another melody, and that sounds like a robot. So everything they say in a story is said in one go and cut apart afterwards."""
-    talkers = {who for who, text in lines if len(text.split()) > 14}  # whoever tells the story has long runs, and sounds like talking already
+    talkers = {who for who, text in lines if len(text.split()) > 18}  # whoever tells the story has long runs, and sounds like talking already
     out, open_ = [], {}
     for i, (who, text) in enumerate(lines):
         n = len(text.split())

@@ -88,7 +88,7 @@
   },
   {
    "who": "moose",
-   "line": "I don't feel nothing, bro.",
+   "line": "Nah, I don't even feel nothing, bro, I think you got a bad one.",
    "scene": 0,
    "act": "hold",
    "mood": "deadpan",
@@ -123,7 +123,7 @@
   },
   {
    "who": "moose",
-   "line": "I'm calm, bro. I'm so calm.",
+   "line": "What? I'm calm, bro, I'm like, so calm right now.",
    "scene": 1,
    "act": "dance",
    "mood": "shocked",
@@ -139,7 +139,7 @@
   },
   {
    "who": "moose",
-   "line": "Bro, I can hear the walls talking.",
+   "line": "Bro, listen, listen, I can hear the walls talking!",
    "scene": 1,
    "act": "stare",
    "mood": "shocked",
@@ -183,7 +183,7 @@
   },
   {
    "who": "moose",
-   "line": "Bro. The fridge blinked first.",
+   "line": "Yo, I just won, bro, the fridge blinked first!",
    "scene": 0,
    "act": "stare",
    "mood": "proud",
@@ -220,7 +220,7 @@
   },
   {
    "who": "moose",
-   "line": "I could fight a bear right now, bro!",
+   "line": "I could fight a bear right now, bro, like, somebody go get me a bear!",
    "scene": 2,
    "act": "flex",
    "mood": "evil",
@@ -236,7 +236,7 @@
   },
   {
    "who": "moose",
-   "line": "That was before, bro. I'm calm now.",
+   "line": "Nah, that was before, bro, I'm so calm now.",
    "scene": 2,
    "act": "flex",
    "mood": "shocked",
@@ -286,7 +286,7 @@
   },
   {
    "who": "moose",
-   "line": "Oh. So I'm just like this.",
+   "line": "Oh. So this is just how I am?",
    "scene": 3,
    "act": "still",
    "mood": "deadpan",
