@@ -1,0 +1,414 @@
+{
+ "title": "My homeboy made a recap of our friendship",
+ "angle": "Moose presents the year like a business meeting. Jay does the math himself, and Moose has one last page.",
+ "category": "Friends",
+ "style": "",
+ "caption": "HE BILLED ME 😭",
+ "hashtags": [
+  "2026recap",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "season": "",
+ "scenes": [
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   },
+   "board": "OUR FRIENDSHIP|2026 RECAP|A great year for Moose"
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   },
+   "board": "BURGERS JAY PAID FOR|41"
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   },
+   "board": "\"TWO MINUTES AWAY\"|212 times"
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "mom",
+    "pip"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "seat2",
+    "pip": "seat3"
+   },
+   "board": "MOM'S FAVORITE SON|Moose 84%|Jay 16%"
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "biscuit"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "biscuit": "floor"
+   },
+   "board": "BEST FRIEND OF THE YEAR|1. ?|2. ?|3. ?"
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "biscuit"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "biscuit": "floor"
+   },
+   "board": "BEST FRIEND OF THE YEAR|1. Biscuit|2. Jay's couch|3. Jay"
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "mom",
+    "pip"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "seat2",
+    "pip": "seat3"
+   },
+   "board": "MOOSE OWES JAY|$612"
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "mom",
+    "pip"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "seat2",
+    "pip": "seat3"
+   },
+   "board": "EMOTIONAL SUPPORT|$613"
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   },
+   "board": "THANK YOU, SHAREHOLDERS|See you in 2027"
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My homeboy made a recap of our whole friendship! He's got slides, bro! He's standing in my living room like it's a business meeting, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "point",
+   "mood": "proud",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Good evening, shareholders. Burgers Jay paid for this year: forty-one.",
+   "scene": 1,
+   "act": "point",
+   "mood": "smug",
+   "cam": "wide",
+   "hit": "ding",
+   "react": {
+    "jay": [
+     "crossed",
+     "deadpan"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "Why do you sound proud of that?!",
+   "scene": 1,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Numbers don't lie, bro.",
+   "scene": 1,
+   "act": "hips",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "Times I said two minutes: two hundred and twelve.",
+   "scene": 2,
+   "act": "point",
+   "mood": "proud",
+   "cam": "wide",
+   "hit": "ding",
+   "react": {
+    "jay": [
+     "facepalm",
+     "deadpan"
+    ]
+   },
+   "flow": false
+  },
+  {
+   "who": "jay",
+   "line": "You were three hours late to your own f***ing meeting!",
+   "scene": 2,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So now my mom's watching, and my little sister's taking notes, and he goes,",
+   "scene": 3,
+   "aside": true,
+   "show": "pip",
+   "act": "hold",
+   "mood": "neutral",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "pen",
+   "react": {
+    "moose": [
+     "hips",
+     "proud"
+    ],
+    "jay": [
+     "still",
+     "shocked"
+    ],
+    "mom": [
+     "still",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Mom's favorite son: Moose, with eighty-four percent.",
+   "scene": 3,
+   "act": "point",
+   "mood": "proud",
+   "cam": "wide",
+   "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "Eighty-four?! Mom, I'm your only son!",
+   "scene": 3,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "mom",
+   "line": "You got sixteen, baby. That's up from last year.",
+   "scene": 3,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And then he goes, best friend of the year, and I'm like, okay, finally, this one's f***ing mine,",
+   "scene": 4,
+   "aside": true,
+   "show": "jay",
+   "act": "hips",
+   "mood": "proud",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend"
+  },
+  {
+   "who": "moose",
+   "line": "In first place, Biscuit. In second place, Jay's couch. And in third place, Jay.",
+   "scene": 5,
+   "act": "point",
+   "mood": "proud",
+   "cam": "board",
+   "hit": "drum"
+  },
+  {
+   "who": "jay",
+   "line": "I lost to the dog?! And the couch?!",
+   "scene": 5,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "moose",
+   "line": "That couch never asked me for gas money. Numbers don't lie, bro.",
+   "scene": 5,
+   "act": "shrug",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I snap, bro. I grab his marker, and I add it all up myself, the burgers, the gas, the f***ing chicken sandwich, and I turn that board around, and I go,",
+   "scene": 6,
+   "aside": true,
+   "show": "jay",
+   "act": "hold",
+   "mood": "angry",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "pen",
+   "react": {
+    "moose": [
+     "still",
+     "nervous"
+    ],
+    "mom": [
+     "still",
+     "shocked"
+    ],
+    "pip": [
+     "still",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "You owe me six hundred and twelve dollars! Numbers don't lie, bro!",
+   "scene": 6,
+   "act": "point",
+   "mood": "proud",
+   "cam": "close",
+   "hit": "cash"
+  },
+  {
+   "who": "jay",
+   "line": "And the whole room goes quiet. I finally won, bro! And then he goes,",
+   "scene": 6,
+   "aside": true,
+   "show": "moose",
+   "act": "still",
+   "mood": "deadpan",
+   "cam": "close",
+   "how": "dry, low energy, telling a friend",
+   "hit": "crickets",
+   "late": true
+  },
+  {
+   "who": "moose",
+   "line": "There's one last page. Emotional support, all year: six hundred and thirteen dollars.",
+   "scene": 7,
+   "act": "point",
+   "mood": "deadpan",
+   "cam": "board",
+   "hit": "sting"
+  },
+  {
+   "who": "jay",
+   "line": "Emotional support?! You're the reason I f***ing need it!",
+   "scene": 7,
+   "act": "headgrab",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "pip",
+   "line": "So Jay owes him one dollar.",
+   "scene": 7,
+   "act": "hold",
+   "mood": "happy",
+   "cam": "close",
+   "prop": "pen",
+   "hit": "ding"
+  },
+  {
+   "who": "jay",
+   "line": "And I paid him, bro! I gave him the f***ing dollar!",
+   "scene": 7,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "money",
+   "react": {
+    "jay": [
+     "facepalm",
+     "sad"
+    ],
+    "mom": [
+     "cheer",
+     "happy"
+    ],
+    "pip": [
+     "cheer",
+     "happy"
+    ]
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Numbers don't lie, bro.",
+   "scene": 8,
+   "act": "point",
+   "mood": "proud",
+   "cam": "full",
+   "hit": "womp",
+   "late": true,
+   "pause": 0.35
+  }
+ ]
+}
