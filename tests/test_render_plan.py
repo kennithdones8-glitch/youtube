@@ -69,6 +69,20 @@ def test_stretches_of_different_size_and_speed_play_at_the_right_length(tmp_path
     assert [r > 100 for r in reds] == [True] * 6 + [False] * 14
 
 
+def test_a_really_drawn_picture_is_used_instead_of_a_worked_out_one(tmp_path):
+    (tmp_path / "fill").mkdir()
+    (tmp_path / "spec.json").write_text(json.dumps({"parts": [[0, 10, 2, 360, 6], [10, 20, 2, 360, 6]]}))
+    for f in range(0, 20, 2):
+        Image.new("RGB", (360, 640), (0, 0, 200)).save(tmp_path / f"{f:05d}.png")
+    for f in (5, 13):
+        Image.new("RGB", (360, 640), (200, 0, 0)).save(tmp_path / "fill" / f"{f:05d}.png")
+    c = edit.Clip(tmp_path, 2, 30, 20)
+    try:
+        assert [i for i in range(20) if c.next()[960, 540, 0] > 100] == [5, 13]
+    finally:
+        c.close()
+
+
 @pytest.mark.parametrize("step", (1, 2))
 def test_motion_is_even_with_no_frame_shown_twice(tmp_path, step):
     for f in range(0, 64, step):  # a bright bar that moves the same distance every frame
