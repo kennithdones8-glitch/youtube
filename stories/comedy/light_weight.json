@@ -266,13 +266,14 @@
    "show": "jay",
    "act": "hold",
    "mood": "angry",
-   "cam": "wide",
+   "cam": "full",
    "how": "dry, low energy, telling a friend",
-   "prop": "box",
+   "prop": "barbell",
    "then": [
     "and my back goes pop",
     "fall",
-    "shocked"
+    "shocked",
+    "wide"
    ],
    "react": {
     "moose": [

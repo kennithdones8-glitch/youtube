@@ -173,7 +173,17 @@
    "mood": "deadpan",
    "cam": "close",
    "how": "dry, low energy, telling a friend",
-   "prop": "cup"
+   "prop": "cup",
+   "cuts": {
+    "0": {
+     "scene": 0,
+     "show": "moose",
+     "act": "hold",
+     "mood": "happy",
+     "cam": "close",
+     "prop": "burger"
+    }
+   }
   },
   {
    "who": "boss",
