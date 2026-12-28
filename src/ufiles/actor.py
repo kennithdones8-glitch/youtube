@@ -25,7 +25,7 @@ CLIPS = config.ROOT / "assets" / "voices"  # who.flac, and in pitch.json how hig
 NEED = 9e9  # free disk for the program and the voices
 VOICES = {
     "jay": "Black American teenage boy, about 17, ranting to his friends about something that just happened, fed up, fast, animated, funny without trying. Completely natural, no acting, no announcer.",
-    "moose": "American teenage boy, about 17, relaxed low voice, slow, completely sure of himself, half smiling. Completely natural, no acting, no announcer.",
+    "moose": "American teenage boy, 17, jock, loud chest voice, cocky, hyped up, talks fast over people, big swings in his voice, joking with his friends at lunch, real kid, not an actor.",
     "nia": "Young woman, about 24, American, low calm voice, bored, very dry, sounds like a friend who is looking at her phone. Completely natural, no acting.",
     "pip": "Girl, about ten, American, low energy, bored, talks like a tired adult, quiet and flat. Real child in a real kitchen, natural, no acting, not cute, not a cartoon.",
     "mom": "Woman, about 45, American, low relaxed voice, tired, dry humor, sounds like a real mom talking from the next room. Completely natural, no acting.",
