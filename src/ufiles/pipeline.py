@@ -28,8 +28,10 @@ class Paused(Exception):
 HOLD = (2, 5, 10, 20, 30)  # minutes to wait when the internet or the writing model is away
 
 
-def angles(n, pic, seed):
-    """Where the camera cuts inside a shot of n frames. A real picture is always shown whole, from the main camera."""
+def angles(n, pic, seed, host=True):
+    """Where the camera cuts inside a shot of n frames. A real picture is always shown whole, from the main camera. Without Milo there is no close-up of him, only of the subject."""
+    if not host:
+        return [[0, "main"]] if pic or n < 120 else [[0, "main"], [int(n * .56) // 2 * 2, "detail"]]
     even = lambda f: int(f) // 2 * 2
     a, b = ("face", "detail") if seed % 2 else ("detail", "face")
     if pic:
@@ -378,7 +380,7 @@ class Studio:
         if c["host"] and s.get("host", {}).get("on"):
             host = {k: s["host"][k] for k in ("front", "action", "mood")} | {"meow": s.get("meow_at")}
         pic = self.picture(jid, s, n) if s.get("picture") else None
-        plan = angles(n, pic, s["seed"]) if host and c["camera_cuts"] and s["template"] != "white_stage" else [[0, "main"]]
+        plan = angles(n, pic, s["seed"], bool(host)) if c["camera_cuts"] and (host or c["host"]) and s["template"] != "white_stage" else [[0, "main"]]
         samples = ((self.out(jid, "previews") or {}).get("samples") or {}).get(s["id"], c["samples"])
         return {"host": host, "picture": pic, "look": c["look"], "cuts": plan, "template": s["template"], "params": s["params"], "move": s["camera_move"], "amount": s["camera_amount"], "seed": s["seed"], "frames": n, "fps": c["fps"], "step": c["frame_step"],
                 "width": w, "height": w * 16 // 9, "samples": samples, "engine": c["engine"], "edge": c["edge_light"],

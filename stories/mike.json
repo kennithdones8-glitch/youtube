@@ -1,0 +1,252 @@
+{
+ "topic": "Mike the Headless Chicken",
+ "music": "folk",
+ "hook_style": "B_fact",
+ "category": "Strange true stories",
+ "angle": "A rooster in Colorado kept on living, eating and touring for 18 months after he lost his head",
+ "title": "This Chicken Lived 18 Months With No Head",
+ "description": "Mike was a rooster in Fruita, Colorado. On September 10, 1945, an axe missed his jugular vein and most of his brain stem, and he lived for 18 more months. Farmer Lloyd Olsen fed him with an eyedropper, and Guinness World Records lists him as the longest surviving headless chicken. The supper is how the story is usually told; Olsen's family says he was getting chickens ready to sell. The weights come from Mike's official website.",
+ "hashtags": [
+  "MikeTheHeadlessChicken",
+  "TrueStory",
+  "WeirdHistory",
+  "Colorado",
+  "Shorts"
+ ],
+ "sources": {
+  "gwr": {
+   "kind": "reference",
+   "title": "Longest surviving headless chicken",
+   "url": "https://www.guinnessworldrecords.com/world-records/74471-longest-surviving-headless-chicken",
+   "authors": "Guinness World Records",
+   "year": "n.d."
+  },
+  "gwrnews": {
+   "kind": "news",
+   "title": "The unbelievable tale of the chicken that lived headless for over a year",
+   "url": "https://www.guinnessworldrecords.com/news/2024/2/the-unbelievable-tale-of-the-chicken-that-lived-headless-for-over-a-year-764825",
+   "authors": "Guinness World Records",
+   "year": "2024"
+  },
+  "natgeo": {
+   "kind": "news",
+   "title": "Strange Planet: Mike the Headless Chicken Festival",
+   "url": "https://www.nationalgeographic.com/travel/article/strange_planet_mike_the_headle",
+   "authors": "National Geographic",
+   "year": "n.d."
+  },
+  "sciam": {
+   "kind": "news",
+   "title": "Meet Miracle Mike, the Chicken Who Lived for 18 Months Without His Head",
+   "url": "https://www.scientificamerican.com/blog/running-ponies/meet-miracle-mike-the-chicken-who-lived-for-18-months-without-his-head/",
+   "authors": "Scientific American blog",
+   "year": "n.d."
+  },
+  "rnz": {
+   "kind": "news",
+   "title": "How a chicken with no head survived for 18 months",
+   "url": "https://www.rnz.co.nz/news/world/283837/how-a-chicken-with-no-head-survived-for-18-months",
+   "authors": "RNZ",
+   "year": "2015"
+  }
+ },
+ "facts": {
+  "lived": {
+   "text": "Mike the chicken lived for 18 months without a head.",
+   "quotes": {
+    "gwr": "a Wyandotte chicken called Mike had it's head chopped off but went on to survive for 18 months",
+    "sciam": "Mike stuck around for a good 18 months without his head"
+   }
+  },
+  "dinner": {
+   "text": "As the story is usually told, Mike was meant for dinner with Olsen's mother-in-law.",
+   "quotes": {
+    "natgeo": "was looking especially delicious to his owners, the Olsens",
+    "sciam": "his wife Clara was having her mother over for dinner that night"
+   }
+  },
+  "axe": {
+   "text": "On September 10, 1945, the axe missed Mike's jugular vein and most of his brain stem.",
+   "quotes": {
+    "natgeo": "had missed the jugular vein and a clot had prevented Mike from bleeding to death. Although most of his head was in a jar, most of his brain stem and one ear was left on his body",
+    "sciam": "he accidentally made his axe miss Mike’s jugular vein, plus one ear and most of his brain stem"
+   }
+  },
+  "back": {
+   "text": "Mike got up and went back to being a chicken.",
+   "quotes": {
+    "natgeo": "returned to his job of being a chicken",
+    "sciam": "He even started pecking at the ground for food"
+   }
+  },
+  "wing": {
+   "text": "They say Mike tried to sleep with his head under his wing, as he always had.",
+   "quotes": {
+    "sciam": "having attempted to tuck his head under his wing as he always had"
+   }
+  },
+  "fed": {
+   "text": "Farmer Lloyd Olsen fed Mike with an eyedropper.",
+   "quotes": {
+    "gwr": "fed and watered the headless chicken directly into his gullet using an eyedropper",
+    "natgeo": "feeding Mike grain and water with an eyedropper"
+   }
+  },
+  "grew": {
+   "text": "He grew from 2.5 pounds to almost 8 pounds.",
+   "quotes": {
+    "sciam": "he grew from a mere 2.5 pounds to almost 8 pounds",
+    "natgeo": "growing from a paltry 2.5 pounds to a plump eight"
+   }
+  },
+  "tour": {
+   "text": "Mike toured the country and is in Guinness World Records.",
+   "quotes": {
+    "sciam": "take his miracle fowl on a national tour",
+    "gwrnews": "it was recognized as the longest surviving headless chicken in history"
+   }
+  },
+  "motel": {
+   "text": "One night, in an Arizona motel, Mike choked.",
+   "quotes": {
+    "gwr": "Mike eventually choked to death one night in an Arizona motel",
+    "rnz": "they were woken in their motel room by the sound of the bird choking"
+   }
+  }
+ },
+ "beats": [
+  {
+   "line": "This chicken lived for 18 months without a head.",
+   "facts": [
+    "lived"
+   ],
+   "scene": "mike_yard",
+   "emphasis": "without a head",
+   "purpose": "Mike struts through the farmyard",
+   "params": {
+    "show": "strut"
+   },
+   "milo": {
+    "on": false
+   }
+  },
+  {
+   "line": "Mike was meant to be dinner, the story goes.",
+   "facts": [
+    "dinner"
+   ],
+   "scene": "mike_table",
+   "emphasis": "meant to be dinner",
+   "purpose": "the empty platter",
+   "params": {
+    "show": "dinner"
+   },
+   "milo": {
+    "on": false
+   }
+  },
+  {
+   "line": "But on September 10, 1945, the axe missed his jugular vein and most of his brain stem.",
+   "facts": [
+    "axe"
+   ],
+   "scene": "mike_yard",
+   "emphasis": "missed",
+   "purpose": "the axe rests in the stump and Mike strolls away",
+   "params": {
+    "show": "axe"
+   },
+   "milo": {
+    "on": false
+   }
+  },
+  {
+   "line": "So Mike got up, and went back to being a chicken.",
+   "facts": [
+    "back"
+   ],
+   "scene": "mike_yard",
+   "emphasis": "went back to being a chicken",
+   "purpose": "Milo cannot believe it",
+   "params": {
+    "show": "hens"
+   },
+   "milo": {
+    "on": true,
+    "front": false,
+    "action": "amazed",
+    "mood": "amazed",
+    "meow": true
+   }
+  },
+  {
+   "line": "They say he even tried to sleep with his head under his wing.",
+   "facts": [
+    "wing"
+   ],
+   "scene": "mike_barn",
+   "emphasis": "under his wing",
+   "purpose": "bedtime in the barn",
+   "milo": {
+    "on": false
+   }
+  },
+  {
+   "line": "Farmer Lloyd Olsen fed him with an eyedropper. He grew from 2.5 pounds to almost 8.",
+   "facts": [
+    "fed",
+    "grew"
+   ],
+   "scene": "mike_scale",
+   "emphasis": "almost 8",
+   "purpose": "the needle climbs",
+   "milo": {
+    "on": false
+   }
+  },
+  {
+   "line": "He toured the country, and he's still in Guinness World Records.",
+   "facts": [
+    "tour"
+   ],
+   "scene": "mike_stage",
+   "emphasis": "toured the country",
+   "purpose": "the little stage",
+   "milo": {
+    "on": false
+   }
+  },
+  {
+   "line": "Then one night, in an Arizona motel, he choked.",
+   "facts": [
+    "motel"
+   ],
+   "scene": "mike_motel",
+   "emphasis": "one night",
+   "purpose": "the lamp goes out",
+   "milo": {
+    "on": false
+   }
+  },
+  {
+   "line": "So be honest. Would you have kept him? Or had dinner?",
+   "facts": [
+    "dinner",
+    "fed"
+   ],
+   "scene": "mike_table",
+   "emphasis": "be honest",
+   "purpose": "Milo and the empty platter",
+   "params": {
+    "show": "ask"
+   },
+   "milo": {
+    "on": true,
+    "front": true,
+    "action": "lean_in",
+    "mood": "curious",
+    "meow": true
+   }
+  }
+ ]
+}
