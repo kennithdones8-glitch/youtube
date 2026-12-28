@@ -43,7 +43,7 @@ WHERE = {"living_room": ["roommate", "party", "gift", "couch", "movie", "santa",
 ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot")
 ROOM = ("dance", "spin", "backflip", "fall", "down", "faint", "sneak", "enter", "leave", "walk", "run", "dribble", "shoot")  # what nobody can do in a chair or behind a counter
 MOODS = ("neutral", "happy", "angry", "smug", "sad", "shocked", "deadpan", "nervous", "evil", "disgust", "proud", "dazed")
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "volcano", "photo", "upsidedown", "menu", *(f"score{n}" for n in range(11)))
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", *(f"score{n}" for n in range(11)))
 HITS = ("pop", "whoosh", "boing", "ding", "glass", "thud", "womp", "scratch", "crickets", "drum", "cash", "sting", "crowd")
 SELF = {"jay": "nervous", "moose": "happy", "nia": "deadpan", "pip": "happy", "mom": "neutral", "boss": "sad", "teacher": "deadpan", "officer": "deadpan", "coach": "proud", "ollie": "nervous", "tony": "smug", "nana": "happy", "biscuit": "deadpan"}
 # what people wear changes from story to story; their faces, hair and glasses never do
@@ -162,6 +162,8 @@ def tidy(s):
         x["prop"] = ok(x.get("prop"), THINGS, None)
         t = x.get("then")  # [words, act, mood, camera if it changes]: from these words on there is a new picture, so nobody is on the floor before they fall
         x["then"] = [t[0], ok(t[1], ACTS, None), ok(t[2], MOODS, None), *(t[3:4] if t[-1] in CAMS else [])] if isinstance(t, (list, tuple)) and len(t) in (3, 4) and x["line"].find(bleep(str(t[0]))) > 0 else None
+        x["cuts"] = {str(k): {"scene": v["scene"], "show": v["show"], "act": ok(v.get("act"), ACTS, None), "mood": ok(v.get("mood"), MOODS, None), "cam": v.get("cam") if v.get("cam") in CAMS else None, **({"prop": v["prop"]} if v.get("prop") in THINGS else {})}  # one picture of the line that is somewhere else: {"0": {scene, show, act, mood, cam, prop}}
+                     for k, v in (x.get("cuts") or {}).items() if isinstance(v, dict) and isinstance(v.get("scene"), int) and 0 <= v["scene"] < len(s["scenes"]) and v.get("show") in s["scenes"][v["scene"]]["people"]} if isinstance(x.get("cuts"), dict) else {}
         x["voice"] = x.get("voice") if x.get("voice") in CAST and x["voice"] != "biscuit" else None  # said in another voice: a fake accent that slips
         g = x.get("play") if isinstance(x.get("play"), dict) and s["scenes"][x["scene"]]["place"] == "gym" else None
         x["play"] = {k: g[k] for k in ("kind", "by", "on")} if g and g.get("kind") in PLAYS and g.get("by") in folks and g.get("on") in folks and g["by"] != g["on"] else None
@@ -192,9 +194,8 @@ def direct(s, seed=1):
     rnd, shots, last_scene, last_kind = random.Random(seed), [], None, None
     outfit = {p: WARDROBE[p][seed % 4] for p in WARDROBE if seed % 4}
     flow = flows(s["lines"])
-    for li, x in enumerate(s["lines"]):
-        c = s["scenes"][x["scene"]]
-        at = {**seats(c["place"], c["people"]), **(c.get("at") or {})}
+    for li, line in enumerate(s["lines"]):
+        x = line
         parts, buf = [], ""
         for sent in sentences(x["line"]):  # short sentences share a cut
             buf = (buf + " " + sent).strip()
@@ -203,14 +204,18 @@ def direct(s, seed=1):
                 buf = ""
         if buf:
             parts = parts + [buf] if not parts or len(buf.split()) >= 3 else parts[:-1] + [parts[-1] + " " + buf]
-        if x["scene"] != last_scene:
-            floor = set()
         then = x.get("then")
         if then:
             a = x["line"].index(bleep(then[0]))
             parts = [x["line"][:a].strip(), x["line"][a:]]
         for k, text in enumerate(parts):
             turned = bool(then and k)
+            cut = line.get("cuts", {}).get(str(k))
+            x = {**line, **cut} if cut else line
+            c = s["scenes"][x["scene"]]
+            at = {**seats(c["place"], c["people"]), **(c.get("at") or {})}
+            if x["scene"] != last_scene:
+                floor = set()
             who, aside = x["who"], x["aside"]
             seen = who in at
             star = x["show"] or (who if seen and not (aside and len(at) > 1) else next((p for p in at if p not in (who, "biscuit")), next(iter(at))))
@@ -250,7 +255,7 @@ def direct(s, seed=1):
                 if p == who and (not aside or p == star):
                     m["speaks"] = True
                 cast.append(m)
-            kind = x.get("cam") if k == 0 or turned or x["act"] in ROOM and x["act"] not in ONCE else None
+            kind = x.get("cam") if k == 0 or cut or turned or x["act"] in ROOM and x["act"] not in ONCE else None
             if turned and len(then) == 4:
                 kind = then[3]
             if x.get("cam") in ("horse", "party"):  # the whole line looks at it

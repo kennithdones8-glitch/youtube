@@ -195,6 +195,9 @@ def credit_line(text):
     return im
 
 
+FULL = [f"scale={W}:{H}:flags=lanczos", "unsharp=5:5:0.55:5:5:0"]
+
+
 class Clip:
     """Streams one shot's frames at full size. Motion interpolation fills in when frames were rendered on twos,
     separately for each camera angle, so nothing ever smears across a cut."""
@@ -214,6 +217,7 @@ class Clip:
             part = [p for p in src if int(p.stem) >= a and (b is None or int(p.stem) < b)]
             if part:
                 self.parts.append((part, None if b is None else b - a, steps.get(a, step)))
+        self.fill = {int(p.stem): p for p in self.folder.glob("fill/[0-9]*.png")}  # really drawn, because he moves too fast there to be worked out
         self.p, self.last, self.count, self.i, self.left, self.k = None, None, count, 0, 0, 0
         self.open()
 
@@ -221,6 +225,7 @@ class Clip:
         if self.p:
             self.close()
         src, self.left, self.step = self.parts[self.k]
+        self.at = int(src[0].stem)
         self.k += 1
         lst = self.folder / f"list{self.k}.txt"
         lst.write_text("".join(f"file '{p.name}'\nduration {self.step / self.fps:.6f}\n" for p in src + [src[-1]] * 3))
@@ -228,7 +233,7 @@ class Clip:
         vf = [f"settb=1/90000,setpts=N/{rate}/TB,fps={rate}"]  # counted, not timed: a picture list keeps time in 1/25 s, which showed some frames twice
         if self.step > 1:
             vf.append(f"minterpolate=fps={self.fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none")
-        vf += [f"scale={W}:{H}:flags=lanczos", "unsharp=5:5:0.55:5:5:0"]
+        vf += FULL
         self.p = subprocess.Popen([config.ffmpeg(), "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-vf", ",".join(vf), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
 
     def next(self):
@@ -239,6 +244,9 @@ class Clip:
             self.last = np.frombuffer(b, np.uint8).reshape(H, W, 3)
         elif self.last is None:
             raise RuntimeError("Could not decode rendered frames")
+        if self.step > 1 and self.at in self.fill:
+            self.last = np.frombuffer(subprocess.run([config.ffmpeg(), "-v", "error", "-i", str(self.fill[self.at]), "-vf", ",".join(["format=yuv420p", *FULL]), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], check=True, stdout=subprocess.PIPE).stdout, np.uint8).reshape(H, W, 3)
+        self.at += 1
         self.i += 1
         if self.left:
             self.left -= 1

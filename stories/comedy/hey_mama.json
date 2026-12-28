@@ -76,7 +76,7 @@
   },
   {
    "who": "moose",
-   "line": "Hey, Mama! It smells so good in here.",
+   "line": "Hey, Mama! Oh my god, it smells so good in here.",
    "scene": 0,
    "act": "wave",
    "mood": "happy",
@@ -183,7 +183,7 @@
   },
   {
    "who": "moose",
-   "line": "You gotta ask nicely, bro.",
+   "line": "See, you gotta ask her nicely, bro, that's your problem.",
    "scene": 1,
    "act": "hold",
    "mood": "smug",

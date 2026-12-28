@@ -190,7 +190,7 @@
   },
   {
    "who": "moose",
-   "line": "Your form's kinda weak, big man.",
+   "line": "Yo, big man, no offense, but your form's kinda weak.",
    "scene": 2,
    "act": "hips",
    "mood": "smug",
@@ -214,7 +214,7 @@
   },
   {
    "who": "moose",
-   "line": "My boy Jay lifts way more than you.",
+   "line": "My boy Jay right here, he lifts way more than you.",
    "scene": 2,
    "act": "point",
    "mood": "proud",
@@ -266,13 +266,14 @@
    "show": "jay",
    "act": "hold",
    "mood": "angry",
-   "cam": "wide",
+   "cam": "full",
    "how": "dry, low energy, telling a friend",
-   "prop": "box",
+   "prop": "barbell",
    "then": [
     "and my back goes pop",
     "fall",
-    "shocked"
+    "shocked",
+    "wide"
    ],
    "react": {
     "moose": [

@@ -141,6 +141,8 @@ def narrate(shots, cfg, out, lead=0.15, tail=1.7, meow=0.8):
 
 def _for_listener(path):
     x, sr = (path, SR) if isinstance(path, np.ndarray) else sf.read(path, dtype="float32")
+    if sr % 16000:  # a voice actor's take has 24000 a second; read as 16000 it would sound slow, and every word would seem to come late
+        x, sr = np.interp(np.arange(0, len(x) - 1, sr / 48000), np.arange(len(x)), x).astype(np.float32), 48000
     k = sr // 16000
     return np.convolve(x, np.hanning(2 * k + 1) / np.hanning(2 * k + 1).sum(), "same")[::k].astype(np.float32)
 

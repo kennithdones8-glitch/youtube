@@ -89,7 +89,7 @@
   },
   {
    "who": "moose",
-   "line": "Nah, bro. I know a shortcut.",
+   "line": "Nah, nah, nah, bro, I know a shortcut.",
    "scene": 0,
    "act": "hips",
    "mood": "smug",
@@ -105,7 +105,7 @@
   },
   {
    "who": "moose",
-   "line": "Trust me, bro. It's a shortcut.",
+   "line": "Bro, trust me, I go this way all the time, it's a shortcut.",
    "scene": 0,
    "act": "hips",
    "mood": "smug",
@@ -143,7 +143,7 @@
   },
   {
    "who": "moose",
-   "line": "He can smell fear, bro.",
+   "line": "Don't run, bro, he can smell fear.",
    "scene": 1,
    "act": "hips",
    "mood": "happy",
@@ -196,7 +196,7 @@
   },
   {
    "who": "moose",
-   "line": "They're probably cousins, bro.",
+   "line": "I mean, they're probably like cousins, bro.",
    "scene": 1,
    "act": "hips",
    "mood": "deadpan",
@@ -273,7 +273,7 @@
   },
   {
    "who": "moose",
-   "line": "Told you, bro. We're here.",
+   "line": "See? I told you, bro, we're here, you never listen to me.",
    "scene": 3,
    "act": "hips",
    "mood": "proud",

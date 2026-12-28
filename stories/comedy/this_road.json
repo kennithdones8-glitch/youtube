@@ -70,7 +70,7 @@
   },
   {
    "who": "moose",
-   "line": "Relax, bro. I know this road.",
+   "line": "Relax, bro, put your phone away, I know this road.",
    "scene": 0,
    "act": "idle",
    "mood": "smug",
@@ -86,7 +86,7 @@
   },
   {
    "who": "moose",
-   "line": "Yeah. There's no traffic over here.",
+   "line": "Yeah, that's how you know it's good, bro, there's no traffic.",
    "scene": 0,
    "act": "idle",
    "mood": "smug",
@@ -142,7 +142,7 @@
   },
   {
    "who": "moose",
-   "line": "I think that's for Christmas.",
+   "line": "Nah, I think that's, like, for Christmas.",
    "scene": 0,
    "act": "idle",
    "mood": "happy",

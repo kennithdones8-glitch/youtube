@@ -126,6 +126,22 @@
      "stare",
      "neutral"
     ]
+   },
+   "cuts": {
+    "0": {
+     "scene": 0,
+     "show": "moose",
+     "act": "stare",
+     "mood": "neutral",
+     "cam": "wide"
+    },
+    "1": {
+     "scene": 0,
+     "show": "moose",
+     "act": "stare",
+     "mood": "happy",
+     "cam": "close"
+    }
    }
   },
   {
@@ -174,6 +190,22 @@
      "stare",
      "neutral"
     ]
+   },
+   "cuts": {
+    "0": {
+     "scene": 1,
+     "show": "nia",
+     "act": "leave",
+     "mood": "sad",
+     "cam": "wide"
+    },
+    "1": {
+     "scene": 2,
+     "show": "teacher",
+     "act": "still",
+     "mood": "neutral",
+     "cam": "close"
+    }
    }
   },
   {
@@ -262,7 +294,7 @@
    "act": "hold",
    "mood": "proud",
    "cam": "close",
-   "prop": "burger"
+   "prop": "charger"
   },
   {
    "who": "jay",
@@ -270,11 +302,12 @@
    "scene": 3,
    "aside": true,
    "show": "jay",
-   "act": "headgrab",
+   "act": "hold",
    "mood": "angry",
    "cam": "close",
    "how": "dry, low energy, telling a friend",
-   "hit": "thud"
+   "hit": "thud",
+   "prop": "charger"
   },
   {
    "who": "moose",

@@ -85,7 +85,7 @@
   },
   {
    "who": "moose",
-   "line": "For real, bro. I'm good.",
+   "line": "Nah, for real, bro, I just ate, I'm good.",
    "scene": 0,
    "act": "hips",
    "mood": "smug",
@@ -125,7 +125,7 @@
   },
   {
    "who": "moose",
-   "line": "Relax, bro. Just a bite.",
+   "line": "Relax, bro, it's literally just a bite, you won't even notice.",
    "scene": 0,
    "act": "hold",
    "mood": "happy",
@@ -179,7 +179,17 @@
    "mood": "deadpan",
    "cam": "close",
    "how": "dry, low energy, telling a friend",
-   "prop": "cup"
+   "prop": "cup",
+   "cuts": {
+    "0": {
+     "scene": 0,
+     "show": "moose",
+     "act": "hold",
+     "mood": "happy",
+     "cam": "close",
+     "prop": "burger"
+    }
+   }
   },
   {
    "who": "boss",
@@ -241,7 +251,7 @@
   },
   {
    "who": "moose",
-   "line": "Bro. What are you doing?",
+   "line": "Yo, bro, what are you doing right now?",
    "scene": 1,
    "act": "hold",
    "mood": "shocked",
@@ -259,7 +269,7 @@
   },
   {
    "who": "moose",
-   "line": "I asked if you wanted one.",
+   "line": "I literally asked if you wanted one, bro.",
    "scene": 1,
    "act": "hold",
    "mood": "deadpan",

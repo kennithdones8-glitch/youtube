@@ -1,4 +1,4 @@
-"""The Nazca cat. A giant cat hiding on a desert hillside in Peru, the plain covered in drawings seen from a lookout, the people who made lines by moving stones, a weaver putting cats into cloth, and drones finding hundreds more at dusk."""
+"""The Nazca cat. A giant cat hiding on a desert hillside in Peru, the plain covered in drawings seen from a lookout, how a line is made by moving stones, a loom with cats in the cloth, and drones finding more figures at night."""
 import math
 import random
 
@@ -6,11 +6,10 @@ import bpy
 import numpy as np
 
 import dressing as dr
-import scenes_derin as de
+import scans as sc
 import scenes_falls as fa
-import scenes_ghost as gs
-import scenes_longyou as ly
-import scenes_sky as sky
+import scenes_hell as hell
+import scenes_stones as stones
 import studio as st
 
 TAU = math.tau
@@ -109,223 +108,223 @@ def _place(strokes, x, y, k, rot=0.0):
     return [np.stack([x + k * (p[:, 0] * c - p[:, 1] * s), y + k * (p[:, 0] * s + p[:, 1] * c)], -1) for p in strokes]
 
 
-def _pampa(name="pampa", glow=None):
-    """Desert floor: a skin of rust-dark pebbles over pale yellow-grey earth. The "line" attribute (strength, heaped edge) uncovers the earth. glow: lines shine this colour."""
+def _pampa(name="pampa", glow=None, front=None):
+    """The real desert skin, from photographs: rust-dark pebbles over pale yellow-grey earth. The "line" attribute (strength, heaped edge, how clean) uncovers the earth.
+    front: (first, last, frames, softness): what lies behind this moving front, by the "along" attribute, comes clean during the shot. glow: lines can shine this colour."""
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
     m, n, b = st.material(name)
-    co = n.add("ShaderNodeTexCoord").outputs["Object"]
-    a = n.add("ShaderNodeTexNoise", {"Vector": co, "Scale": .6, "Detail": 10, "Roughness": .66}).outputs[0]
-    f = n.add("ShaderNodeTexNoise", {"Vector": co, "Scale": 14, "Detail": 7, "Roughness": .7}).outputs[0]
-    peb = n.add("ShaderNodeTexVoronoi", {"Vector": co, "Scale": 17})
+    pos = n.add("ShaderNodeNewGeometry").outputs["Position"]
+    big = n.add("ShaderNodeTexNoise", {"Vector": pos, "Scale": .32, "Detail": 9, "Roughness": .66}).outputs[0]
+    fine = n.add("ShaderNodeTexNoise", {"Vector": pos, "Scale": 11, "Detail": 7, "Roughness": .7}).outputs[0]
+    c1, r1, d1 = sc.photo(n, "sandy_gravel_02", .62)
+    c2, r2, d2 = sc.photo(n, "gravelly_sand", .50, 1.1)
+    k = sc._ramp(n, n.math("ADD", n.math("MULTIPLY", big, .7), n.math("MULTIPLY", fine, .3)), .45, .55)
+    c, r, d = sc._mix(n, k, c1, c2), sc._mix(n, k, r1, r2), sc._mix(n, k, d1, d2)
+    g1, h1, f1 = sc.photo(n, "dry_ground_rocks", .55, .4)      # a carpet of small stones, thicker in some places
+    g2, h2, f2 = sc.photo(n, "river_small_rocks", .80, 1.9)
+    g, f_ = sc._mix(n, sc._ramp(n, fine, .47, .53), g1, g2), sc._mix(n, sc._ramp(n, fine, .47, .53), f1, f2)
+    g = sc._mul(n, n.add("ShaderNodeHueSaturation", {"Saturation": .45, "Value": 1.05, "Color": g}).outputs[0], (1.0, .74, .58))
+    cover = sc._ramp(n, n.math("ADD", n.math("MULTIPLY", big, .5), n.math("MULTIPLY", fine, .5)), .40, .52, .25, .92)
+    dark = sc._mul(n, n.add("ShaderNodeHueSaturation", {"Saturation": .62, "Value": .74, "Color": c}).outputs[0], (.92, .66, .52))
+    dark, d = sc._mix(n, cover, dark, g), sc._mix(n, cover, d, f_)
+    dark = sc._mix(n, sc._ramp(n, big, .38, .64, 0, .7), dark, sc._mul(n, dark, (.62, .54, .52)))
+    p1, q1, e1 = sc.photo(n, "aerial_sand", .33, .6)
+    pale = sc._mul(n, n.add("ShaderNodeHueSaturation", {"Saturation": .55, "Value": 1.75, "Color": p1}).outputs[0], (1.0, .90, .72))
+    pale = sc._mix(n, .35, pale, sc._mul(n, n.add("ShaderNodeHueSaturation", {"Saturation": .4, "Value": 1.7, "Color": c}).outputs[0], (1, .90, .74)))
     s = n.add("ShaderNodeSeparateXYZ", {0: n.add("ShaderNodeAttribute", attribute_name="line").outputs["Vector"]})
-    k = n.math("ADD", n.math("MULTIPLY", a, .55), n.math("MULTIPLY", f, .45))
-    dark = n.ramp(k, [(.34, (.090, .042, .026)), (.52, (.215, .112, .070)), (.68, (.360, .215, .140))])
-    dark = n.add("ShaderNodeMix", {0: n.math("MULTIPLY", n.math("GREATER_THAN", n.add("ShaderNodeSeparateXYZ", {0: peb.outputs["Color"]}).outputs[0], .62), .55), 6: dark, 7: (.075, .040, .030, 1)}, data_type="RGBA").outputs[2]
-    pale = n.ramp(k, [(.36, (.440, .340, .215)), (.66, (.740, .620, .430))])
-    e = n.add("ShaderNodeMapRange", {"Value": n.math("ADD", s.outputs[0], n.math("MULTIPLY", n.math("SUBTRACT", f, .5), .8)), "From Min": .30, "From Max": .70}).outputs[0]
-    e = n.math("MULTIPLY", e, s.outputs[2])
-    col = n.add("ShaderNodeMix", {0: e, 6: dark, 7: pale}, data_type="RGBA").outputs[2]
-    col = n.add("ShaderNodeMix", {0: n.math("MULTIPLY", s.outputs[1], .6), 6: col, 7: (.080, .040, .028, 1)}, data_type="RGBA").outputs[2]
+    clean = n.math("MULTIPLY", s.outputs[2], sc._ramp(n, fine, .30, .55, .62, 1))
+    if front:
+        a, z, F, soft = front
+        v = n.add("ShaderNodeValue")
+        for f, q in ((0, a), (F, z)):
+            v.outputs[0].default_value = q
+            v.outputs[0].keyframe_insert("default_value", frame=f)
+        for w in m.node_tree.animation_data.action.fcurves:
+            for q in w.keyframe_points:
+                q.interpolation = "LINEAR"
+        u = n.math("ADD", n.add("ShaderNodeAttribute", attribute_name="along").outputs["Fac"], n.math("MULTIPLY", n.math("SUBTRACT", fine, .5), soft))
+        clean = n.math("MAXIMUM", clean, sc._ramp(n, n.math("SUBTRACT", v.outputs[0], u), 0, soft, 0, .97))
+    e = sc._ramp(n, n.math("ADD", s.outputs[0], n.math("ADD", n.math("MULTIPLY", n.math("SUBTRACT", fine, .5), 2.0), n.math("MULTIPLY", n.math("SUBTRACT", big, .5), 1.0))), .22, .80)
+    e = n.math("MULTIPLY", e, clean)
+    col = sc._mix(n, e, dark, pale)
+    col = sc._mix(n, n.math("MULTIPLY", n.math("MULTIPLY", s.outputs[1], clean), .55), col, sc._mul(n, dark, (.45, .40, .38)))
     n.link(col, b.inputs["Base Color"])
-    b.inputs["Roughness"].default_value = .95
-    h = n.math("SUBTRACT", n.math("ADD", n.math("MULTIPLY", n.math("SUBTRACT", 1.0, peb.outputs["Distance"]), n.math("SUBTRACT", 1.0, n.math("MULTIPLY", e, .8))), f), n.math("MULTIPLY", e, .5))
-    n.link(n.add("ShaderNodeBump", {"Height": h, "Strength": .8, "Distance": .035}).outputs[0], b.inputs["Normal"])
+    n.link(sc._mix(n, e, r, q1), b.inputs["Roughness"])
+    n.link(n.add("ShaderNodeBump", {"Height": sc._mix(n, n.math("MULTIPLY", e, .85), d, e1), "Strength": 1.0, "Distance": .06}).outputs[0], b.inputs["Normal"])
     if glow:
         b.inputs["Emission Color"].default_value = (*glow, 1)
         return m, n, b, e
     return m
 
 
-def _desert(name, X, Y, res, height, d, w, power=1.0, mat=None, edge=1.6, relief=1.0):
-    """Ground from array functions. d(x, y): distance to the drawing; w: half width of its lines."""
+def _desert(name, X, Y, res, height, d, w, power=1.0, mat=None, edge=1.6, relief=1.0, along=None):
+    """Ground from array functions. d(x, y): distance to the drawing; w: half width of its lines; along(x, y): when the moving front reaches a point."""
     x, y = np.meshgrid(np.linspace(*X, res[0]), np.linspace(*Y, res[1]))
     D = d(x, y)
     L = np.clip((w * 1.5 - D) / w, 0, 1)
     E = np.clip(1 - np.abs(D - w * edge) / (w * .5), 0, 1)
     P = power(x, y) if callable(power) else np.full_like(x, power)
     z = height(x, y) - relief * (.35 * w * L * P - .30 * w * E * P)
-    o = de._grid(name, np.stack([x, y, z], -1), None, mat or _pampa())
-    o.data.attributes.new("line", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.stack([L, E * P, P], -1).reshape(-1).astype("f"))
+    o = sc.grid(name, np.stack([x, y, z], -1), None, mat or _pampa())
+    o.data.attributes.new("line", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.stack([L, E, P], -1).reshape(-1).astype("f"))
+    if along:
+        o.data.attributes.new("along", "FLOAT", "POINT").data.foreach_set("value", along(x, y).reshape(-1).astype("f"))
     return o
 
 
-def _stones(r, spots, name="dstone"):
-    m = _get("darkstone", (.050, .026, .018), (.180, .095, .062), (.75, .95), 3, .8, 14)
-    base = [dr.hide(st.rock(name + str(i), (1, .8, .55), m, i, 2, .45)) for i in range(4)]
-    for i, (x, y, z, s) in enumerate(spots):
-        dr.copy(base[i % 4], (x, y, z), (r.uniform(-.4, .4), r.uniform(-.4, .4), r.uniform(0, 6)), s)
+RUST = ((.70, .54, .45), .50, .50)
 
 
-def _ranges(ctx, z0=-1.0, col=((.120, .070, .050), (.330, .205, .145)), ys=(55, 80, 115)):
-    """Bare desert mountains, row behind row."""
-    for i, y0 in enumerate(ys):
-        x, k = np.meshgrid(np.linspace(-90, 95, 420), np.linspace(0, 1, 60))
-        H = (5.5 + 3.5 * i) * (1 + .55 * de._waves(x * .055, x * 0 + i * 9.0, 11 + i, 16, 1, 14))
-        z = z0 + k * H + .8 * de._waves(x * .4, k * 8, 5 + i, 18) * k * (1 - k) * 4
-        y = y0 + 15 * k + 2.2 * de._waves(x * .3, k * 6, 31 + i, 20)
-        de._grid("range%d" % i, np.stack([x, y, z], -1), None, _get("range%d" % i, tuple(c * (1 + .3 * i) for c in col[0]), tuple(c * (1 + .3 * i) for c in col[1]), (.9, .98), .35, .9, 5))
+def _pebbles():
+    src = sc.load("namaqualand_rocks_01", [f"namaqualand_rocks_01_{q}_LOD3" for q in "abcd"])
+    sc.tint(src[0], *RUST)
+    return src
 
 
-# ---------------------------------------------------------------- people
-def _peruvian(loc, yaw, i, k=.96, arms=((.5, .8), (.5, .8)), mantle=True):
-    """Someone of the Paracas coast: tunic, headband, a bright bordered mantle down the back."""
-    g = ly._worker(loc, yaw, i, k, arms)
-    for o in list(g.children):
-        if o.name.startswith("topknot"):
-            dr.hide(o)
-    dr.ball("longhair", .118, bpy.data.materials["blackhair"], (0, .075, 1.62), g, 1.5, 18)
-    if mantle:
-        main, trim = (((.30, .030, .022), (.54, .085, .055)), ((.030, .055, .120), (.090, .150, .290)), ((.050, .085, .040), (.150, .220, .110)))[i % 3], (((.62, .42, .10), (.86, .66, .24)), ((.60, .16, .03), (.84, .32, .08)), ((.54, .05, .04), (.76, .13, .08)))[i % 3]
-        A, K, v, mats = 26, 14, [], []
-        for j in range(K + 1):
-            u = j / K
-            for q in range(A + 1):
-                a = math.pi * (-.02 + 1.04 * q / A)
-                w = .20 + .13 * u ** .7 + .012 * math.sin(q * 1.9) * u
-                v.append((w * 1.18 * math.cos(a), .02 + w * .95 * math.sin(a), 1.50 - .78 * u))
-        f = [(j * (A + 1) + q, j * (A + 1) + q + 1, (j + 1) * (A + 1) + q + 1, (j + 1) * (A + 1) + q) for j in range(K) for q in range(A)]
-        o = st.mesh_obj("mantle", v, f, _get("mantle%d" % (i % 3), *main, (.85, .97), 6, .5, 26), True, g)
-        o.data.materials.append(_get("trim%d" % (i % 3), *trim, (.85, .97), 6, .5, 26))
-        for p in o.data.polygons:
-            j, q = divmod(p.index, A)
-            p.material_index = int(j >= K - 2 or q < 2 or q >= A - 2 or (3 < j < K - 3 and j % 3 == 0 and q % 4 in (0, 1)))
-        s = o.modifiers.new("s", "SOLIDIFY")
-        s.thickness = .014
-    return g
+def _stones(r, spots, k=9.0):
+    """Scanned desert stones at (x, y, z, size)."""
+    src = _pebbles()
+    return [sc.put(src[i % 4], (x, y, z), (r.uniform(-.4, .4), r.uniform(-.4, .4), r.uniform(0, 6.3)), s * k) for i, (x, y, z, s) in enumerate(spots)]
 
 
-def _keeper(loc, yaw, i, k=.6, arms=((1.0, .5), (1.2, .3)), hat=True):
-    """Someone from the culture ministry's team: sun hat, orange or khaki vest."""
-    g = ly._worker(loc, yaw, i * 3 + 1, k, arms, True)
-    st.box("vest", (.42, .31, .48), (0, 0, 1.22), _get("vest%d" % (i % 2), *(((.62, .15, .015), (.88, .32, .05)), ((.24, .185, .095), (.46, .37, .21)))[i % 2], (.75, .92), 5, .4, 24), .08, parent=g)
-    if hat:
-        st.lathe("sunhat", [(0, .175), (.09, .165), (.135, .10), (.145, .01), (.25, -.03), (.245, -.04), (0, -.01)], _get("sunhat", (.42, .34, .21), (.70, .60, .42), (.85, .97), 7, .5, 26), 34, g).location = (0, 0, 1.775)
-    return g
+def _boulders(spots):
+    """(x, y, z, size, turn, kind)"""
+    for x, y, z, s, a, i in spots:
+        n, q, w = (("namaqualand_boulder_03", "namaqualand_boulder_03_LOD1", 2.7), ("namaqualand_boulder_04", "namaqualand_boulder_04_LOD1", 2.5), ("namaqualand_boulder_06", "namaqualand_boulder_06_LOD1", .95))[i]
+        o, = sc.load(n, [q])
+        sc.tint(o, (.80, .66, .56), .45, .62)
+        sc.put(o, (x, y, z), (0, 0, a), s / w)
+
+
+def _far(z=0.0, y=66, h=13, floor=-.6, seed=3, gap=None):
+    """Open desert to the horizon and bare mountains behind it. gap: (x0, x1, y0, y1) left open for ground that is already there."""
+    B = 190
+    if gap:
+        a, b, c, d = gap
+        v, f = [(-B, -40), (a, -40), (a, d), (-B, d), (b, -40), (B, -40), (B, d), (b, d), (B, B), (-B, B), (a, c), (b, c)], [(0, 1, 2, 3), (4, 5, 6, 7), (3, 6, 8, 9), (1, 4, 11, 10)]
+    else:
+        v, f = [(-B, -40), (B, -40), (B, B), (-B, B)], [(0, 1, 2, 3)]
+    st.mesh_obj("around", [(*q, floor) for q in v], f, _pampa(), False)
+    old = set(bpy.data.objects)
+    stones._range((1, .80, .66), .82, y, h, seed)
+    for o in set(bpy.data.objects) - old:
+        o.location.z += z
 
 
 HX0, HY0, SL = -2.75, 3.0, .66                               # where the cat's feet start on the hill, and the slope's angle
 
 
 def _slope(x, y):
-    """The hill: flat ground, then an even steep face, rounded over at the top."""
+    """The hill: flat ground, then an even steep face cut by a few dry gullies beside the drawing, rounded over at the top."""
     t = np.clip((y - 2.2) / 1.2, 0, 1)
     f = np.where(y > 2.2, np.where(y < 3.4, .5 * math.tan(SL) * 1.2 * t * t, .6 * math.tan(SL) + (y - 3.4) * math.tan(SL)), 0)
-    top = 6.9 + .5 * np.sin(x * .33 + 1.2) - .012 * (x - 1.5) ** 2
+    top = 6.9 + .5 * np.sin(x * .33 + 1.2) + .35 * sc.waves(x * .9, x * 0, 21, 14, 1, 8) - .012 * (x - 1.5) ** 2
     q = top - f
     f = np.where(q > .7, f, top - .7 * np.exp(-np.clip((.7 - q) / .7, 0, 30)))
-    return f + .10 * de._waves(x * .8, y * .8, 6, 16, .6, 9) * np.clip((y - 1) / 3, 0, 1) + .025 * de._waves(x, y, 9, 18, 2, 24) * np.clip(np.hypot(x + 1.1, y + 2.5) / 1.6 - .4, 0, 1)
+    up = np.clip((y - 2.4) / 2, 0, 1)
+    side = np.clip((np.abs(x - 1.3) - 4.4) / 1.6, 0, 1)
+    wob = x + .5 * np.sin(y * .9) + .25 * np.sin(y * 2.3 + 1)
+    gully = -.26 * side * up * np.clip(np.sin(wob * 3.1) - .1, 0, 1)
+    flat = np.clip(np.hypot(x + 1.1, y + 2.5) / 1.6 - .4, 0, 1)
+    return f + gully + .13 * sc.waves(x * .8, y * .8, 6, 16, .6, 9) * np.clip((y - 1) / 3, 0, 1) + (.035 + .045 * side) * sc.waves(x, y, 9, 18, 2, 24) * flat
+
+
+def _z(fn):
+    return lambda x, y: float(fn(np.array([[float(x)]]), np.array([[float(y)]]))[0, 0])
+
+
+def _near(x, y, art):
+    return float(_dist(np.array([[float(x)]]), np.array([[float(y)]]), art)[0, 0])
+
+
+def _tripod(x, y, z, yaw=0.0, k=1.0):
+    """A field camera on a wooden tripod, aimed up the hill."""
+    wood = _wood("tripodwood", (1.1, .85, .62), .9)
+    for i in range(3):
+        a = TAU * i / 3 + .5
+        st.tube("tripod", [(x + .40 * k * math.cos(a), y + .40 * k * math.sin(a), z - .04), (x + .2 * k * math.cos(a), y + .2 * k * math.sin(a), z + .55 * k), (x + .03 * math.cos(a), y + .03 * math.sin(a), z + 1.10 * k)], .020 * k, wood)
+    st.lathe("tripodhead", [(0, 0), (.07 * k, 0), (.07 * k, .05 * k), (0, .05 * k)], hell._metal("tripodsteel", (1, 1, 1), 1.0, .3), 24).location = (x, y, z + 1.08 * k)
+    o, = sc.load("Camera_01", ["Camera_01"])
+    sc.put(o, (x, y, z + 1.13 * k), (-.35, 0, yaw), 2.6 * k)
+
+
+def _wood(name, mul=(1, .82, .62), val=.8, scale=.9):
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m, n, b = st.material(name)
+    c, r, d = sc.photo(n, "old_wood_floor", scale, .0, n.add("ShaderNodeTexCoord").outputs["Object"])
+    n.link(sc._mul(n, n.add("ShaderNodeHueSaturation", {"Saturation": .8, "Value": val, "Color": c}).outputs[0], mul), b.inputs["Base Color"])
+    n.link(r, b.inputs["Roughness"])
+    n.link(n.add("ShaderNodeBump", {"Height": d, "Strength": .8, "Distance": .012}).outputs[0], b.inputs["Normal"])
+    return m
 
 
 def nz_hill(ctx):
-    """A desert hillside in southern Peru with a giant cat drawn on it. show=faint: worn almost to nothing, a team spots it. show=clean: people with brooms bringing its lines back. show=sunset: finished, glowing in the last light."""
+    """A desert hillside in southern Peru with a giant cat drawn on it. show=faint: worn almost to nothing. clean: its lines come back out of the dust, one after another. sunset: whole again, in the last light."""
     F, fps, r = ctx.frames, ctx.fps, random.Random(2020)
     show = ctx.p.get("show", "faint")
-    if show == "sunset":
-        sky._daysky((.050, .085, .230), (1.0, .50, .24), .85, .60)
-    else:
-        sky._daysky((.080, .220, .540), (.88, .84, .74), .98, .30)
+    look = "dusk" if show == "sunset" else "desert"
+    sc.mood(look, (1, 5, 2), (-9.0, -3.2, 2.6) if show == "sunset" else (-7.5, -3.5, 5.0))
     k = .74
     cs = math.cos(SL)
-    art = _place(_cat(), 0, 0, k)
-    art = [np.stack([p[:, 0] + HX0, HY0 + .35 + p[:, 1] * cs], -1) for p in art]
-    n = lambda x, y: de._waves(x * 1.4, y * 1.4, 44, 18, .8, 9)
-    power = {"faint": lambda x, y: np.clip(.30 + .30 * n(x, y), .05, .55), "clean": lambda x, y: np.where(x + .5 * n(x, y) < 2.4, .97, np.clip(.30 + .3 * n(x, y), .05, .5)), "sunset": 1.0}[show]
-    d = lambda x, y: _dist(x, HY0 + .35 + (y - HY0 - .35), art)
-    _desert("hillface", (-8, 11), (-5.6, 13.5), (900, 900), _slope, d, .066, power)
-    st.terrain("around", 170, 120, lambda x, y: -.6 if y < 30 else -.6 + .5 * st.fbm(x, y, 9, 4, 2), _get("sandfar", (.170, .095, .062), (.400, .255, .170), (.9, .98), .8, .8, 10), (0, 40))
-    _ranges(ctx)
-    z = lambda x, y: float(_slope(np.array([[float(x)]]), np.array([[float(y)]]))[0, 0])
+    art = [np.stack([p[:, 0] + HX0, HY0 + .35 + p[:, 1] * cs], -1) for p in _place(_cat(), 0, 0, k)]
+    n = lambda x, y: sc.waves(x * 1.4, y * 1.4, 44, 18, .8, 9)
+    worn = lambda x, y: np.clip(.30 + .28 * n(x, y), .06, .50)
+    X0, X1 = HX0 - .4, HX0 + 10.9 * k
+    mat = _pampa("pampaclean", None, (X0 - .3, X1 + .8, int(F * .86), .5)) if show == "clean" else _pampa()
+    _desert("hillface", (-9, 12), (-5.6, 13.5), (1000, 900), _slope, lambda x, y: _dist(x, y, art), .066, 1.0 if show == "sunset" else worn, mat, along=lambda x, y: x)
+    _far()
+    z = _z(_slope)
     spots = []
-    while len(spots) < 620:
-        x, y = r.uniform(-7, 9), r.uniform(-3.4, 11)
-        if min(np.abs(_dist(np.array([[x]]), np.array([[y]]), art)).min(), 9) > .13 and math.hypot(x + 1.1, y + 2.5) > 1.0:
-            s = r.uniform(.022, .075) * (1.9 if r.random() < .05 and not (-3 < x < 5.6 and 3 < y < 8) else 1)
-            spots.append((x, y, z(x, y) + s * .15, s))
+    while len(spots) < 900:
+        x, y = r.uniform(-7.5, 10), r.uniform(-3.4, 11)
+        if _near(x, y, art) > .13 and math.hypot(x + 1.1, y + 2.5) > 1.0:
+            s = r.uniform(.018, .060) * (2.2 if r.random() < .07 and not (-3 < x < 5.6 and 3 < y < 8) else 1)
+            spots.append((x, y, z(x, y) - .01, s))
     _stones(r, spots)
-    path = _get("sandpath", (.330, .235, .145), (.600, .470, .310), (.85, .97), 2, .5, 16)
-    # people
+    _boulders([(x, y, z(x, y) - .12, s, a, i) for x, y, s, a, i in ((-5.6, 6.4, 1.3, 1, 0), (7.4, 4.3, 1.1, 2, 1), (6.6, 7.4, .9, 4, 2), (-5.0, 2.4, .9, 3, 2), (4.9, 1.0, .75, 5, 1), (8.2, 8.6, 1.4, .5, 0))])
     if show == "faint":
-        for i, (x, y, a, ar) in enumerate(((2.35, .75, 2.9, ((.3, .4), (2.1, .15))), (3.0, .55, 2.6, ((1.5, 1.5), (1.5, 1.5))), (3.65, 1.0, 2.9, ((.3, .4), (.4, .6))))):
-            dr.swing(_keeper((x, y, z(x, y)), a, i, .86, ar), ctx, .06, .7, i * 1.5, 2)
-        yel, steel = _get("tapeyellow", (.60, .40, .02), (.86, .64, .06), (.4, .6), 4, .1), _get("bikesteel", (.40, .41, .42), (.66, .67, .68), (.15, .3), 5, .1, metallic=.9)
-        for i in range(3):
-            a = TAU * i / 3 + .5
-            st.tube("tripod", [(1.60 + .36 * math.cos(a), .35 + .36 * math.sin(a), z(1.60, .35)), (1.60 + .1 * math.cos(a), .35 + .1 * math.sin(a), .8), (1.60, .35, 1.15)], .020, yel)
-        st.box("level", (.20, .26, .24), (1.60, .35, 1.28), yel, .04, (.25, 0, 0))
-        o = st.lathe("scope", [(0, 0), (.055, 0), (.06, .16), (.045, .30), (0, .30)], steel, 24)
-        o.location, o.rotation_euler = (1.60, .22, 1.27), (-1.15, 0, 0)
+        _tripod(2.75, .55, z(2.75, .55), 2.95)
     elif show == "clean":
-        broom, bristle = gs._wood("pegwood", (.180, .110, .055), (.460, .320, .190)), _get("strawbed", (.30, .190, .050), (.66, .48, .18), (.85, .98), 6, .8, 26)
-        cord = _get("whitecord", (.56, .55, .50), (.82, .81, .76), (.7, .9), 8, .3)
-        for i, (u, v, a) in enumerate(((3.75, 2.75, 2.5), (6.0, 4.75, -2.6), (5.9, .55, 2.4), (6.9, 2.6, -2.3), (8.6, 4.75, 2.6), (.35, 2.2, 2.7))):
-            x, y = HX0 + u * k, HY0 + .35 + v * k * cs - .10
-            g = _keeper((x, y, z(x, y) - .02), a, i, .50, ((1.15, .35), (1.35, .15)))
-            g.rotation_euler[0] = .0
-            el = [[c for c in s.children if c.name.startswith("elbow")][0] for s in g.children if s.name.startswith("shoulder")]
-            st.tube("broomstick", [(0, .25, -.10), (0, -.30, -.42), (0, -.95, -.80)], .018, broom, el[1])
-            b = st.lathe("broomhead", [(0, .16), (.03, .15), (.10, -.12), (.115, -.16), (0, -.14)], bristle, 18, el[1])
-            b.location, b.rotation_euler = (0, -1.02, -.85), (-1.05, 0, 0)
-            dr.swing(g, ctx, .20, 2.6 + .3 * r.random(), i * 1.1, 2, 2)
-            for j in range(4):                                # dust from the broom
-                o = dr.ball("puff", .05, bpy.data.materials.get("broomdust") or dr.glass("broomdust", (.85, .70, .50), .5), (0, 0, 0), None, .7, 12)
-                for f in range(0, F + 3, 3):
-                    t = (f / fps * .9 + j / 4 + i * .3) % 1
-                    o.location = (x + .35 * math.sin(-a) * -1 + .25 * t * (-1) ** j, y - .15, z(x, y - .15) + .06 + .30 * t)
-                    o.scale = (.4 + 1.6 * t,) * 3 if t < .92 else (.01,) * 3
-                    o.keyframe_insert("location", frame=f)
-                    o.keyframe_insert("scale", frame=f)
-        for u0, v0, u1, v1 in ((-.3, -.5, 10.9, -.5), (-.3, 6.8, 10.9, 6.8), (-.3, -.5, -.3, 6.8), (10.9, -.5, 10.9, 6.8)):
+        wood, cord = _wood("pegwood", (1, .78, .55), 1.0), _get("whitecord", (.56, .55, .50), (.82, .81, .76), (.7, .9), 8, .3)
+        for u0, v0, u1, v1 in ((-.4, -.5, 10.9, -.5), (-.4, 6.8, 10.9, 6.8), (-.4, -.5, -.4, 6.8), (10.9, -.5, 10.9, 6.8)):
             P = []
             for q in range(13):
                 x, y = HX0 + (u0 + (u1 - u0) * q / 12) * k, HY0 + .35 + (v0 + (v1 - v0) * q / 12) * k * cs
-                P.append((x, y, z(x, y) + .14))
+                P.append((x, y, z(x, y) + (.15 if q % 3 == 0 else .12)))
                 if q % 3 == 0:
-                    st.tube("peg", [(x, y, z(x, y) - .05), (x, y, z(x, y) + .1), (x, y, z(x, y) + .22)], .014, broom)
-            st.tube("cord", P, .006, cord)
-    else:
-        for i, (x, y, a) in enumerate(((3.1, 1.2, 2.9), (3.65, 1.35, 3.3))):
-            dr.swing(_keeper((x, y, z(x, y)), a, i, .86, ((.3, .4), (.3, .5))), ctx, .04, .5, i, 2)
-    for i in range(3):
-        o = dr.ball("whirl", .03, st.glow("dustgold", (1, .80, .55), .4), (0, 0, -9), None, 1, 6)
+                    st.tube("peg", [(x, y, z(x, y) - .05), (x, y, z(x, y) + .08), (x, y, z(x, y) + .20)], .015, wood)
+            st.tube("cord", P, .005, cord)
+        pts = np.concatenate(art)
+        T = F * .86 / fps
+
+        def place(i, t):                                      # dust lifts off the lines just as they come clean
+            life = 1.5
+            t0 = -life + (T + life) * ((i * .618) % 1)
+            u = (t - t0) / life
+            if not 0 <= u <= 1:
+                return 0, 40, -9, .01, 0
+            x = X0 + (X1 - X0) * max(0, min(1, t0 / T))
+            q = pts[np.abs(pts[:, 0] - x).argsort()[:24]]
+            p = q[(i * 7) % len(q)]
+            return p[0] + .35 * u, p[1] - .15, z(p[0], p[1]) + .06 + .40 * u, .35 + .9 * u, .30 * math.sin(math.pi * u) ** .8
+        stones._dirt(ctx, 34, place, .55, ((.58, .42, .29), (.78, .62, .46)), 7)
     if show == "sunset":
-        st.light("SUN", (-9, -2.5, 3.4), (1, 6, 2), 4.6, (1, .60, .30), .02)
-        q = st.light("AREA", (-1, -1, 6), (2, 5.5, 2), 420, (1, .78, .52), 3)
-        q.visible_camera = q.visible_glossy = False
-        st.light("AREA", (4.6, -4.8, 5), (0, 1, 1), 220, (.55, .66, 1), 3).visible_glossy = False
+        st.light("SUN", (-8.0, 1.8, 4.6), (1, 5, 2), 3.4, (1, .62, .26), .012)
+        st.light("AREA", (4.6, -4.8, 5), (0, 1, 1), 160, (.62, .72, 1), 3).visible_glossy = False
     else:
-        st.light("SUN", (-7, -4, 7), (1, 5, 1), 4.2, (1, .90, .74), .012)
-        st.light("AREA", (3.8, -5.2, 5), (0, 0, 1), 150, (.86, .92, 1), 3).visible_glossy = False
-    st.motes(70, ((-3, 6), (-1, 7), (.3, 5)), .010, st.glow("dustgold2", (1, .84, .62), .9), F, (.5, 0, .10), 5)
+        st.light("AREA", (4.4, -5.0, 4.8), (.6, .6, .8), 130, (.66, .80, 1), 3).visible_glossy = False
+    st.motes(80, ((-3, 6), (-1, 7), (.3, 5)), .006, st.surface("mote_dust", (.5, .36, .22), (.8, .6, .4)), F, (.5, 0, .06), 5)
     st.camera((-.5, -8.0, 2.5), (.45, 1.8, 2.45), ctx.move, ctx.amount, F, 27, (1.6, 5, 2.2), 8)
-    st.grade((.78, .62, .48) if show != "sunset" else (.62, .36, .24), 26, 150, .30, .45, 1.15, .04)
-
-
-def _cessna(k=1.0):
-    """A little white sightseeing plane, nose toward -x."""
-    e = st.empty("cessna", (0, 0, 0))
-    white, red, dark = _get("planewhite", (.62, .62, .60), (.84, .84, .82), (.15, .3), 3, .05), _get("planered", (.40, .025, .018), (.66, .070, .045), (.2, .35), 3, .05), _get("darkpane", (.010, .013, .016), (.035, .042, .050), (.08, .2), 3, .05)
-    o = st.lathe("fuselage", [(0, -1.55), (.16, -1.50), (.30, -1.25), (.38, -.7), (.42, -.2), (.40, .3), (.24, 1.1), (.12, 2.2), (.05, 2.6), (0, 2.6)], white, 32, e)
-    o.rotation_euler, o.scale = (0, math.pi / 2, 0), (1.12, .86, 1)
-    st.box("stripe", (3.3, .70, .06), (.1, 0, -.02), red, .02, parent=e)
-    st.box("cabin", (1.05, .66, .36), (-.15, 0, .40), dark, .12, parent=e)
-    st.box("wing", (.86, 6.0, .10), (-.15, 0, .66), white, .045, parent=e)
-    for s in (-1, 1):
-        st.box("wingtip", (.86, .55, .105), (-.15, s * 2.75, .66), red, .045, parent=e)
-        st.tube("strut", [(-.15, s * .36, -.15), (-.15, s * .95, .25), (-.15, s * 1.55, .62)], .03, white, e)
-        st.tube("gearleg", [(-.1, s * .25, -.35), (-.1, s * .5, -.6), (-.1, s * .62, -.78)], .03, white, e)
-        w = st.lathe("wheel", [(0, .06), (.12, .06), (.15, 0), (.12, -.06), (0, -.06)], dark, 22, e)
-        w.location, w.rotation_euler = (-.1, s * .66, -.82), (math.pi / 2, 0, 0)
-    st.box("tailplane", (.5, 2.0, .06), (2.4, 0, .12), white, .03, parent=e)
-    st.box("fin", (.62, .07, .85), (2.42, 0, .50), red, .03, (0, .30, 0), e)
-    p = st.empty("prop", (-1.62, 0, 0), e)
-    st.box("blade", (.03, .11, 1.7), (0, 0, 0), dark, .012, parent=p)
-    e.scale = (k,) * 3
-    return e, p
+    sc.finish(look, .4 if show == "sunset" else 1.0, -.12 if show == "sunset" else 0)
 
 
 def nz_plain(ctx):
-    """From a rocky lookout: the whole desert plain far below covered in giant drawings, hummingbird, monkey, spider, and lines running dead straight to the mountains. A small plane circles."""
+    """From a rocky lookout: the whole desert plain far below covered in giant drawings, hummingbird, monkey, spider, killer whale, and lines running dead straight to the mountains."""
     F, fps, r = ctx.frames, ctx.fps, random.Random(1927)
-    sky._daysky((.070, .200, .500), (.95, .84, .70), .95, .40)
+    sc.mood("desert", (0, 16, -8), (-8, -3.0, 5.0))
     Z = -8.5
     art = _place(_bird(), -2.2, 14.0, .98, .12) + _place(_monkey(), -5.2, 26.5, 1.25, -.10) + _place(_spider(), 7.6, 24.5, 1.25, .2) + _place(_orca(), 1.5, 40, 1.9, .15) + _place(_person(), -11.5, 21, 1.3, .1)
     lines = [np.array(p, float) for p in (((-14, 12), (24, 62)), ((-13, 13.5), (18, 64)), ((13.5, 9), (2, 66)), ((-22, 30), (34, 41)), ((9, 7), (24, 36)), ((-9, 30), (-20, 64)), ((22, 20), (-2, 64)))]
@@ -343,108 +342,106 @@ def nz_plain(ctx):
             sg = [np.sign((q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])) for p, q in zip(s[:-1], s[1:])]
             b = np.where(np.abs(sg[0] + sg[1] + sg[2]) == 3, 0, b)
         return np.minimum(a, b / .12)
-    gz = lambda x, y: Z + .16 * de._waves(x * .25, y * .25, 5, 16, .8, 12) - .5 * np.clip(np.sin(x * .33 + 1.4 * np.sin(y * .11)) - .93, 0, 1) * 8 * np.clip((np.abs(x - 4) - 9) / 5, 0, 1)
-    _desert("plain", (-34, 40), (2, 70), (1150, 1050), gz, d, 1.0, 1.0, None, 1.7, .02)
-    _ranges(ctx, Z - .5, ys=(66, 88, 120))
-    # the lookout: a shelf of rock
-    rk = _get("lookoutrock", (.110, .055, .036), (.340, .205, .140), (.8, .96), 1.4, .9, 10)
+    wash = lambda x, y: np.clip(np.sin(x * .33 + 1.4 * np.sin(y * .11)) - .93, 0, 1) * 8 * np.clip((np.abs(x - 4) - 9) / 5, 0, 1)      # dry stream beds
+    rim = lambda x, y: np.clip(np.minimum.reduce([x + 34, 40 - x, 70 - y]) / 7, 0, 1)
+    gz = lambda x, y: Z + rim(x, y) * (.22 * sc.waves(x * .25, y * .25, 5, 16, .8, 12) + .05 * sc.waves(x, y, 8, 16, .8, 10) - .6 * wash(x, y))
+    fade = lambda x, y: np.clip(.86 + .22 * sc.waves(x * .6, y * .6, 14, 16, .8, 9), .55, 1)
+    _desert("plain", (-34, 40), (2, 70), (1150, 1050), gz, d, 1.0, fade, None, 1.7, .02)
+    _far(Z + .28, 104, 8, Z, gap=(-34, 40, 2, 70))
+    z = _z(gz)
+    # the lookout: a shelf of real rock with loose stones on it
     edge = lambda x: -.75 + .3 * math.sin(x * .9 + 1) + .35 * st.fbm(x, 3, 1.2, 4, 2)
-    st.terrain("lookout", 16, 420, lambda x, y: ((.06 * st.fbm(x, y, .8, 6, 4)) * (1 - _bump(x, y, -1.1, -2.5, 1.3)) if y < edge(x) else -min(7.8, (y - edge(x)) * 6 + .5 * st.fbm(x, y, .5, 4, 7))), rk, (.6, -3.4))
-    st.terrain("lookoutskin", .01, 1, lambda x, y: -20, rk)
-    spots = [(x, y, .02, s) for x, y, s in ((r.uniform(-4, 5), r.uniform(-3.5, -1.1), r.uniform(.03, .13)) for _ in range(90)) if math.hypot(x + 1.1, y + 2.5) > 1.0]
-    _stones(r, spots)
-    # plane and its shadow
-    P, prop = _cessna(.80)
-    sh = st.light("SUN", (-8, -3, 9), (0, 12, 0), 4.2, (1, .90, .74), .010)
-    for f in range(0, F + 2, 2):
-        t = f / fps
-        P.location = (5.4 - 1.0 * t, 19.0 + .25 * t, -2.2 + .10 * math.sin(t * .9))
-        P.rotation_euler = (.16 + .04 * math.sin(t * .8), -.02, -.18)
-        P.keyframe_insert("location", frame=f)
-        P.keyframe_insert("rotation_euler", frame=f)
-        prop.rotation_euler = (f * 1.9, 0, 0)
-        prop.keyframe_insert("rotation_euler", frame=f)
-    st.light("AREA", (-3.4, -5.4, 4.6), (-.6, -1.5, .8), 160, (1, .92, .82), 2.4).visible_glossy = False
+    keep = lambda x, y: 1 - math.exp(-((x + 1.1) / 1.2) ** 2 - ((y + 2.5) / 1.2) ** 2)
+    top = lambda x, y: (.045 * st.fbm(x, y, 1.6, 4, 4) + .030 * st.fbm(x, y, .30, 5, 9)) * keep(x, y)
+    st.terrain("lookout", 16, 460, lambda x, y: top(x, y) if y < edge(x) else -min(7.8, (y - edge(x)) * 6 + .5 * st.fbm(x, y, .5, 4, 7)), _pampa(), (.6, -3.4))
+    _stones(r, [(x, y, top(x, y) - .01, s) for x, y, s in ((r.uniform(-4, 5), r.uniform(-4.2, -.9), r.uniform(.016, .07)) for _ in range(230)) if y < edge(x) - .1 and math.hypot(x + 1.1, y + 2.5) > .9])
+    _boulders([(2.45, -1.55, -.10, .95, 1.0, 0), (3.5, -2.1, -.10, .7, 3.0, 1), (-3.0, -1.35, -.08, .8, 5.0, 2), (1.55, -1.25, -.05, .38, 2.0, 2)])
+    st.light("AREA", (-3.4, -5.4, 4.6), (-.6, -1.5, .8), 90, (1, .92, .82), 2.4).visible_glossy = False
+    st.motes(70, ((-4, 6), (0, 9), (-3, 4)), .008, st.surface("mote_dust", (.5, .36, .22), (.8, .6, .4)), F, (.8, 0, .05), 5)
     st.camera((-.5, -7.2, 5.6), (.45, 3.2, -.75), ctx.move, ctx.amount, F, 27, (1.6, 16, -7), 9)
-    st.grade((.80, .66, .54), 26, 130, .34, .4, 1.2, .04)
+    sc.finish("desert", .8)
 
 
 def nz_make(ctx):
-    """How it was done: people of the coast, two thousand years ago, lift dark stones off the desert skin and pile them at the side; the pale earth underneath becomes the line. A cord between two sticks keeps the curve true."""
+    """How it was done: a great spiral half drawn. One by one the dark stones move off the desert skin to the side, and the pale earth underneath becomes the line."""
     F, fps, r = ctx.frames, ctx.fps, random.Random(100)
-    sky._daysky((.060, .150, .390), (1.0, .68, .40), .92, .55)
-    a = np.linspace(0, 4.4 * math.pi, 170)                    # a great spiral, its outer end still being cleared
+    sc.mood("desert", (1, 4, 0), (-7.5, -2.0, 3.6))
+    a = np.linspace(0, 4.4 * math.pi, 260)                    # from the middle outward; the rest gets cleared during the shot
     R = .55 + 3.15 * a / a[-1]
     CX, CY = 1.75, 4.9
-    sp = [np.stack([CX + R * np.cos(a - 1.2), CY + R * 1.15 * np.sin(a - 1.2)], -1)]
+    sp = np.stack([CX + R * np.cos(a - 1.2), CY + R * 1.15 * np.sin(a - 1.2)], -1)
     far = [np.array([(-9, 17), (22, 30)], float), np.array([(6, 12), (-7, 34)], float)]
-    n = lambda x, y: de._waves(x * 2, y * 2, 4, 16, 1, 9)
-    cut = sp[0][-22:]
-    h = lambda x, y: .06 * de._waves(x * .7, y * .7, 12, 16, .7, 12) * np.clip(np.hypot(x + 1.1, y + 2.5) / 1.6 - .4, 0, 1)
-    todo = lambda x, y: np.where(_dist(x, y, [cut]) < .30, .12, 1.0)
-    _desert("flat", (-11, 15), (-6, 24), (1000, 1100), h, lambda x, y: _dist(x, y, sp + far), .145, todo, None, 1.5)
-    st.terrain("around", 190, 60, lambda x, y: -.35, _get("sandfar", (.170, .095, .062), (.400, .255, .170), (.9, .98), .8, .8, 10), (0, 60))
-    _ranges(ctx, -.5, ys=(48, 72, 105))
-    z = lambda x, y: float(h(np.array([[float(x)]]), np.array([[float(y)]]))[0, 0])
-    spots = []
-    while len(spots) < 700:
-        x, y = r.uniform(-6, 9), r.uniform(-3.6, 13)
-        D = float(_dist(np.array([[x]]), np.array([[y]]), sp).min())
-        if (D > .24 or float(_dist(np.array([[x]]), np.array([[y]]), [cut]).min()) < .26) and math.hypot(x + 1.1, y + 2.5) > 1.05:
-            s = r.uniform(.03, .095)
-            spots.append((x, y, z(x, y) + .2 * s, s))
-    for i in range(0, 148, 1):                                # stones banked along the finished edge
-        p, q = sp[0][i], sp[0][i + 1]
-        t = (q - p) / np.hypot(*(q - p))
-        for s_ in (-1, 1):
-            for _ in range(2):
-                g = r.uniform(.20, .30)
-                x, y = p[0] - s_ * t[1] * g + r.uniform(-.03, .03), p[1] + s_ * t[0] * g
-                s = r.uniform(.04, .085)
-                spots.append((x, y, z(x, y) + .3 * s, s))
+    A, B, W = 142.0, 259.0, .145                              # the front runs from point A to point B of the spiral
+    T = F * .90
+
+    def nearest(x, y):
+        """Distance to the spiral, and how far along it that is."""
+        d, u = np.full(x.shape, 99.0), np.full(x.shape, 999.0)
+        for i in range(len(sp) - 1):
+            p, v = sp[i], sp[i + 1] - sp[i]
+            t = np.clip(((x - p[0]) * v[0] + (y - p[1]) * v[1]) / (v @ v), 0, 1)
+            q = np.hypot(x - p[0] - t * v[0], y - p[1] - t * v[1])
+            u, d = np.where(q < d, i + t, u), np.minimum(d, q)
+        return d, u
+    h = lambda x, y: .07 * sc.waves(x * .7, y * .7, 12, 16, .7, 12) * np.clip(np.hypot(x + 1.1, y + 2.5) / 1.6 - .4, 0, 1)
+    keep = {}
+
+    def dist(x, y):
+        keep["d"], keep["u"] = nearest(x, y)
+        keep["f"] = _dist(x, y, far)
+        return np.minimum(keep["d"], keep["f"])
+    on = lambda x, y: np.where(keep["f"] < keep["d"], .9, np.where(keep["u"] < A, 1.0, 0.0))
+    _desert("flat", (-11, 15), (-6, 24), (1000, 1100), h, dist, W, on, _pampa("pampamake", None, (A, B + 4, int(T), 3.0)), 1.5, .45, along=lambda x, y: np.where(keep["f"] < keep["d"], 999.0, keep["u"]))
+    _far(0, 66, 13, -.35)
+    z = _z(h)
+    src = _pebbles()
+    cs, spots = lambda x, y: tuple(float(q[0, 0]) for q in nearest(np.array([[float(x)]]), np.array([[float(y)]]))), []
+    while len(spots) < 950:
+        x, y = r.uniform(-6.5, 9.5), r.uniform(-3.8, 13)
+        if cs(x, y)[0] > .27 and math.hypot(x + 1.1, y + 2.5) > 1.0:
+            s = r.uniform(.020, .062)
+            spots.append((x, y, z(x, y) - .01, s))
+
+    def bank(i, side, g):
+        p, t = sp[i], sp[min(i + 1, len(sp) - 1)] - sp[max(i - 1, 0)]
+        t = t / np.hypot(*t)
+        return p[0] - side * t[1] * g, p[1] + side * t[0] * g
+    for i in range(0, int(A)):                                # banked along the finished part
+        for side in (-1, 1):
+            for _ in range(1 + 2 * (R[i] > 1.2)):
+                x, y = bank(i, side, r.uniform(.21, .31))
+                spots.append((x, y, z(x, y) - .005, r.uniform(.036, .078)))
     _stones(r, spots)
-    # the diggers
-    end = sp[0][-23]
-    wick = _get("basketwick", (.16, .085, .035), (.38, .230, .110), (.85, .97), 12, .6)
-    st0 = bpy.data.materials["darkstone"]
-    who = [(sp[0][-14], 1.3, .42, ((1.25, .2), (1.35, .15))), (sp[0][-5], .3, .42, ((1.2, .3), (1.3, .2))), (sp[0][112], 2.0, .0, ((1.0, 1.0), (1.0, 1.0))), (sp[0][84], -1.0, .0, ((1.1, .9), (1.1, .9)))]
-    for i, (p, yaw, bend, ar) in enumerate(who):
-        side = np.array([p[0] - CX, p[1] - CY])
-        side /= np.hypot(*side)
-        x, y = p[0] + side[0] * .42, p[1] + side[1] * .42
-        g = _peruvian((x, y, z(x, y)), 0, i, .92, ar)
-        yaw = math.atan2(side[0], -side[1]) + math.pi if bend else yaw
-        g.rotation_euler = (0, 0, yaw)
-        if bend:                                              # leaning over the line, a stone in both hands
-            t = st.empty("lean", g.location)
-            t.rotation_euler = (0, 0, yaw)
-            g.parent, g.location, g.rotation_euler = t, (0, .18, -.03), (bend, 0, 0)
-            for f in range(0, F + 3, 3):
-                q = .5 - .5 * math.cos(f / fps * 1.7 + i * 2)
-                g.rotation_euler = (bend * (.45 + .75 * q), 0, .15 * math.sin(f / fps * .85 + i))
-                g.keyframe_insert("rotation_euler", frame=f)
-            st.rock("heldstone", (.13, .11, .09), st0, i, 3, .35, g).location = (0, -.46, .86)
-        else:
-            b = st.lathe("stonebasket", [(0, 0), (.17, 0), (.25, .20), (.28, .32), (.25, .30), (0, .24)], wick, 28, g)
-            b.location = (0, -.38, .98)
-            for q in range(8):
-                st.rock("load", (.075, .065, .055), st0, q, 2, .4, b).location = (r.uniform(-.14, .14), r.uniform(-.14, .14), .30 + r.uniform(0, .07))
-            dr.swing(g, ctx, .06, 1.1, i, 2)
-    # the cord: a post in the middle, a woman walking the curve with the other end
-    wood, cord = gs._wood("pegwood", (.180, .110, .055), (.460, .320, .190)), _get("whitecord", (.56, .55, .50), (.82, .81, .76), (.7, .9), 8, .3)
-    st.tube("stake", [(CX, CY, -.1), (CX, CY, .5), (CX + .02, CY, 1.15)], .040, wood)
-    p = sp[0][60]
-    x, y = p[0] + .0, p[1] + .45
-    g = _peruvian((x, y, z(x, y)), math.atan2(CX - x, -(CY - y)), 5, .92, ((1.35, .2), (.3, .5)))
-    dr.swing(g, ctx, .04, .8, 0, 2)
-    st.tube("cord", [(CX, CY, .95), ((CX + x) / 2, (CY + y) / 2, .90), (x * .85 + CX * .15, y * .85 + CY * .15, 1.12)], .011, cord)
-    g = _peruvian((4.5, 9.6, z(4.5, 9.6)), .3, 7, .92, ((.4, .5), (2.2, .2)))
-    dr.swing(g, ctx, .05, .6, 2, 2)
-    st.light("SUN", (-9, -2, 4.6), (1, 5, 0), 4.6, (1, .74, .46), .015)
-    st.light("AREA", (3.8, -5.4, 5), (0, 0, 1), 210, (.72, .82, 1), 3).visible_glossy = False
-    st.motes(90, ((-3, 6), (-1, 8), (.1, 2.5)), .010, st.glow("dustgold2", (1, .84, .62), .9), F, (.7, 0, .12), 5)
+    for i in range(int(A), len(sp) - 1):                      # still on the line: each hops aside as the front reaches it
+        for j in range(5):
+            s, side = r.uniform(.034, .078), (-1, 1)[j % 2]
+            x0, y0 = bank(i, side, r.uniform(.0, .13))
+            x1, y1 = bank(i, side, r.uniform(.22, .34))
+            o = sc.put(src[(i + j) % 4], (x0, y0, z(x0, y0) - .005), (r.uniform(-.4, .4), r.uniform(-.4, .4), r.uniform(0, 6.3)), s * 9)
+            f0 = T * (i - A) / (B + 4 - A) - r.uniform(2, 9)
+            e0, tip = tuple(o.rotation_euler), r.uniform(1.2, 2.8) * side
+            for q in range(5):
+                u = q / 4
+                f = max(0, f0) + u * 10
+                o.location = (x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z(x0, y0) - .005 + .22 * math.sin(math.pi * u) * (.6 + s * 8))
+                o.rotation_euler = (e0[0], e0[1] + tip * u, e0[2] + .8 * u)
+                o.keyframe_insert("location", frame=f)
+                o.keyframe_insert("rotation_euler", frame=f)
+
+    def place(i, t):
+        life = 1.0
+        t0 = -life + (T / fps + life) * ((i * .618) % 1)
+        u = (t - t0) / life
+        if not 0 <= u <= 1:
+            return 0, 40, -9, .01, 0
+        p = sp[int(max(A, min(B, A + (B + 4 - A) * t0 * fps / T)))]
+        return p[0] + .30 * u, p[1] - .1, .06 + .22 * u, .3 + .7 * u, .26 * math.sin(math.pi * u) ** .8
+    stones._dirt(ctx, 22, place, .5, ((.58, .42, .29), (.78, .62, .46)), 7)
+    _boulders([(5.9, 2.4, -.10, .8, 1, 0), (-4.4, 3.2, -.10, 1.0, 3, 1), (7.0, 9.8, -.10, 1.2, 2, 2), (-3.4, 10.4, -.1, .9, 5, 0)])
+    st.light("AREA", (4.4, -5.0, 4.8), (.6, .6, .8), 120, (.66, .80, 1), 3).visible_glossy = False
+    st.motes(80, ((-3, 6), (-1, 8), (.1, 2.5)), .006, st.surface("mote_dust", (.5, .36, .22), (.8, .6, .4)), F, (.7, 0, .05), 5)
     st.camera((-.5, -8.0, 4.2), (.50, 2.2, 1.35), ctx.move, ctx.amount, F, 28, (1.7, 4.6, .4), 8)
-    st.grade((.80, .52, .34), 24, 130, .32, .45, 1.15, .04)
+    sc.finish("desert")
 
 
 CATPIX = ("..#....#........",
@@ -459,12 +456,40 @@ CATPIX = ("..#....#........",
           "...##.##..##.##.",
           "...##.##..##.##.",
           "...#..#...#..#..")
+YARN = (((.30, .026, .020), (.46, .060, .040)), ((.50, .31, .08), (.70, .49, .17)), ((.026, .048, .115), (.060, .105, .230)), ((.052, .095, .040), (.120, .200, .085)), ((.54, .47, .35), (.74, .67, .53)), ((.014, .011, .012), (.040, .032, .034)), ((.46, .13, .026), (.68, .27, .07)))
 
 
-def _cloth(name, W, H, loc, cols, rows, base, seed=1, parent=None, rot=(0, 0, 0), done=1.0, wave=.02):
+def _yarn(i, ball=False):
+    """Hand-spun dyed wool. In cloth: over-and-under threads you can count. On a ball: wound strands."""
+    name = ("ballyarn%d" if ball else "yarn%d") % (i % 7)
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m, n, b = st.material(name)
+    co = n.add("ShaderNodeTexCoord").outputs["Object"]
+    dye = n.add("ShaderNodeTexNoise", {"Vector": n.add("ShaderNodeMapping", {"Vector": co, "Scale": (1.5, 1.5, 9)}).outputs[0], "Scale": 2.2, "Detail": 6, "Roughness": .7}).outputs[0]
+    fuzz = n.add("ShaderNodeTexNoise", {"Vector": co, "Scale": 190, "Detail": 3}).outputs[0]
+    col = n.ramp(n.math("ADD", n.math("MULTIPLY", dye, .7), n.math("MULTIPLY", fuzz, .3)), [(.36, YARN[i % 7][0]), (.64, YARN[i % 7][1])])
+    if ball:
+        w = n.add("ShaderNodeTexWave", {"Vector": co, "Scale": 13, "Distortion": 7, "Detail": 2, "Detail Scale": .8}, bands_direction="DIAGONAL").outputs[1]
+        hgt, deep = n.math("ADD", w, n.math("MULTIPLY", fuzz, .5)), .016
+    else:
+        x, _, z = n.add("ShaderNodeSeparateXYZ", {0: co}).outputs[:3]
+        s = lambda v, f, p=0: n.math("SINE", n.math("ADD", n.math("MULTIPLY", v, f), p))
+        hgt = n.math("ADD", n.math("MULTIPLY", n.math("ABSOLUTE", s(z, 150)), n.math("ADD", 1.0, n.math("MULTIPLY", n.math("MULTIPLY", s(x, 210), s(z, 75)), .6))), n.math("MULTIPLY", fuzz, .5))
+        deep = .010
+        col = sc._mix(n, sc._ramp(n, hgt, .2, .9, .55, 0), col, sc._mul(n, col, (.35, .32, .32)))
+    if ball:
+        col = sc._mix(n, sc._ramp(n, w, .0, .45, .6, 0), col, sc._mul(n, col, (.30, .28, .28)))
+    n.link(col, b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = .95
+    b.inputs["Specular IOR Level"].default_value = .15
+    n.link(n.add("ShaderNodeBump", {"Height": hgt, "Strength": .9, "Distance": deep}).outputs[0], b.inputs["Normal"])
+    return m
+
+
+def _cloth(name, W, H, loc, cols, rows, base, parent=None, rot=(0, 0, 0), done=1.0, wave=.02, fringe=False):
     """Woven cloth with rows of cats in it. cols, rows: how many cats; done: how much is woven, from the bottom up."""
-    r = random.Random(seed)
-    pal = [_get("yarn%d" % i, *c, (.85, .97), 8, .6, 60) for i, c in enumerate((((.34, .030, .022), (.58, .080, .050)), ((.60, .40, .10), (.84, .64, .24)), ((.030, .055, .130), (.080, .140, .300)), ((.060, .110, .045), (.160, .260, .110)), ((.62, .56, .44), (.84, .78, .66)), ((.016, .012, .014), (.050, .040, .042)), ((.58, .17, .03), (.82, .34, .09))))]
     pw, ph = 18, 15
     nx, ny = cols * pw + 4, rows * ph + 4
     v, f, mi = [], [], []
@@ -472,7 +497,7 @@ def _cloth(name, W, H, loc, cols, rows, base, seed=1, parent=None, rot=(0, 0, 0)
     for j in range(keep + 1):
         for i in range(nx + 1):
             x, z = -W / 2 + W * i / nx, H * j / ny
-            v.append((x, wave * math.sin(x * 5 + z * 3) + wave * .5 * math.sin(z * 9 + x * 2), z))
+            v.append((x + .004 * math.sin(z * 7), wave * math.sin(x * 5 + z * 3) + wave * .5 * math.sin(z * 9 + x * 2) + wave * .8 * math.sin(x * 11) * (1 - z / H), z + .004 * math.sin(x * 9)))
     for j in range(keep):
         for i in range(nx):
             f.append((j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i))
@@ -490,207 +515,244 @@ def _cloth(name, W, H, loc, cols, rows, base, seed=1, parent=None, rot=(0, 0, 0)
                         c = (1, 4, 3, 6, 2)[(ci * 2 + cj * 3) % 5]
                         c = 4 if c == base else c
             mi.append(c)
-    o = st.mesh_obj(name, v, f, None, False, parent)
-    for m in pal:
-        o.data.materials.append(m)
+    o = st.mesh_obj(name, v, f, None, True, parent)
+    for i in range(7):
+        o.data.materials.append(_yarn(i))
     o.data.polygons.foreach_set("material_index", mi)
     s = o.modifiers.new("s", "SOLIDIFY")
     s.thickness = .018
     o.location, o.rotation_euler = loc, rot
+    if fringe:
+        r = random.Random(4)
+        for i in range(int(W / .035)):
+            x, L = -W / 2 + .035 * (i + .5), r.uniform(.13, .19)
+            st.tube("fringe", [(x, wave * math.sin(x * 5), .01), (x + r.uniform(-.01, .01), -.01, -L / 2), (x + r.uniform(-.02, .02), 0, -L)], .008, _yarn((1, 6)[i // 3 % 2]), o)
     return o
 
 
+def _clay(name, mul, val=1.0, tex="brown_mud_03", scale=.7):
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m, n, b = st.material(name)
+    c, q, d = sc.photo(n, tex, scale)
+    c2, q2, d2 = sc.photo(n, "worn_plaster_wall", scale * .45, .7)
+    c = sc._mix(n, .55, n.add("ShaderNodeHueSaturation", {"Saturation": .55, "Value": 1.5, "Color": c}).outputs[0], c2)
+    n.link(sc._mul(n, n.add("ShaderNodeHueSaturation", {"Saturation": .9, "Value": val, "Color": c}).outputs[0], mul), b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = .93
+    n.link(n.add("ShaderNodeBump", {"Height": sc._mix(n, .5, d, d2), "Strength": .9, "Distance": .035}).outputs[0], b.inputs["Normal"])
+    return m
+
+
 def nz_weave(ctx):
-    """An adobe room on the coast, long ago: a weaver at a tall loom with a cloth full of cats half finished, balls of bright yarn, finished cloths on the wall, and a view out to the desert."""
+    """An adobe room on the coast, long ago: a tall loom with a cloth full of cats half finished, balls of dyed wool, finished cloths on the wall, and the desert outside the window."""
     F, fps, r = ctx.frames, ctx.fps, random.Random(500)
-    sky._daysky((.080, .210, .500), (1.0, .80, .56), 1.2, .4)
-    adobe = _get("adobe", (.250, .150, .090), (.560, .390, .255), (.88, .98), 1.3, .8, 12)
+    sc.mood("desert", (.4, 2.4, .3), (-6.9, 7.1, 5.9), .8)
+    adobe = _clay("adobe", (1.0, .76, .56), 1.25)
     Y = 4.6
-    x, z = np.meshgrid(np.linspace(-6, 7.5, 420), np.linspace(-.1, 7.2, 300))
-    y = Y + .05 * de._waves(x, z, 5, 22, .8, 18)
-    WX, WZ, WW, WH = -2.0, 2.35, .80, .85
-    hole = (np.abs(x - WX) < WW - .05 * np.abs(z - WZ)) & (np.abs(z - WZ) < WH)
-    de._grid("adobewall", np.stack([x, y, z], -1), ~hole, adobe)
-    for s, sz, lo in ((-1, (.42, .55, 2 * WH + .5), (WX - WW - .16, Y + .36, WZ)), (1, (.42, .55, 2 * WH + .5), (WX + WW + .16, Y + .36, WZ)), (0, (2 * WW + .7, .55, .36), (WX, Y + .36, WZ - WH - .14)), (2, (2 * WW + .7, .55, .36), (WX, Y + .36, WZ + WH + .14))):
+    x, z = np.meshgrid(np.linspace(-6, 7.5, 640), np.linspace(-.1, 7.2, 420))
+    y = Y + .07 * sc.waves(x, z, 5, 22, .8, 18) + .02 * np.abs(np.sin(z * 7.5 + .3 * np.sin(x * 2)))          # hand-laid courses under the mud
+    WX, WZ, WW, WH = -2.0, 2.75, .80, .85
+    hole = (np.abs(x - WX) < WW - .05 * np.abs(z - WZ) + .03 * np.sin(z * 9)) & (np.abs(z - WZ) < WH + .03 * np.sin(x * 11))
+    sc.grid("adobewall", np.stack([x, y, z], -1), ~hole, adobe)
+    for sz, lo in (((.42, .55, 2 * WH + .5), (WX - WW - .16, Y + .33, WZ)), ((.42, .55, 2 * WH + .5), (WX + WW + .16, Y + .33, WZ)), ((2 * WW + .7, .55, .36), (WX, Y + .33, WZ - WH - .14)), ((2 * WW + .7, .55, .36), (WX, Y + .33, WZ + WH + .14))):
         st.box("reveal", sz, lo, adobe, .05)
-    st.terrain("outside", 120, 80, lambda x, y: .8 + .5 * st.fbm(x, y, 6, 4, 2) if y > Y + 3 else -1, _get("sandfar", (.170, .095, .062), (.400, .255, .170), (.9, .98), .8, .8, 10), (0, 63))
-    _ranges(ctx, .5, ys=(40, 60, 90))
-    st.terrain("earthfloor", 18, 260, lambda x, y: .03 * st.fbm(x, y, .9, 6, 3) * (1 - _bump(x, y, -1.1, -2.5, 1.2)), _get("earthfloor", (.170, .105, .066), (.390, .270, .175), (.88, .98), 1.5, .7, 14), (.7, -.5))
-    pole, cane = gs._wood("roofpole", (.090, .052, .028), (.270, .170, .098)), _get("cane", (.26, .19, .060), (.56, .45, .19), (.4, .65), 5, .2)
+    st.tube("lintel", [(WX - WW - .35, Y - .02, WZ + WH + .10), (WX, Y - .03, WZ + WH + .12), (WX + WW + .35, Y - .02, WZ + WH + .10)], .085, _wood("roofpole", (.95, .72, .52), .62))
+    st.terrain("outside", 120, 160, lambda x, y: -.3 + .5 * st.fbm(x, y, 6, 4, 2) if y > Y + 3 else -1, _pampa(), (0, 63))
+    stones._range((1, .80, .66), .95, 60, 6)
+    st.terrain("earthfloor", 18, 320, lambda x, y: .035 * st.fbm(x, y, .9, 7, 3) * (1 - _bump(x, y, -1.1, -2.5, 1.2)), _clay("earthfloor", (.86, .64, .47), 1.0, "brown_mud_03", .5), (.7, -.5))
+    _stones(r, [(x, y, 0, r.uniform(.006, .016)) for x, y in ((r.uniform(-5, 6), r.uniform(-4, 4.4)) for _ in range(120)) if math.hypot(x + 1.1, y + 2.5) > .9])
+    pole, cane = _wood("roofpole"), _wood("cane", (1.15, .92, .55), 1.15, 1.6)
     for i in range(7):
         x = -4.6 + 1.65 * i
         st.tube("beam", [(x, -4, 6.0), (x + .06, 0, 5.94), (x, Y + .2, 5.9)], .11, pole)
     for i in range(84):
         yy = -3.6 + .1 * i
         st.tube("roofcane", [(-5.5, yy, 6.14 + r.uniform(-.02, .02)), (.8, yy + r.uniform(-.04, .04), 6.14), (7.2, yy, 6.14)], .036, cane)
-    # loom
+    # the loom
     LX, LY, LW, LH = 1.75, 2.9, 2.55, 3.35
     for s in (-1, 1):
-        st.tube("loompost", [(LX + s * (LW / 2 + .20), LY, -.05), (LX + s * (LW / 2 + .20), LY + .02, 2), (LX + s * (LW / 2 + .20), LY + .10, 4.25)], .075, pole)
-    for zz, w in ((.42, .060), (4.0, .060)):
-        st.tube("loombar", [(LX - LW / 2 - .42, LY - .04 + .02 * zz, zz), (LX, LY - .04 + .02 * zz, zz), (LX + LW / 2 + .42, LY - .04 + .02 * zz, zz)], w, pole)
-    cl = _cloth("loomcloth", LW, LH, (LX, LY - .03, .48), 4, 6, 0, 3, None, (-.02, 0, 0), .56, .006)
-    warp = _get("warpyarn", (.56, .48, .34), (.80, .72, .56), (.85, .97), 8, .4)
+        x = LX + s * (LW / 2 + .20)
+        st.tube("loompost", [(x + .02 * s, LY, -.05), (x - .02, LY + .02, 1.3), (x + .03, LY + .04, 2.7), (x, LY + .10, 4.25)], .075, pole)
+        for zz in (.42, 4.0):                                 # rope lashings
+            st.tube("lashing", [(x + .092 * math.cos(i * .8), LY - .02 + .02 * zz + .115 * math.sin(i * .8), zz - .07 + .0045 * i) for i in range(36)], .013, _yarn(4, True))
+    for zz in (.42, 4.0):
+        st.tube("loombar", [(LX - LW / 2 - .42, LY - .04 + .02 * zz, zz), (LX, LY - .05 + .02 * zz, zz + .015), (LX + LW / 2 + .42, LY - .04 + .02 * zz, zz)], .06, pole)
+    _cloth("loomcloth", LW, LH, (LX, LY - .03, .48), 4, 6, 0, None, (-.02, 0, 0), .56, .006)
     wt = .48 + LH * .56
     v, f = [], []
-    for i in range(110):
-        x = LX - LW / 2 + LW * (i + .5) / 110
-        q = len(v)
-        w = .006
-        dy = .035 * (-1) ** i
+    for i in range(170):
+        x = LX - LW / 2 + LW * (i + .5) / 170
+        q, w, dy = len(v), .0045, .035 * (-1) ** i
         v += [(x - w, LY - .02, wt - .03), (x + w, LY - .02, wt - .03), (x + w, LY + .02 + dy, wt + .7), (x - w, LY + .02 + dy, wt + .7), (x + w, LY + .04, 3.98), (x - w, LY + .04, 3.98)]
         f += [(q, q + 1, q + 2, q + 3), (q + 3, q + 2, q + 4, q + 5)]
-    st.mesh_obj("warp", v, f, warp, False)
-    for zz in (wt + .42, wt + .85):
-        st.tube("heddle", [(LX - LW / 2 - .15, LY - .06, zz), (LX, LY - .06, zz), (LX + LW / 2 + .15, LY - .06, zz)], .026, cane)
-    # weaver, standing at the cloth
-    g = _peruvian((LX + .72, LY - .74, 0), math.pi + .30, 0, .98, ((1.55, .35), (1.7, .25)))
-    sh = [o for o in g.children if o.name.startswith("shoulder")]
-    for f_ in range(0, F + 2, 2):
-        t = f_ / fps
-        for i, s in enumerate(sh):
-            s.rotation_euler = (-(1.55 + .15 * i) + .10 * math.sin(t * 2.2 + i * 2), (-1) ** i * .1 + .20 * math.sin(t * 1.1 + i), 0)
-            s.keyframe_insert("rotation_euler", frame=f_)
-    dr.swing(g, ctx, .06, 1.1, 0, 2)
-    sh_ = [[c for c in s.children if c.name.startswith("elbow")][0] for s in sh]
-    st.tube("bobbin", [(-.10, 0, -.36), (0, 0, -.36), (.10, 0, -.36)], .030, _get("yarn1", (.60, .40, .10), (.84, .64, .24), (.85, .97), 8, .6, 60), sh_[1])
-    # a child winding yarn
-    g = _peruvian((3.65, 1.55, 0), -.75, 4, .64, ((1.2, .9), (1.2, .9)))
-    dr.swing(g, ctx, .12, 1.7, 1, 2)
-    dr.ball("woundball", .11, bpy.data.materials["yarn2"], (0, -.42, 1.02), g, 1, 18)
+    st.mesh_obj("warp", v, f, _yarn(4, True), False)
+    for i, zz in enumerate((wt + .42, wt + .85)):             # the rods that part the threads rise and fall a little
+        o = st.tube("heddle", [(LX - LW / 2 - .15, LY - .06, zz), (LX, LY - .06, zz), (LX + LW / 2 + .15, LY - .06, zz)], .026, cane)
+        for g in range(0, F + 3, 3):
+            o.location.z = .03 * math.sin(g / fps * 1.3 + i * math.pi)
+            o.keyframe_insert("location", frame=g)
+    e = st.empty("bobbin", (0, 0, 0))                         # a bobbin of gold wool hanging by its thread from the row being woven
+    bx = LX + .55
+    st.tube("bobbinstick", [(-.16, 0, 0), (0, 0, 0), (.16, 0, 0)], .014, cane, e)
+    dr.ball("bobbinwool", .055, _yarn(1, True), (0, 0, 0), e, .9, 20).scale = (1.7, 1, 1)
+    st.tube("bobbinthread", [(0, 0, 0), (0, .02, .30), (0, .06, .62)], .006, _yarn(1, True), e)
+    e.location = (bx, LY - .10, wt - .62)
+    for g in range(0, F + 3, 3):
+        e.rotation_euler = (0, .10 * math.sin(g / fps * 1.9), 0)
+        e.location.x = bx - .06 * math.sin(g / fps * 1.9)
+        e.keyframe_insert("rotation_euler", frame=g)
+        e.keyframe_insert("location", frame=g)
 
-    def yarnball(x, y, R, i, z=None):
-        m = bpy.data.materials["yarn%d" % (i % 7)]
-        c = (x, y, (R if z is None else z))
-        dr.ball("yarnball", R * .95, m, c, None, 1, 22)
-        for q in range(7):
+    wick, n, b = st.material("basketwick")
+    x_, y_, z_ = n.add("ShaderNodeSeparateXYZ", {0: n.add("ShaderNodeTexCoord").outputs["Object"]}).outputs[:3]
+    an = n.math("ARCTAN2", y_, x_)
+    row = n.math("SINE", n.math("MULTIPLY", z_, 130))
+    ov = n.math("ABSOLUTE", n.math("SINE", n.math("ADD", n.math("MULTIPLY", an, 18), n.math("MULTIPLY", n.math("ROUND", n.math("MULTIPLY", z_, 41.4)), 1.571))))
+    hh = n.math("MULTIPLY", n.math("ADD", n.math("MULTIPLY", row, .5), .5), n.math("ADD", .35, ov))
+    straw = n.add("ShaderNodeTexNoise", {"Vector": n.add("ShaderNodeCombineXYZ", {0: n.math("MULTIPLY", an, 3), 2: n.math("MULTIPLY", z_, 40)}).outputs[0], "Scale": 1.2, "Detail": 6}).outputs[0]
+    col = n.ramp(straw, [(.36, (.20, .115, .045)), (.62, (.44, .29, .135))])
+    n.link(sc._mix(n, sc._ramp(n, hh, .1, .7, .75, 0), col, sc._mul(n, col, (.25, .22, .20))), b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = .8
+    n.link(n.add("ShaderNodeBump", {"Height": hh, "Strength": 1.0, "Distance": .016}).outputs[0], b.inputs["Normal"])
+
+    def ball(x, y, z, R, i):
+        o = dr.ball("yarnball", R, _yarn(i, True), (x, y, z), None, .93, 34)
+        o.rotation_euler = (r.uniform(0, 3), r.uniform(0, 3), r.uniform(0, 3))
+        for q in range(9):                                    # the outermost turns stand proud
             a, b = r.uniform(0, TAU), r.uniform(0, math.pi)
             u, w = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a) * math.cos(b), math.cos(a) * math.cos(b), math.sin(b)])
-            st.tube("strand", [tuple(np.array(c) + R * (u * math.cos(t) + w * math.sin(t))) for t in np.linspace(0, TAU, 15)], R * .085, m)
-    wick = _get("basketwick", (.16, .085, .035), (.38, .230, .110), (.85, .97), 12, .6)
-    for bx, by, k in ((.05, 1.55, 1.25), (3.2, .75, 1.0)):
-        o = st.lathe("yarnbasket", [(0, 0), (.24, 0), (.34, .20), (.37, .33), (.39, .35), (.35, .33), (.31, .18), (0, .10)], wick, 36)
-        o.location, o.scale = (bx, by, 0), (k,) * 3
+            st.tube("strand", [tuple(np.array((x, y, z)) + R * .985 * (u * math.cos(t) + w * math.sin(t))) for t in np.linspace(0, TAU, 25)], R * .045, _yarn(i, True))
+    for x, y, k in ((.05, 1.55, 1.25), (3.5, .95, 1.0)):
+        o = st.lathe("yarnbasket", [(0, 0), (.24, 0), (.30, .08), (.34, .20), (.37, .33), (.39, .35), (.35, .33), (.31, .18), (0, .10)], wick, 64)
+        o.location, o.scale = (x, y, 0), (k,) * 3
         for q in range(7):
             a = TAU * q / 6
-            yarnball(bx + (.19 * k * math.cos(a) if q < 6 else 0), by + (.19 * k * math.sin(a) if q < 6 else 0), .125 * k, q, .30 * k + (.12 * k if q == 6 else 0))
-    for i, (x, y, R) in enumerate(((.80, .95, .13), (1.35, .70, .10), (2.35, .55, .12), (.45, .60, .09))):
-        yarnball(x, y, R, i + 1)
+            ball(x + (.19 * k * math.cos(a) if q < 6 else 0), y + (.19 * k * math.sin(a) if q < 6 else 0), .30 * k + (.12 * k if q == 6 else 0), .125 * k, q)
+    for i, (x, y, R) in enumerate(((.86, .95, .13), (1.45, .70, .10), (2.45, .85, .12), (.45, .60, .09))):
+        ball(x, y, R, R, i + 1)
     # finished cloths on the wall
-    _cloth("wallcloth", 1.35, 1.9, (-.05, Y - .12, 2.75), 2, 3, 2, 5)
-    _cloth("wallcloth", 1.55, 1.75, (4.35, Y - .12, 2.55), 2, 3, 5, 7)
-    st.tube("clothrod", [(-.85, Y - .12, 4.67), (-.05, Y - .12, 4.68), (.75, Y - .12, 4.67)], .030, cane)
-    st.tube("clothrod", [(3.45, Y - .12, 4.32), (4.35, Y - .12, 4.33), (5.25, Y - .12, 4.32)], .030, cane)
-    de._pots(r, [(-3.0, 3.6, 0, 1.0), (-2.35, 3.8, 0, .75), (-1.35, 3.95, 0, .85), (4.7, 3.6, 0, 1.05)])
-    st.light("SUN", (-6.5, 9.5, 6.2), (.4, 2.4, .3), 5.5, (1, .80, .54), .012)
+    _cloth("wallcloth", 1.35, 1.9, (-.05, Y - .16, 2.75), 2, 3, 2, wave=.022, fringe=True)
+    _cloth("wallcloth", 1.55, 1.75, (4.35, Y - .16, 2.55), 2, 3, 5, wave=.022, fringe=True)
+    st.tube("clothrod", [(-.85, Y - .16, 4.67), (-.05, Y - .16, 4.68), (.75, Y - .16, 4.67)], .030, cane)
+    st.tube("clothrod", [(3.45, Y - .16, 4.32), (4.35, Y - .16, 4.33), (5.25, Y - .16, 4.32)], .030, cane)
+    pot = [(0, 0), (.16, 0), (.30, .12), (.37, .30), (.34, .48), (.21, .60), (.165, .66), (.19, .74), (.205, .755), (.17, .74), (.14, .66), (.18, .58), (0, .50)]
+    for i, (x, y, k, m) in enumerate(((-3.0, 3.6, 1.15, 0), (-2.2, 3.85, .8, 1), (-1.35, 3.95, .95, 0), (4.75, 3.6, 1.2, 1))):
+        o = st.lathe("claypot", pot, (_clay("redclay", (.95, .50, .34), 1.05, scale=1.6), _clay("paleclay", (1.0, .78, .58), 1.25, scale=1.4))[m], 56)
+        o.location, o.scale, o.rotation_euler = (x, y, 0), (k, k, k * (1, .85, 1.1, .95)[i]), (0, 0, i)
     q = st.light("AREA", (WX, Y + .9, WZ + .2), (.9, .5, .8), 260, (1, .90, .76), 1.4)
     q.visible_camera = q.visible_glossy = False
-    q = st.light("AREA", (.4, -.6, 5.4), (LX, LY, 1.7), 330, (1, .86, .68), 1.8)
+    q = st.light("AREA", (.4, -.6, 5.4), (LX, LY, 1.7), 230, (1, .86, .68), 1.8)
     q.visible_camera = q.visible_glossy = False
-    st.light("AREA", (-3.4, -5, 4.6), (0, .4, 1), 210, (1, .88, .72), 2.6).visible_glossy = False
-    st.light("AREA", (4.8, -4, 5), (1.6, 2, 1.4), 200, (.66, .78, 1), 3).visible_glossy = False
-    st.motes(120, ((-2, 4), (0, 4.4), (.3, 4.6)), .008, st.glow("dustgold", (1, .86, .62), 2.0), F, (.05, 0, .06), 5)
+    st.light("AREA", (-3.4, -5, 4.6), (0, .4, 1), 130, (1, .88, .72), 2.6).visible_glossy = False
+    st.light("AREA", (4.8, -4, 5), (1.6, 2, 1.4), 110, (.66, .78, 1), 3).visible_glossy = False
+    st.motes(120, ((-2, 4), (0, 4.4), (.3, 4.6)), .006, st.glow("dustgold", (1, .86, .62), 1.4), F, (.05, 0, .06), 5)
     st.camera((-.5, -7.8, 2.6), (.50, 1.7, 2.25), ctx.move, ctx.amount, F, 29, (1.7, 2.7, 1.8), 7)
-    st.grade((.52, .38, .27), 11, 60, .10, .5, 1.1, .06)
+    st.grade((.70, .66, .62), 40, 300, .15, .5, 1.1, .10, .6)
 
 
 def _drone(ctx, loc, k, seed, target):
-    """A survey drone holding its place on the wind, a cone of scanning light under it."""
+    """A survey drone holding its place on the wind, a working light under it."""
     F, fps = ctx.frames, ctx.fps
     e = st.empty("drone", loc)
     e.scale = (k,) * 3
-    shell, dark = _get("droneshell", (.16, .17, .18), (.38, .39, .41), (.25, .4), 4, .1), _get("lampblack", (.012, .012, .012), (.04, .04, .04), (.4, .6), 3, .1)
-    st.box("body", (.52, .36, .17), (0, 0, 0), shell, .06, parent=e)
-    dr.ball("camera", .095, dark, (0, -.10, -.14), e, 1, 18)
-    dr.ball("lens", .045, st.glow("lensglow", (.35, .85, 1), 12), (0, -.15, -.18), e, 1, 12)
-    blur = dr.glass("rotorblur", (.55, .60, .66), .35)
+    shell, dark = _get("droneshell", (.050, .053, .058), (.075, .080, .085), (.30, .45), 40, .02), _get("lampblack", (.012, .012, .012), (.030, .030, .030), (.45, .6), 30, .03)
+    st.box("body", (.50, .30, .13), (0, 0, 0), shell, .05, parent=e)
+    st.box("battery", (.30, .20, .07), (0, .02, .08), dark, .02, parent=e)
+    st.tube("gimbal", [(-.08, -.10, -.06), (-.09, -.11, -.14), (0, -.11, -.19), (.09, -.11, -.14), (.08, -.10, -.06)], .012, dark, e)
+    dr.ball("camera", .070, dark, (0, -.11, -.14), e, 1, 24)
+    dr.ball("lens", .036, st.glow("lensglow", (.85, .95, 1), 14), (0, -.16, -.17), e, 1, 14)
+    blur = dr.glass("rotorblur", (.20, .22, .25), .22)
     for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-        st.tube("arm", [(sx * .18, sy * .12, .02), (sx * .36, sy * .28, .06), (sx * .52, sy * .42, .07)], .030, shell, e)
-        st.lathe("motor", [(0, .13), (.05, .13), (.055, 0), (0, 0)], dark, 18, e).location = (sx * .52, sy * .42, .03)
-        st.lathe("rotor", [(0, .004), (.30, .004), (.30, -.004), (0, -.004)], blur, 34, e).location = (sx * .52, sy * .42, .17)
-        b = st.box("rotorblade", (.58, .035, .008), (sx * .52, sy * .42, .17), dark, 0, parent=e)
+        st.tube("arm", [(sx * .18, sy * .12, .02), (sx * .36, sy * .28, .05), (sx * .52, sy * .42, .06)], .022, shell, e)
+        st.lathe("motor", [(0, .11), (.035, .11), (.045, .08), (.045, 0), (0, 0)], dark, 24, e).location = (sx * .52, sy * .42, .03)
+        st.lathe("rotor", [(0, .002), (.29, .002), (.29, -.002), (0, -.002)], blur, 40, e).location = (sx * .52, sy * .42, .155)
+        st.tube("skid", [(sx * .16, sy * .10, -.05), (sx * .20, sy * .14, -.16), (sx * .22, sy * .15, -.24)], .010, dark, e)
+        b = st.box("rotorblade", (.56, .030, .006), (sx * .52, sy * .42, .155), dark, 0, parent=e)
         for f in range(0, F + 2, 2):
             b.rotation_euler = (0, 0, f * 1.3 + i)
             b.keyframe_insert("rotation_euler", frame=f)
-        dr.ball("navlight", .024, st.glow(("navred", "navgreen")[sx > 0], ((1, .10, .05), (.10, 1, .30))[sx > 0], 26), (sx * .52, sy * .42, -.02), e, 1, 8)
+        dr.ball("navlight", .016, st.glow(("navred", "navgreen")[sx > 0], ((1, .10, .05), (.10, 1, .30))[sx > 0], 26), (sx * .52, sy * .42, .01), e, 1, 10)
     for f in range(0, F + 3, 3):
         t = f / fps
         e.location = (loc[0] + .10 * math.sin(t * .9 + seed), loc[1] + .08 * math.sin(t * .7 + seed * 2), loc[2] + .07 * math.sin(t * 1.3 + seed))
         e.rotation_euler = (.05 * math.sin(t * 1.1 + seed), .06 * math.sin(t * .9 + seed), .1 * seed)
         e.keyframe_insert("location", frame=f)
         e.keyframe_insert("rotation_euler", frame=f)
-    ly._beam((loc[0], loc[1], loc[2] - .15 * k), target, .04, 1.05, (.35, .80, 1), .10)
-    q = st.light("SPOT", (loc[0], loc[1], loc[2] - .3 * k), target, 420, (.50, .85, 1), .05, .62, .5)
+    q = st.light("SPOT", (loc[0], loc[1], loc[2] - .3 * k), target, 520, (.86, .94, 1), .05, .75, .6)
     q.visible_camera = False
     return e
 
 
 def nz_drone(ctx):
-    """Dusk in the desert. Drones sweep a hillside with beams of light, and where they pass, faint old figures light up one after another: little people, cats, a killer whale. A researcher follows on a laptop."""
+    """Nightfall in the desert. Survey drones light up a hillside, and where they pass, faint old figures come out one after another: little people, cats, a killer whale, a spider."""
     F, fps, r = ctx.frames, ctx.fps, random.Random(303)
-    sky._daysky((.010, .018, .070), (.62, .26, .24), .55, .45)
+    sc.mood("stars", (0, 3, 0))
     cs = math.cos(SL)
-    lay = [(_person(), -2.5, 5.1, .40), (_cat(), .10, 3.35, .235), (_orca(), 2.75, 4.7, .33), (_person(), 1.35, 5.75, .36), (_spider(), 3.75, 6.7, .24), (_cat(), -1.75, 7.3, .20), (_person(), 3.35, 3.0, .30)]
+    lay = [(_person(), -2.5, 5.1, .40), (_cat(), .10, 3.35, .235), (_orca(), 2.75, 4.7, .33), (_person(), 1.35, 5.75, .36), (_spider(), 3.75, 6.7, .24), (_cat(), -1.75, 7.3, .20), (_person(), -.60, 5.35, .27)]
     groups = [[np.stack([p[:, 0], y0 + (p[:, 1] - y0) * cs], -1) for p in _place(s, x0, y0, k)] for s, x0, y0, k in lay]
-    m, n, b, e = _pampa("pampaglow", (.30, .88, 1))
-    x, y = np.meshgrid(np.linspace(-8, 11, 900), np.linspace(-5.6, 13.5, 900))
+    m, n, b, e = _pampa("pampaglow", (.80, .92, 1))
+    x, y = np.meshgrid(np.linspace(-9, 12, 1000), np.linspace(-5.6, 13.5, 900))
     ds = [_dist(x, y, g) for g in groups]
-    D = np.minimum.reduce(ds)
     w = .030
-    L = np.clip((w * 1.6 - D) / w, 0, 1)
-    z = _slope(x, y)
-    o = de._grid("hillface", np.stack([x, y, z], -1), None, m)
-    o.data.attributes.new("line", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.stack([L, L * 0, np.full_like(L, .55)], -1).reshape(-1).astype("f"))
-    who = np.argmin(np.stack(ds), 0)                          # which figure each point belongs to: it lights up in its turn
-    o.data.attributes.new("turn", "FLOAT", "POINT").data.foreach_set("value", who.reshape(-1).astype("f"))
-    tn = n.add("ShaderNodeAttribute", attribute_name="turn").outputs["Fac"]
+    L = np.clip((w * 1.6 - np.minimum.reduce(ds)) / w, 0, 1)
+    o = sc.grid("hillface", np.stack([x, y, _slope(x, y)], -1), None, m)
+    o.data.attributes.new("line", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.stack([L, L * 0, np.full_like(L, .80)], -1).reshape(-1).astype("f"))
+    o.data.attributes.new("turn", "FLOAT", "POINT").data.foreach_set("value", np.argmin(np.stack(ds), 0).reshape(-1).astype("f"))      # which figure a point belongs to: it lights up in its turn
     clock = n.add("ShaderNodeValue")
     for f, v in ((0, 1.6), (F, 9.0)):
         clock.outputs[0].default_value = v
         clock.outputs[0].keyframe_insert("default_value", frame=f)
-    on = n.add("ShaderNodeMapRange", {"Value": n.math("SUBTRACT", clock.outputs[0], tn), "From Min": 0.0, "From Max": .7}).outputs[0]
-    ln = n.add("ShaderNodeSeparateXYZ", {0: n.add("ShaderNodeAttribute", attribute_name="line").outputs["Vector"]}).outputs[0]
-    n.link(n.math("MULTIPLY", n.math("MULTIPLY", on, ln), 3.2), b.inputs["Emission Strength"])
-    st.terrain("around", 170, 100, lambda x, y: -.6, _get("sandfar", (.170, .095, .062), (.400, .255, .170), (.9, .98), .8, .8, 10), (0, 40))
-    _ranges(ctx)
-    zf = lambda x, y: float(_slope(np.array([[float(x)]]), np.array([[float(y)]]))[0, 0])
-    spots = [(x, y, zf(x, y) + .01, r.uniform(.02, .08)) for x, y in ((r.uniform(-6, 8), r.uniform(-3.4, 11)) for _ in range(420)) if math.hypot(x + 1.1, y + 2.5) > 1.0]
-    _stones(r, spots)
-    for i, (l, k, t) in enumerate((((.9, 3.2, 4.55), .80, (1.0, 4.1)), ((3.7, 4.4, 5.9), .70, (3.7, 5.3)), ((-2.0, 5.0, 6.2), .62, (-1.9, 6.0)))):
+    on = sc._ramp(n, n.math("SUBTRACT", clock.outputs[0], n.add("ShaderNodeAttribute", attribute_name="turn").outputs["Fac"]), 0, .7)
+    n.link(n.math("MULTIPLY", n.math("MULTIPLY", on, e), .30), b.inputs["Emission Strength"])
+    _far()
+    zf = _z(_slope)
+    _stones(r, [(x, y, zf(x, y) - .01, r.uniform(.018, .060)) for x, y in ((r.uniform(-7, 9), r.uniform(-3.4, 11)) for _ in range(700)) if math.hypot(x + 1.1, y + 2.5) > 1.0 and min(_near(x, y, g) for g in groups) > .08])
+    _boulders([(x, y, zf(x, y) - .12, s, a, i) for x, y, s, a, i in ((-5.6, 6.4, 1.3, 1, 0), (7.4, 4.3, 1.1, 2, 1), (6.6, 7.4, .9, 4, 2), (-5.0, 2.4, .9, 3, 2), (8.2, 8.6, 1.4, .5, 0))])
+    for i, (l, k, t) in enumerate((((.9, 3.2, 4.75), .85, (1.0, 4.1)), ((3.7, 4.4, 6.0), .72, (3.7, 5.3)), ((-2.0, 5.0, 6.3), .62, (-1.9, 6.0)))):
         _drone(ctx, l, k, i + 1, (*t, zf(*t) - .1))
-    # the researcher's table
-    X, Yy = 3.0, .85
-    metal, dark = _get("tablemetal", (.20, .21, .22), (.42, .43, .45), (.25, .4), 4, .1, metallic=.6), _get("lampblack", (.012, .012, .012), (.04, .04, .04), (.4, .6), 3, .1)
-    st.box("tabletop", (1.35, .72, .05), (X, Yy, .82), metal, .015)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            st.tube("tableleg", [(X + sx * .58, Yy + sy * .28, 0), (X + sx * .56, Yy + sy * .26, .4), (X + sx * .54, Yy + sy * .24, .80)], .018, metal)
-    st.box("laptopbase", (.50, .34, .025), (X - .12, Yy, .86), dark, .01)
-    st.box("laptoplid", (.50, .02, .34), (X - .12, Yy - .19, 1.03), dark, .01, (.28, 0, 0))
-    st.box("screen", (.45, .006, .29), (X - .12, Yy - .172, 1.032), st.glow("screenglow", (.30, .75, 1), 3.0), 0, (.28, 0, 0))
-    q = st.light("AREA", (X - .12, Yy - .1, 1.05), (X - .1, Yy + 1.2, 1.35), 14, (.45, .80, 1), .4)
-    q.visible_camera = False
-    g = _keeper((X - .08, Yy + .62, 0), .05, 1, .90, ((1.1, .9), (1.1, .9)), False)
-    dr.swing(g, ctx, .04, .8, 0, 2)
-    g = _keeper((X + .95, Yy + .5, 0), 2.7, 0, .90, ((.3, .4), (2.2, .1)))
-    dr.swing(g, ctx, .05, .6, 1, 2)
-    st.box("case", (.72, .42, .34), (X + .95, Yy - .55, .19), _get("caseyellow", (.42, .26, .02), (.68, .46, .05), (.4, .6), 4, .2), .05, (0, 0, .3))
-    st.light("SUN", (8, 14, 4), (0, 3, 1), .9, (1, .46, .34), .05)
-    q = st.light("AREA", (-3, -4, 8), (1.5, 5, 2), 520, (.42, .54, 1), 5)
+    # the survey team's gear: a crate for a table, a laptop, a lantern
+    X, Y0 = 2.7, .75
+    crate, = sc.load("wooden_crate_02", ["wooden_crate_02_crate"])
+    sc.put(crate, (X, Y0, zf(X, Y0)), (0, 0, .15), 1.7)
+    T = sc.top(X, Y0, 4)
+    T = max(.62, min(1.1, zf(X, Y0) + crate.dimensions.z * 1.7)) if T < .2 else T
+    dark = bpy.data.materials["lampblack"]
+    st.box("tabletop", (1.25, .80, .05), (X, Y0, T + .025), _wood("tableplank", (.95, .72, .52), .8), .01, (0, 0, .15))
+    g = st.empty("laptop", (X - .12, Y0 - .05, T + .06))
+    g.rotation_euler = (0, 0, math.pi - .35)                  # its screen faces the lens
+    st.box("laptopbase", (.56, .38, .022), (0, 0, 0), dark, .008, parent=g)
+    q = st.empty("lid", (0, -.19, .01), g)
+    q.rotation_euler = (.25, 0, 0)
+    st.box("laptoplid", (.56, .016, .37), (0, 0, .19), dark, .006, parent=q)
+    sm, n2, b2 = st.material("surveyscreen")                  # an aerial picture of the hill
+    c, _, _ = sc.photo(n2, "aerial_sand", 1.2, .4)
+    b2.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    n2.link(sc._mul(n2, c, (1, .80, .62)), b2.inputs["Emission Color"])
+    b2.inputs["Emission Strength"].default_value = 2.2
+    st.box("screen", (.51, .004, .32), (0, .011, .19), sm, 0, parent=q)
+    for s in groups[1]:
+        p = (s - np.array([lay[1][1] + 5.5 * .235, lay[1][2] + 3.0 * .235 * cs])) * np.array([-.150, .19])
+        st.tube("screenline", [(a, .016, .19 + c) for a, c in p], .0035, st.glow("screenwhite", (1, .95, .80), 4), q)
+    for a in sc.load("Lantern_01", ["Lantern_01", "Lantern_01_glass"]):
+        sc.put(a, (X + .42, Y0 + .10, T + .05), (0, 0, .5), 1.9)
+    dr.ball("wick", .03, st.glow("wick", (1, .55, .18), 30), (X + .42, Y0 + .10, T + .24), None, 1.6, 14)
+    hell._glowlamp(ctx, (X + .42, Y0 - .15, T + .38), 22, .12, 3, (1, .62, .30), .05)
+    st.light("AREA", (-3.4, -5.0, 4.4), (-.4, -1, 1.0), 70, (1, .80, .62), 2.2).visible_glossy = False
+    q = st.light("AREA", (-3, -4, 8), (1.5, 5, 2), 260, (.50, .64, 1), 5)
     q.visible_glossy = False
-    st.light("AREA", (-3.4, -5.0, 4.4), (-.4, -1, 1.0), 150, (1, .78, .60), 2.2).visible_glossy = False
-    st.motes(80, ((-3, 6), (-1, 7), (.3, 6)), .009, st.glow("dustblue", (.50, .80, 1), 1.6), F, (.3, 0, .10), 5)
+    st.motes(70, ((-3, 6), (-1, 7), (.3, 6)), .006, st.glow("dustpale", (.80, .90, 1), .8), F, (.3, 0, .06), 5)
     st.camera((-.5, -8.0, 2.5), (.45, 1.8, 2.75), ctx.move, ctx.amount, F, 27, (1.6, 5, 2.4), 8)
-    st.grade((.16, .12, .20), 24, 130, .28, .6, .95, .10)
+    sc.finish("stars", 1.0, .1)
 
 
 ALL = (nz_hill, nz_plain, nz_make, nz_weave, nz_drone)
-DAY = ((1, .92, .80), (.82, .90, 1), 1.0)
+DAY = ((1, .88, .68), (.68, .82, 1), .95)
 _S = dict(at=(-1.15, -2.4, None), scale=.80, yaw=28, outfit="none", calm=.35, front=dict(at=(-.85, -3.0, None), yaw=0), light=DAY)
 SETS = {
     "nz_hill": dict(_S, hero=(1.6, 4.8, 1.9), look=(1.6, 5.0, 2.2), act="amazed", cam=((-.5, -8.0, 2.5), (.45, 1.8, 2.45), 27)),
     "nz_plain": dict(_S, hero=(1.4, 12, -7.5), look=(1.4, 10, -4.0), act="point", cam=((-.5, -7.2, 5.6), (.45, 3.2, -.75), 27)),
     "nz_make": dict(_S, hero=(1.7, 4.4, .6), look=(1.7, 4.2, .8), act="lean_in", cam=((-.5, -8.0, 4.2), (.50, 2.2, 1.35), 28), light=((1, .80, .56), (.72, .82, 1), 1.0)),
     "nz_weave": dict(_S, hero=(1.7, 2.8, 1.8), look=(1.7, 2.8, 2.1), act="amazed", cam=((-.5, -7.8, 2.6), (.50, 1.7, 2.25), 29), at=(-1.15, -2.3, 0), front=dict(at=(-.85, -2.9, 0), yaw=0), light=((1, .86, .66), (.70, .80, 1), .95)),
-    "nz_drone": dict(_S, hero=(1.6, 4.6, 2.4), look=(1.6, 5.0, 2.8), act="amazed", cam=((-.5, -8.0, 2.5), (.45, 1.8, 2.75), 27), light=((1, .78, .62), (.45, .62, 1), .9)),
+    "nz_drone": dict(_S, hero=(1.6, 4.6, 2.4), look=(1.6, 5.0, 2.8), act="amazed", cam=((-.5, -8.0, 2.5), (.45, 1.8, 2.75), 27), light=((1, .80, .62), (.45, .62, 1), .8)),
 }
