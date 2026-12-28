@@ -3,6 +3,7 @@
 Prints one JSON line per frame so the production manager reports real progress.
 """
 import json
+import math
 import os
 import sys
 import time
@@ -18,6 +19,8 @@ import look  # noqa: E402
 import scenes  # noqa: E402
 import staging  # noqa: E402
 import studio  # noqa: E402
+from bpy_extras.object_utils import world_to_camera_view  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 
 def graphics_card():
@@ -60,7 +63,39 @@ def main(spec):
         look.apply(spec["look"], spec["template"], ctx, staging.SETS[spec["template"]]["light"], spec.get("edge", 0))
     plan = spec.get("cuts") or [[0, "main"]]
     angles, cast = cuts.build(plan, frames), cuts.cast(plan, bpy.data.objects.get("host"))
-    film(spec, scn, r, lambda f: (cuts.camera_at(angles, f), cast(f))[0])
+    camera = lambda f: (cuts.camera_at(angles, f), cast(f))[0]
+    film(spec, scn, r, camera, quick(spec, scn, camera) if spec.get("host") and not spec.get("only") else {})
+
+
+QUICK = .025  # of the picture's width: a face that moves further than this between two drawn frames smears when the one between is worked out
+
+
+def too_far(a, b):
+    """a, b: two drawn frames, each (which eyes show, [(x, y) of points on the face, as shares of the picture's width])."""
+    seen = any(0 < x < 1 for x, _ in a[1] + b[1])
+    return seen and (a[0] != b[0] or max(math.dist(p, q) for p, q in zip(a[1], b[1])) > QUICK)
+
+
+def quick(spec, scn, camera):
+    """{frame: (width, samples)}: the skipped frames in which Milo looks up, nods or blinks too fast to be worked out from their neighbours."""
+    head, res = bpy.data.objects.get("head"), {}
+    if not head:
+        return res
+    kinds, tall = spec.get("cuts") or [[0, "main"]], spec["height"] / spec["width"]
+    eyes = [o for o in head.children if o.name.startswith(("eye", "lid"))]  # each is made tiny while the other kind shows
+
+    def face(f):
+        cam = camera(f)
+        scn.frame_set(f)
+        at = [world_to_camera_view(scn, cam, head.matrix_world @ Vector((x, -.42, .25))) for x in (-.2, .2)]
+        return [o.scale.x > .3 for o in eyes], [(p.x, p.y * tall) for p in at]
+
+    for a, b, step, w, n in spec.get("parts") or []:
+        if step != 2 or [k for f, k in kinds if f <= a][-1] == "detail":  # he is not in those
+            continue
+        seen = {f: face(f) for f in range(a, b, 2)}
+        res.update({f + 1: (w, n) for f in seen if f + 2 in seen and too_far(seen[f], seen[f + 2])})
+    return res
 
 
 def black(path):
@@ -72,8 +107,8 @@ def black(path):
     return float((a.reshape(-1, 4)[:, :3].max(1) < .012).mean())
 
 
-def film(spec, scn, r, camera):
-    """Render the frames that are wanted. camera(f): the camera for frame f."""
+def film(spec, scn, r, camera, extra=None):
+    """Render the frames that are wanted. camera(f): the camera for frame f. extra: skipped frames to draw as well, kept apart in the folder fill."""
     frames = spec["frames"]
     r.fps = spec["fps"]
     r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.compression = "PNG", "RGB", 15
@@ -111,9 +146,12 @@ def film(spec, scn, r, camera):
     how = {f: (w, n) for a, b, step, w, n in spec.get("parts") or [] for f in range(a, b, step)}  # size and samples may differ within a shot
     out.mkdir(parents=True, exist_ok=True)
     todo = spec.get("only") or sorted(how) or list(range(0, frames, spec.get("step", 1)))
+    extra = extra or {}
+    how.update(extra)
+    (out / "fill").mkdir(exist_ok=True) if extra else None
     last = None
-    for f in todo:
-        dst = out / f"{f:05d}.png"
+    for f in sorted({*todo, *extra}):
+        dst = out / ("fill" if f in extra else "") / f"{f:05d}.png"
         if dst.exists():
             continue
         t = time.time()
@@ -135,7 +173,7 @@ def film(spec, scn, r, camera):
             dark = black(tmp)
         last = dark
         os.replace(tmp, dst)  # a frame only gets its real name once it is complete
-        print(json.dumps({"frame": f, "sec": round(time.time() - t, 2)}), flush=True)
+        print(json.dumps({"filled" if f in extra else "frame": f, "sec": round(time.time() - t, 2)}), flush=True)
         for n in spec.get("try") or []:  # the same picture with fewer samples, to see how few this scene needs
             scn.cycles.samples, r.filepath = n, str(out / f"try{n}.png")
             bpy.ops.render.render(write_still=True)
