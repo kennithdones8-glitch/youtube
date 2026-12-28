@@ -67,7 +67,7 @@ def main(spec):
     film(spec, scn, r, camera, quick(spec, scn, camera) if spec.get("host") and not spec.get("only") else {})
 
 
-QUICK = .025  # of the picture's width: a face that moves further than this between two drawn frames smears when the one between is worked out
+QUICK = .018  # of the picture's width: a face that moves further than this between two drawn frames smears when the one between is worked out
 
 
 def too_far(a, b):
