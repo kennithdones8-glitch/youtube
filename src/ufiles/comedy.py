@@ -49,7 +49,7 @@ SELF = {"jay": "nervous", "moose": "happy", "nia": "deadpan", "pip": "happy", "m
 # what people wear changes from story to story; their faces, hair and glasses never do
 WARDROBE = {"jay": ((.90, .43, .02), (.12, .24, .52), (.62, .10, .08), (.78, .76, .70)), "moose": ((.045, .30, .27), (.55, .09, .06), (.80, .46, .05), (.16, .18, .40)), "nia": ((.30, .12, .55), (.05, .30, .30), (.75, .22, .10), (.80, .28, .42)),
             "pip": ((.85, .10, .16), (.95, .62, .10), (.20, .50, .30), (.55, .25, .60)), "mom": ((.05, .36, .22), (.62, .14, .20), (.14, .28, .50), (.72, .42, .10))}
-CAMS = ("wide", "full", "two", "close", "low")
+CAMS = ("wide", "full", "two", "close", "low", "board")  # board: the presentation in the living room fills the picture
 ONCE = ("backflip", "fall", "faint", "enter", "leave", "spin", "shoot")  # done once, not again in every cut of a long line
 # basketball that is really played (blender/plays.py), and the seconds each needs until the ball has landed
 PLAYS = {"drive": 1.5, "three": 2.5, "far": 2.9, "miss": 2.4, "cross": 2.0, "dunk": 2.1, "race": 2.6, "lead": 2.0, "drop": 1.5, "back": 1.6, "steal": 3.2}
@@ -259,7 +259,7 @@ def direct(s, seed=1):
             kind = x.get("cam") if k == 0 or cut or turned or x["act"] in ROOM and x["act"] not in ONCE else None
             if turned and len(then) == 4:
                 kind = then[3]
-            if x.get("cam") in ("horse", "party"):  # the whole line looks at it
+            if x.get("cam") in ("horse", "party", "board"):  # the whole line looks at it
                 kind = x["cam"]
             if not kind:
                 if x["scene"] != last_scene:

@@ -20,10 +20,10 @@
     "moose"
    ],
    "at": {
-    "jay": "right",
-    "moose": "left"
+    "moose": "center",
+    "jay": "far"
    },
-   "board": "OUR FRIENDSHIP|2026 RECAP|A great year for Moose"
+   "board": "OUR FRIENDSHIP: 2026|A great year for Moose| "
   },
   {
    "place": "living_room",
@@ -132,10 +132,40 @@
     "moose"
    ],
    "at": {
-    "jay": "right",
-    "moose": "left"
+    "moose": "center",
+    "jay": "far"
    },
-   "board": "THANK YOU, SHAREHOLDERS|See you in 2027"
+   "board": "OUR FRIENDSHIP: 2026|A great year for Moose| "
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "biscuit"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "biscuit": "floor"
+   },
+   "board": "BEST FRIEND OF THE YEAR|1. Biscuit|2. Jay's couch|3. ?"
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose",
+    "mom",
+    "pip"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "mom": "seat2",
+    "pip": "seat3"
+   },
+   "board": "MOOSE OWES JAY|$ ?"
   }
  ],
  "lines": [
@@ -221,7 +251,13 @@
    "mood": "neutral",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
-   "prop": "pen",
+   "prop": "paper",
+   "then": [
+    "and my little sister's",
+    "hold",
+    "neutral",
+    "close"
+   ],
    "react": {
     "moose": [
      "hips",
@@ -280,11 +316,30 @@
    "act": "point",
    "mood": "proud",
    "cam": "board",
-   "hit": "drum"
+   "hit": "drum",
+   "late": true,
+   "cuts": {
+    "0": {
+     "scene": 9,
+     "show": "moose",
+     "act": "point",
+     "mood": "proud",
+     "cam": "board"
+    }
+   }
   },
   {
    "who": "jay",
-   "line": "I lost to the dog?! And the couch?!",
+   "line": "I lost to the dog?!",
+   "scene": 5,
+   "act": "still",
+   "mood": "deadpan",
+   "cam": "close",
+   "show": "biscuit"
+  },
+  {
+   "who": "jay",
+   "line": "And the couch?!",
    "scene": 5,
    "act": "headgrab",
    "mood": "shocked",
@@ -309,6 +364,21 @@
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
    "prop": "pen",
+   "then": [
+    "and I turn that board",
+    "point",
+    "proud",
+    "wide"
+   ],
+   "cuts": {
+    "0": {
+     "scene": 10,
+     "show": "jay",
+     "act": "hold",
+     "mood": "angry",
+     "cam": "wide"
+    }
+   },
    "react": {
     "moose": [
      "still",
@@ -344,16 +414,30 @@
    "cam": "close",
    "how": "dry, low energy, telling a friend",
    "hit": "crickets",
-   "late": true
+   "cuts": {
+    "1": {
+     "scene": 6,
+     "show": "jay",
+     "act": "cheer",
+     "mood": "happy",
+     "cam": "close"
+    }
+   }
   },
   {
    "who": "moose",
    "line": "There's one last page. Emotional support, all year: six hundred and thirteen dollars.",
    "scene": 7,
-   "act": "point",
+   "act": "hips",
    "mood": "deadpan",
-   "cam": "board",
-   "hit": "sting"
+   "cam": "close",
+   "hit": "sting",
+   "then": [
+    "Emotional support, all",
+    "point",
+    "proud",
+    "board"
+   ]
   },
   {
    "who": "jay",
@@ -370,7 +454,7 @@
    "act": "hold",
    "mood": "happy",
    "cam": "close",
-   "prop": "pen",
+   "prop": "paper",
    "hit": "ding"
   },
   {

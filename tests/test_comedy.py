@@ -433,3 +433,12 @@ def test_the_first_sentence_is_the_joke():
     assert "setup" in comedy.slow(first("So my homeboy's broke."))[0]
     for f in ("npc", "podcast", "bodyguard", "old_me", "not_hungry", "shortcut", "light_weight", "grow_back", "cheat_day", "my_part", "hey_mama", "lag", "this_road", "on_the_house", "never_find_me", "other_school"):
         assert comedy.slow(json.loads((comedy.STORIES / f"{f}.json").read_text())) == [], f
+
+
+def test_the_presentation_fills_the_picture_and_is_built():
+    s = comedy.finish(json.loads((comedy.STORIES / "recap.json").read_text()))
+    assert comedy.check(s) + comedy.dull(s) + comedy.slow(s) == []
+    shots = comedy.direct(s, 4)["shots"]
+    ranks = [x["params"]["board"] for x in shots if x["camera"]["kind"] == "board" and "BEST" in x["params"]["board"]]
+    assert [r.split("|")[-1] for r in ranks] == ["3. ?", "3. Jay"]  # who came third is not given away
+    assert shots[0]["params"]["board"] == shots[-1]["params"]["board"] and shots[0]["camera"]["kind"] == shots[-1]["camera"]["kind"]  # it loops
