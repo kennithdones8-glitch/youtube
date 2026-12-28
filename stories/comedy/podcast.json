@@ -128,7 +128,7 @@
    "show": "moose",
    "act": "hold",
    "mood": "smug",
-   "cam": "close",
+   "cam": "wide",
    "how": "dry, low energy, telling a friend",
    "prop": "mic",
    "react": {
@@ -213,7 +213,8 @@
      "still",
      "happy"
     ]
-   }
+   },
+   "tears": "nia"
   },
   {
    "who": "nia",
@@ -222,7 +223,8 @@
    "act": "hold",
    "mood": "sad",
    "cam": "close",
-   "prop": "mic"
+   "prop": "mic",
+   "tears": "nia"
   },
   {
    "who": "jay",
@@ -282,6 +284,24 @@
      "still",
      "happy"
     ]
+   },
+   "cuts": {
+    "0": {
+     "scene": 2,
+     "show": "moose",
+     "act": "hold",
+     "mood": "smug",
+     "cam": "wide",
+     "prop": "mic"
+    },
+    "1": {
+     "scene": 2,
+     "show": "moose",
+     "act": "hold",
+     "mood": "happy",
+     "cam": "close",
+     "prop": "mic"
+    }
    }
   },
   {
