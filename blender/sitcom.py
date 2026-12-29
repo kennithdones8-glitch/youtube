@@ -248,6 +248,15 @@ def build(spec):
                 o.location, o.rotation_euler = people.ball_at(m["act"], f / fps), (f * .22, 0, .4)
                 o.keyframe_insert("location", frame=f)
                 o.keyframe_insert("rotation_euler", frame=f)
+        elif m.get("act") == "bonk":
+            o, P = places.prop("basketball"), face(who) + Matrix.Rotation(yaw * .5, 3, "Z") @ Vector((0, -.50, .02)) * size[who]
+            for f in range(n):
+                q = P + people.bonk_at(f / fps)
+                if q.z < .14:  # it bounces off, lower every time
+                    q.z = .14 + abs(q.z - .14) % .5 * .35
+                o.location, o.rotation_euler = q, (f * .30, 0, .4)
+                o.keyframe_insert("location", frame=f)
+                o.keyframe_insert("rotation_euler", frame=f)
         elif m.get("prop"):
             o = places.prop(m["prop"])
             o.parent = p.chest

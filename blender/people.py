@@ -1019,10 +1019,33 @@ def ball_at(act, t):
     return Vector((-.02 - .54 * k, -.52 + .10 * k, mix((HIP + .16 - .20 * a,), (2.50,), k)[0]))
 
 
+BONKS = (1.72, 2.45, 2.95, 3.45)  # when the ball meets the face
+
+
+def _bonk(t, d, b1, b2, e):  # a ball in the face, four times, and not one hand comes up to stop it
+    k = max((math.exp(-(t - h) / .13) * min(1, (t - h) / .03) for h in BONKS if t >= h), default=0)
+    dizzy = ease(t, BONKS[-1] + .3, BONKS[-1] + .8)
+    return {"head": (-.62 * k, .10 * dizzy * math.sin(t * 5), 0), "chest": (-.16 * k, 0, 0), "shut": min(1, 1.5 * k), "sway": .03 * dizzy * math.sin(t * 5)}
+
+
+def bonk_at(t):
+    """Where the ball is, seen from the face it keeps hitting: in from the left of the lens, back out, in again, and then away over the floor."""
+    way = Vector((-.62, -.80, .10))
+    if t < BONKS[0]:
+        u = min(1, (BONKS[0] - t) / .42)
+        return way * 4.2 * u + Vector((0, 0, .45 * math.sin(math.pi * u)))
+    for a, b in zip(BONKS, BONKS[1:]):
+        if t < b:
+            u = (t - a) / (b - a)
+            return way * 3.0 * u * (1 - u) + Vector((0, 0, 1.1 * u * (1 - u)))
+    u = t - BONKS[-1]
+    return way * 1.5 * u + Vector((-.5 * u, 0, .9 * u - 4.2 * u * u))
+
+
 def _still(t, d, b1, b2, e):
     return {}
 
 
 ACTS = {k[1:]: v for k, v in list(globals().items()) if k.startswith("_") and k[1:] in
-        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver")}
+        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver", "bonk")}
 BIG = ("dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "walk", "run", "cheer", "dribble", "shoot")  # moves that need the whole body in the picture
