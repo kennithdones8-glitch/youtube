@@ -59,6 +59,17 @@
     "moose": "left",
     "boss": "behind"
    }
+  },
+  {
+   "place": "burger",
+   "people": [
+    "jay",
+    "boss"
+   ],
+   "at": {
+    "jay": "right",
+    "boss": "behind"
+   }
   }
  ],
  "lines": [
@@ -260,7 +271,7 @@
   {
    "who": "jay",
    "line": "So I lose it, bro. I run to Big Bun, I get one burger, just one f***ing burger, and it's right here, it's touching my lips, and I hear,",
-   "scene": 3,
+   "scene": 4,
    "aside": true,
    "show": "jay",
    "act": "hold",
@@ -269,10 +280,6 @@
    "how": "dry, low energy, telling a friend",
    "prop": "burger",
    "react": {
-    "moose": [
-     "crossed",
-     "deadpan"
-    ],
     "boss": [
      "still",
      "neutral"

@@ -206,14 +206,13 @@
   {
    "who": "jay",
    "line": "So now they got flashlights, they got dogs, they got a f***ing helicopter, everybody's yelling his name, and I run home to get my jacket, and I walk in the kitchen,",
-   "scene": 4,
+   "scene": 2,
    "aside": true,
-   "show": "moose",
-   "act": "hold",
-   "mood": "happy",
+   "show": "jay",
+   "act": "headgrab",
+   "mood": "shocked",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
-   "prop": "plate",
    "react": {
     "jay": [
      "still",
@@ -225,7 +224,23 @@
     ]
    },
    "hit": "sting",
-   "late": true
+   "late": true,
+   "then": [
+    "and I walk in the kitchen,",
+    "hold",
+    "happy",
+    "wide"
+   ],
+   "cuts": {
+    "1": {
+     "scene": 4,
+     "show": "moose",
+     "act": "hold",
+     "mood": "happy",
+     "cam": "wide",
+     "prop": "plate"
+    }
+   }
   },
   {
    "who": "mom",
