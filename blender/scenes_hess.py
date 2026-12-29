@@ -320,7 +320,7 @@ def _valleyland(ctx, r, day=False):
 
 
 def hess_valley(ctx):
-    """The snowbound valley at night, farms glowing on its floor. show=one: a single great white light drifts silently between the hills. show=many: white, gold and red ones, some in a pyramid that bobs up and down. show=day: a pale winter sunrise and still, one light."""
+    """The snowbound valley at night, farms glowing on its floor. show=one: a single great white light drifts silently between the hills. show=many: white, gold and red ones, some in a pyramid that bobs up and down. show=day: a pale winter dawn and still, three lights in formation."""
     r = random.Random(1981)
     F, show = ctx.frames, ctx.p.get("show", "one")
     day = show == "day"
@@ -345,8 +345,11 @@ def hess_valley(ctx):
     if show == "many":
         for i, (x, y, z, s, k, p) in enumerate(((1.6, 17, 6.6, .20, "white", 900), (.4, 17, 5.0, .15, "gold", 420), (2.8, 17, 5.0, .15, "gold", 420), (-.9, 17, 3.6, .11, "red", 200), (1.5, 16.6, 3.7, .11, "white", 260), (4.0, 17, 3.6, .11, "red", 200), (-3.8, 26, 8.4, .20, "white", 700), (7.0, 30, 9.6, .22, "gold", 600), (3.4, 46, 8.0, .28, "red", 600))):
             _orb(ctx, (lambda t, x=x, y=y, z=z, i=i: (x + (.10 if i < 6 else .5) * math.sin(t * .6 + (0 if i < 6 else i)), y, z + (.45 * math.sin(t * 1.5) if i < 6 else .3 * math.sin(t * .7 + i)))), s * 1.25, k, p * 1.6, i)
+    elif day:  # three, high and in formation, so nobody takes them for the sun
+        for i, (x, y, z, s, k, p) in enumerate(((1.5, 14, 6.5, .30, "white", 900), (.1, 14.5, 5.3, .22, "gold", 500), (2.9, 14.5, 5.3, .22, "red", 500))):
+            _orb(ctx, (lambda t, x=x, y=y, z=z, i=i: (x + .12 * t, y, z + .22 * math.sin(t * .9 + i * .8))), s, k, p, i, True, 1.0)
     else:
-        _orb(ctx, lambda t: (.5 + .40 * t if day else .3 + .20 * t, 13.5 - .10 * t, 3.85 + .30 * math.sin(t * .8)), .30, "gold" if day else "white", 900 if day else 2200, 1, True, .8 if day else 1.0)
+        _orb(ctx, lambda t: (.3 + .20 * t, 13.5 - .10 * t, 3.85 + .30 * math.sin(t * .8)), .30, "white", 2200, 1, True, 1.0)
     if not day:
         _flakes(ctx, r)
     st.light("AREA", (-3.4, -4.8, 4.8), (-.4, -.6, .6), 200 if day else 46, (1, .84, .70) if day else (.72, .82, 1), 2.6).visible_glossy = False
