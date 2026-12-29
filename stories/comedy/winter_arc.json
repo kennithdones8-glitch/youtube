@@ -1,0 +1,453 @@
+{
+ "title": "My homeboy got super strong in 13 days",
+ "angle": "Moose is thirteen days into his winter arc and is now stronger than a school bus.",
+ "category": "Friends",
+ "style": "",
+ "caption": "it's only been 13 DAYS 😭",
+ "hashtags": [
+  "winterarc",
+  "homeboy",
+  "comedy",
+  "storytime",
+  "animation"
+ ],
+ "scenes": [
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   },
+   "wear": {
+    "moose": {
+     "swole": 1.0,
+     "top": [
+      "shirt",
+      [
+       0.035,
+       0.035,
+       0.045
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   },
+   "wear": {
+    "moose": {
+     "swole": 1.0,
+     "top": [
+      "shirt",
+      [
+       0.035,
+       0.035,
+       0.045
+      ]
+     ]
+    }
+   },
+   "broken": true
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   },
+   "wear": {
+    "moose": {
+     "swole": 1.0,
+     "top": [
+      "shirt",
+      [
+       0.035,
+       0.035,
+       0.045
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay",
+    "moose",
+    "coach"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left",
+    "coach": "back"
+   },
+   "wear": {
+    "moose": {
+     "swole": 1.0,
+     "top": [
+      "shirt",
+      [
+       0.035,
+       0.035,
+       0.045
+      ]
+     ]
+    }
+   },
+   "snow": true
+  },
+  {
+   "place": "hallway",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "left"
+   },
+   "wear": {
+    "moose": {
+     "swole": 1.0,
+     "top": [
+      "shirt",
+      [
+       0.035,
+       0.035,
+       0.045
+      ]
+     ]
+    },
+    "jay": {
+     "top": [
+      "shirt",
+      [
+       0.035,
+       0.035,
+       0.045
+      ]
+     ]
+    }
+   },
+   "broken": true
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "jay"
+   ],
+   "at": {
+    "jay": "center"
+   },
+   "wear": {
+    "jay": {
+     "top": [
+      "shirt",
+      [
+       0.035,
+       0.035,
+       0.045
+      ]
+     ]
+    }
+   },
+   "night": true
+  }
+ ],
+ "lines": [
+  {
+   "who": "jay",
+   "line": "My homeboy got super f***ing strong in just thirteen days! He's on his winter arc, bro, and he walks into school, and he's built like a f***ing refrigerator, and he goes,",
+   "scene": 0,
+   "aside": true,
+   "show": "moose",
+   "act": "flex",
+   "mood": "proud",
+   "cam": "full",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   },
+   "then": [
+    "He's on his winter arc,",
+    "flex",
+    "proud",
+    "wide"
+   ]
+  },
+  {
+   "who": "moose",
+   "line": "Winter arc, bro. Day thirteen.",
+   "scene": 0,
+   "act": "flex",
+   "mood": "smug",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "Day thirteen?! Two weeks ago you couldn't open a f***ing ketchup bottle!",
+   "scene": 0,
+   "act": "explain",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And then he goes to open his locker, and the whole f***ing door comes off, and he doesn't even notice, bro, he's just standing there holding it,",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "neutral",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "locker",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ]
+   },
+   "hit": "glass"
+  },
+  {
+   "who": "moose",
+   "line": "Bro, they make these so cheap now.",
+   "scene": 1,
+   "act": "hold",
+   "mood": "deadpan",
+   "cam": "close",
+   "prop": "locker"
+  },
+  {
+   "who": "jay",
+   "line": "And then he gives me a high five, one f***ing high five, bro, and I go flying down the whole hallway, and I can't feel my arm,",
+   "scene": 1,
+   "aside": true,
+   "show": "moose",
+   "act": "five",
+   "mood": "happy",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "five",
+     "happy"
+    ]
+   },
+   "cuts": {
+    "1": {
+     "scene": 1,
+     "show": "jay",
+     "act": "fall",
+     "mood": "shocked",
+     "cam": "wide"
+    }
+   },
+   "then": [
+    "and I go flying",
+    "fall",
+    "shocked",
+    "wide"
+   ],
+   "hit": "thud"
+  },
+  {
+   "who": "moose",
+   "line": "My bad, bro. I was being gentle.",
+   "scene": 1,
+   "act": "shrug",
+   "mood": "neutral",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "That was gentle?! My f***ing fingers are on backwards!",
+   "scene": 1,
+   "act": "down",
+   "mood": "shocked",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So I'm like, bro, what the f*** are you taking, just tell me, and he opens his backpack, and he pulls it out, and it's eggs! It's just f***ing eggs!",
+   "scene": 2,
+   "aside": true,
+   "show": "moose",
+   "act": "hold",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "prop": "eggs",
+   "react": {
+    "jay": [
+     "still",
+     "shocked"
+    ]
+   },
+   "hit": "sting"
+  },
+  {
+   "who": "moose",
+   "line": "I eat eggs, bro, and I go to bed at nine.",
+   "scene": 2,
+   "act": "hold",
+   "mood": "smug",
+   "cam": "close",
+   "prop": "eggs"
+  },
+  {
+   "who": "jay",
+   "line": "I eat eggs! I look like a f***ing coat hanger!",
+   "scene": 2,
+   "act": "explain",
+   "mood": "angry",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "And the next day we miss the school bus, and he goes, I got it, bro, and he runs after it,",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "point",
+   "mood": "smug",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "jay": [
+     "still",
+     "deadpan"
+    ],
+    "coach": [
+     "still",
+     "neutral"
+    ]
+   }
+  },
+  {
+   "who": "jay",
+   "line": "and he brings it back! Over his f***ing head! With f***ing kids in it!",
+   "scene": 3,
+   "aside": true,
+   "show": "moose",
+   "act": "lift",
+   "mood": "proud",
+   "cam": "lift",
+   "how": "dry, low energy, telling a friend",
+   "prop": "bus",
+   "react": {
+    "jay": [
+     "headgrab",
+     "shocked"
+    ],
+    "coach": [
+     "still",
+     "shocked"
+    ]
+   },
+   "cuts": {
+    "1": {
+     "scene": 3,
+     "show": "moose",
+     "act": "lift",
+     "mood": "proud",
+     "cam": "aboard",
+     "prop": "bus"
+    }
+   },
+   "hit": "sting"
+  },
+  {
+   "who": "coach",
+   "line": "Son, put the bus down.",
+   "scene": 3,
+   "act": "crossed",
+   "mood": "deadpan",
+   "cam": "close",
+   "hit": "crickets",
+   "late": true,
+   "pause": 0.35
+  },
+  {
+   "who": "moose",
+   "line": "It's okay, Coach. It's only day thirteen.",
+   "scene": 3,
+   "act": "lift",
+   "mood": "happy",
+   "cam": "lift",
+   "prop": "bus"
+  },
+  {
+   "who": "coach",
+   "line": "You wanna play some football?",
+   "scene": 3,
+   "act": "idle",
+   "mood": "happy",
+   "cam": "close"
+  },
+  {
+   "who": "jay",
+   "line": "So now I'm on a winter arc too, bro! I eat the f***ing eggs, I'm in bed at nine, thirteen days, and I walk right up to him, and I flex as hard as I can, and he looks at me, and he goes,",
+   "scene": 4,
+   "aside": true,
+   "show": "jay",
+   "act": "flex",
+   "mood": "proud",
+   "cam": "wide",
+   "how": "dry, low energy, telling a friend",
+   "react": {
+    "moose": [
+     "still",
+     "neutral"
+    ]
+   },
+   "then": [
+    "and I walk right up to him",
+    "flex",
+    "proud",
+    "wide"
+   ],
+   "cuts": {
+    "0": {
+     "scene": 5,
+     "show": "jay",
+     "act": "hold",
+     "mood": "disgust",
+     "cam": "full",
+     "prop": "eggs"
+    }
+   }
+  },
+  {
+   "who": "moose",
+   "line": "Aw, that's so cute, bro. Day one?",
+   "scene": 4,
+   "act": "hips",
+   "mood": "happy",
+   "cam": "close",
+   "hit": "womp",
+   "late": true,
+   "pause": 1.0
+  }
+ ]
+}

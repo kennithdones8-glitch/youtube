@@ -337,6 +337,15 @@ class Person:
         o = ball("torso", (.262 * w, .185, .315), self.top, (0, 0, .235), self.chest, 48, 4.6)
         for x in o.data.vertices:  # a little narrower at the shoulders
             x.co.x *= 1 - .10 * max(0, x.co.z / .315)
+        big = self.buff = self.c.get("swole") or 0  # 1 = after a very good winter: shoulders like a wardrobe, the same thin legs
+        if big:
+            for x in o.data.vertices:
+                k = st.smooth((x.co.z + .26) / .42)
+                x.co.x *= 1 + .58 * big * k
+                x.co.y *= 1 + .30 * big * k
+            for q in (-1, 1):
+                ball("pec", (.176, .040, .095), self.top, (q * .178, -.212, .385), self.chest, 40, 3)  # flat and square, like armour
+                ball("trap", (.17, .11, .085), self.skin, (q * .17, .02, .545), self.chest, 28)
         cream = plastic("cream", (.90, .80, .62), .75, 0)
         band = cloth(f"band_{self.who}", tuple(x * .62 for x in col))
         if kind != "overalls":
@@ -395,11 +404,18 @@ class Person:
             ball("apron", (.215 * w, .030, .30), a, (0, front(.1) - .002, .09), self.chest, p=3.5)
             tag = st.box("tag", (.13, .02, .06), (.12, front(.2) - .022, .27), white, .008, parent=self.chest)
             tag.rotation_euler.x = -.1
-        self.arm = {q: Limb("arm", .074 * (1 + (w - 1) * .4), .32, .30, self.top, self.skin if kind in ("shirt", "overalls") and not self.c.get("tie") else self.top, self.chest) for q in (-1, 1)}
+        bare = self.skin if kind in ("shirt", "overalls") and not self.c.get("tie") else self.top
+        self.arm = {q: Limb("arm", .074 * (1 + (w - 1) * .4) * (1 + .45 * big), .32, .30, self.skin if big else self.top, bare, self.chest) for q in (-1, 1)}
+        if big:
+            for q in (-1, 1):
+                ball("shoulder", (.150, .145, .150), self.skin, (0, 0, -.015), self.arm[q].a, 28)
+                ball("biceps", (.138, .142, .150), self.skin, (0, 0, -.175), self.arm[q].a, 28)
+                ball("forearm", (.112, .112, .135), self.skin, (0, 0, -.10), self.arm[q].b, 28)
         self.leg = {q: Limb("leg", .090 * (1 + (w - 1) * .4), .42, .42, self.legm, self.legm, self.root) for q in (-1, 1)}
         self.hand, self.foot = {}, {}
         for q in (-1, 1):
             h = self.hand[q] = st.empty("hand", (q * .42, 0, 0), self.chest)
+            h.scale = (1 + .30 * big,) * 3
             ball("palm", (.078, .070, .082), self.skin, (0, 0, -.045), h, 28)
             ball("thumb", (.028, .028, .042), self.skin, (-q * .062, -.036, -.045), h, 16).rotation_euler = (0, -q * .6, 0)
             o = self.aim = getattr(self, "aim", {})
@@ -407,7 +423,7 @@ class Person:
             o[q].location = (0, -.010, -.115)
             if self.arm[q].b.data.materials[0] == self.top:
                 ball("cuff", (.080, .080, .036), band, (0, 0, .030), h, 24, 3.5)
-            else:  # short sleeves: a stripe at the elbow
+            elif not big:  # short sleeves: a stripe at the elbow
                 ball("sleeve", (.086, .086, .11), self.top, (0, 0, -.25), self.arm[q].a, 24, 3.6)
                 ball("stripe", (.0875, .0875, .010), cream, (0, 0, -.315), self.arm[q].a, 24, 3.6)
             s = self.foot[q] = st.empty("foot", (q * .14, 0, 0), self.root)
@@ -758,14 +774,14 @@ class Person:
     def limbs(self, Q, f, seat, b1, emph, walk, jump, cr, hz, act=""):
         w = self.w
         for q, side in ((-1, "R"), (1, "L")):  # R is their right hand: screen left
-            top = Vector((q * .285 * w, 0, .455))
+            top = Vector((q * (.285 * w + .150 * self.buff), 0, .455))
             x, y, z, *more = Q.get("hand" + side, REST)
             if seat is not None and ("hand" + side not in Q or act == "idle"):
                 x, y, z = (.17, -.40, .24) if seat > .58 else (.17, -.36, .02)  # on the desk, or in the lap
             if z > .60:  # what reaches for the head follows its size
                 x, y, z = x * .88, y * .80, .60 + (z - .60) * (self.big / .93)
             z += .012 * b1
-            end, d = self.arm[q].pose(top, (q * x * (w if x > .2 else 1), y, z), (q * .8, .7, -.5) if not more else (q * more[0], more[1], more[2]), f)
+            end, d = self.arm[q].pose(top, (q * x * (w + .42 * self.buff if x > .2 else 1), y - (.10 * self.buff if x <= .2 else 0), z), (q * .8, .7, -.5) if not more else (q * more[0], more[1], more[2]), f)
             h = self.hand[q]
             h.rotation_mode = "QUATERNION"
             _key(h, "location", end, f)
@@ -943,6 +959,20 @@ def _flex(t, d, b1, b2, e):  # both arms, then the better one
     return {"handR": mix(REST, (.60, -.12, .74 + .05 * s), k) + (.6, .2, -1), "handL": mix(REST, (.60, -.12, .74 - .05 * s), k) + (.6, .2, -1), "chest": (-.08 * k, .06 * s, .10 * s), "head": (-.08, .10 * s, 0), "stance": .05 * k}
 
 
+def _lift(t, d, b1, b2, e):  # something enormous, held over the head like nothing
+    s = .025 * math.sin(t * 2.6)
+    return {"handR": (.50, -.04, 1.16 + s), "handL": (.50, -.04, 1.16 + s), "chest": (-.03, .02 * b2, 0), "stance": .06, "squat": -s * .4}
+
+
+def _five(t, d, b1, b2, e, side="L"):  # a high five: the hand goes up, waits, and slaps at the very end of the picture
+    up, k = ease(t, .05, .40), ease(t, d - .42, d - .24)
+    return {"hand" + side: mix(mix(REST, (.46, .02, .92 + .03 * math.sin(t * 5)), up), (.64, -.46, .84), k), "chest": (.10 * k, 0, 0), "head": (-.05 * up, 0, 0)}
+
+
+def _fiver(t, d, b1, b2, e):
+    return _five(t, d, b1, b2, e, "R")
+
+
 def _sneak(t, d, b1, b2, e):  # on tiptoe, hands like paws
     w = t * 4.6
     s = math.sin(w)
@@ -994,5 +1024,5 @@ def _still(t, d, b1, b2, e):
 
 
 ACTS = {k[1:]: v for k, v in list(globals().items()) if k.startswith("_") and k[1:] in
-        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot")}
+        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver")}
 BIG = ("dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "walk", "run", "cheer", "dribble", "shoot")  # moves that need the whole body in the picture
