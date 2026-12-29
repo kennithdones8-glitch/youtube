@@ -403,7 +403,7 @@ def store(c):
 
 def street(c):
     night = c["night"]
-    g = box("grass", (40, 14, .1), (0, 4.0, -.06), paint((.16, .40, .08) if c["season"] != "christmas" else (.86, .90, .96), .9, 0), 0)
+    g = box("grass", (40, 14, .1), (0, 4.0, -.06), paint((.16, .40, .08) if c["season"] != "christmas" and not c.get("snow") else (.86, .90, .96), .9, 0), 0)
     box("path", (40, 2.6, .1), (0, -1.2, -.05), paint((.60, .56, .52), .8, 0), .01)
     for i in range(14):
         box("crack", (.03, 2.6, .02), (-9.1 + 1.4 * i, -1.2, .0), paint((.40, .37, .35), .9, 0), 0)
@@ -435,6 +435,18 @@ def street(c):
     if not c.get("fans"):
         box("mailpost", (.09, .09, 1.0), (2.75, .35, .5), paint(WOOD, .7), .01)
         ball("mailbox", (.20, .34, .17), paint(BLUE, .35, .4), (2.75, .25, 1.12), seg=24, p=3)
+    if c.get("snow"):  # and it is still coming down
+        rnd, n = random.Random(8), c.get("frames", 60)
+        white = paint((.90, .93, .98), .8, 0)
+        box("roofsnow", (7.3, .30, .16), (.6, 3.55, 3.60), white, .07)
+        for i in range(3):
+            ball("bank", (1.5, .45, .26), white, (-3.4 + 3.6 * i, 2.7, .02), seg=24)
+        for i in range(110):
+            x, y, z, v = rnd.uniform(-4.5, 4.5), rnd.uniform(-3.4, 3.0), rnd.uniform(0, 5.5), rnd.uniform(.55, .95)
+            o = ball("flake", rnd.uniform(.016, .032), white, (x, y, z), seg=8)
+            for f in range(0, n + 6, 6):  # falls below the ground and starts again above the picture
+                o.location = (x + .12 * math.sin(f * .06 + i), y, z - v * f / 30)
+                o.keyframe_insert("location", frame=f)
     if night:
         st.world_color((.012, .02, .07), 1.0)
     if c.get("sign"):  # not a house today
@@ -656,6 +668,13 @@ def hallway(c):
         for i in range(6):
             x = q * (.98 + .52 * i)
             col = (.045, .27, .30) if (i + (q > 0)) % 2 else (.055, .32, .35)
+            if c.get("broken") and q < 0 and i == 2:  # somebody opened this one a little too hard
+                box("inside", (.46, .10, 2.18), (x, 2.50, 1.24), paint((.012, .035, .04), .9), 0)
+                for z in (1.0, 1.75):
+                    box("shelf", (.46, .30, .03), (x, 2.34, z), paint((.03, .16, .18), .6), 0)
+                for z, w in ((1.06, .30), (1.12, .26), (1.18, .28)):
+                    box("book", (w, .22, .05), (x, 2.30, z), paint(((.70, .10, .06), (.85, .55, .08), (.10, .25, .60))[int(z * 100) % 3], .6), .006)
+                continue
             box("locker", (.50, .40, 2.25), (x, 2.38, 1.24), paint(col, .45, .15), .02)
             for k in range(3):
                 box("vent", (.26, .02, .025), (x, 2.175, 2.08 - .08 * k), paint((.02, .10, .12), .7), 0)
@@ -910,6 +929,47 @@ def prop(kind, hand=None):
                 c = st.empty("side", (q * x, 0, 0), e)
                 c.rotation_euler.y = math.pi / 2
                 st.lathe("weight", [(1e-4, -.035), (r - .02, -.035), (r, -.02), (r, .02), (r - .02, .035), (1e-4, .035)], paint((.018, .018, .022) if r > .25 else (.30, .31, .34), .45, .2), 40, c)
+    elif kind == "locker":  # the whole door of a school locker, in the colour of the wall it came from
+        teal = paint((.055, .32, .35), .45, .15)
+        box("door", (.56, .05, 1.28), (0, 0, 0), teal, .02, parent=e)
+        box("panel", (.46, .02, 1.16), (0, -.026, 0), paint((.045, .27, .30), .45, .15), .02, parent=e)
+        for k in range(4):
+            box("vent", (.28, .02, .03), (0, -.040, .48 - .08 * k), paint((.02, .10, .12), .7), 0, parent=e)
+        box("handle", (.045, .05, .18), (.18, -.05, .04), paint(STEEL, .3), .008, parent=e)
+        for z in (-.42, .42):  # the hinges came along
+            box("hinge", (.07, .04, .13), (-.30, 0, z), paint(STEEL, .35, .2), .008, rot=(0, .5 if z > 0 else -.3, 0), parent=e)
+        box("sticker", (.15, .01, .15), (-.08, -.040, -.18), paint((.95, .62, .10), .7, 0), .004, rot=(0, .2, 0), parent=e)
+    elif kind == "eggs":  # an open box of a dozen
+        pulp, shell = paint((.36, .40, .46), .95, 0), paint((.90, .74, .58), .45)
+        box("tray", (.56, .32, .10), (0, 0, .02), pulp, .03, parent=e)
+        box("lid", (.56, .05, .26), (0, .185, .17), pulp, .03, rot=(-.25, 0, 0), parent=e)
+        for i in range(5):
+            for j in range(2):
+                ball("egg", (.050, .050, .066), shell, (-.21 + .105 * i, -.075 + .14 * j, .105), e, 18)
+    elif kind == "bus":  # a short yellow school bus with its passengers; its wheels are at the origin
+        yellow, dark = paint((.95, .52, .02), .35, .3), paint((.03, .03, .035), .5)
+        glass = paint((.20, .36, .44), .15, .4)
+        ball("body", (1.32, .56, .50), yellow, (0, 0, .72), e, 48, 7)
+        ball("nose", (.34, .50, .28), yellow, (1.42, 0, .48), e, 36, 5)
+        ball("roof", (1.24, .50, .12), paint((.92, .90, .84), .4, .2), (0, 0, 1.22), e, 40, 5)
+        for z in (.40, .60):
+            box("stripe", (2.52, 1.13, .035), (0, 0, z), dark, .006, parent=e)
+        for i in range(4):
+            x = -.93 + .52 * i
+            box("window", (.42, 1.135, .36), (x, 0, .90), glass, .02, parent=e)
+            tone = [pe.SKIN[k] for k in ("light", "deep", "tan", "brown")][i]
+            ball("kid", (.135, .06, .145), paint(tone, .5), (x, -.565, .87), e, 24)
+            ball("kidhair", (.145, .06, .075), paint([pe.HAIR[k] for k in ("blond", "black", "brown", "ginger")][i], .7), (x, -.560, .985), e, 20)
+            for q in (-1, 1):
+                ball("kideye", (.036, .018, .042), paint(WHITE, .25), (x + q * .050, -.618, .89), e, 14)
+                ball("kidpupil", (.018, .010, .022), paint(BLACK, .2), (x + q * .050, -.634, .888), e, 12)
+            ball("kidmouth", (.030, .010, .036), paint((.25, .03, .03), .6), (x, -.622, .805), e, 12)
+        words("SCHOOL BUS", .20, (0, -.572, .50), dark, parent=e, depth=.004)
+        ball("lamp", (.05, .09, .09), st.glow("buslamp", (1, .90, .60), 2), (1.72, -.28, .50), e, 16)
+        for x in (-.80, 1.02):
+            for q in (-1, 1):
+                ball("wheel", (.25, .10, .25), dark, (x, q * .50, .22), e, 28, 3)
+                ball("hub", (.11, .115, .11), paint(STEEL, .4, .2), (x, q * .505, .22), e, 18)
     elif kind == "backpack":
         cloth, dark = soft((.80, .30, .04)), paint((.05, .05, .07), .7)
         ball("pack", (.25, .16, .29), cloth, (0, 0, -.02), e, 32, 3)
@@ -958,7 +1018,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker", "locker", "eggs", "bus")
 
 
 class Dog:

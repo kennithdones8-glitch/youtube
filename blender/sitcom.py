@@ -85,6 +85,8 @@ def build(spec):
         near = rnd.choice((.86, 1.0, 1.0, 1.16))
         if next(m for m in spec["cast"] if m["who"] == on).get("act") in ("laugh", "cheer", "stomp", "headgrab", "score"):
             near = max(1.0, near)  # big gestures need room
+        if any(m["who"] == on and m.get("act") == "flex" and m.get("swole") for m in spec["cast"]):  # both of those arms have to fit in
+            near = 1.5
         if next(m for m in spec["cast"] if m["who"] == on).get("act") == "lean":  # the face comes along, so the picture does too
             near = max(1.0, near)
             f = f + Matrix.Rotation(spots[on][2], 3, "Z") @ Vector((.06, -.26, -.03)) * k
@@ -120,6 +122,14 @@ def build(spec):
         if any(m["who"] == on and m.get("act") == "down" for m in spec["cast"]):  # lying on the floor: from a bit above, all of them
             x = f.x - math.copysign(.60, f.x)
             tgt, pos, lens = Vector((x, f.y, .20)), Vector((x, f.y - 4.9, 2.5)), 50
+    elif kind == "lift":  # from the shoes to the top of what they carry
+        f = face(on)
+        lens, tgt = 34, Vector((f.x * .55, f.y, 2.02))
+        pos = tgt + Vector((.2, -6.5, -.55))
+    elif kind == "aboard":  # the faces in the windows of the bus
+        x, y = spots[on][:2]
+        lens, tgt = 50, Vector((x + .02, y - .3, 2.26 * size[on]))
+        pos = tgt + Vector((-.55, -4.7, .05))
     elif kind == "low":  # looking up at somebody powerful
         f = face(on)
         lens, tgt = 38, f + Vector((0, 0, -.42))
@@ -201,7 +211,7 @@ def build(spec):
             p.root.location.z = (seat or 0) + lift
             crew[who] = p
             continue
-        extra = {k: m[k] for k in ("hat", "apron", "hatcol", "glasses", "stache", "tie", "top", "gown", "style", "shaved") if m.get(k) is not None}
+        extra = {k: m[k] for k in ("hat", "apron", "hatcol", "glasses", "stache", "tie", "top", "gown", "style", "shaved", "swole") if m.get(k) is not None}
         if m.get("wears") and "top" not in extra:  # another shirt than last time
             extra["top"] = (people.CAST[who]["top"][0], tuple(m["wears"]))
         p = crew[who] = people.Person(who, extra)
@@ -211,7 +221,8 @@ def build(spec):
             if who in (game.by, game.on):
                 more.update(path=lambda t, w=who: game.way(w, t), pose=lambda t, w=who: game.pose(w, t))
             look = (lambda f, w=who: face_of(game.on if w != game.on else game.by, f / fps)) if not game.ball else lambda f, w=who: (plays.HOOP if w == game.by and game.kind != "cross" else face_of(game.by, f / fps) if w == game.on and f / fps < game.go else game.ball(f / fps))  # noqa: E731
-        p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), m.get("act", "idle"), look, m.get("talk"), seed=spec.get("seed", 1) + i, tears=bool(m.get("tears")), **more)
+        act = "fiver" if m.get("act") == "five" and x > 0 else m.get("act", "idle")  # with the hand on the side of the other one
+        p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), act, look, m.get("talk"), seed=spec.get("seed", 1) + i, tears=bool(m.get("tears")), **more)
         if lift:
             for fc in p.root.animation_data.action.fcurves:
                 if fc.data_path == "location" and fc.array_index == 2:
@@ -232,12 +243,18 @@ def build(spec):
             o = places.prop(m["prop"])
             o.parent = p.chest
             one = m["prop"] in ("phone", "mic", "cup", "burger", "money", "slice", "flowers", "keys", "remote", "hotdog", "bag", "mug")
-            if m.get("act") == "score":  # the card rises with the hands
+            if m["prop"] == "bus":  # carried over the head, a little askew
+                for f in range(n):
+                    o.location = (0, 0, 1.31 + .025 * math.sin(f / fps * 2.6))
+                    o.rotation_euler = (0, .035 * math.sin(f / fps * 1.9), -.22)
+                    o.keyframe_insert("location", frame=f)
+                    o.keyframe_insert("rotation_euler", frame=f)
+            elif m.get("act") == "score":  # the card rises with the hands
                 for f in range(n):
                     o.location = (0, -.52, .0 + .24 * st.smooth(min(1, max(0, (f / fps - .08) / .22))))
                     o.keyframe_insert("location", frame=f)
             elif m.get("act", "idle") in ("hold", "phone"):
-                o.location = (-.08, -.50, .30) if m["act"] == "phone" else (0, -.54 - (.07 if m["prop"] == "paper" else 0), {"baby": .06, "plate": .30, "dish": .30}.get(m["prop"], .24))  # a plate lies on the hands, not around them
+                o.location = (-.08, -.50, .30) if m["act"] == "phone" else (0, -.54 - (.07 if m["prop"] == "paper" else 0) - .12 * (m.get("swole") or 0), {"baby": .06, "plate": .30, "dish": .30, "locker": .06}.get(m["prop"], .24))  # a plate lies on the hands, not around them
                 o.rotation_euler.x = -.25 if m["prop"] in ("phone", "paper") else 0
             else:  # in the left hand, whatever the arms do
                 o.parent, o.location, o.scale = p.hand[1], (0, -.06, -.13), (.85, .85, .85)
