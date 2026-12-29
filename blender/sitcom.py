@@ -237,7 +237,7 @@ def build(spec):
                     o.location = (0, -.52, .0 + .24 * st.smooth(min(1, max(0, (f / fps - .08) / .22))))
                     o.keyframe_insert("location", frame=f)
             elif m.get("act", "idle") in ("hold", "phone"):
-                o.location = (-.08, -.50, .30) if m["act"] == "phone" else (0, -.54 - (.07 if m["prop"] == "paper" else 0), .06 if m["prop"] == "baby" else .24)
+                o.location = (-.08, -.50, .30) if m["act"] == "phone" else (0, -.54 - (.07 if m["prop"] == "paper" else 0), {"baby": .06, "plate": .30, "dish": .30}.get(m["prop"], .24))  # a plate lies on the hands, not around them
                 o.rotation_euler.x = -.25 if m["prop"] in ("phone", "paper") else 0
             else:  # in the left hand, whatever the arms do
                 o.parent, o.location, o.scale = p.hand[1], (0, -.06, -.13), (.85, .85, .85)
