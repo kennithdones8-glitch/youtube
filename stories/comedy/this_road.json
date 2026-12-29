@@ -48,6 +48,42 @@
     "jay": "passenger",
     "mom": "back"
    }
+  },
+  {
+   "place": "car",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "moose": "driver",
+    "jay": "passenger"
+   },
+   "roadside": "cow"
+  },
+  {
+   "place": "car",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "moose": "driver",
+    "jay": "passenger"
+   },
+   "roadside": "sign"
+  },
+  {
+   "place": "car",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "moose": "driver",
+    "jay": "passenger"
+   },
+   "roadside": "fuel"
   }
  ],
  "lines": [
@@ -107,6 +143,21 @@
      "idle",
      "happy"
     ]
+   },
+   "then": [
+    "and we pass this cow",
+    "still",
+    "nervous",
+    "look"
+   ],
+   "cuts": {
+    "1": {
+     "scene": 3,
+     "show": "jay",
+     "act": "still",
+     "mood": "nervous",
+     "cam": "look"
+    }
    }
   },
   {
@@ -115,7 +166,16 @@
    "scene": 0,
    "act": "point",
    "mood": "shocked",
-   "cam": "close"
+   "cam": "close",
+   "cuts": {
+    "0": {
+     "scene": 4,
+     "show": "jay",
+     "act": "point",
+     "mood": "shocked",
+     "cam": "look"
+    }
+   }
   },
   {
    "who": "moose",
@@ -138,7 +198,22 @@
    "mood": "nervous",
    "cam": "full",
    "how": "dry, low energy, telling a friend",
-   "hit": "ding"
+   "hit": "ding",
+   "then": [
+    "and I'm like",
+    "point",
+    "nervous",
+    "full"
+   ],
+   "cuts": {
+    "0": {
+     "scene": 5,
+     "show": "jay",
+     "act": "point",
+     "mood": "nervous",
+     "cam": "look"
+    }
+   }
   },
   {
    "who": "moose",

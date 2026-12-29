@@ -485,6 +485,8 @@ def street(c):
 
 def car(c):
     """Seen through the windscreen: two front seats, one in the back."""
+    if c.get("roadside"):
+        return roadside(c)
     night = c["night"]
     st.world_color((.012, .02, .07) if night else (.45, .68, .95), 1.0 if night else .9)
     body, inn, trim = paint((.70, .05, .05), .25, .6), soft((.20, .17, .16)), paint((.045, .045, .05), .5)
@@ -580,6 +582,101 @@ def fans(seats, c, stand=False):
             for f in range(0, n + 1, 1):
                 o.location.z = z + (.07 if up else .02) * abs(math.sin(f / 30 * v + p))
                 o.keyframe_insert("location", index=2, frame=f)
+
+
+MARKS = {"driver": (-.82, .20, 0, .58), "seat1": (-.82, .20, 0, .58), "passenger": (.82, .20, 0, .58), "seat2": (.82, .20, 0, .58), "seat3": (0, 1.72, 0, .75), "back": (0, 1.72, 0, .75)}
+
+
+def roadside(c):
+    """What the people in the car see: a cow, a road sign or the light on the dashboard. Nobody from the cast is in it."""
+    what, n = c["roadside"], c["frames"]
+    if what == "fuel":
+        trim, face_ = paint((.045, .045, .05), .5), paint((.012, .012, .016), .35)
+        box("panel", (9, .3, 9), (0, .60, 1.4), paint((.10, .085, .08), .7), .05)
+        ball("hood", (1.62, .55, 1.30), trim, (0, .42, 1.62), seg=48, p=4)
+        ball("glass", (1.40, .10, 1.08), face_, (0, -.14, 1.62), seg=48, p=4)
+        white, red = st.glow("tick", (.95, .95, .90), 1.1), st.glow("fuel", (1, .015, .01), 1.5)
+        cx, cz, r = 0, 1.72, .78
+        for i in range(9):  # E to F
+            a = math.radians(160 - 17.5 * i)
+            st.tube("tick", [(cx + q * math.cos(a), -.26, cz + q * math.sin(a)) for q in ((r - (.16 if i % 4 == 0 else .09)), r)], .020 if i % 4 else .030, red if i < 2 else white)
+        words("E", .26, (-.52, -.27, 1.72), red)
+        words("F", .26, (.52, -.27, 1.72), white)
+        a = [math.radians(166), math.radians(163)]
+        nd = st.empty("needle", (cx, -.30, cz))
+        st.tube("needle", [(0, 0, 0), (.62, 0, 0)], .026, paint((.95, .35, .03), .4), nd)
+        for f in range(0, n + 1, 3):  # it trembles at the very bottom
+            st.key(nd, "rotation_euler", f, (0, -(a[0] if f // 3 % 2 else a[1]), 0))
+        ball("cap", (.10, .07, .10), trim, (cx, -.32, cz), seg=20)
+        e = st.empty("warning", (0, -.28, 1.22))
+        box("pump", (.25, .03, .37), (-.46, 0, 0), red, .02, parent=e)
+        box("pumpglass", (.15, .02, .12), (-.46, -.02, .09), face_, .005, parent=e)
+        st.tube("hose", [(-.33, 0, .09), (-.25, 0, .03), (-.25, 0, -.12), (-.31, 0, -.15)], .02, red, e)
+        words("FUEL", .62, (.20, 0, 0), red, parent=e)
+        for f in range(0, n + 1):  # off for a moment, then it blinks
+            on = f >= 8 and (f - 8) % 16 < 10
+            e.scale = (1, 1, 1) if on else (.001, .001, .001)
+            e.keyframe_insert("scale", frame=f)
+        return dict(marks=MARKS, wide=((0, -5.2, 1.75), (0, 0, 1.50), 58), tree=None, hang=None, gifts=None, outside=False,
+                    views={"look": ((.25, -5.0, 1.75), (0, 0, 1.20), 58)})
+    grass, wood = paint((.16, .40, .08), .9, 0), paint((.60, .38, .19), .8)
+    box("meadow", (60, 60, .1), (0, 24, -.05), grass, 0)
+    box("road", (60, 3.0, .1), (0, -3.6, -.02), paint((.11, .11, .125), .9, 0), 0)
+    for x, y, k in ((-5.0, 9, 1.5), (4.4, 10, 1.6), (-1.6, 14, 1.7), (8, 13, 1.7), (-9, 13, 1.7)):
+        tree(x, y, k)
+    if what == "sign":  # it says more than he wants to know
+        blue, white = paint((.02, .13, .50), .35, .4), paint(WHITE, .4)
+        for q in (-.85, .85):
+            capsule("post", .07, .07, 2.2, paint(STEEL, .4)).location = (q, .12, 2.1)
+        box("signedge", (3.02, .08, 1.62), (0, 0, 2.05), white, .10)
+        box("signface", (2.88, .08, 1.48), (0, -.03, 2.05), blue, .08)
+        words("BIENVENUE!", .86, (0, -.09, 2.36), white)
+        words("VOUS \u00caTES PERDUS", .56, (0, -.09, 1.74), white)
+        return dict(marks=MARKS, wide=((0, -7.6, 1.6), (0, 0, 1.55), 50), tree=None, hang=None, gifts=None, outside=True,
+                    views={"look": ((-.5, -8.4, 1.35), (0, 0, 1.50), 50)})
+    for x in range(-6, 7):  # a fence behind the cow
+        box("fencepost", (.13, .13, 1.05), (x * 1.5, 2.3, .5), wood, .03)
+    for z in (.45, .85):
+        box("rail", (20, .07, .13), (0, 2.25, z), wood, .03)
+    cow(.35, .4, n)
+    return dict(marks=MARKS, wide=((0, -6.0, 1.7), (0, 0, 1.2), 50), tree=None, hang=None, gifts=None, outside=True,
+                views={"look": ((-.40, -4.4, 1.55), (-.15, 0, 1.22), 50)})
+
+
+def cow(x, y, n=60):
+    """She watches the car go by, and she is not happy about it."""
+    e = st.empty("cow", (x, y, 0))
+    coat, patch, pink, dark, horn = paint((.90, .88, .83), .6), paint((.06, .045, .04), .65), paint((.92, .50, .46), .5), paint((.03, .025, .02), .7), paint((.80, .68, .48), .4)
+    ball("barrel", (.92, .46, .50), coat, (.42, .25, 1.12), e, 40, 3)
+    for q, z, r in ((.80, 1.28, .30), (.15, 1.00, .22), (1.12, .98, .19)):
+        ball("patch", (r, .10, r * .85), patch, (q, -.165 + .10 * abs(q - .42), z), e, 24)
+    for a, b in ((-.18, .02), (-.18, .48), (1.02, .02), (1.02, .48)):
+        capsule("leg", .13, .10, .62, coat, e).location = (a, b, .82)
+        ball("hoof", (.125, .13, .10), dark, (a, b, .10), e, 18)
+    ball("udder", (.20, .16, .13), pink, (.80, .10, .66), e, 20)
+    st.tube("tail", [(1.32, .3, 1.40), (1.46, .3, 1.20), (1.46, .3, .85)], .035, coat, e)
+    ball("tuft", (.07, .07, .13), patch, (1.46, .3, .76), e, 16)
+    h = st.empty("cowhead", (-.46, -.32, 1.62), e)
+    ball("skull", (.33, .29, .36), coat, (0, 0, 0), h, 36)
+    ball("blaze", (.20, .10, .24), patch, (.17, -.205, .12), h, 24)
+    ball("muzzle", (.30, .22, .19), pink, (0, -.20, -.25), h, 32)
+    for q in (-1, 1):
+        ball("nostril", (.035, .02, .045), dark, (q * .11, -.405, -.21), h, 14)
+        ball("eye", (.115, .07, .135), paint(WHITE, .2), (q * .155, -.265, .08), h, 24)
+        ball("ear", (.20, .06, .10), coat, (q * .44, .02, .12), h, 20).rotation_euler.y = q * .30
+        ball("earin", (.13, .03, .06), pink, (q * .45, -.045, .11), h, 16).rotation_euler.y = q * .30
+        ball("horn", (.055, .055, .13), horn, (q * .20, .02, .38), h, 16).rotation_euler.y = q * .25
+        st.tube("brow", [(q * .25, -.31, .225), (q * .16, -.335, .28), (q * .07, -.33, .325)], .022, dark, h)  # up in the middle: worried
+    st.tube("mouth", [(.10 * math.cos(a), -.415 + .02 * abs(math.cos(a)), -.385 + .045 * math.sin(a)) for a in (math.pi * k / 10 for k in range(11))], .012, dark, h)
+    pupils = [ball("pupil", (.058, .03, .072), paint(BLACK, .15), (q * .155, -.325, .07), h, 18) for q in (-1, 1)]
+    shine = [ball("shine", (.018, .012, .022), st.glow("shine", (1, 1, 1), 1.0), (q * .155 - .02, -.352, .10), h, 10) for q in (-1, 1)]
+    for f in range(0, n + 1, 2):  # the head follows the car from one side to the other
+        u = st.smooth(min(1, max(0, f / max(1, n * .75))))
+        st.key(h, "rotation_euler", f, (0, .05 * math.sin(f / 9), -.42 + .84 * u))
+        for i, q in enumerate((-1, 1)):
+            st.key(pupils[i], "location", f, (q * .155 - .04 + .08 * u, -.325, .07))
+            st.key(shine[i], "location", f, (q * .155 - .06 + .08 * u, -.352, .10))
+    return e
 
 
 def horse(x, y, turn=0.0, k=1.0, n=60):
