@@ -216,7 +216,7 @@
   {
    "who": "jay",
    "line": "So he gives us some gas, and we get back in, and I'm like, okay, it's fine, nobody ever has to f***ing know about this, and then I hear, from the back seat,",
-   "scene": 2,
+   "scene": 0,
    "aside": true,
    "show": "jay",
    "act": "still",
@@ -227,10 +227,6 @@
     "moose": [
      "idle",
      "neutral"
-    ],
-    "mom": [
-     "idle",
-     "happy"
     ]
    },
    "hit": "scratch",
