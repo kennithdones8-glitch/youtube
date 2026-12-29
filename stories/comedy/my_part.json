@@ -13,7 +13,7 @@
  ],
  "scenes": [
   {
-   "place": "hallway",
+   "place": "classroom",
    "people": [
     "jay",
     "moose",
@@ -58,7 +58,7 @@
    "night": true
   },
   {
-   "place": "hallway",
+   "place": "classroom",
    "people": [
     "jay",
     "moose",
@@ -153,7 +153,7 @@
    "mood": "proud",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
-   "prop": "pen",
+   "prop": "marker",
    "react": {
     "jay": [
      "hold",
@@ -169,7 +169,7 @@
    "act": "hold",
    "mood": "smug",
    "cam": "close",
-   "prop": "pen"
+   "prop": "marker"
   },
   {
    "who": "jay",

@@ -825,6 +825,11 @@ def prop(kind, hand=None):
         o = capsule("pen", .022, .012, .26, paint((.04, .12, .42), .35, .3), e)
         o.location = (0, 0, .13)
         st.tube("chain", [(.0, 0, .14), (.06, 0, .22), (.10, 0, .12), (.16, 0, .16), (.20, 0, .02)], .010, paint(STEEL, .2, .5), e)
+    elif kind == "marker":  # for writing a name: a fat white marker with a red cap end, a red band and a dark tip
+        k = st.empty("marker", (0, 0, .04), e)
+        k.rotation_euler.y = .4
+        for n, r0, r1, l, top, c in (("body", .042, .042, .28, .14, (.92, .91, .88)), ("cap", .046, .046, .10, -.08, (.80, .06, .05)), ("band", .045, .045, .03, .11, (.80, .06, .05)), ("nose", .022, .034, .05, .20, (.80, .06, .05)), ("tip", .011, .011, .04, .245, (.03, .03, .04))):
+            capsule(n, r0, r1, l, paint(c, .4, .15), k).location = (0, 0, top)
     elif kind == "gift":
         box("gift", (.40, .40, .34), (0, 0, 0), paint(RED, .4, .2), .02, parent=e)
         box("ribbon", (.08, .41, .35), (0, 0, 0), paint(GOLD, .3, .3), .01, parent=e)
@@ -972,7 +977,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("recap", "phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu")
+THINGS = ("recap", "phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker")
 
 
 class Dog:
