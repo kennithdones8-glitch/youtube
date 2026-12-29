@@ -253,7 +253,7 @@
   {
    "who": "jay",
    "line": "So it's been three f***ing hours, my phone's dead, I'm pretty sure we were in another state, and he stops, and he's so proud, and he goes,",
-   "scene": 3,
+   "scene": 0,
    "aside": true,
    "show": "moose",
    "act": "cheer",
@@ -264,17 +264,13 @@
     "jay": [
      "still",
      "sad"
-    ],
-    "mom": [
-     "still",
-     "shocked"
     ]
    }
   },
   {
    "who": "moose",
    "line": "See? I told you, bro, we're here, you never listen to me.",
-   "scene": 3,
+   "scene": 0,
    "act": "hips",
    "mood": "proud",
    "cam": "close"
@@ -282,7 +278,7 @@
   {
    "who": "jay",
    "line": "That's my house! That's my f***ing house!",
-   "scene": 3,
+   "scene": 0,
    "act": "headgrab",
    "mood": "shocked",
    "cam": "close",
