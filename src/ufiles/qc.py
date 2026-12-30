@@ -139,7 +139,8 @@ def inspect(db, topic_id, video, board, narration, edit, cfg):
 
     # editing ---------------------------------------------------------------
     dur = info["frames"] / info["fps"]
-    lo, hi = (comedy.SHORT, comedy.LONG) if comic else (30, 60)
+    brief = comic and len(narration["words"]) < comedy.WORDS[0] - 5  # only a story marked short may have so few words (comedy.check)
+    lo, hi = (40, 60) if brief else (comedy.SHORT, comedy.LONG) if comic else (30, 60)
     check("editing", f"{lo}-{hi} seconds", lo <= dur <= hi, f"{dur:.1f}s", fix="script")
     first = shots[0]["narration"]
     hook = narration["words"][min(len(re.split(r"(?<=[.?!])\s", first)[0].split()), len(narration["words"])) - 1]["e"]

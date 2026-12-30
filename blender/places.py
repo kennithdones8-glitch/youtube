@@ -1099,6 +1099,15 @@ def prop(kind, hand=None):
         st.lathe("plate", [(1e-4, 0), (.16, 0), (.28, .04), (.27, .055), (.15, .02), (1e-4, .02)], paint(WHITE, .2, .5), 36, e)
         if kind == "plate":
             ball("food", (.13, .13, .06), paint((.70, .30, .06), .6), (0, 0, .06), e, 20)
+    elif kind == "burntpan":  # what is left of dinner, still smoking
+        black = paint((.018, .016, .016), .75)
+        st.lathe("pan", [(1e-4, -.02), (.24, -.02), (.31, .09), (.29, .09), (.23, .01), (1e-4, .01)], paint(BLACK, .4, .3), 40, e)
+        capsule("grip", .035, .030, .34, paint((.30, .08, .04), .5), e).rotation_euler = (0, math.pi / 2 + .15, 0)
+        e.children[-1].location = (-.30, 0, .07)
+        for x, y, r in ((0, 0, .13), (.10, .05, .09), (-.10, -.04, .10), (.02, -.10, .08)):
+            ball("char", (r, r * .9, r * .7), black, (x, y, .07), e, 14)
+        for q in (-1, 0, 1):
+            st.tube("fume", [(q * .10 + .035 * math.sin(i * 1.1 + q), 0, .16 + .045 * i) for i in range(8)], .012, st.glow("fume", (.42, .42, .45), .55), e)
     elif kind == "clippers":  # for a haircut at home: a red body, a steel head with teeth, a cord
         box("body", (.115, .085, .26), (0, 0, -.02), paint((.80, .03, .02), .35), .035, parent=e)
         box("steel", (.125, .06, .07), (0, -.01, .145), paint(STEEL, .35, .2), .012, parent=e)
@@ -1231,7 +1240,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker", "locker", "eggs", "bus")
+THINGS = ("phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "burntpan", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker", "locker", "eggs", "bus")
 
 
 class Dog:

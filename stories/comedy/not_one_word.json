@@ -100,7 +100,7 @@
  "lines": [
   {
    "who": "jay",
-   "line": "My homeboy never shuts the f*** up! Like, never, bro! And he goes,",
+   "line": "My homeboy never shuts the f*** up, bro!",
    "scene": 0,
    "aside": true,
    "show": "moose",
@@ -117,7 +117,7 @@
   },
   {
    "who": "moose",
-   "line": "And then I ate the candle, bro, and it didn't taste like vanilla, so I called the candle company,",
+   "line": "And then I ate the candle, bro, and it didn't taste like vanilla, so I called them,",
    "scene": 0,
    "act": "explain",
    "mood": "happy",
@@ -133,13 +133,13 @@
   },
   {
    "who": "jay",
-   "line": "And he doesn't say yes, bro. He doesn't say no. He just looks at me, and he zips his f***ing mouth. He already started!",
+   "line": "And he just looks at me, and he zips his f***ing mouth. He already started!",
    "scene": 0,
    "aside": true,
    "show": "moose",
-   "act": "still",
+   "act": "zip",
    "mood": "smug",
-   "cam": "wide",
+   "cam": "full",
    "how": "dry, low energy, telling a friend",
    "react": {
     "jay": [
@@ -150,18 +150,18 @@
    "hit": "ding",
    "late": true,
    "cuts": {
-    "2": {
+    "1": {
      "scene": 0,
      "show": "moose",
-     "act": "zip",
-     "mood": "smug",
+     "act": "hips",
+     "mood": "proud",
      "cam": "close"
     }
    }
   },
   {
    "who": "jay",
-   "line": "So we get to school, and somebody put gum on the teacher's f***ing chair, and she sat in it, bro, and she goes,",
+   "line": "So we get to school, and somebody put gum on the teacher's f***ing chair, and she sat in it, and she goes,",
    "scene": 1,
    "aside": true,
    "show": "teacher",
@@ -205,7 +205,7 @@
   },
   {
    "who": "jay",
-   "line": "And it was f***ing him, bro! And I'm like, tell her it was you! And he looks at me, and he looks at her, and he goes,",
+   "line": "And it was him, bro! I'm like, tell her it was you!",
    "scene": 1,
    "aside": true,
    "show": "jay",
@@ -226,7 +226,7 @@
   },
   {
    "who": "jay",
-   "line": "Nothing! This motherf***er just shrugs!",
+   "line": "This motherf***er just shrugs!",
    "scene": 1,
    "aside": true,
    "show": "moose",
@@ -240,7 +240,7 @@
   },
   {
    "who": "teacher",
-   "line": "Two days of detention, Jay.",
+   "line": "That's detention, Jay.",
    "scene": 1,
    "act": "point",
    "mood": "deadpan",
@@ -256,42 +256,8 @@
    "cam": "close"
   },
   {
-   "who": "teacher",
-   "line": "Make it a week.",
-   "scene": 1,
-   "act": "point",
-   "mood": "angry",
-   "cam": "close"
-  },
-  {
    "who": "jay",
-   "line": "So I come outside, and he's holding up this little piece of paper, and it says, nine hours left, with a f***ing smiley face.",
-   "scene": 2,
-   "aside": true,
-   "show": "moose",
-   "act": "hold",
-   "mood": "happy",
-   "cam": "wide",
-   "how": "dry, low energy, telling a friend",
-   "prop": "note",
-   "react": {
-    "jay": [
-     "facepalm",
-     "angry"
-    ]
-   }
-  },
-  {
-   "who": "jay",
-   "line": "When did you even write that?!",
-   "scene": 2,
-   "act": "point",
-   "mood": "shocked",
-   "cam": "close"
-  },
-  {
-   "who": "jay",
-   "line": "So that night we're at my house, and he runs in, and he's waving, he's jumping, he's pointing at the kitchen, and I'm like, oh, now you wanna play f***ing charades?",
+   "line": "So that night he runs in, and he's jumping, he's pointing at the kitchen, and I'm like, oh, now you wanna play f***ing charades?",
    "scene": 3,
    "aside": true,
    "show": "moose",
@@ -314,7 +280,7 @@
   },
   {
    "who": "jay",
-   "line": "Is it a movie? Is it a bird? Is it something hot?",
+   "line": "Is it a movie? Is it something hot?",
    "scene": 3,
    "act": "think",
    "mood": "smug",
@@ -322,7 +288,7 @@
   },
   {
    "who": "jay",
-   "line": "And he's sweating, bro, he's crying, and I'm like, he's about to break, I'm about to win ten f***ing dollars, and then it hits midnight, and he takes a breath, and he goes,",
+   "line": "Then it hits midnight, and he goes,",
    "scene": 3,
    "aside": true,
    "show": "moose",
@@ -385,14 +351,15 @@
    "who": "mom",
    "line": "Who burned down my kitchen?!",
    "scene": 4,
-   "act": "stomp",
+   "act": "hold",
    "mood": "angry",
    "cam": "full",
-   "hit": "thud"
+   "hit": "thud",
+   "prop": "burntpan"
   },
   {
    "who": "jay",
-   "line": "It was him! Tell her, bro! Tell her it was f***ing you!",
+   "line": "It was him! Tell her, bro!",
    "scene": 4,
    "act": "point",
    "mood": "nervous",
@@ -400,7 +367,7 @@
   },
   {
    "who": "jay",
-   "line": "And he looks at me, and he looks at my mom, and this motherf***er just shrugs.",
+   "line": "He looks at me, bro. He looks at my mom. And he shrugs.",
    "scene": 4,
    "aside": true,
    "show": "moose",
@@ -410,17 +377,35 @@
    "how": "dry, low energy, telling a friend",
    "react": {
     "jay": [
-     "headgrab",
+     "knees",
      "shocked"
     ],
     "mom": [
-     "crossed",
-     "angry"
+     "hold",
+     "angry",
+     "burntpan"
     ]
    },
    "hit": "womp",
    "late": true,
-   "pause": 1.0
+   "pause": 1.0,
+   "cuts": {
+    "0": {
+     "scene": 4,
+     "show": "moose",
+     "act": "still",
+     "mood": "neutral",
+     "cam": "close"
+    },
+    "1": {
+     "scene": 4,
+     "show": "moose",
+     "act": "shrug",
+     "mood": "neutral",
+     "cam": "wide"
+    }
+   }
   }
- ]
+ ],
+ "short": true
 }
