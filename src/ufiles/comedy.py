@@ -40,10 +40,10 @@ PLACES = {"living_room": "Jay's living room", "bedroom": "Jay's bedroom with his
 WHERE = {"living_room": ["roommate", "party", "gift", "couch", "movie", "santa", "dog", "resolution"], "bedroom": ["game", "gaming", "controller", "sleep", "night", "monitor", "phone", "text"], "kitchen": ["mom", "cook", "dinner", "food", "thanksgiving", "family", "recipe"],
          "burger": ["job", "boss", "work", "restaurant", "customer", "hired", "fired", "manager"], "classroom": ["school", "teacher", "test", "homework", "class", "project", "principal"], "store": ["shopping", "store", "buy", "black friday", "sale", "money"],
          "street": ["neighbor", "police", "halloween", "dog", "house", "delivery"], "car": ["drive", "driving", "car", "road", "trip", "uber"], "gym": ["basketball", "coach", "sport", "sports", "team", "workout", "dunk"], "hallway": ["locker", "hallway", "crush", "late"]}
-ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "bonk")
+ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "knees", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "bonk")
 ROOM = ("dance", "spin", "backflip", "fall", "down", "faint", "sneak", "enter", "leave", "walk", "run", "dribble", "shoot")  # what nobody can do in a chair or behind a counter
 MOODS = ("neutral", "happy", "angry", "smug", "sad", "shocked", "deadpan", "nervous", "evil", "disgust", "proud", "dazed")
-THINGS = ("recap", "phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "mic", "baby", "slice", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker", "locker", "eggs", "bus", *(f"score{n}" for n in range(11)))
+THINGS = ("recap", "phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "burntpan", "mic", "baby", "slice", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker", "locker", "eggs", "bus", *(f"score{n}" for n in range(11)))
 HITS = ("pop", "whoosh", "boing", "ding", "glass", "thud", "womp", "scratch", "crickets", "drum", "cash", "sting", "crowd")
 SELF = {"jay": "nervous", "moose": "happy", "nia": "deadpan", "pip": "happy", "mom": "neutral", "boss": "sad", "teacher": "deadpan", "officer": "deadpan", "coach": "proud", "ollie": "nervous", "tony": "smug", "nana": "happy", "biscuit": "deadpan"}
 # what people wear changes from story to story; their faces, hair and glasses never do
@@ -56,6 +56,7 @@ PLAYS = {"drive": 1.5, "three": 2.5, "far": 2.9, "miss": 2.4, "cross": 2.0, "dun
 SEASONS = ("", "christmas", "halloween", "birthday")
 SHORT, LONG = 61, 120  # seconds: over a minute, because TikTok pays only for videos longer than that
 WORDS = (205, 300)
+BRIEF = 150  # words a story marked "short": true needs: the owner asked for videos under a minute on December 30
 OPENING = 10  # words in the first sentence, at most
 # a bleeped word is written with stars. This harmless one is spoken in its place, and the bleep covers it.
 STAND = {"f": "fudge", "s": "shoot", "a": "ash", "b": "bish", "d": "dang", "h": "heck", "g": "gosh"}
@@ -134,7 +135,9 @@ def check(s):
         if not 0 <= int(x.get("scene", 0)) < len(s["scenes"]):
             bad.append(f"Line {i} belongs to no scene.")
         n += len(str(x.get("line") or "").split())
-    if n < WORDS[0]:
+    if s.get("short") and n < BRIEF:
+        bad.append(f"Too short: {n} words. Even a short one needs at least {BRIEF}.")
+    elif n < WORDS[0] and not s.get("short"):
         bad.append(f"Too short: {n} words. TikTok pays only for videos over a minute, so it needs at least {WORDS[0]}.")
     if n > WORDS[1]:
         bad.append(f"Too long: {n} words. Keep it under {WORDS[1]}, or people swipe away before the ending.")

@@ -797,6 +797,9 @@ class Person:
                 li = max(0, math.cos(walk + (0 if q > 0 else math.pi))) * .13 if walk else 0
                 ft = Vector((q * (.138 * w + Q.get("stance", 0)), -st_ * .26, .115 + li + (.02 if jump else 0)))
                 bend = (q * .25, -1, .1)
+                if kn := Q.get("kneel", 0):  # shins on the floor, feet behind
+                    ft += Vector((0, .46 * kn, -.02 * kn))
+                    bend = (q * .15, -1, .1 - .9 * kn)
             e, d = self.leg[q].pose(hip, ft, bend, f)
             _key(self.foot[q], "location", Vector((e.x, e.y, e.z - .115)), f)
             _key(self.foot[q], "rotation_euler", Euler((-.35 if jump > .02 else 0, 0, q * .16)), f)
@@ -912,6 +915,11 @@ def _zip(t, d, b1, b2, e):  # closes his mouth like a jacket, and throws away th
     k, u, v = ease(t, .1, .45), ease(t, .55, 1.15), ease(t, 1.35, 1.65)
     hand = mix((-.13 + .27 * u, -.44, .70), (.52, -.34, .55), v)
     return {"handR": mix(REST, hand, k) + (1, .1, -.8), "head": (-.03, .06 - .12 * u, 0)}
+
+
+def _knees(t, d, b1, b2, e):  # the legs give up first, then he asks the ceiling why
+    k, u = ease(t, .15, .60), ease(t, .60, 1.05)
+    return {"kneel": k, "squat": .40 * k, "handR": mix(REST, (.60, -.30, .86), u), "handL": mix(REST, (.60, -.30, .86), u), "palmR": (0, -.5, .9), "palmL": (0, -.5, .9), "chest": (-.10 * u, 0, 0), "head": (-.26 * u, .02 * math.sin(t * 14), 0)}
 
 
 def _stare(t, d, b1, b2, e):  # locked on, leaning in, not one blink
@@ -1053,5 +1061,5 @@ def _still(t, d, b1, b2, e):
 
 
 ACTS = {k[1:]: v for k, v in list(globals().items()) if k.startswith("_") and k[1:] in
-        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver", "bonk")}
+        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "knees", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver", "bonk")}
 BIG = ("dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "walk", "run", "cheer", "dribble", "shoot")  # moves that need the whole body in the picture
