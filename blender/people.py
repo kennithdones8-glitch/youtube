@@ -908,6 +908,12 @@ def _think(t, d, b1, b2, e):
     return {"handR": mix(REST, (.08, -.42, .60), k) + (1, .1, -.8), "handL": (.12, -.30, .16, 1, 0, -.6), "head": (-.05, .10, 0), "eyes": (.22, .22)}
 
 
+def _zip(t, d, b1, b2, e):  # closes his mouth like a jacket, and throws away the key
+    k, u, v = ease(t, .1, .45), ease(t, .55, 1.15), ease(t, 1.35, 1.65)
+    hand = mix((-.13 + .27 * u, -.44, .70), (.52, -.34, .55), v)
+    return {"handR": mix(REST, hand, k) + (1, .1, -.8), "head": (-.03, .06 - .12 * u, 0)}
+
+
 def _stare(t, d, b1, b2, e):  # locked on, leaning in, not one blink
     k = ease(t, 0, .7)
     return {"chest": (.10 * k, 0, 0), "head": (.05 * k, .008 * math.sin(t * 21), 0), "wide": 1, "handR": (.33, -.05, -.16), "handL": (.33, -.05, -.16)}
@@ -1047,5 +1053,5 @@ def _still(t, d, b1, b2, e):
 
 
 ACTS = {k[1:]: v for k, v in list(globals().items()) if k.startswith("_") and k[1:] in
-        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver", "bonk")}
+        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver", "bonk")}
 BIG = ("dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "walk", "run", "cheer", "dribble", "shoot")  # moves that need the whole body in the picture

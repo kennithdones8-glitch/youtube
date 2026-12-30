@@ -210,9 +210,14 @@ def living_room(c):
     seat = sofa(.1, 1.35, (.62, .12, .09))
     lamp(2.35, 1.6)
     plant(-2.75, 1.5, 1.2)
+    if c.get("fire"):  # glow: it burns next door and only one of them has noticed; out: what is left of it
+        if c["fire"] == "glow":
+            flicker(st.light("AREA", (3.9, -1.2, 1.5), (0, .4, 1.3), 170, (1, .30, .05), 1.4), c["frames"])
+        smoke(2.7, .9, 2.4, c["frames"], 14, .5, 1.05, -3.4, .9, .13)
     return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (.02, .30, 0, None), "far": (1.75, .2, -22, None), "front": (0, -2.0, 0, None),
                        "seat1": (-.85, 1.10, 0, seat), "seat2": (.1, 1.10, 0, seat), "seat3": (1.05, 1.10, 0, seat), "floor": (.05, -1.45, -6, None)},
-                wide=((0, -7.4, 1.75), (0, 0, 1.08), 45), tree=(-2.35, .6), hang=(2.42, 3.75), gifts=(-1.9, -.1))
+                wide=((0, -7.4, 1.75), (0, 0, 1.08), 45), tree=(-2.35, .6), hang=(2.42, 3.75), gifts=(-1.9, -.1),
+                views={"look": ((.9, -5.6, 1.5), (.1, 1.2, .85), 44)})  # the couch, which has done nothing wrong
 
 
 def bedroom(c):
@@ -262,6 +267,47 @@ def bedroom(c):
                 wide=((0, -7.4, 1.80), (-.05, 0, 1.08), 45), tree=(.75, 1.9), hang=(2.42, 3.75), gifts=(.6, 1.2), monitor=(-1.75, 1.95, 1.66))
 
 
+def flames(x, y, z, n, k=1.0, seed=1):
+    """A fire that flickers: orange tongues, a yellow heart, and the light they throw."""
+    rnd = random.Random(seed)
+    for i in range(7):
+        q, tall = (i - 3) / 3, rnd.uniform(.75, 1.15) * (1.25 - .55 * abs((i - 3) / 3))
+        for name, col, power, s in (("flame", (1, .13, .004), .95, 1.0), ("flamecore", (1, .50, .03), 1.25, .55)):
+            o = st.lathe(name, [(1e-4, 0), (.12 * s, .05), (.155 * s, .17), (.12 * s, .36 * s + .06), (.05 * s, .60 * s + .06), (1e-4, .78 * s + .06)], st.glow(name, col, power), 20)
+            o.location, o.visible_shadow = (x + q * .42 * k, y - (.16 * k if s < 1 else 0) - .06 * (i % 2), z), False
+            a, b = rnd.uniform(0, 6), rnd.uniform(.40, .60)
+            for f in range(0, n + 1, 2):
+                h = 1 + .20 * math.sin(f * b + a) + .10 * math.sin(f * b * 2.3 + a)
+                st.key(o, "scale", f, (k * (1.08 - .12 * h), k * (1.08 - .12 * h), k * tall * h))
+                st.key(o, "rotation_euler", f, (0, .16 * math.sin(f * b * .7 + a), 0))
+    flicker(st.light("AREA", (x, y - .9, z + .7 * k), (x, y - 4, z), 60 * k, (1, .36, .08), .8), n)
+
+
+def flicker(lamp, n):
+    base = lamp.data.energy
+    for f in range(0, n + 1, 2):
+        lamp.data.energy = base * (1 + .22 * math.sin(f * .55) + .16 * math.sin(f * 1.31 + 1))
+        lamp.data.keyframe_insert("energy", frame=f)
+
+
+def smoke(x, y, z, n, count=9, wide=.5, k=1.0, drift=0.0, up=1.8, dark=.10):
+    """Soft grey puffs on their way to the ceiling."""
+    m, nt, bs = st.material("smoke")
+    bs.inputs["Base Color"].default_value, bs.inputs["Roughness"].default_value, bs.inputs["Alpha"].default_value = (dark, dark, dark * 1.05, 1), 1, .30
+    edge = nt.add("ShaderNodeLayerWeight").outputs["Facing"]  # thick in the middle, nothing at the edge
+    nt.link(nt.add("ShaderNodeMapRange", {"Value": edge, "From Min": .15, "From Max": .85, "To Min": .42, "To Max": 0}).outputs[0], bs.inputs["Alpha"])
+    rnd = random.Random(8)
+    for i in range(count):
+        o = ball("puff", (.30 * k, .22 * k, .26 * k), m, (x, y, z), seg=24)
+        o.visible_shadow = False
+        a, b = i / count, rnd.uniform(-wide, wide)
+        for f in range(0, n + 1, 2):
+            u = (a + f / 95) % 1
+            s = (.35 + 1.5 * u) * min(1, (1 - u) * 6, u * 8)
+            st.key(o, "location", f, (x + b * (.4 + u) + drift * u + .06 * math.sin(f / 9 + i), y, z + up * u))
+            st.key(o, "scale", f, (s, s, s))
+
+
 def kitchen(c):
     room((.80, .56, .26), tiles((.80, .78, .72), (.30, .42, .42), .9))
     window(-.35, 2.65, 2.55, 1.5, 1.2, night=c["night"])
@@ -282,9 +328,16 @@ def kitchen(c):
     st.lathe("pan", [(1e-4, 0), (.24, 0), (.29, .10), (.27, .10), (.23, .02), (1e-4, .02)], paint(BLACK, .35)).location = (-1.7, 2.0, 1.13)
     st.lathe("kettle", [(1e-4, 0), (.18, 0), (.20, .12), (.13, .30), (.03, .34), (1e-4, .36)], paint((.85, .55, .06), .3, .5)).location = (.75, 2.05, 1.12)
     table(0, .1, 2.2, 1.0, 1.0)
+    if c.get("fire"):  # nobody said anything
+        n = c["frames"]
+        flames(-1.7, 1.75, 1.10, n, 1.55, 1)
+        flames(-.45, 1.85, 1.10, n, 1.05, 2)
+        flames(-2.75, 1.85, 1.10, n, 1.0, 3)
+        smoke(-1.6, 1.25, 2.1, n, 12, .9, 1.25)
     return dict(marks={"left": (-.82, -1.15, 28, None), "right": (.82, -1.15, -28, None), "center": (0, .85, 0, None), "back": (-.9, 1.0, 14, None), "far": (1.35, .95, -14, None), "front": (0, -1.9, 0, None),
                        "seat1": (-.6, .55, 5, .66), "seat2": (.6, .55, -5, .66), "seat3": (0, .55, 0, .66), "floor": (.05, -1.75, -6, None)},
-                wide=((0, -7.6, 1.95), (0, 0, 1.08), 42), tree=(-3.1, .4), hang=(2.42, 4.0), gifts=(-2.6, -.4), top=(0, -.15, 1.05))
+                wide=((0, -7.6, 1.95), (0, 0, 1.08), 42), tree=(-3.1, .4), hang=(2.42, 4.0), gifts=(-2.6, -.4), top=(0, -.15, 1.05),
+                views={"look": ((-1.0, -5.6, 1.85), (-1.35, 1.6, 1.75), 46)})
 
 
 def burger(c):
@@ -372,8 +425,16 @@ def classroom(c):
             marks[f"seat{i + 1}"] = (x, y - .05, 0, .60)
         else:
             marks[f"seat{i + 1}"] = (x, y - .05, 0, .60)
+    if c.get("gum"):  # the teacher's chair, and what somebody left on it
+        chair(0, -1.75, 0, (.10, .22, .34), h=.62)
+        pink = paint((.95, .22, .50), .22, .5)
+        ball("gum", (.13, .10, .05), pink, (.02, -1.86, .70), seg=28)
+        for a, r in ((.4, .11), (2.0, .10), (3.6, .12), (5.2, .10)):
+            ball("gum", (.06, .05, .035), pink, (.02 + r * math.cos(a), -1.86 + r * .8 * math.sin(a), .69), seg=18)
+        st.tube("strand", [(.02, -1.86, .72), (.05, -1.88, .84), (.03, -1.90, .95)], .014, pink)
     marks.update({"left": (-.66, -1.75, 20, None), "right": (.66, -1.75, -20, None), "center": (0, -1.5, 0, None), "back": (-1.75, -1.15, 24, None), "far": (1.8, -1.25, -24, None), "front": (0, -2.7, 0, None), "beside": (-.24, -1.6, 6, None), "teacher": (1.5, -1.5, -20, None), "floor": (1.5, -2.3, -25, None)})
-    return dict(marks=marks, sets=sets, crowd=[("lady", "seat1"), ("guy", "seat3"), ("kid", "seat4")], wide=((0, -7.6, 1.65), (0, 0, 1.40), 34), tree=(-3.3, 1.8), hang=(2.42, 3.75), gifts=(-3.0, 1.0))
+    return dict(marks=marks, sets=sets, crowd=[("lady", "seat1"), ("guy", "seat3"), ("kid", "seat4")], wide=((0, -7.6, 1.65), (0, 0, 1.40), 34), tree=(-3.3, 1.8), hang=(2.42, 3.75), gifts=(-3.0, 1.0),
+                views={"look": ((.55, -4.1, 1.75), (0, -1.75, .78), 40)} if c.get("gum") else {})
 
 
 def store(c):
@@ -843,7 +904,8 @@ def hallway(c):
     poster(c.get("board") or "BAKE SALE", -2.2, 3.28, 2.54, 1.05, 1.45)
     poster("BE NICE", 2.2, 3.28, 2.54, 1.05, 1.45, (.80, .34, .12), (.95, .85, .60))
     return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (.02, .45, 0, None), "far": (1.75, .3, -20, None), "front": (0, -2.0, 0, None), "floor": (.05, -1.5, -6, None)},
-                wide=((0, -7.6, 1.7), (0, 0, 1.34), 38), tree=(-2.2, 1.4), hang=(3.0, 3.9), gifts=(-1.9, 1.0))
+                wide=((0, -7.6, 1.7), (0, 0, 1.34), 38), tree=(-2.2, 1.4), hang=(3.0, 3.9), gifts=(-1.9, 1.0),
+                views={"look": ((-.5, -3.4, 1.6), (0, 2.4, 1.62), 44)})  # the door
 
 
 PLACES = {k: v for k, v in list(globals().items()) if k in ("living_room", "bedroom", "kitchen", "burger", "classroom", "store", "street", "car", "gym", "hallway")}
