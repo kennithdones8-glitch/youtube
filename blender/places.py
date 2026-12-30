@@ -288,6 +288,7 @@ def kitchen(c):
 
 
 def burger(c):
+    bare = c.get("bare")  # menu: somebody took one off the wall; all: there is one pen left
     room((.88, .60, .16), tiles((.85, .82, .76), (.60, .06, .05), .8))
     red, w = paint((.66, .035, .03), .35, .3), paint(WHITE, .3)
     box("counter", (6.6, .85, 1.12), (0, .35, .56), red, .05)
@@ -295,21 +296,32 @@ def burger(c):
     box("countertop", (6.8, 1.0, .09), (0, .33, 1.16), paint(STEEL, .25), .03)
     for i in range(3):
         x = (i - 1) * 2.0
+        if bare == "all" or bare == "menu" and i == 1:  # the wall is lighter where it hung
+            box("gone", (1.85, .02, 1.15), (x, 2.51, 3.45), paint((.97, .86, .58), .8), 0)
+            for a in (-.8, .8):
+                ball("screw", (.035, .03, .035), paint(STEEL, .3), (x + a, 2.49, 3.92), seg=10)
+            continue
         box("menu", (1.85, .10, 1.15), (x, 2.4, 3.45), paint(BLACK, .4), .03)
         box("menulit", (1.72, .02, 1.02), (x, 2.34, 3.45), st.glow("menulit", (.95, .82, .55), .8), 0)
         for k in range(3):
             ball("bun", (.17, .02, .085), st.glow("mb", (.85, .36, .06), 1), (x - .55, 2.32, 3.75 - .30 * k), seg=20)
             box("line", (.80, .015, .055), (x + .22, 2.32, 3.77 - .30 * k), paint((.30, .04, .03)), 0)
-    words("BIG BUN", .62, (0, 2.38, 4.42), st.glow("neon", (1, .24, .10), 2.4))
-    reg = st.empty("register", (1.25, .30, 1.21))
-    box("reg", (.52, .46, .22), (0, 0, .11), paint(BLACK, .4), .03, parent=reg)
-    box("regscreen", (.46, .05, .34), (0, .12, .44), paint(BLACK, .4), .02, rot=(.25, 0, 0), parent=reg)
-    box("regback", (.36, .01, .2), (0, .088, .44), st.glow("regs", (.2, .8, .6), 1.4), 0, rot=(.25, 0, 0), parent=reg)
-    box("fryer", (1.6, .7, 1.3), (-2.2, 2.05, .65), paint(STEEL, .25), .04)
-    for i in range(2):
-        o = box("heat", (.6, .5, .30), (-2.55 + .75 * i, 2.0, 1.40), paint((.90, .62, .12), .6), .06)
-    for i in range(3):
-        st.lathe("cup", [(1e-4, 0), (.085, 0), (.115, .30), (.125, .31), (1e-4, .33)], w).location = (-1.75 + .32 * i, .35, 1.21)
+    if bare == "all":
+        words("BIG", .62, (-.42, 2.38, 4.42), st.glow("neon", (1, .24, .10), 2.4))
+        words("N", .62, (.80, 2.38, 4.30), st.glow("neon", (1, .24, .10), 2.4), rot=(math.pi / 2, .5, 0))
+        pen = capsule("pen", .022, .022, .30, paint(BLUE, .3), None)
+        pen.location, pen.rotation_euler = (.62, -.02, 1.235), (0, math.pi / 2, .5)
+        ball("pencap", (.03, .03, .03), paint(BLUE, .3), (.62, -.02, 1.235), seg=12)
+    if bare != "all":
+        reg = st.empty("register", (1.25, .30, 1.21))
+        box("reg", (.52, .46, .22), (0, 0, .11), paint(BLACK, .4), .03, parent=reg)
+        box("regscreen", (.46, .05, .34), (0, .12, .44), paint(BLACK, .4), .02, rot=(.25, 0, 0), parent=reg)
+        box("regback", (.36, .01, .2), (0, .088, .44), st.glow("regs", (.2, .8, .6), 1.4), 0, rot=(.25, 0, 0), parent=reg)
+        box("fryer", (1.6, .7, 1.3), (-2.2, 2.05, .65), paint(STEEL, .25), .04)
+        for i in range(2):
+            o = box("heat", (.6, .5, .30), (-2.55 + .75 * i, 2.0, 1.40), paint((.90, .62, .12), .6), .06)
+        for i in range(3):
+            st.lathe("cup", [(1e-4, 0), (.085, 0), (.115, .30), (.125, .31), (1e-4, .33)], w).location = (-1.75 + .32 * i, .35, 1.21)
     return dict(marks={"left": (-.85, -.95, 26, None), "right": (.85, -.95, -26, None), "center": (0, -1.0, 0, None), "back": (-.35, 1.15, 0, None), "far": (1.25, 1.15, -6, None), "front": (0, -2.1, 0, None),
                        "behind": (0, 1.15, 0, None), "till": (1.2, 1.15, -8, None), "floor": (.05, -1.65, -6, None)}, high={"behind": .22, "till": .22, "back": .22, "far": .22},
                 wide=((0, -7.6, 2.0), (0, 0, 1.36), 42), tree=(-2.75, -.6), hang=(2.42, 4.9), gifts=(-2.2, -1.2), top=(0, .1, 1.21))
@@ -464,6 +476,8 @@ def street(c):
             ball("bulb", (.06, .06, .08), st.glow(f"party{i % 4}", cols[i % 4], 5), (p[0], p[1], p[2] - .08), seg=10)
         for i, x in enumerate((-2.6, 1.0, 3.4)):
             st.light("POINT", (x, 1.4, 2.6), (x, 2, 0), 60, cols[i], .3)
+    if c.get("search"):  # they brought the helicopter
+        helicopter(c.get("frames", 60))
     if c.get("cop"):  # a police car on the lawn
         e = st.empty("policecar", (-2.75, 1.35, 0))
         body, white, dark = paint((.03, .04, .09), .25, .6), paint((.86, .87, .88), .3, .5), paint((.05, .06, .08), .15, .6)
@@ -480,7 +494,7 @@ def street(c):
             st.light("POINT", (-2.7 + q * .3, .7, 1.8), (0, 0, 0), 45, col, .2)
     return dict(marks={"left": (-.82, -.85, 28, None), "right": (.82, -.85, -28, None), "center": (0, -.9, 0, None), "back": (.02, .45, 0, None), "far": (1.8, .9, -20, None), "front": (0, -2.0, 0, None), "door": (.6, 3.25, 0, None), "floor": (.05, -1.5, -6, None)},
                 wide=((0, -7.8, 1.65), (0, 0, 1.12), 44), tree=(-2.2, 1.6), hang=(3.80, 3.5), gifts=(-1.7, 1.1), outside=True,
-                views={"horse": ((2.9, -4.2, 1.70), (2.45, .8, 1.42), 46), "party": ((-.5, -4.6, 1.95), (-.4, 1.4, 1.22), 34)} if c.get("fans") else {})
+                views={"horse": ((2.9, -4.2, 1.70), (2.45, .8, 1.42), 46), "party": ((-.5, -4.6, 1.95), (-.4, 1.4, 1.22), 34)} if c.get("fans") else {"look": ((-.2, -10.2, 1.5), (.2, 0, 3.0), 34)} if c.get("search") else {})
 
 
 def car(c):
@@ -677,6 +691,46 @@ def cow(x, y, n=60):
             st.key(pupils[i], "location", f, (q * .155 - .04 + .08 * u, -.325, .07))
             st.key(shine[i], "location", f, (q * .155 - .06 + .08 * u, -.352, .10))
     return e
+
+
+def helicopter(n):
+    """Over the roof at night, with a light that looks for somebody."""
+    e = st.empty("helicopter", (0, 1.9, 5.55))
+    body, white, dark = paint((.06, .20, .62), .25, .6), paint((.86, .87, .88), .3, .5), paint((.16, .18, .22), .3, .6)
+    st.light("AREA", (-1.5, -2.5, 7.5), (0, 2.2, 5.5), 160, (.75, .85, 1), 1.5)
+    ball("cabin", (.95, .52, .52), body, (0, 0, 0), e, 40, 3)
+    ball("glass", (.50, .46, .36), paint((.35, .55, .75), .08, .8), (-.55, -.06, .08), e, 32, 3)
+    boom = capsule("boom", .17, .08, 1.75, body, e)
+    boom.rotation_euler, boom.location = (0, -math.pi / 2, 0), (.65, 0, .14)
+    box("fin", (.30, .06, .55), (2.42, 0, .32), white, .03, parent=e)
+    box("stripe", (.9, 1.06, .10), (.12, 0, -.05), white, .02, parent=e)
+    words("POLICE", .22, (.22, -.545, .14), white, parent=e)
+    capsule("mast", .05, .05, .22, dark, e).location = (0, 0, .72)
+    for q in (-1, 1):
+        st.tube("skid", [(-.85, q * .42, -.66), (-.7, q * .42, -.74), (.7, q * .42, -.74)], .035, dark, e)
+        for x in (-.4, .4):
+            st.tube("strut", [(x, q * .28, -.42), (x, q * .42, -.74)], .028, dark, e)
+        ball("nav", (.05, .05, .05), st.glow(f"nav{q}", (1, .05, .03) if q < 0 else (.1, 1, .2), 6), (0, q * .53, -.20), e, 10)
+    rotor, tail = st.empty("rotor", (0, 0, .76), e), st.empty("tailrotor", (2.45, -.08, .30), e)
+    box("blade", (4.0, .16, .025), (0, 0, 0), dark, .01, parent=rotor)
+    box("blade", (.16, 4.0, .025), (0, 0, 0), dark, .01, parent=rotor)
+    box("blade", (.07, .02, .70), (0, 0, 0), dark, .005, parent=tail)
+    lamp = st.empty("searchlight", (-.35, -.20, -.55), e)
+    ball("lamp", (.15, .15, .13), st.glow("search", (1, .97, .85), 9), (0, 0, 0), lamp, 18)
+    m, nt, bs = st.material("beam")
+    bs.inputs["Base Color"].default_value = (1, .96, .80, 1)
+    bs.inputs["Emission Color"].default_value = (1, .95, .75, 1)
+    bs.inputs["Emission Strength"].default_value = .35
+    bs.inputs["Alpha"].default_value = .16
+    st.lathe("beam", [(.12, 0), (1.25, -5.5)], m, parent=lamp).visible_shadow = False
+    sp = st.light("SPOT", (0, 0, 0), (0, 0, -1), 1500, (1, .95, .80), .1, spot=.48)
+    sp.parent = lamp
+    for f in range(0, n + 1):
+        st.key(e, "location", f, (.25 * math.sin(f / 38), 1.9, 5.55 + .08 * math.sin(f / 9)))
+        st.key(e, "rotation_euler", f, (.02 * math.sin(f / 13), -.04, 0))
+        st.key(rotor, "rotation_euler", f, (0, 0, f * .93))
+        st.key(tail, "rotation_euler", f, (0, f * 1.1, 0))
+        st.key(lamp, "rotation_euler", f, (-.34, .34 * math.sin(f / 20 - .9), 0))
 
 
 def horse(x, y, turn=0.0, k=1.0, n=60):

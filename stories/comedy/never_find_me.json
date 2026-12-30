@@ -81,6 +81,15 @@
     "officer": "center"
    },
    "night": true
+  },
+  {
+   "place": "street",
+   "people": [
+    "jay"
+   ],
+   "night": true,
+   "cop": true,
+   "search": true
   }
  ],
  "lines": [
@@ -239,6 +248,13 @@
      "mood": "happy",
      "cam": "wide",
      "prop": "plate"
+    },
+    "0": {
+     "scene": 6,
+     "show": "jay",
+     "act": "headgrab",
+     "mood": "shocked",
+     "cam": "look"
     }
    }
   },

@@ -34,7 +34,8 @@
     "jay": "right",
     "moose": "behind",
     "guy": "left"
-   }
+   },
+   "bare": "menu"
   },
   {
    "place": "burger",
@@ -47,7 +48,8 @@
     "jay": "right",
     "moose": "left",
     "boss": "behind"
-   }
+   },
+   "bare": "all"
   },
   {
    "place": "burger",
