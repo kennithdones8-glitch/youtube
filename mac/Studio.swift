@@ -71,9 +71,27 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
             let url = said.split(separator: "\n").last { $0.hasPrefix("http://127.0.0.1:") }.map(String.init)
             DispatchQueue.main.async {
                 self.busy = false
-                if ok, let url = url, let u = URL(string: url) { self.root = url; self.web.load(URLRequest(url: u)) } else { self.stuck("The studio did not start", "Restart your Mac and open this app again. If it still does not start, install it again: your videos and settings are kept.") }
+                if ok, let url = url, let u = URL(string: url) { self.root = url; self.go(u) } else { self.stuck("The studio did not start", "Restart your Mac and open this app again. If it still does not start, install it again: your videos and settings are kept.") }
             }
         }
+    }
+
+    // The studio can answer before the waiting page has loaded. Asked for too early its page is dropped without a word, so it waits for that, and is asked for again until it is there.
+    var next: URL?, there = false, tries = 0
+    func go(_ u: URL) { next = u; there = false; tries = 0; if !web.isLoading { ask() }; watch() }
+    func ask() { if let u = next { next = nil; note("asks for the studio"); web.load(URLRequest(url: u)) } }
+    func watch() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+            if self.there || self.busy || self.root.isEmpty { return }
+            self.tries += 1; self.note("not there yet, try \(self.tries)")
+            if self.tries > 20 { self.stuck("The studio did not open", "It is running, but its page does not load. Restart your Mac and open this app again."); return }
+            if !self.web.isLoading || self.tries % 3 == 0 { self.next = URL(string: self.root); self.ask() }
+            self.watch()
+        }
+    }
+    func note(_ s: String) {  // for the automatic test only
+        guard let to = ProcessInfo.processInfo.environment["STUDIO_SNAP"], let d = "\(Date()) \(s)\n".data(using: .utf8) else { return }
+        if let h = FileHandle(forWritingAtPath: to + ".log") { h.seekToEndOfFile(); h.write(d); h.closeFile() } else { try? d.write(to: URL(fileURLWithPath: to + ".log")) }
     }
 
     // ------------------------------------------------ installing
@@ -145,8 +163,10 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
     }
 
     // ------------------------------------------------ browsing
-    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { if w.url?.isFileURL == true { push() } else { shown = false; snap() } }
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) { note("loaded \(w.url?.absoluteString ?? "-")"); if w.url?.isFileURL == true { push(); ask() } else { there = true; shown = false; snap() } }
+    func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { note("broke off: \(e)") }
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) {
+        note("failed: \(e)")
         if (e as NSError).code == NSURLErrorCancelled || (e as NSError).code == 102 { return }  // it became a download
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.begin() }
     }

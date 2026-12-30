@@ -62,7 +62,7 @@ def _disk(st):
 
 
 def _editor(st):
-    ok = _says(["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=s=64x64:d=0.1", "-frames:v", "2", "-c:v", "libx264", "-f", "null", "-"]) is not None
+    ok = _says([config.ffmpeg(), "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=s=64x64:d=0.1", "-frames:v", "2", "-c:v", "libx264", "-f", "null", "-"]) is not None
     return ok, "Editing works." if ok else "The editing program does not work. Open Studio Setup again to put it back."
 
 

@@ -33,10 +33,13 @@ ok "app closes" '! pgrep -f "Contents/MacOS/Studio" >/dev/null'
 ok "studio goes on without the window" up
 pkill -9 -f "ufiles.*dashboard"; for i in $(seq 40); do sleep 1; up && break; done
 ok "comes back after a crash" up
+for k in 1 2 3; do  # it once hung on two openings of three, so one is not enough
+[ $k = 1 ] || { osascript -e 'quit app "Unknown Kitty Files"'; sleep 4; }
 rm -f "$S/window.png"; open -a "Unknown Kitty Files"; for i in $(seq 90); do sleep 1; [ ! -s "$S/window.png" ] || break; done; echo "     $i seconds"
-[ -s "$S/window.png" ] || { screencapture -x "$S/again.png"; tail -n 20 "$H/data/studio.log"; pgrep -fl Studio; uptime
+[ -s "$S/window.png" ] || { screencapture -x "$S/again.png"; cat "$S/window.png.log"; tail -n 20 "$H/data/studio.log"; pgrep -fl Studio; uptime
   for q in alive summary state; do curl -s -m 30 -o /dev/null -w "$q %{http_code} %{time_total} s\n" "http://127.0.0.1:$port/api/$q"; done
   sample "$(pgrep -f 'ufiles.*dashboard' | tail -n 1)" 3 2>/dev/null | head -n 60 | cut -c1-150; ps -Ao %cpu,etime,command -r | head -n 8 | cut -c1-150; }
-ok "opens again" '[ -s "$S/window.png" ]'
+ok "opens again, time $k" '[ -s "$S/window.png" ]'
+done
 ok "no Terminal was used" '! pgrep -x Terminal >/dev/null'
 exit $bad
