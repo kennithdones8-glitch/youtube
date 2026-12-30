@@ -27,14 +27,16 @@ ok "window shows the studio" '[ -s "$S/window.png" ]'
 cat "$S/window.png.txt"; echo
 ok "still the version that was installed" '[ "$(cat "$H/data/version")" = "$(git rev-parse HEAD)" ]'
 ok "background service runs" 'launchctl print "gui/$(id -u)/com.unknownkittyfiles.studio" | grep -q "state = running"'
-port=$(cat "$H/data/port"); up() { curl -fs -m 4 "http://127.0.0.1:$port/api/summary" >/dev/null; }
+port=$(cat "$H/data/port"); up() { curl -fs -m 4 "http://127.0.0.1:$port/api/alive" >/dev/null; }
 osascript -e 'quit app "Unknown Kitty Files"'; sleep 4
 ok "app closes" '! pgrep -f "Contents/MacOS/Studio" >/dev/null'
 ok "studio goes on without the window" up
 pkill -9 -f "ufiles.*dashboard"; for i in $(seq 40); do sleep 1; up && break; done
 ok "comes back after a crash" up
 rm -f "$S/window.png"; open -a "Unknown Kitty Files"; for i in $(seq 90); do sleep 1; [ ! -s "$S/window.png" ] || break; done; echo "     $i seconds"
-[ -s "$S/window.png" ] || { screencapture -x "$S/again.png"; tail -n 20 "$H/data/studio.log"; pgrep -fl Studio; }
+[ -s "$S/window.png" ] || { screencapture -x "$S/again.png"; tail -n 20 "$H/data/studio.log"; pgrep -fl Studio; uptime
+  for q in alive summary state; do curl -s -m 30 -o /dev/null -w "$q %{http_code} %{time_total} s\n" "http://127.0.0.1:$port/api/$q"; done
+  sample "$(pgrep -f 'ufiles.*dashboard' | tail -n 1)" 3 2>/dev/null | head -n 60 | cut -c1-150; ps -Ao %cpu,etime,command -r | head -n 8 | cut -c1-150; }
 ok "opens again" '[ -s "$S/window.png" ]'
 ok "no Terminal was used" '! pgrep -x Terminal >/dev/null'
 exit $bad

@@ -326,3 +326,22 @@ def test_a_strange_request_is_refused_and_not_a_crash(st):
     finally:
         s.shutdown()
         server.Handler.hub = None
+
+
+def test_the_studio_says_it_is_there_at_once(st):
+    """open.sh and run.sh ask only this: it needs no database, and starting never looks this computer up in the network."""
+    import socket
+    import threading
+    import urllib.request
+    asked, real = [], socket.getfqdn
+    socket.getfqdn = lambda *a: asked.append(a) or "slow"
+    try:
+        s = server.Server(("127.0.0.1", 0), server.Handler)
+    finally:
+        socket.getfqdn = real
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    try:
+        assert b'"studio"' in urllib.request.urlopen(f"http://127.0.0.1:{s.server_port}/api/alive", timeout=4).read() and not asked
+    finally:
+        s.shutdown()
+        s.server_close()

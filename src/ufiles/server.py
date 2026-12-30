@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+import socketserver
 import sys
 import threading
 import time
@@ -407,6 +408,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.local():
             return self.reply({"error": "Local access only"}, 403)
+        if self.path == "/api/alive":  # for open.sh and run.sh: answers at once, however busy the studio is
+            return self.reply({"studio": True})
         try:
             slug, path = self.enter(unquote(urlsplit(self.path).path))
         except (ValueError, AttributeError):
@@ -509,12 +512,20 @@ def caretaker(st, server):
         _now.clear()
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def server_bind(self):
+        """Without the lookup of this computer's name in the network that Python does here: on a Mac that can take a minute, and it asks the owner for access to the local network."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def serve(st, port=8765):
     st.recover()
     Handler.st, Handler.hub = st, channels.Hub(st)
     psutil.cpu_percent(None)
-    s = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    s.daemon_threads = True
+    s = Server(("127.0.0.1", port), Handler)
     Handler.server_ref = s
     threading.Thread(target=caretaker, args=(st, s), daemon=True).start()
     print(f"The studio: http://127.0.0.1:{port}  (Ctrl+C to close)", flush=True)

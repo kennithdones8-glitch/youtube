@@ -4,7 +4,7 @@
 REPO=${UFILES_REPO_URL:-https://github.com/kennithdones8-glitch/youtube}
 U=data/update
 
-ours() { curl -fs -m 4 "http://127.0.0.1:$1/api/summary" 2>/dev/null | grep -q '"autopilot"'; }
+ours() { curl -fs -m 4 "http://127.0.0.1:$1/api/alive" 2>/dev/null | grep -q '"studio"'; }
 
 apply() {  # $1: the version to fetch
   local f
