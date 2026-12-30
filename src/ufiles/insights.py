@@ -60,9 +60,11 @@ def set_rhythm(st, b):
     save_settings(st, {"post_days": [d for d in autopilot.DAYS if d in days], "post_time": at})
 
 
-def save_settings(st, new):
+def save_settings(st, new, why=""):
     """Kept in config.json with the owner's other settings. One at a time, so two changes never undo each other."""
     import fcntl
+    from . import advice
+    advice.note(st.db, st.cfg, new, why)
     f = config.settings_file()
     with open(f.with_suffix(".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)

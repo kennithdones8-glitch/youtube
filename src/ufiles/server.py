@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 
 import psutil
 
-from . import actor, autopilot, channels, comedy, config, craft, insights, keeper, money, planner, radar, results, trials, youtube
+from . import advice, actor, autopilot, channels, checkup, comedy, config, craft, insights, keeper, money, planner, radar, results, trials, youtube
 from .pipeline import STAGES
 
 WEB = Path(__file__).parent / "web"
@@ -24,6 +24,8 @@ _worker = {"p": None, "w": None}
 _started = []  # (what, process) of every program the page has started
 _now = threading.Event()  # set to have the caretaker look at once
 _model = {"at": 0.0, "up": False}
+
+mimetypes.add_type("audio/flac", ".flac")  # some Macs do not know it, and then the page may not play it
 
 
 def _dbs(db):
@@ -177,7 +179,7 @@ def _state(st):
             "channels": [channels.brief(k, s) for k, s in Handler.hub.all(True)] if Handler.hub else [], "money": money.page(st), "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
             "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
-            "youtube": yt(db), "plan": planner.items(st), "goal": db.get("goal"), "history": insights.history(db), "working_well": insights.working(st), "results": results.page(st), "trials": trials.page(st), "radar": radar.page(st), "categories": config.CATEGORIES,
+            "youtube": yt(db), "plan": planner.items(st), "goal": db.get("goal"), "history": insights.history(db), "working_well": insights.working(st), "results": results.page(st), "trials": trials.page(st), "radar": radar.page(st), "advice": advice.page(st), "checkup": checkup.page(st), "cast": checkup.cast(st) if comedy.on(st.cfg) else {}, "categories": config.CATEGORIES,
             "health": {"cpu": psutil.cpu_percent(None), "cores": psutil.cpu_count(), "ram_used": vm.used, "ram": vm.total, "disk_free": du.free, "disk": du.total, "model": model_up(st), "model_name": st.cfg["model"],
                        "voice": (config.MODELS / "kokoro-v1.0.onnx").exists(), "blender": Path(config.blender_python()).exists(), "engine": st.cfg["engine"], "render_width": st.cfg["render_width"], "samples": st.cfg["samples"], "frame_step": st.cfg["frame_step"]}}
 
@@ -356,6 +358,15 @@ def act(st, name, b):
         youtube.sync(db)
         results.pull(st)
         return {}
+    if name == "checkup":
+        checkup.start(st)
+        return {}
+    if name == "advice":
+        advice.take(st, b.get("key"), bool(b.get("on")))
+        return {}
+    if name == "undo":
+        advice.undo(st, b.get("at") or 0)
+        return {}
     if name == "offer":
         money.offer(db, b)
         return {}
@@ -464,6 +475,9 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/media/([\w-]+)/(final\.mp4|cover\.jpg|previews/S\d+[a-z]?\.png)", path)
         if m:
             return self.file(config.DATA / "jobs" / m[1] / m[2])
+        m = re.fullmatch(r"/voice/([a-z]+)", path)
+        if m and (f := checkup.voice(m[1])):
+            return self.file(f)
         m = re.fullmatch(r"/fonts/([\w-]+\.(?:ttf|woff2))", path)
         if m:
             return self.file(config.FONTS / m[1])

@@ -42,7 +42,7 @@ def end(st, use=None):
     if use is not None:
         if use not in arms or "set" not in arms[use]:
             raise ValueError("There is no such side")
-        insights.save_settings(st, arms[use]["set"])
+        insights.save_settings(st, arms[use]["set"], "It won its test")
     past = {**t, "ended": time.time(), "used": use, "read": read(st, t)}
     st.db.change("trials_done", lambda d: [*(d or []), past][-30:])
     st.db.set("trial", None)

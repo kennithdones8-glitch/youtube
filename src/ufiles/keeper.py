@@ -13,7 +13,7 @@ from pathlib import Path
 
 import psutil
 
-from . import autopilot, config, net, radar, results, upgrades, youtube
+from . import autopilot, checkup, config, net, radar, results, upgrades, youtube
 
 MAC = platform.system() == "Darwin"
 AGAIN = (3600, 6 * 3600)          # a failed video is tried again by itself after an hour, then after six more
@@ -202,6 +202,8 @@ def notes(st, up):
             out.append({"text": f"Settings this version does not know are ignored: {', '.join(names)}."})
     if (last := upgrades.newest(db.path)) and time.time() - last > 3 * 86400:
         out.append({"help": True, "text": "The daily safety copy of your history has not worked for three days. Check the free space on the disk."})
+    if off := [p for p in (db.get("checkup") or {}).get("parts", []) if not p["ok"] and p["name"] in ("Your history", "Editing", "Renderer")]:
+        out.append({"help": True, "text": " ".join(p["text"] for p in off)})
     hold = db.get("hold") or {}
     wait = [h for h in hold.values() if h["until"] > time.time() and h["why"] == "net"]
     if wait:
@@ -358,6 +360,8 @@ def _look_after(st, now, start_worker, start_writer, first):
             radar.look(st)
         except Exception:  # noqa: BLE001  only hints; the last ones stay, and it looks again later
             pass
+    if first and checkup.due(st.db):
+        part("weekly check", checkup.start, st)
     part("notification", tell, st)
     if errors != seen:
         part("record", st.db.set, "keeper_errors", errors)
