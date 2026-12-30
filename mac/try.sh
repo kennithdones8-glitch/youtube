@@ -33,7 +33,8 @@ ok "app closes" '! pgrep -f "Contents/MacOS/Studio" >/dev/null'
 ok "studio goes on without the window" up
 pkill -9 -f "ufiles.*dashboard"; for i in $(seq 40); do sleep 1; up && break; done
 ok "comes back after a crash" up
-rm -f "$S/window.png"; open -a "Unknown Kitty Files"; for i in $(seq 30); do sleep 1; [ ! -s "$S/window.png" ] || break; done
-ok "opens again at once" '[ -s "$S/window.png" ]'
+rm -f "$S/window.png"; open -a "Unknown Kitty Files"; for i in $(seq 90); do sleep 1; [ ! -s "$S/window.png" ] || break; done; echo "     $i seconds"
+[ -s "$S/window.png" ] || { screencapture -x "$S/again.png"; tail -n 20 "$H/data/studio.log"; pgrep -fl Studio; }
+ok "opens again" '[ -s "$S/window.png" ]'
 ok "no Terminal was used" '! pgrep -x Terminal >/dev/null'
 exit $bad

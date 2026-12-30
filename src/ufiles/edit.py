@@ -198,6 +198,17 @@ def credit_line(text):
 FULL = [f"scale={W}:{H}:flags=lanczos", "unsharp=5:5:0.55:5:5:0"]
 
 
+def damaged(folder):
+    """Rendered pictures that were not written to their end."""
+    out = []
+    for p in Path(folder).glob("*/**/[0-9]*.png"):
+        with p.open("rb") as f:
+            f.seek(max(0, p.stat().st_size - 12))
+            if b"IEND" not in f.read():
+                out.append(p)
+    return out
+
+
 class Clip:
     """Streams one shot's frames at full size. Motion interpolation fills in when frames were rendered on twos,
     separately for each camera angle, so nothing ever smears across a cut."""
@@ -218,6 +229,7 @@ class Clip:
             if part:
                 self.parts.append((part, None if b is None else b - a, steps.get(a, step)))
         self.fill = {int(p.stem): p for p in self.folder.glob("fill/[0-9]*.png")}  # really drawn, because he moves too fast there to be worked out
+        self.held = 0
         self.p, self.last, self.count, self.i, self.left, self.k = None, None, count, 0, 0, 0
         self.open()
 
@@ -241,9 +253,13 @@ class Clip:
             self.open()
         b = self.p.stdout.read(W * H * 3)
         if len(b) == W * H * 3:
-            self.last = np.frombuffer(b, np.uint8).reshape(H, W, 3)
+            self.last, self.held = np.frombuffer(b, np.uint8).reshape(H, W, 3), 0
         elif self.last is None:
             raise RuntimeError("Could not decode rendered frames")
+        else:  # a few held frames round off the end of a shot; more means that pictures are missing
+            self.held += 1
+            if self.held > 2 * OVERLAP:
+                raise RuntimeError(f"The pictures of {self.folder.name} stop too early")
         if self.step > 1 and self.at in self.fill:
             self.last = np.frombuffer(subprocess.run([config.ffmpeg(), "-v", "error", "-i", str(self.fill[self.at]), "-vf", ",".join(["format=yuv420p", *FULL]), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], check=True, stdout=subprocess.PIPE).stdout, np.uint8).reshape(H, W, 3)
         self.at += 1

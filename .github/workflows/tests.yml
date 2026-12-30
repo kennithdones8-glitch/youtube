@@ -1,0 +1,19 @@
+# Every test, on every change. The studio on the owner's Mac installs a new version only when this has passed for it.
+name: Tests
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q uv==0.11.32
+          uv sync --python 3.12
+      - run: node --check src/ufiles/web/app.js && bash -n scripts/run.sh scripts/setup.sh scripts/mac.sh
+      - run: uv run python -B -m pytest -q

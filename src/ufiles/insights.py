@@ -61,10 +61,13 @@ def set_rhythm(st, b):
 
 
 def save_settings(st, new):
-    """Kept in config.json with the owner's other settings."""
+    """Kept in config.json with the owner's other settings. One at a time, so two changes never undo each other."""
+    import fcntl
     f = config.settings_file()
-    own = json.loads(f.read_text()) if f.exists() else {}
-    tmp = f.with_suffix(".part")
-    tmp.write_text(json.dumps({**own, **new}, indent=1) + "\n")
-    tmp.replace(f)
+    with open(f.with_suffix(".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        own = json.loads(f.read_text()) if f.exists() else {}
+        tmp = f.with_suffix(".part")
+        tmp.write_text(json.dumps({**own, **new}, indent=1) + "\n")
+        tmp.replace(f)
     st.cfg.update(new)

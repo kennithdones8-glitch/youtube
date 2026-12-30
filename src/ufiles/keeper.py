@@ -13,11 +13,12 @@ from pathlib import Path
 
 import psutil
 
-from . import autopilot, config, net, youtube
+from . import autopilot, config, net, upgrades, youtube
 
 MAC = platform.system() == "Darwin"
 AGAIN = (3600, 6 * 3600)          # a failed video is tried again by itself after an hour, then after six more
 STUCK = 45 * 60                   # no new frame for this long: the renderer is started again
+LONG = {"research": 4 * 3600, "script": 4 * 3600, "storyboard": 4 * 3600, "narration": 90 * 60}  # stages that say less often how far they are
 LOW, TINY = 20e9, 4e9             # free disk: tidy up, stop rendering
 REPO = "kennithdones8-glitch/youtube"
 _pull = {"on": False, "done": 0, "total": 0, "error": None}
@@ -80,7 +81,7 @@ def _fetch(st, name):
 def again(st, now=None):
     """Give a failed video another chance by itself, twice, with time in between."""
     db, now = st.db, now or time.time()
-    tried = db.get("second_tries") or {}
+    tried = db.get("second_tries") or {}  # only the caretaker writes this one
     before = json.dumps(tried)
     failed = db.q("SELECT id, updated FROM jobs WHERE status='failed'")
     tried = {k: v for k, v in tried.items() if db.one("SELECT 1 FROM jobs WHERE id=? AND status NOT IN ('approved','rejected','awaiting approval','script review')", k)}
@@ -125,10 +126,10 @@ def end(pid_born):
 
 def unstick(st, now=None):
     now = now or time.time()
-    for r in st.db.q("SELECT j.id, j.worker, s.name, s.started, s.progress FROM jobs j JOIN stages s ON s.job_id=j.id WHERE j.status='running' AND s.status='running' AND s.name IN ('previews','animation')"):
+    for r in st.db.q("SELECT j.id, j.worker, s.name, s.started, s.progress FROM jobs j JOIN stages s ON s.job_id=j.id WHERE j.status='running' AND s.status='running'"):
         last = max(r["started"] or now, (json.loads(r["progress"]) if r["progress"] else {}).get("at", 0), _woke["at"])
-        if now - last > STUCK and end(r["worker"]):
-            st.db.log("The renderer stopped answering, so it was started again. Finished frames are kept.", r["id"], r["name"], "warn")
+        if now - last > LONG.get(r["name"], STUCK) and end(r["worker"]):
+            st.db.log("Work on this video stopped answering, so it was started again. Finished work is kept.", r["id"], r["name"], "warn")
             st.recover()
 
 
@@ -193,6 +194,14 @@ def notes(st, up):
             out.append({"help": True, "text": "The writing program is not installed, so no new scripts can be written.", "link": "https://ollama.com/download", "do": "Get it, free"})
         else:
             out.append({"text": "The writing program is starting."})
+    n = db.one("SELECT count(*) n FROM jobs WHERE status='needs voices'")["n"]
+    if n:
+        out.append({"help": True, "voices": True, "text": ("One video waits" if n == 1 else f"{n} videos wait") + " for recorded voices. This Mac cannot record the acted voices, and the studio no longer swaps in the plain ones. Download the voices file, then bring it in."})
+    for f, names in config.unknown.items():
+        if names:
+            out.append({"text": f"Settings this version does not know are ignored: {', '.join(names)}."})
+    if (last := upgrades.newest(db.path)) and time.time() - last > 3 * 86400:
+        out.append({"help": True, "text": "The daily safety copy of your history has not worked for three days. Check the free space on the disk."})
     hold = db.get("hold") or {}
     wait = [h for h in hold.values() if h["until"] > time.time() and h["why"] == "net"]
     if wait:
@@ -228,7 +237,29 @@ def look(db):
     bad = config.BASE / "update" / "bad"
     if len(new) != 40 or not set(new) <= set("0123456789abcdef") or new == here() or (bad.exists() and new in bad.read_text().split()):
         return None
-    return new
+    return new if tested(db, new) else None
+
+
+def tested(db, sha):
+    """Has this version passed every test on GitHub? Anything else is not installed."""
+    host, status = "api.github.com", "failed"
+    try:
+        req = urllib.request.Request(f"https://{host}/repos/{REPO}/commits/{sha}/check-runs?check_name=Tests&per_page=100", headers={"Accept": "application/vnd.github+json", "User-Agent": net.AGENT})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            runs, status = json.loads(r.read(2_000_000))["check_runs"], "ok"
+        good = bool(runs) and all(x.get("conclusion") == "success" for x in runs)
+    except (OSError, ValueError, KeyError, TypeError):
+        good = False
+    finally:
+        db.run("INSERT INTO network(ts,host,purpose,status,bytes) VALUES(?,?,?,?,?)", time.time(), host, "Did the newer studio pass its tests", status, 0)
+    db.set("untested", None if good else sha)
+    return good
+
+
+def copies(dbs, name=None):
+    """Safety copies of every channel's history: today's, or one with a name."""
+    for db in dbs:
+        upgrades.copy(db.path, name) if name else upgrades.daily(db.path)
 
 
 def update(st, now=None, force=False):
@@ -249,6 +280,8 @@ def update(st, now=None, force=False):
     from .server import worker_alive
     if worker_alive(db) and not force:
         return False  # workers stop after the video or script in hand, see waiting()
+    from .server import _dbs
+    copies(_dbs(db), "before-update")  # no copy, no update: an error here is logged and it is tried again
     for w in {db.get("worker"), db.get("writer"), *(j["worker"] for j in db.q("SELECT worker FROM jobs WHERE status='running'"))}:
         end(w)
     return True
@@ -298,6 +331,9 @@ def _look_after(st, now, start_worker, start_writer, first):
     part("settings", st.refresh)
     part("clean up", st.recover)
     part("disk", tidy, st)
+    part("safety copy", copies, [st.db])
+    part("log size", st.db.tidy)
+    part("voices", st.voices_arrived)
     if not paused:
         if first or st.db.get("autopilot"):
             part("writing model", model, st)

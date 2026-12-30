@@ -472,12 +472,12 @@ def test_posting_needs_the_owner_and_only_sends_approved_videos(studio, monkeypa
     studio.db.set("paused", True)
     assert autopilot.post_next(studio, now) is None and not sent
     studio.db.set("paused", False)
-    assert autopilot.post_next(studio, now) == "abcdefghijk" and sent[0][0] == a and sent[0][1][-1] is False
-    assert sent[0][1][-2] == datetime(2026, 12, 25, 17, 0).timestamp()
+    assert autopilot.post_next(studio, now) == "abcdefghijk" and sent[0][0] == a and sent[0][1][-3:] == (False, "27", None)
+    assert sent[0][1][-4] == datetime(2026, 12, 25, 17, 0).timestamp()
     assert autopilot.post_next(studio, now) is None and len(sent) == 1  # never twice, never an unapproved one
     # YouTube kept it private after its time: stop at once
     c = _approved(studio, "C")
-    studio.db.set("youtube", {"synced": sent[0][1][-2] + 7200, "videos": [{"id": "abcdefghijk", "title": "A", "privacy": "private"}]})
+    studio.db.set("youtube", {"synced": sent[0][1][-4] + 7200, "videos": [{"id": "abcdefghijk", "title": "A", "privacy": "private"}]})
     assert autopilot.post_next(studio, now) is None and len(sent) == 1 and studio.db.get("posting") is None and "private" in studio.db.get("posting_error")
     # three failures: stop instead of trying for ever
     studio.db.set("youtube", None)

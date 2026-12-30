@@ -16,13 +16,17 @@ apply() {  # $1: the version to fetch
   for f in $U/new/* ; do [ -e "$(basename "$f")" ] && cp -R "$(basename "$f")" $U/old/; done
   cat data/version > $U/trial 2>/dev/null || echo unknown > $U/trial
   echo "$1" > data/version
+  (cd $U/new && find . -type f ! -path './.*') > $U/files
+  cp $U/new/scripts/run.sh scripts/run.part && mv scripts/run.part scripts/run.sh  # this very file is replaced whole, never half
   cp -R $U/new/. . && SKIP_MODELS=1 bash scripts/setup.sh || back
 }
 
 back() {  # the new version does not work here: put the old one back and do not try this one again
+  local f
   echo "The new version did not start; going back"
   cat data/version >> $U/bad
   cp -R $U/old/. .
+  while IFS= read -r f; do [ -e "$U/old/$f" ] || rm -f "$f"; done < $U/files  # files that only the new version had
   SKIP_MODELS=1 bash scripts/setup.sh || true
   cat $U/trial > data/version
   rm -f $U/trial

@@ -172,6 +172,8 @@ def film(spec, scn, r, camera, extra=None):
             r.use_persistent_data = True
             print(json.dumps({"redrawn": f, "black": [round(dark, 2), round(black(tmp), 2)]}), flush=True)
             dark = black(tmp)
+            if dark > .97 and last < .5:
+                raise RuntimeError(f"Picture {f} stays black")
         last = dark
         os.replace(tmp, dst)  # a frame only gets its real name once it is complete
         print(json.dumps({"filled" if f in extra else "frame": f, "sec": round(time.time() - t, 2)}), flush=True)

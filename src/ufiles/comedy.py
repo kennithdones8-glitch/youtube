@@ -56,6 +56,10 @@ PLAYS = {"drive": 1.5, "three": 2.5, "far": 2.9, "miss": 2.4, "cross": 2.0, "dun
 SEASONS = ("", "christmas", "halloween", "birthday")
 SHORT, LONG = 61, 120  # seconds: over a minute, because TikTok pays only for videos longer than that
 WORDS = (205, 300)
+LENGTHS = {  # which one new stories get is the setting "length"
+    "short": {"name": "under a minute", "words": (150, 200), "aim": 178, "seconds": (40, 60), "why": "To grow. TikTok does not pay for these."},
+    "rewards": {"name": "over a minute", "words": WORDS, "aim": 242, "seconds": (SHORT, LONG), "why": "For Creator Rewards, from 10,000 followers."},
+}
 BRIEF = 150  # words a story marked "short": true needs: the owner asked for videos under a minute on December 30
 OPENING = 10  # words in the first sentence, at most
 # a bleeped word is written with stars. This harmless one is spoken in its place, and the bleep covers it.
@@ -139,8 +143,9 @@ def check(s):
         bad.append(f"Too short: {n} words. Even a short one needs at least {BRIEF}.")
     elif n < WORDS[0] and not s.get("short"):
         bad.append(f"Too short: {n} words. TikTok pays only for videos over a minute, so it needs at least {WORDS[0]}.")
-    if n > WORDS[1]:
-        bad.append(f"Too long: {n} words. Keep it under {WORDS[1]}, or people swipe away before the ending.")
+    most = LENGTHS["short" if s.get("short") else "rewards"]["words"][1]
+    if n > most:
+        bad.append(f"Too long: {n} words. Keep it under {most}" + (", or it runs over a minute." if s.get("short") else ", or people swipe away before the ending."))
     return bad
 
 
@@ -670,7 +675,7 @@ def ideas(st, category, n=6):
     todo = "\n".join(f"{i + 1}. About {m['about']}. Mostly {CAST[m['lead']][3]}'s doing. Shape: {m['how']}" for i, m in enumerate(mix_))
     pen = st.llm.writer(st.cfg["writer_model"])
     r = pen.ask(f"{FORMULA}\n\nThe cast: " + "; ".join(f"{v[3]}: {v[4]}" for v in CAST.values()) + f"\nPlaces: {', '.join(PLACES.values())}\n\nKind of story: {category}\n{season}Already used, do not repeat: {'; '.join(done[:60]) or 'nothing'}\n\n"
-                   f"Write {n} ideas for 80-second stories, one for each line of this list, in this order:\n{todo}\n\nNever name a real person, brand or song. number: which line it is for. title: at most 8 words, the way a friend would text it. angle: exactly three short sentences for three things that happen, each worse than the one before, and then a sentence that begins with \"Twist:\" and turns it around. For example: {example}. Score surprise, relatable and visual from 1 to 10, honestly. relatable means: would somebody send it to a friend and say \"this is you\"?",
+                   f"Write {n} ideas for {50 if st.cfg['length'] == 'short' else 80}-second stories, one for each line of this list, in this order:\n{todo}\n\nNever name a real person, brand or song. number: which line it is for. title: at most 8 words, the way a friend would text it. angle: exactly three short sentences for three things that happen, each worse than the one before, and then a sentence that begins with \"Twist:\" and turns it around. For example: {example}. Score surprise, relatable and visual from 1 to 10, honestly. relatable means: would somebody send it to a friend and say \"this is you\"?",
                    obj(ideas=arr(obj(number=INT, title=STR, angle=STR, surprise=INT, relatable=INT, visual=INT), 3, n)), "You write short comedy for TikTok. You are specific, quick and never explain a joke.", .9, seed=int(time.time()) % 9999)
     added, spun = [], set()
     for t in r["ideas"]:
@@ -790,7 +795,7 @@ def write(st, topic, seed=11):
     pen = st.llm.writer(st.cfg["writer_model"])
     if pen is not st.llm:
         st.llm.unload()
-    rnd = random.Random(seed)
+    rnd, aim = random.Random(seed), LENGTHS[st.cfg["length"]]["aim"]
     enum = lambda v: {"type": "string", "enum": list(v)}  # noqa: E731
     steps, twist = beats(topic["angle"])
     if not twist:
@@ -819,7 +824,7 @@ def write(st, topic, seed=11):
         folks, last = list(dict.fromkeys([*named, *m["people"]]))[:3], n == len(parts) - 1
         speak = ["jay"] if how == "told" else list(dict.fromkeys([*folks, "jay"]))
         form = obj(lines=arr(obj(who=enum(speak), telling={"type": "boolean"}, line=STR, feels=enum(MOODS)), 2, 7))
-        w = max(28, (242 - len(twist.split()) - size(lines)) // (len(parts) - n))  # a short moment is made up for by the next ones
+        w = max(24 if aim < 200 else 28, (aim - len(twist.split()) - size(lines)) // (len(parts) - n))  # a short moment is made up for by the next ones
         best = []
         for k in range(4):
             more = f"\nThis moment so far:\n{_sample(best)}\nGo on with 2 to 4 more lines, about {max(12, w - size(best))} words. Something new happens or somebody answers; nothing is said twice." if best else ""
@@ -868,7 +873,7 @@ def write(st, topic, seed=11):
         x.pop("done", None)
     cap = rnd.choice(CAPTIONS)
     pen.unload()
-    s = finish({"title": topic["title"], "style": how, "caption": cap[:120], "hashtags": ["comedy", "storytime", "animation", *re.sub(r"\band\b", "", topic.get("category") or "").lower().split()[:1]], "season": season, "scenes": joined, "lines": lines})
+    s = finish({"title": topic["title"], "style": how, **({"short": True} if aim < 200 else {}), "caption": cap[:120], "hashtags": ["comedy", "storytime", "animation", *re.sub(r"\band\b", "", topic.get("category") or "").lower().split()[:1]], "season": season, "scenes": joined, "lines": lines})
     if bad := check(s) + dull(s) + slow(s):
         raise RuntimeError("The story did not come out right: " + " ".join(bad))
     return s
@@ -915,7 +920,7 @@ def own(st, jid):
             folks.append(who)
         else:
             lines.append({"who": "jay", "line": row.strip(), "scene": 0, "aside": True})
-    return {**finish({"title": p["title"], "caption": p["angle"] or p["title"], "hashtags": ["comedy", "storytime", "animation"], "scenes": [{"place": "living_room", "people": list(dict.fromkeys(folks))[:4]}], "lines": lines}), "by_owner": True}
+    return {**finish({"title": p["title"], "short": st.cfg["length"] == "short", "caption": p["angle"] or p["title"], "hashtags": ["comedy", "storytime", "animation"], "scenes": [{"place": "living_room", "people": list(dict.fromkeys(folks))[:4]}], "lines": lines}), "by_owner": True}
 
 
 def finish(s):

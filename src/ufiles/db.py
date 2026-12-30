@@ -4,7 +4,7 @@ import sqlite3
 import time
 from contextlib import contextmanager
 
-from . import config
+from . import config, upgrades
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS topics(id INTEGER PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, angle TEXT, query TEXT,
@@ -48,16 +48,17 @@ class DB:
     def __init__(self, path=None):
         path = path or config.DB_PATH
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.path = path
+        self.path, fresh = path, not path.exists()
         with self.tx() as c:
+            c.execute("PRAGMA journal_mode=WAL")  # stays on in the file
             c.executescript(SCHEMA)
             c.executemany("INSERT OR REPLACE INTO assets VALUES(?,?,?,?,?,?)", ASSETS)
+        upgrades.run(path, fresh)
 
     @contextmanager
     def tx(self):
         c = sqlite3.connect(self.path, timeout=30)
         c.row_factory = sqlite3.Row
-        c.execute("PRAGMA journal_mode=WAL")
         try:
             with c:
                 yield c
@@ -82,6 +83,23 @@ class DB:
 
     def set(self, key, value):
         self.run("INSERT OR REPLACE INTO settings VALUES(?,?)", key, json.dumps(value))
+
+    def change(self, key, f, default=None):
+        """Read a value, change it and write it back as one step, so two parts of the studio never undo each other. f gets the old value and returns the new one."""
+        with self.tx() as c:
+            c.execute("BEGIN IMMEDIATE")
+            r = c.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+            new = f(json.loads(r["value"]) if r else default)
+            c.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", (key, json.dumps(new)))
+        return new
+
+    def tidy(self, most=100_000):
+        """The logs would grow for ever. The oldest ordinary lines go; warnings and errors stay."""
+        with self.tx() as c:
+            for table, keep in (("logs", " AND level='info'"), ("network", " AND status='ok'")):
+                n = c.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+                if n > most:
+                    c.execute(f"DELETE FROM {table} WHERE id IN (SELECT id FROM {table} WHERE 1{keep} ORDER BY id LIMIT ?)", (n - most,))
 
     def log(self, message, job=None, stage=None, level="info"):
         self.run("INSERT INTO logs(ts,job_id,stage,level,message) VALUES(?,?,?,?,?)", time.time(), job, stage, level, str(message)[:4000])

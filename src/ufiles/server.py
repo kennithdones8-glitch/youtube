@@ -20,6 +20,7 @@ from .pipeline import STAGES
 WEB = Path(__file__).parent / "web"
 WORLDS = config.ROOT / "assets" / "worlds"
 _worker = {"p": None, "w": None}
+_started = []  # (what, process) of every program the page has started
 _now = threading.Event()  # set to have the caretaker look at once
 _model = {"at": 0.0, "up": False}
 
@@ -52,6 +53,31 @@ def renderer_alive(db):
     return _live(dbs[0].get("worker")) or any(j["worker"] != w and _live(j["worker"]) for d in dbs for j in d.q("SELECT worker FROM jobs WHERE status='running'"))
 
 
+def _start(what, *cmd, channel=""):
+    """Start a part of the studio. What it says goes to work.log, so a crash is never silent."""
+    f = config.BASE / "work.log"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    if f.exists() and f.stat().st_size > 3e6:
+        f.replace(f.with_name("work.old.log"))
+    with f.open("a") as out:
+        p = subprocess.Popen([sys.executable, "-m", "ufiles.cli", *cmd], cwd=config.ROOT, env={**os.environ, "UFILES_CHANNEL": channel, "PYTHONUNBUFFERED": "1"}, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+    _started.append((what, p))
+    return p
+
+
+def ended(db):
+    """Programs that stopped by themselves with an error since the last look: written down with what they said last."""
+    for what, p in list(_started):
+        code = p.poll()
+        if code is None:
+            continue
+        _started.remove((what, p))
+        if code > 0:  # below zero it was stopped from outside, by an update or the caretaker
+            f = config.BASE / "work.log"
+            said = [x for x in f.read_text(errors="replace")[-4000:].splitlines() if x.strip()] if f.exists() else []
+            db.log(f"The {what} stopped by itself: {said[-1] if said else 'it said nothing'}"[:400], level="error")
+
+
 def start_writer(st):
     """Scripts are written beside the rendering, so neither waits for the other."""
     db = st.db
@@ -59,12 +85,12 @@ def start_writer(st):
         return
     todo = keeper.ready(db, " AND id NOT IN (SELECT job_id FROM stages WHERE name='storyboard' AND status='done')")
     if todo or (db.get("autopilot") and autopilot.wants_more(st)):
-        _worker["w"] = subprocess.Popen([sys.executable, "-m", "ufiles.cli", "write"], cwd=config.ROOT, env={**os.environ, "UFILES_CHANNEL": ""}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        _worker["w"] = _start("writer", "write")
 
 
 def start_worker(db, *cmd):
     if cmd or not renderer_alive(db):
-        p = subprocess.Popen([sys.executable, "-m", "ufiles.cli", *(cmd or ("work",))], cwd=config.ROOT, env={**os.environ, "UFILES_CHANNEL": config.here() if cmd else ""}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        p = _start("topic search" if cmd else "renderer", *(cmd or ("work",)), channel=config.here() if cmd else "")
         if not cmd:
             _worker["p"] = p
             if keeper.MAC:  # the Mac stays awake while there is work, and only then
@@ -92,7 +118,7 @@ def job_view(st, j, full=False):
         if full and script:
             v["facts"] = [c["id"] for c in planner.allowed(st, j["id"], script)]
     if full:
-        v.update(notes=(db.one("SELECT notes FROM plans WHERE job_id=?", j["id"]) or {}).get("notes"), at=planner.dates(db).get(j["id"]), posted=bool(db.one("SELECT 1 FROM posts WHERE job_id=?", j["id"])), script=script, storyboard=(st.out(j["id"], "narration") or st.out(j["id"], "storyboard") or {}).get("shots"), claims=claims(db, j["topic_id"]),
+        v.update(notes=(db.one("SELECT notes FROM plans WHERE job_id=?", j["id"]) or {}).get("notes"), at=planner.dates(db).get(j["id"]), posted=db.one("SELECT posted at, video_id video FROM posts WHERE job_id=?", j["id"]), also=db.q("SELECT platform, link, posted at FROM also WHERE job_id=? ORDER BY id", j["id"]), script=script, storyboard=(st.out(j["id"], "narration") or st.out(j["id"], "storyboard") or {}).get("shots"), claims=claims(db, j["topic_id"]),
                  description=(d / "description.txt").read_text() if (d / "description.txt").exists() else None,
                  logs=db.q("SELECT ts,stage,level,message FROM logs WHERE job_id=? ORDER BY id DESC LIMIT 60", j["id"]), reviews=db.q("SELECT * FROM reviews WHERE job_id=? ORDER BY id DESC", j["id"]))
     return v
@@ -129,7 +155,7 @@ def state(st):
         t["scores"] = json.loads(t["scores"] or "{}")
     vm, du = psutil.virtual_memory(), shutil.disk_usage(config.ROOT)
     return {"version": keeper.here(), "notes": keeper.notes(st, model_up(st)), "aside": keeper.set_aside(db), "auto_update": bool(db.get("auto_update", True)), "managed": keeper.managed(), "notifies": keeper.MAC, "update": keeper.managed() and (config.BASE / "update" / "want").exists(), "approve_scripts": st.cfg["approve_scripts"], "crisp": st.cfg["crisp"], "edge": bool(st.cfg["edge_light"]),
-            "slug": config.here() or "main", "channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "format": st.cfg["format"], "tiktok": db.get("tiktok"), "trends": comedy.trends(db) if comedy.on(st.cfg) else [], "swearing": st.cfg["swearing"] == "loud", "actors": {"on": bool(st.cfg["voice_actors"]), "state": actor.state()} if comedy.on(st.cfg) else None, "words": comedy.WORDS, "color": st.cfg["color"], "host": st.cfg["host"], "voice": st.cfg["voice"], "voices": channels.VOICES, "colors": channels.COLORS, "archived": st.cfg["archived"],
+            "slug": config.here() or "main", "channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "format": st.cfg["format"], "tiktok": db.get("tiktok"), "trends": comedy.trends(db) if comedy.on(st.cfg) else [], "swearing": st.cfg["swearing"] == "loud", "actors": {"on": bool(st.cfg["voice_actors"]), "state": actor.state()} if comedy.on(st.cfg) else None, "words": comedy.LENGTHS[st.cfg["length"]]["words"], "length": st.cfg["length"], "lengths": {k: {"name": v["name"], "why": v["why"]} for k, v in comedy.LENGTHS.items()}, "color": st.cfg["color"], "host": st.cfg["host"], "voice": st.cfg["voice"], "voices": channels.VOICES, "colors": channels.COLORS, "archived": st.cfg["archived"],
             "channels": [channels.brief(k, s) for k, s in Handler.hub.all(True)] if Handler.hub else [], "money": money.page(st), "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
             "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
@@ -175,6 +201,21 @@ def act(st, name, b):
         return {}
     if name == "posted":
         autopilot.mark_posted(st, b["job"], str(b.get("url", "")))
+        return {}
+    if name == "taken-back":  # the owner deleted it where it was posted
+        st.taken_back(b["job"])
+        return {}
+    if name == "voices":  # recordings made on another computer, from the Downloads folder
+        n = actor.bring_in()
+        for slug, s in (Handler.hub.all() if Handler.hub else [(config.here(), st)]):
+            with config.use(slug):
+                s.voices_arrived()
+        start_worker(db)
+        return {"brought": n}
+    if name == "length":
+        if b.get("length") not in comedy.LENGTHS:
+            raise ValueError("Choose a length")
+        insights.save_settings(st, {"length": b["length"]})
         return {}
     if name == "plan":
         return {"plan": planner.save(db, b)}
@@ -223,6 +264,8 @@ def act(st, name, b):
     if name == "update":
         if not keeper.managed():
             raise ValueError("This copy does not update itself")
+        if db.get("untested") and keeper.look(db) is None and db.get("untested"):
+            raise ValueError("A newer version is there, but it has not passed its tests yet. It is installed as soon as it has.")
         if keeper.update(st, force=True):
             threading.Timer(.5, Handler.server_ref.shutdown).start()
             return {"closing": True}
@@ -247,7 +290,7 @@ def act(st, name, b):
         money.deal_remove(db, b["id"])
         return {}
     if name == "pay-check":
-        money.tick(db, b.get("key"), b.get("on"))
+        money.tick(st, b.get("key"), b.get("on"))
         return {}
     if name == "rhythm":
         insights.set_rhythm(st, b)
@@ -268,7 +311,7 @@ def act(st, name, b):
         db.set("posting", None)
         return {}
     if name == "posting":
-        autopilot.set_posting(st, bool(b.get("on")), b.get("kids"))
+        autopilot.set_posting(st, bool(b.get("on")), b.get("kids"), b.get("ai"))
         return {}
     if name == "sync":
         youtube.sync(db)
@@ -364,7 +407,7 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/api/claims/(\d+)", path)
         if m:
             return self.reply(claims(self.st.db, int(m[1])))
-        m = re.fullmatch(r"/media/([\w-]+)/(final\.mp4|cover\.jpg|previews/S\d+\.png)", path)
+        m = re.fullmatch(r"/media/([\w-]+)/(final\.mp4|cover\.jpg|previews/S\d+[a-z]?\.png)", path)
         if m:
             return self.file(config.DATA / "jobs" / m[1] / m[2])
         m = re.fullmatch(r"/fonts/([\w-]+\.(?:ttf|woff2))", path)
@@ -406,15 +449,19 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
 
     def do_POST(self):
-        n = int(self.headers.get("Content-Length") or 0)
+        size = self.headers.get("Content-Length") or "0"
+        n = int(size) if size.isdecimal() else 10**9
         if not self.local() or self.headers.get("X-Studio") != "1" or n > 20000:
             self.close_connection = True
             return self.reply({"error": "Refused"}, 403)
         raw = self.rfile.read(n)
         try:
             slug, path = self.enter(urlsplit(self.path).path)
+            b = json.loads(raw or b"{}")
+            if not isinstance(b, dict):
+                raise ValueError("Unknown request")
             with config.use(slug):
-                done = act(self.st, path.removeprefix("/api/"), json.loads(raw or b"{}"))
+                done = act(self.st, path.removeprefix("/api/"), b)
             self.reply({"ok": True, **done})
         except KeyError as e:
             self.reply({"error": f"Missing: {e.args[0]}"}, 400)
@@ -428,6 +475,7 @@ class Handler(BaseHTTPRequestHandler):
 def caretaker(st, server):
     """Looks after the studio once a minute, see keeper.py. Closes the page's server only to let an update in."""
     while True:
+        ended(st.db)
         if keeper.round(st, start_worker, start_writer, Handler.hub):
             st.db.log("Closing for a moment to update")
             return server.shutdown()

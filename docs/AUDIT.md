@@ -8,6 +8,7 @@ Checked against the published packages; **not yet run on the Mac itself**.
 |---|---|
 | Blender | 5.0 and later have no Intel Mac version. 4.5 LTS does, supported until July 2027. Pinned to 4.5. |
 | Speech runtime | onnxruntime 1.23.2 is the last Intel Mac build. Pinned below 1.24. |
+| Acted voices (Chatterbox) | Need PyTorch 2.6; the last Intel Mac build is 2.2. They are recorded elsewhere and brought in. |
 | Other packages | All have Intel Mac builds |
 | Graphics card | Blender's Cycles renderer uses the processor on Intel Macs; EEVEE can use the graphics card. `ufiles bench` times both. |
 

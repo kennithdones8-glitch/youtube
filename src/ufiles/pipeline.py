@@ -115,6 +115,13 @@ def rough(path, clean):
     return float(np.percentile(d, 98))
 
 
+CRASHES = 3  # a video that stops the computer this often without getting further is set aside
+
+
+class NeedsVoices(Exception):
+    """The acted voices of this story are not recorded, and this computer cannot record them."""
+
+
 class Studio:
     def __init__(self, db=None, cfg=None, llm=None):
         self.own_cfg = cfg is None
@@ -158,10 +165,24 @@ class Studio:
                 alive = abs(psutil.Process(int(pid)).create_time() - float(born)) < 2
             except (psutil.Error, ValueError):
                 alive = False
-            if not alive:
+            if not alive and self.crashed(j["id"]) >= CRASHES:
+                self.db.run("UPDATE stages SET status='failed', error=? WHERE job_id=? AND status='running'", f"The computer or the program stopped {CRASHES} times at the same place", j["id"])
+                self.set(j["id"], "failed")
+                self.db.log(f"Set aside: work on this video stopped {CRASHES} times at the same place. Finished work is kept.", j["id"], level="error")
+            elif not alive:
                 self.db.run("UPDATE stages SET status='pending', attempts=max(0,attempts-1) WHERE job_id=? AND status='running'", j["id"])
                 self.set(j["id"], "queued")
                 self.db.log("Recovered after an interruption; finished work kept", j["id"], level="warn")
+
+    def crashed(self, jid):
+        """How often in a row this video's worker died without getting any further."""
+        s = self.db.one("SELECT name, progress FROM stages WHERE job_id=? AND status='running'", jid) or {}
+        at = [s.get("name"), (json.loads(s["progress"]) if s.get("progress") else {}).get("done", 0)]
+
+        def more(all_):
+            n, *was = all_.get(jid, [0, None, None])
+            return {**all_, jid: [n + 1 if was == at else 1, *at]}
+        return self.db.change("crashes", more, {})[jid][0]
 
     def set(self, jid, status):
         self.db.run("UPDATE jobs SET status=?, updated=? WHERE id=?", status, time.time(), jid)
@@ -238,6 +259,11 @@ class Studio:
             res = getattr(self, "do_" + name)(jid)
         except Paused:
             raise
+        except NeedsVoices as e:
+            self.db.run("UPDATE stages SET status='pending', attempts=?, error=NULL, wall=wall+? WHERE job_id=? AND name=?", a, time.time() - t, jid, name)
+            self.set(jid, "needs voices")
+            self.db.log(f"Waiting for its voices to be recorded elsewhere: {e}", jid, name, "warn")
+            return False
         except (ModelUnavailable, net.Offline) as e:
             if self.hold(jid, name, a, e, time.time() - t):
                 return False
@@ -259,12 +285,15 @@ class Studio:
         self.db.run("UPDATE stages SET status='done', finished=?, wall=wall+?, cpu=cpu+?, output=? WHERE job_id=? AND name=?",
                     time.time(), time.time() - t, _cpu() - cpu, json.dumps(res), jid, name)
         self.db.log(f"Done in {time.time() - t:.0f}s", jid, name)
-        hold = self.db.get("hold") or {}
-        if hold.pop(jid, None):
-            self.db.set("hold", hold)
+        self.forget("hold", jid)
+        self.forget("crashes", jid)
         if name == "quality" and not res["passed"]:
             return self.repair(jid, res)
         return True
+
+    def forget(self, key, jid):
+        if jid in (self.db.get(key) or {}):
+            self.db.change(key, lambda d: {k: v for k, v in (d or {}).items() if k != jid})
 
     def hold(self, jid, name, attempts, e, wall):
         """The internet or the writing model is away. That is not the video's fault: it waits its turn and is tried again by itself."""
@@ -272,11 +301,10 @@ class Studio:
         hold = self.db.get("hold") or {}
         n = hold.get(jid, {}).get("n", 0)
         if kind == "net" and n >= 12:  # about five hours: more likely one address that is gone
-            hold.pop(jid)
-            self.db.set("hold", hold)
+            self.forget("hold", jid)
             return False
         wait = HOLD[min(n, len(HOLD) - 1)]
-        self.db.set("hold", {**hold, jid: {"until": time.time() + 60 * wait, "n": n + 1, "why": kind}})
+        self.db.change("hold", lambda d: {**(d or {}), jid: {"until": time.time() + 60 * wait, "n": n + 1, "why": kind}})
         self.db.run("UPDATE stages SET status='pending', attempts=?, error=NULL, wall=wall+? WHERE job_id=? AND name=?", attempts, wall, jid, name)
         self.set(jid, "queued")
         self.db.log(f"Waiting {wait} minutes: {e}", jid, name, "warn")
@@ -294,7 +322,7 @@ class Studio:
         self.db.run("UPDATE jobs SET repairs=repairs+1 WHERE id=?", jid)
         self.db.log(f"Quality failed: {why}. Repairing from '{res['repair_from']}' ({n + 1} of {self.cfg['repair_limit']})", jid, "quality", "warn")
         if res["repair_from"] in ("script", "storyboard", "animation"):
-            bad = {w for c in res["checks"] if not c["ok"] and c["critical"] for w in re.findall(r"\bS\d\d\b", str(c["detail"]))} if res["repair_from"] == "animation" else set()
+            bad = {w for c in res["checks"] if not c["ok"] and c["critical"] for w in re.findall(r"\bS\d+[a-z]?\b", str(c["detail"]))} if res["repair_from"] == "animation" else set()
             for f in [self.folder(jid) / "frames" / b for b in sorted(bad)] or [self.folder(jid) / "frames"]:
                 shutil.rmtree(f, ignore_errors=True)  # made by this job; only the faulty shots are drawn again when they are known
         self.rewind(jid, res["repair_from"])
@@ -341,18 +369,17 @@ class Studio:
         return b
 
     def actors(self, jid, shots):
-        """The lines as acted by the voice actors, or None: then the plain voices read them."""
+        """The lines as acted by the voice actors. None only when the owner chose the plain voices: they never take over by themselves."""
         from . import actor
         say = lambda m, level="info": self.db.log(m, jid, "narration", level)  # noqa: E731
         if not self.cfg["voice_actors"]:
             return None
-        if why := actor.able():
-            return say(f"The plain voices read this one: {why}")
-        try:
+        loud, folder = self.cfg["swearing"] == "loud", self.folder(jid) / "takes"
+        if actor.missing(shots, folder, loud):
+            if why := actor.able():
+                raise NeedsVoices(why)
             actor.install(say)
-            return actor.act(shots, self.folder(jid) / "takes", lambda a, b: self.progress(jid, "narration", a, b, "voices"), say, self.cfg["swearing"] == "loud")
-        except (OSError, RuntimeError, subprocess.CalledProcessError) as e:
-            return say(f"The voice actors did not work, so the plain voices read this one: {e}"[:300], "warn")
+        return actor.act(shots, folder, lambda a, b: self.progress(jid, "narration", a, b, "voices"), say, loud)
 
     def do_narration(self, jid):
         from . import voice
@@ -492,6 +519,11 @@ class Studio:
         from . import edit, pictures, sound
         n, d, t = self.out(jid, "narration"), self.folder(jid), self.topic(jid)
         script = self.out(jid, "script")
+        if bad := edit.damaged(d / "frames"):  # half-written pictures: draw them again, or the film would skip them without a word
+            for f in bad:
+                f.unlink()
+            self.db.log(f"{len(bad)} damaged pictures are drawn again", jid, "edit", "warn")
+            self.do_animation(jid)
         v, sr = sf.read(d / "narration.wav", dtype="float32")
         if comedy.on(self.cfg):
             x, ratio = comedy.mix(v, n["shots"], sum(map(ord, jid)), script.get("season"))
@@ -547,6 +579,11 @@ class Studio:
         j = self.db.one("SELECT status FROM jobs WHERE id=?", jid)
         if not j or j["status"] not in ("awaiting approval", "approved", "rejected"):
             raise ValueError("Only finished videos can be reviewed")
+        out = self.db.one("SELECT posted, video_id FROM posts WHERE job_id=?", jid)
+        if out and decision != "approved":  # the studio cannot take a video back; saying "rejected" here would only hide that it goes public
+            when = time.strftime("%A %d %B at %H:%M", time.localtime(out["posted"]))
+            raise ValueError(f"This video is already posted (since {when}). Delete it there first, then press “I deleted it”." if out["posted"] <= time.time() or comedy.on(self.cfg) else
+                             f"This video is already at YouTube and goes public on {when}. Open YouTube Studio, delete it or set it to private, then press “I deleted it”.")
         if decision == "revise":
             stage = note if note in STAGES else None
             if not stage:
@@ -557,6 +594,7 @@ class Studio:
             self.db.run("UPDATE jobs SET repairs=0 WHERE id=?", jid)
             self.set(jid, "queued")
         elif decision in ("approved", "rejected"):
+            self.forget("post_tries", jid)
             self.set(jid, decision)
             self.db.run("UPDATE topics SET status=? WHERE id=(SELECT topic_id FROM jobs WHERE id=?)", "covered" if decision == "approved" else "rejected", jid)
         else:
@@ -564,13 +602,34 @@ class Studio:
         self.db.run("INSERT INTO reviews(ts,job_id,decision,note) VALUES(?,?,?,?)", time.time(), jid, decision, note)
 
     def retry(self, jid):
-        if self.db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] in ("failed", "paused"):
-            self.db.set("hold", {k: h for k, h in (self.db.get("hold") or {}).items() if k != jid})
+        if self.db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] in ("failed", "paused", "needs voices"):
+            self.forget("hold", jid)
+            self.forget("crashes", jid)
             self.db.run("UPDATE stages SET status='pending', attempts=0, error=NULL WHERE job_id=? AND status IN ('failed','running')", jid)
             q = self.out(jid, "quality")
             if q and not q["passed"]:
                 self.rewind(jid, q["repair_from"] or "edit")
             self.set(jid, "queued")
+
+    def taken_back(self, jid):
+        """The owner deleted a posted video on its platform. It needs a new OK before it can go out again."""
+        if not self.db.one("SELECT 1 FROM posts WHERE job_id=?", jid):
+            raise ValueError("This video is not posted")
+        self.db.run("DELETE FROM posts WHERE job_id=?", jid)
+        self.set(jid, "awaiting approval")
+        self.db.run("INSERT INTO reviews(ts,job_id,decision,note) VALUES(?,?,'taken back','')", time.time(), jid)
+        self.db.log("The owner deleted this video where it was posted. It waits for a new decision.", jid)
+
+    def voices_arrived(self):
+        """Videos whose recordings are all here now go on. Returns how many."""
+        from . import actor
+        n = 0
+        for j in self.db.q("SELECT id FROM jobs WHERE status='needs voices'"):
+            shots = (self.out(j["id"], "storyboard") or {}).get("shots") or []
+            if not self.cfg["voice_actors"] or actor.able() is None or not actor.missing(shots, self.folder(j["id"]) / "takes", self.cfg["swearing"] == "loud"):
+                self.set(j["id"], "queued")
+                n += 1
+        return n
 
     def next_topic(self):
         """Best topic, with a push away from categories used in the last few videos."""

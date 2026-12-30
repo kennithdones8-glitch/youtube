@@ -179,10 +179,10 @@ def test_signs_of_mass_production_are_counted(hub, monkeypatch):
         story.load(st, config.ROOT / "stories" / f"{n}.json")
     r = money.original(st)
     assert r["videos"] == 3 and len(r["signs"]) == 5 and r["signs"][4]["ok"] and r["signs"][3]["ok"]
-    money.tick(st.db, "twostep", True)
+    money.tick(st, "twostep", True)
     assert [c["id"] for c in money.page(st)["checks"] if c["on"]] == ["twostep"]
     with pytest.raises(ValueError):
-        money.tick(st.db, "x", True)
+        money.tick(st, "minute", True)  # that one is about TikTok
 
 
 def test_a_channel_without_milo_has_nobody_on_screen_and_no_meow(hub, monkeypatch):

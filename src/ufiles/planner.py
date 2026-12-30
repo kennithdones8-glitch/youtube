@@ -10,7 +10,7 @@ import time
 
 from . import comedy, config, research, writer
 
-STAGE = {"queued": "making", "running": "making", "paused": "making", "script review": "script", "awaiting approval": "review", "approved": "ready", "failed": "failed"}
+STAGE = {"queued": "making", "running": "making", "paused": "making", "script review": "script", "needs voices": "making", "awaiting approval": "review", "approved": "ready", "failed": "failed"}
 
 
 def _text(v, limit):
@@ -95,8 +95,8 @@ def art(st, jid):
     shots = (st.out(jid, "storyboard") or {}).get("shots", [])
     own = {p.stem for p in (config.DATA / "jobs" / jid / "previews").glob("S*.png")}
     if comedy.on(st.cfg):  # a face for a close-up, the place for everything else
-        return [{"world": ("who_" + s["camera"]["on"]) if s["camera"]["kind"] in ("close", "low") else "at_" + s["place"], "still": s["id"] + ".png" if s["id"] in own else None} for s in shots]
-    return [{"world": s["template"], "still": s["id"] + ".png" if s["id"] in own else None} for s in shots]
+        return [{"id": s["id"], "world": ("who_" + s["camera"]["on"]) if s["camera"]["kind"] in ("close", "low") else "at_" + s["place"], "still": s["id"] + ".png" if s["id"] in own else None} for s in shots]
+    return [{"id": s["id"], "world": s["template"], "still": s["id"] + ".png" if s["id"] in own else None} for s in shots]
 
 
 def items(st):
@@ -124,7 +124,8 @@ def shape(draft):
     """What can be checked before any research: length, number of lines, the hook, cliches, repeats."""
     if comedy.on(config.load()):
         n = len(draft.split())
-        return [] if comedy.WORDS[0] <= n <= comedy.WORDS[1] + 40 else [f"It has {n} words. A story over a minute needs {comedy.WORDS[0]} to {comedy.WORDS[1]}."]
+        f = comedy.LENGTHS[config.load()["length"]]
+        return [] if f["words"][0] <= n <= f["words"][1] else [f"It has {n} words. A story {f['name']} needs {f['words'][0]} to {f['words'][1]}."]
     ls = lines(draft)
     return _plain(writer.problems({"beats": [{"line": x, "fact_ids": [i]} for i, x in enumerate(ls)]}, [{"id": i, "text": x, "quote": ""} for i, x in enumerate(ls)]))
 

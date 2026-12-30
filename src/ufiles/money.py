@@ -20,7 +20,7 @@ TIERS = (
 # TikTok's Creator Rewards Program, read on 26 December 2026 at tiktok.com/support/faq_detail?id=7581821550694013452
 TIKTOK = {"id": "rewards", "name": "Creator Rewards", "unlocks": "TikTok pays for original videos of at least a minute, once each has 1,000 qualified views. It cannot be read automatically, so type your two numbers in under Analytics.", "subs": 10_000, "views30": 100_000}
 TIKTOK_CHECKS = {"age": "You are at least 18 and the account has your real date of birth", "personal": "It is a personal account, not a business account", "country": "Creator Rewards is available where you live", "strikes": "No Community Guidelines strikes on the account",
-                 "minute": "Every video is longer than a minute (the studio checks this)", "label": "You decided about TikTok's AI-generated switch: it is required for realistic scenes and encouraged for videos made with AI"}
+                 "minute": "The videos you make for rewards are longer than a minute (Settings, Length of the videos)", "label": "You decided about TikTok's AI-generated switch: it is required for realistic scenes and encouraged for videos made with AI"}
 CHECKS = {"twostep": "2-Step Verification is on for the Google account", "country": "YouTube's partner program is available where you live", "strikes": "No active Community Guidelines strikes",
           "features": "Advanced features are switched on in YouTube Studio", "adsense": "An AdSense for YouTube account is linked, or you will make one when you apply", "terms": "After joining: the Shorts Monetization Module is accepted. Earlier views are never paid"}
 
@@ -82,8 +82,9 @@ def books(db, other={}):
         if r["m"] in by:
             by[r["m"]][r["cost"]] += r["c"]
     views = (db.get("youtube") or {}).get("views")
+    ads = db.one("SELECT coalesce(sum(cents),0) c FROM money WHERE kind='ads'")["c"]  # what the views themselves earned; a sponsor pays for something else
     return {**t, "months": [[m, *by[m]] for m in months], "kinds": [[names[r["kind"]], r["c"]] for r in db.q("SELECT kind, sum(cents) c FROM money WHERE kind<>'cost' GROUP BY kind ORDER BY c DESC")],
-            "per1000": round(t["in"] * 1000 / views) if views and t["in"] else None, "entries": db.q("SELECT m.*, d.id deal FROM money m LEFT JOIN deals d ON d.money_id=m.id ORDER BY m.day DESC, m.id DESC LIMIT 200"),
+            "per1000": round(ads * 1000 / views) if views and ads else None, "entries": db.q("SELECT m.*, d.id deal FROM money m LEFT JOIN deals d ON d.money_id=m.id ORDER BY m.day DESC, m.id DESC LIMIT 200"),
             "deals": db.q("SELECT * FROM deals ORDER BY status='paid', due IS NULL, due, id DESC"), "names": names}
 
 
@@ -144,10 +145,20 @@ def _pace(db):
     return (r[-1]["value"] - r[0]["value"]) / n if n >= 7 else None
 
 
+def count(v):
+    """A whole number as people and TikTok write it: 1250, 1,250, 1.250, 12.3K, 1.2M. Anything else is refused, never guessed."""
+    s = str(v if v not in (None, "") else 0).strip().replace(" ", "").upper()
+    if m := re.fullmatch(r"(\d+)(?:[.,](\d{1,2}))?([KM])", s):
+        return int(Decimal(f"{m[1]}.{m[2] or 0}") * (1000 if m[3] == "K" else 10**6))
+    if re.fullmatch(r"\d+|\d{1,3}(,\d{3})+|\d{1,3}(\.\d{3})+", s):
+        return int(re.sub(r"[.,]", "", s))
+    raise ValueError(s)
+
+
 def tiktok_numbers(db, b):
     """TikTok gives small studios no way to read these, so the owner types them in. Every day's entry is kept for the chart."""
     try:
-        new = {k: int(str(b.get(k) or "0").replace(",", "").replace(".", "")) for k in ("followers", "views30")}
+        new = {k: count(b.get(k)) for k in ("followers", "views30")}
     except ValueError:
         raise ValueError("Write both as whole numbers, such as 1250") from None
     if min(new.values()) < 0 or max(new.values()) > 10**11:
@@ -228,7 +239,7 @@ def page(st):
     return {"road": rewards(db) if tt else road(db), "original": original(st), "books": books(db, {"ads": "TikTok Creator Rewards"} if tt else {}), "checks": [{"id": k, "text": v, "on": bool(done.get(k))} for k, v in (TIKTOK_CHECKS if tt else CHECKS).items()], "currency": st.cfg["currency"]}
 
 
-def tick(db, key, on):
-    if key not in CHECKS and key not in TIKTOK_CHECKS:
+def tick(st, key, on):
+    if key not in (TIKTOK_CHECKS if st.cfg["format"] == "comedy" else CHECKS):
         raise ValueError("Unknown item")
-    db.set("pay_checks", {**(db.get("pay_checks") or {}), key: bool(on)})
+    st.db.change("pay_checks", lambda d: {**(d or {}), key: bool(on)})

@@ -102,7 +102,16 @@ def tiktok_link(url):
 
 
 def mark_posted(st, jid, url):
-    v = tiktok_link(url) if comedy.on(st.cfg) else video_id(url)
+    """The first link is where it came out; a link added later is another place, or a second try there."""
+    there = "tiktok" if "tiktok." in (url or "") else "youtube"
+    home = "tiktok" if comedy.on(st.cfg) else "youtube"
+    v = tiktok_link(url) if there == "tiktok" else video_id(url)
+    if st.db.one("SELECT 1 FROM posts WHERE job_id=?", jid):
+        full = v if there == "tiktok" else "https://www.youtube.com/shorts/" + v
+        st.db.run("INSERT OR IGNORE INTO also(job_id,platform,posted,link) VALUES(?,?,?,?)", jid, there, time.time(), full)
+        return st.db.log(f"Also posted: {full}", jid)
+    if there != home:
+        raise ValueError("Paste the link TikTok gives you under Share, Copy link" if home == "tiktok" else "That does not look like a YouTube link. It should look like youtube.com/shorts/…")
     j = st.db.one("SELECT status FROM jobs WHERE id=?", jid)
     if not j or j["status"] != "approved":
         raise ValueError("Only an approved video can be marked as posted")
@@ -112,13 +121,13 @@ def mark_posted(st, jid, url):
 
 
 
-def set_posting(st, on, kids=None):
+def set_posting(st, on, kids=None, ai=None):
     if on:
         if not youtube.can_post():
             raise ValueError("Connect YouTube first, and allow it to add videos.")
         if kids not in ("yes", "no"):
             raise ValueError("Answer YouTube's question first: are your videos made for kids?")
-    st.db.set("posting", {"on": bool(on), "kids": kids == "yes"} if on else None)
+    st.db.set("posting", {"on": bool(on), "kids": kids == "yes", **({"ai": ai == "yes"} if ai in ("yes", "no") else {})} if on else None)
     st.db.set("posting_error", None)
     st.db.log("Posting approved videos: " + ("on" if on else "off"))
 
@@ -143,7 +152,7 @@ def post_next(st, now=None):
     if not due or due[0]["at"] - now.timestamp() > 48 * 3600:
         return None
     v = due[0]
-    jid, tries = v["job"], (db.get("post_tries") or {})
+    jid = v["job"]
     file = st.folder(jid) / "final.mp4"
     try:
         if not file.exists():
@@ -151,18 +160,17 @@ def post_next(st, now=None):
         if db.one("SELECT status FROM jobs WHERE id=?", jid)["status"] != "approved":  # the owner may have just changed their mind
             return None
         s = st.out(jid, "script") or {}
-        vid = youtube.post(db, jid, file, v["title"], v["description"], [t.lstrip("#") for t in s.get("hashtags", [])], v["at"], p["kids"])
+        vid = youtube.post(db, jid, file, v["title"], v["description"], [t.lstrip("#") for t in s.get("hashtags", [])], v["at"], p["kids"], "23" if comedy.on(st.cfg) else "27", p.get("ai"))
     except (ValueError, KeyError, net.Offline) as e:
         db.set("post_wait", time.time() + 900)
         if isinstance(e, net.Offline) and "HTTP" not in str(e):  # no internet: nobody's fault, and nothing was refused
             db.set("posting_error", "The internet is not answering. Posting is tried again every 15 minutes.")
             return None
-        n = tries.get(jid, 0) + 1
-        db.set("post_tries", {**tries, jid: n})
+        n = db.change("post_tries", lambda d: {**(d or {}), jid: (d or {}).get(jid, 0) + 1})[jid]
         db.set("posting_error", f"“{v['title']}” was not posted: {e}")
         db.log(f"Posting failed ({n} of 3): {e}", jid, level="warn")
         if n >= 3:
-            db.set("post_tries", {**tries, jid: 0})
+            st.forget("post_tries", jid)
             _stop(st, f"“{v['title']}” could not be posted after 3 tries: {e}.", jid)
         return None
     db.run("INSERT OR REPLACE INTO posts VALUES(?,?,?)", jid, v["at"], vid)

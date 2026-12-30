@@ -31,6 +31,7 @@ DEFAULTS = {
     "writer_model": "qwen2.5:14b-instruct",  # story lines; slower, writes better
     "swearing": "bleep",        # comedy: "bleep" covers swear words with a tone, "loud" lets them be heard; captions always have stars
     "voice_actors": True,       # comedy: acted voices (about 5 GB, fetched once); off = the plain voices
+    "length": "short",         # comedy: "short" stays under a minute, to grow; "rewards" is over a minute, which TikTok asks of videos it pays for
     "voice": "am_michael",
     "voice_speed": 0.95,
     "breath": 0.42,  # seconds between sentences
@@ -92,12 +93,13 @@ def __getattr__(name):
     raise AttributeError(name)
 
 
+unknown = {}  # settings nobody knows, by file
+
+
 def _read(f):
     user = json.loads(f.read_text()) if f.exists() else {}
-    unknown = set(user) - set(DEFAULTS)
-    if unknown:
-        raise ValueError(f"Unknown setting(s) in config.json: {', '.join(sorted(unknown))}")
-    return user
+    unknown[str(f)] = sorted(set(user) - set(DEFAULTS))  # from a newer studio, or a typing mistake: left alone, and told on the page
+    return {k: v for k, v in user.items() if k in DEFAULTS}
 
 
 def load():

@@ -82,11 +82,13 @@ def access(db):
     return net.google(db, TOKEN, "YouTube sign-in", form={**c, "refresh_token": t["refresh_token"], "grant_type": "refresh_token"})["access_token"]
 
 
-def post(db, jid, path, title, description, tags, at, kids):
+def post(db, jid, path, title, description, tags, at, kids, category="27", ai=None):
     """Upload one approved video. YouTube keeps it private until `at`, then makes it public. Returns the video's id."""
     clean = lambda s: s.replace("<", "").replace(">", "")  # noqa: E731  YouTube refuses these two characters
-    meta = {"snippet": {"title": clean(title)[:100], "description": clean(description).encode()[:4900].decode("utf-8", "ignore"), "tags": tags[:15], "categoryId": "27", "defaultLanguage": "en"},
+    meta = {"snippet": {"title": clean(title)[:100], "description": clean(description).encode()[:4900].decode("utf-8", "ignore"), "tags": tags[:15], "categoryId": category, "defaultLanguage": "en"},
             "status": {"privacyStatus": "private", "publishAt": datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "selfDeclaredMadeForKids": bool(kids)}}
+    if ai is not None:  # the owner's answer to "altered or synthetic content", asked only about scenes that look real
+        meta["status"]["containsSyntheticMedia"] = bool(ai)
     name = f"upload_{jid}.json"
     r = net.upload(db, access(db), path, meta, (_load(name) or {}).get("session"), lambda s: _save(name, {"session": s}))
     if not r.get("id"):

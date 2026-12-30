@@ -194,7 +194,7 @@ def test_videos_carry_the_worlds_they_are_staged_in(st):
 def test_automatic_posting_follows_the_owners_dates_and_never_a_passed_one(st, monkeypatch):
     sent, now = [], datetime(2026, 12, 25, 12, 0)  # a Friday; the free slot is 17:00 today
     monkeypatch.setattr(youtube, "can_post", lambda: True)
-    monkeypatch.setattr(youtube, "post", lambda db, jid, path, title, text, tags, at, kids: sent.append((jid, at)) or f"abcdefghi{len(sent):02d}")
+    monkeypatch.setattr(youtube, "post", lambda db, jid, path, title, text, tags, at, kids, *more: sent.append((jid, at)) or f"abcdefghi{len(sent):02d}")
     autopilot.set_posting(st, True, "no")
 
     def approved(title, at):

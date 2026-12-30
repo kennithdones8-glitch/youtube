@@ -2,16 +2,20 @@
 
 Everybody has one recording in assets/voices, about ten seconds long, and everything they say in any video is said in that voice by Chatterbox
 (free, MIT, runs on this computer). The recordings were designed from the descriptions below, so they belong to nobody. What somebody says in a row is
-recorded as one long take: said line by line it sounds like a robot. The program is fetched once. A computer that cannot run it keeps the older,
-plainer voices: a video never waits for this.
+recorded as one long take: said line by line it sounds like a robot. The program is fetched once. On a computer that cannot run it, such as a Mac with
+an Intel processor, a video waits until its recordings are brought in from another one (bring_in); the plain voices never take over by themselves.
 """
 import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import tempfile
+import threading
+import time
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +26,9 @@ from . import config
 MODEL, REVISION = "ResembleAI/chatterbox", "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18"
 ENV = config.ROOT / ".voice-env"
 CLIPS = config.ROOT / "assets" / "voices"  # who.flac, and in pitch.json how high each of them speaks in a video, in Hz
+QUIET = 30 * 60  # seconds a voice may take for one try
+CLEAR, ROUNDS = .95, 4  # a take this well understood is kept at once; else it is said again, so many times in all
+NAME = re.compile(r"[0-9a-f]{16}\.wav")
 NEED = 9e9  # free disk for the program and the voices
 VOICES = {
     "jay": "Black American teenage boy, about 17, ranting to his friends about something that just happened, fed up, fast, animated, funny without trying. Completely natural, no acting, no announcer.",
@@ -125,18 +132,37 @@ def _env():
     return {**os.environ, "HF_HOME": str(config.MODELS / "voices"), "HF_HUB_DISABLE_TELEMETRY": "1", "TOKENIZERS_PARALLELISM": "false"}
 
 
-def _run(job, tick=lambda d: None):
+def _run(job, tick=lambda d: None, quiet=QUIET):
+    """quiet: seconds without a sign of life until it is given up, so a stuck voice never holds up everything else."""
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "job.json"
         f.write_text(json.dumps({"model": MODEL, "revision": REVISION, **job}))
         with open(Path(d) / "err", "w+") as err:
             p = subprocess.Popen([str(python()), str(config.ROOT / "scripts" / "act.py"), str(f)], stdout=subprocess.PIPE, stderr=err, text=True, env=_env())
-            for line in p.stdout:
-                if line.startswith("{"):
-                    tick(json.loads(line))
-            if p.wait():
-                err.seek(0)
-                raise RuntimeError((err.read().strip().splitlines() or ["The voice actors stopped"])[-1][:300])
+            seen, late, done = [time.monotonic()], threading.Event(), threading.Event()
+
+            def watch():
+                while not done.wait(min(5, quiet / 4)):
+                    if time.monotonic() - seen[0] > quiet:
+                        late.set()
+                        p.kill()
+                        return
+            threading.Thread(target=watch, daemon=True).start()
+            try:
+                for line in p.stdout:
+                    seen[0] = time.monotonic()
+                    if line.startswith("{"):
+                        tick(json.loads(line))
+                if p.wait():
+                    if late.is_set():
+                        raise RuntimeError(f"The voice actors gave no answer for {quiet / 60:.0f} minutes")
+                    err.seek(0)
+                    raise RuntimeError((err.read().strip().splitlines() or ["The voice actors stopped"])[-1][:300])
+            finally:
+                done.set()
+                if p.poll() is None:
+                    p.kill()
+                    p.wait()
 
 
 def install(log=print):
@@ -151,19 +177,16 @@ def install(log=print):
         subprocess.run([uv, "venv", "-q", "--python", "3.12", str(ENV)], check=True, capture_output=True)
     extra = ["--extra-index-url", "https://download.pytorch.org/whl/cpu", "--index-strategy", "unsafe-best-match"] if platform.system() == "Linux" and not shutil.which("nvidia-smi") else []
     subprocess.run([uv, "pip", "install", "-q", "--python", str(python()), "chatterbox-tts==0.1.7", "setuptools<81", "soundfile", *extra], check=True, capture_output=True)
-    _run({"fetch": True, "items": []})
+    _run({"fetch": True, "items": []}, quiet=3 * 3600)
     (ENV / "ready").write_text(REVISION)
     for old in ("VoiceDesign", "Base"):  # the voices from before these, 5 GB each
         shutil.rmtree(config.MODELS / "voices" / "hub" / f"models--Qwen--Qwen3-TTS-12Hz-1.7B-{old}", ignore_errors=True)
     log("The voice actors are ready")
 
 
-def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
-    """Every line as sound at 24 kHz: a file for the first cut of each line, None for the cuts that share it. Lines that were acted before are kept."""
-    import soundfile as sf
+def _plan(shots, folder, loud):
+    """(takes to record, the file for each cut). A take's name comes from its voice and its words, so a recording made on another computer fits here."""
     from .comedy import said
-    folder = Path(folder)
-    folder.mkdir(parents=True, exist_ok=True)
     pitch, lines, where, out = json.loads((CLIPS / "pitch.json").read_text()), [], [], []
     for g in breaths(shots):
         lines.append((shots[g[0]].get("voice") or shots[g[0]]["who"], " ".join(said(shots[i]["narration"], loud) for i in g)))
@@ -172,24 +195,90 @@ def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
     takes, file = [], {}
     for g in together(lines):
         who, text = lines[g[0]][0], " ".join(lines[i][1] for i in g)
-        x = {"text": text, "clip": str(CLIPS / f"{who}.flac"), "pitch": pitch[who], "parts": {}}
+        x = {"text": text, "who": who, "clip": str(CLIPS / f"{who}.flac"), "pitch": pitch[who], "parts": {}}
         for k, i in enumerate(g):
             file[lines[i]] = x["parts"][lines[i][1]] = str(folder / (key(who, text if len(g) == 1 else f"{k}|{text}") + ".wav"))
         x["out"] = file[lines[g[0]]] if len(g) == 1 else str(folder / (key(who, text) + "_whole.wav"))
         takes.append(x)
     for i, x in zip(where, lines):
         out[i] = file[x]
+    return takes, out
+
+
+def library():
+    return config.BASE / "takes"  # recordings brought in from another computer, for all channels
+
+
+def missing(shots, folder, loud=False):
+    """How many takes are not recorded yet. Those that were brought in are fetched first."""
+    folder, n = Path(folder), 0
+    for x in _plan(shots, folder, loud)[0]:
+        for f in map(Path, x["parts"].values()):
+            if not f.exists() and (library() / f.name).exists():
+                folder.mkdir(parents=True, exist_ok=True)
+                shutil.copy(library() / f.name, f)
+        n += not all(Path(f).exists() for f in x["parts"].values())
+    return n
+
+
+def pack(folder, out):
+    """All recordings of a video in one file, to bring to another computer."""
+    fs = sorted(f for f in Path(folder).glob("*.wav") if NAME.fullmatch(f.name))
+    if not fs:
+        raise ValueError("There are no recordings in that folder")
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in fs:
+            z.write(f, f.name)
+    return len(fs)
+
+
+def bring_in(path=None):
+    """Recordings from a file made by pack(), by default the newest in Downloads. Only sound files with the right kind of name are taken. Returns how many."""
+    import io
+    import soundfile as sf
+    path = Path(path) if path else max(Path.home().joinpath("Downloads").glob("*voices*.zip"), key=lambda p: p.stat().st_mtime, default=None)
+    if not path or not path.exists():
+        raise ValueError("There is no voices file in Downloads. Its name has “voices” in it and ends in .zip.")
+    library().mkdir(parents=True, exist_ok=True)
+    n = 0
+    try:
+        with zipfile.ZipFile(path) as z:
+            for i in z.infolist():
+                if not NAME.fullmatch(i.filename) or i.file_size > 40e6:
+                    continue
+                b = z.read(i)
+                sf.info(io.BytesIO(b))  # really a sound
+                tmp = library() / (i.filename + ".part")
+                tmp.write_bytes(b)
+                tmp.replace(library() / i.filename)
+                n += 1
+    except (zipfile.BadZipFile, sf.LibsndfileError):
+        raise ValueError(f"{path.name} is damaged. Download it again.") from None
+    if not n:
+        raise ValueError(f"There are no recordings in {path.name}")
+    return n
+
+
+def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
+    """Every line as sound at 24 kHz: a file for the first cut of each line, None for the cuts that share it. Lines that were acted before are kept.
+
+    Every take is listened to. One with a wrong or swallowed word is said again, and of all tries the best understood one is kept."""
+    import soundfile as sf
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    missing(shots, folder, loud)
+    takes, out = _plan(shots, folder, loud)
     todo = [x for x in takes if not all(Path(f).exists() for f in x["parts"].values())]
     n = [len(takes) - len(todo)]
 
     def got(d):
         if "done" in d:
             n[0] += 1
-            tick(n[0], len(takes))
         elif "note" in d:
             log("Voice actors, " + d["note"])
+        tick(min(n[0], len(takes)), len(takes))  # every sign of life counts, see keeper.unstick
     best = {}
-    for go in range(3):  # a take with wrong words in it is said again
+    for go in range(ROUNDS):
         if not todo:
             break
         _run({"items": [{k: x[k] for k in ("text", "clip", "pitch", "out")} for x in todo], "seed": go + 1}, got)
@@ -203,10 +292,12 @@ def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
             right = min(understood(p, w) for w, p in parts.items())  # a chain is as good as its worst line
             if f not in best or right > best[f][0]:
                 best[f] = right, {p: Path(p).read_bytes() for p in parts.values()}
-            if best[f][0] >= .8 or go == 2:
+            if best[f][0] >= CLEAR or go == ROUNDS - 1:
                 for p, b in best[f][1].items():
                     Path(p).write_bytes(b)
                 todo.remove(x)
+                if best[f][0] < .8:
+                    log(f"Not every word is clear in: {x['text'][:80]}", "warn")
             else:
                 for p in parts.values():
                     Path(p).unlink()

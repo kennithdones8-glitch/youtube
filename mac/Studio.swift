@@ -77,8 +77,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNavigation
     }
 
     // ------------------------------------------------ installing
-    static let steps: [(String, String)] = [("Studio folder", "Getting ready"), ("Updating the studio", "Copying the studio"), ("Installing uv", "Getting the tools"), ("1/4", "Getting the tools"), ("2/4", "Installing the 3D studio"),
-        ("3/4", "Downloading the narrator's voice"), ("4/4", "Downloading the narrator's voice"), ("Writing program", "Installing the script writer"), ("This Mac", "Testing how fast your Mac draws"), ("Making the app", "Starting the studio"), ("Done", "Starting the studio")]
+    static let steps: [(String, String)] = [("Studio folder", "Getting ready"), ("Updating the studio", "Copying the studio"), ("Installing uv", "Getting the tools"), ("1/5", "Getting the tools"), ("2/5", "Installing the 3D studio"),
+        ("3/5", "Downloading the narrator's voice"), ("4/5", "Downloading rocks, trees and skies"), ("5/5", "Getting the script writer"), ("Writing program", "Installing the script writer"), ("This Mac", "Testing how fast your Mac draws"), ("Making the app", "Starting the studio"), ("Done", "Starting the studio")]
 
     func install() {
         busy = true; tail = []; step = 0

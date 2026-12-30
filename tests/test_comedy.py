@@ -98,6 +98,7 @@ def test_the_script_can_be_changed_and_is_checked_again(st):
 
 
 def test_the_owner_can_write_a_whole_story(st):
+    server.act(st, "length", {"length": "rewards"})
     draft = "\n".join(["My best friend got a job at the zoo."] + ["Moose: I opened every single door and now they love me so much."] * 12 + ["nia: Why would you do that to all of us on a Tuesday morning?"] * 6)
     p = server.act(st, "plan", {"title": "The zoo job", "category": "Friends", "draft": draft})["plan"]
     j = server.act(st, "plan-start", {"id": p})["job"]
@@ -191,7 +192,7 @@ def test_the_next_story_has_another_lead_than_the_last(st):
     assert comedy.turn(st, [t(1, "Moose ate the map", 90), t(2, "Mom ate the map", 84)])["id"] == 2
 
 
-def test_acted_lines_are_quick_and_a_computer_without_actors_uses_the_plain_voices(st, monkeypatch):
+def test_acted_lines_are_quick_and_everybody_keeps_one_recording():
     sr = 24000
     tone = lambda s: .3 * np.sin(2 * np.pi * 200 * np.arange(int(s * sr)) / sr).astype(np.float32)  # noqa: E731
     slow = np.concatenate([np.zeros(sr), tone(1), np.zeros(sr), tone(1), np.zeros(sr)])
@@ -202,11 +203,6 @@ def test_acted_lines_are_quick_and_a_computer_without_actors_uses_the_plain_voic
     assert actor.key("jay", "Hello.") == actor.key("jay", "Hello.") != actor.key("moose", "Hello.")  # and no mood in it
     s = lambda line, who="jay", **k: {"line": line, "who": who, "pause": 0, **k}  # noqa: E731
     assert actor.breaths([s(0), s(0), s(1, "moose"), s(2), s(2), s(3, pause=.4), s(3)]) == [[0, 1], [2], [3, 4], [5], [6]]
-    monkeypatch.setattr(actor, "able", lambda: "they need 16 GB of memory")
-    assert st.actors("none", []) is None
-    monkeypatch.setattr(actor, "able", lambda: None)
-    monkeypatch.setattr(actor, "install", lambda log: (_ for _ in ()).throw(OSError("no internet")))
-    assert st.actors("none", []) is None and "no internet" in st.db.q("SELECT message FROM logs ORDER BY id DESC LIMIT 1")[0]["message"]
 
 
 def test_the_stock_of_premises_follows_the_calendar(st):
@@ -263,7 +259,9 @@ def test_the_story_checks_find_a_raw_word_and_a_repeat(st):
 
 def test_the_page_has_what_a_comedy_channel_needs(st):
     s = server.state(st)
-    assert s["format"] == "comedy" and s["words"] == comedy.WORDS
+    assert s["format"] == "comedy" and s["words"] == (150, 200)  # under a minute, to grow
+    server.act(st, "length", {"length": "rewards"})
+    assert server.state(st)["words"] == comedy.WORDS
     names = {w["name"] for w in server.worlds()}
     assert {"who_" + k for k in comedy.CAST} | {"at_" + k for k in comedy.PLACES} <= names
     assert all((server.WORLDS / f"{a['world']}.jpg").exists() for j in s["jobs"] for a in j["art"])
@@ -373,12 +371,12 @@ def test_a_take_with_wrong_words_is_said_again_and_the_best_one_stays(tmp_path, 
             Path(x["out"]).write_bytes(b"%d" % len(rounds))
             tick({"done": x["out"]})
     monkeypatch.setattr(actor, "_run", run)
-    monkeypatch.setattr(actor, "understood", lambda f, text: 1 if text == "Fine." else {b"1": .5, b"2": .7, b"3": .2}[Path(f).read_bytes()])
+    monkeypatch.setattr(actor, "understood", lambda f, text: 1 if text == "Fine." else {b"1": .5, b"2": .7, b"3": .2, b"4": .6}[Path(f).read_bytes()])
     s = lambda who, text: {"who": who, "line": 0, "narration": text, "pause": 0}  # noqa: E731
     out = actor.act([s("jay", "Fine."), s("moose", "Mumble.")], tmp_path)
-    assert rounds == [2, 1, 1] and [Path(f).read_bytes() for f in out] == [b"1", b"2"]
+    assert rounds == [2, 1, 1, 1] and [Path(f).read_bytes() for f in out] == [b"1", b"2"]
     actor.act([s("jay", "Fine."), s("moose", "Mumble.")], tmp_path)
-    assert len(rounds) == 3  # what was recorded before is kept
+    assert len(rounds) == 4  # what was recorded before is kept
 
 
 def test_a_take_is_judged_by_the_words_that_are_heard(monkeypatch):

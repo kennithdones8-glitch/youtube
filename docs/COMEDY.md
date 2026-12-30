@@ -4,9 +4,14 @@ The rules for both channels, and what is still being tested, are in [STRATEGY.md
 
 The race video (`stories/comedy/saving_it.json`) is the measure for all of them.
 
-## The story, 205 to 300 words
+## The story
 
-The owner asked on December 30 for videos under a minute. Such a story has `"short": true` and 150 to 190 words, and the owner sees a picture board of its shots before anything is recorded.
+| Length | Words | For |
+|---|---|---|
+| under a minute, `"short": true` | 150 to 200 | growing; the owner asked for these on December 30 |
+| over a minute | 205 to 300 | Creator Rewards, near 10,000 followers |
+
+For a short one the owner sees a picture board of its shots before anything is recorded.
 0. The first sentence is the whole joke in ten words or fewer, over a close-up (with or without a swear word: that is being tested, see STRATEGY.md): "My homeboy thinks he's a f***ing video game character!" Then what happened, in one sentence. Never open on "So we're at".
 1. Jay, 17, rants about what his homeboy just did. Present tense, long run-on sentences: "so", "and", "and I'm like".
 2. A small, real stake: a sandwich, forty dollars, a ride.

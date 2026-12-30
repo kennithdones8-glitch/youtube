@@ -18,7 +18,7 @@ After that, double-click the icon. You never need Terminal. The studio:
 - starts again by itself after a crash, and carries on from the last finished frame
 - opens the writing program, downloads what is missing, and waits when the internet is away
 - tries a failed video twice more before asking for your help, and shows a notification when something needs you
-- updates itself between two videos, and goes back if a new version does not start (you can switch this off in Settings)
+- updates itself between two videos, only to a version that passed all tests, and goes back if it does not start (you can switch this off in Settings)
 
 You approve every finished video. Scripts wait for your OK too, unless you switch that off in Settings.
 
@@ -35,6 +35,8 @@ Nobody needs these. Run them in Terminal from this folder, each starting with `u
 | `work --forever` | Stays open and keeps the stock of videos topped up |
 | `youtube connect FILE`, `youtube sync` | View-only link to your channel's numbers ([steps](docs/CHANNEL.md)) |
 | `status`, `pause`, `resume`, `retry JOB` | Control production |
+| `backup`, `backup list`, `backup restore NAME` | Safety copies of the history. One is made every day by itself |
+| `voices pack JOB`, `voices bring` | Moves acted recordings from one computer to another |
 | `say "Antikythera"` | Lets you hear a pronunciation (fix it in `assets/pronunciation.json`) |
 
 ## Settings

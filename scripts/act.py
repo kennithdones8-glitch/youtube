@@ -71,6 +71,7 @@ for i, x in enumerate(job["items"]):
         continue
     best = None
     for go in range(4 if len(x["text"].split()) > 6 else 10):  # a few words go wrong more often, and cost little
+        print(json.dumps({"try": go}), flush=True)
         w = speak(m, x, job.get("seed", 1) * 1000 + 20 * i + go)
         far = stray(x, w, m.sr) if fine(x, w, m.sr) else 99
         if best is None or far < best[0]:

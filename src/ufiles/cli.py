@@ -29,6 +29,12 @@ def main(argv=None):
     r.add_argument("job")
     y = s.add_parser("say", help="hear how the narrator says something")
     y.add_argument("text")
+    v = s.add_parser("voices", help="move acted recordings between computers")
+    v.add_argument("do", choices=["pack", "bring"])
+    v.add_argument("what", nargs="?", help="pack: the video's number; bring: the file (default: the newest in Downloads)")
+    k = s.add_parser("backup", help="safety copies of the studio's history")
+    k.add_argument("do", choices=["now", "list", "restore"], nargs="?", default="now")
+    k.add_argument("name", nargs="?", help="restore: a name from the list")
     b = s.add_parser("story", help="load a hand-directed story file; it waits for your OK before anything renders")
     b.add_argument("file")
     b.add_argument("--go", action="store_true", help="approve the script and put it in the queue")
@@ -113,11 +119,35 @@ def main(argv=None):
                 print(f"{y['channel']}: {y['subs']} subscribers, {y['views']} views, {y['count']} videos")
         except ValueError as e:
             return print(e) or 1
+    elif a.cmd == "voices":
+        from . import actor
+        try:
+            if a.do == "pack":
+                out = config.DATA / f"voices-{a.what}.zip"
+                print(actor.pack(st.folder(a.what or "") / "takes", out), "recordings in", out)
+            else:
+                print(actor.bring_in(a.what), "recordings brought in.", st.voices_arrived(), "videos go on.")
+        except ValueError as e:
+            return print(e) or 1
+    elif a.cmd == "backup":
+        from . import upgrades
+        d = st.db.path.parent / "backups"
+        if a.do == "restore":
+            f = d / f"{a.name}.db"
+            if not f.exists():
+                return print("There is no such copy. See: ufiles backup list") or 1
+            print("Put back. What was there is kept as", upgrades.restore(st.db.path, f).stem)
+        elif a.do == "list":
+            for p in sorted(d.glob("*.db"), key=lambda p: p.stat().st_mtime):
+                print(time.strftime("%Y-%m-%d %H:%M", time.localtime(p.stat().st_mtime)), " ", p.stem)
+        else:
+            print(upgrades.copy(st.db.path, "by-hand-" + time.strftime("%Y%m%d-%H%M%S")))
     elif a.cmd == "say":
+        import numpy as np
         import soundfile as sf
         from . import voice
         out = config.DATA / "say.wav"
-        sf.write(out, voice.say(a.text, st.cfg), voice.SR)
+        sf.write(out, np.concatenate(voice.perform(voice.sentences(a.text), st.cfg)), voice.SR)
         print(out)
     elif a.cmd == "bench":
         bench(st, a.pick)

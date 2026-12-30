@@ -162,12 +162,17 @@ def test_only_a_real_new_version_is_taken(st, monkeypatch, tmp_path):
         def __exit__(self, *a): return False
         def read(self, n): return says[-1].encode()
     monkeypatch.setattr(keeper.urllib.request, "urlopen", lambda *a, **k: R())
+    passed = []
+    monkeypatch.setattr(keeper, "tested", lambda db, sha: bool(passed))
     (tmp_path / "update").mkdir()
     (tmp_path / "version").write_text("a" * 40)
     (tmp_path / "update" / "bad").write_text("b" * 40 + "\n")
     for text, want in (("a" * 40, None), ("b" * 40, None), ("$(reboot)", None), ("c" * 40, "c" * 40)):
         says.append(text)
+        assert keeper.look(st.db) is None  # not one that has not passed its tests
+        passed.append(1)
         assert keeper.look(st.db) == want
+        passed.clear()
 
 
 def test_reading_scripts_first_is_the_owners_choice(st, monkeypatch, tmp_path):
