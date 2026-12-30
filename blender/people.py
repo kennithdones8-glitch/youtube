@@ -662,9 +662,10 @@ class Person:
             o.rotation_euler = (.22, 0, 0)
 
     # ------------------------------------------------ acting
-    def perform(self, frames, fps, at, yaw, seat=None, mood="neutral", act="idle", look=None, talk=None, prop=None, seed=1, start=0.0, tears=False, path=None, pose=None, front=0.0):
+    def perform(self, frames, fps, at, yaw, seat=None, mood="neutral", act="idle", look=None, talk=None, prop=None, seed=1, start=0.0, tears=False, path=None, pose=None, front=0.0, lips=None):
         """at: (x, y); yaw 0 faces the camera, + turns to screen right. seat: height of what they sit on. look: a point, or None for the lens.
         talk: mouth opening for every frame, 0 to 1. path, pose: where they are and what their body does at a moment, for a game that is really played.
+        lips: one letter for every frame, the shape of what is said then: A, E, O wide or round, M closed, . nothing.
         front: the direction of the lens, when it is not in front of the room."""
         rnd = random.Random(f"{seed}{self.who}")
         ph, dur = rnd.uniform(0, 6), frames / fps
@@ -685,7 +686,7 @@ class Person:
         self.root.rotation_euler.z = yaw
         cam, scn = bpy.context.scene.camera, bpy.context.scene
         m = MOODS[mood]
-        lips = dict.fromkeys(("A", "E", "O", "Smile", "Frown"), 0.0)
+        says, lips = lips, dict.fromkeys(("A", "E", "O", "Smile", "Frown"), 0.0)
         emph = 0.0
         gx, gz = 0.0, 0.0
         for f in range(frames):
@@ -757,6 +758,10 @@ class Person:
             # the mouth: opening follows the voice, its shape wanders between vowels
             v = .5 + .5 * math.sin(t * 11 + ph) if loud > .05 else 0
             w = {"A": loud * (1 - .55 * v), "E": loud * .55 * v, "O": loud * .55 * max(0, math.sin(t * 6.3 + ph)), "Smile": max(0, m[4]) * (1 - .6 * loud), "Frown": max(0, -m[4]) * (1 - .6 * loud)}
+            if says and loud > .05:
+                c = says[min(f, len(says) - 1)]
+                o = .35 + .65 * loud  # a vowel opens the mouth even when it is said softly
+                w.update({"A": o * .15, "E": o * .15, "O": 0} if c == "." else {"A": 0, "E": 0, "O": 0} if c == "M" else {k: (o if k == c else 0) * (.85 if k == "A" else .95) for k in "AEO"})
             if mood == "shocked" and loud < .1:
                 w["O"] = .75
             if mood in ("happy", "evil", "proud") and loud < .1 and act in ("laugh", "cheer"):

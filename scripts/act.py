@@ -21,6 +21,27 @@ from chatterbox.tts import ChatterboxTTS  # noqa: E402
 if job.get("fetch"):  # the voices are here and the program starts
     print(json.dumps({"fetched": True}), flush=True)
     sys.exit()
+if job.get("sound"):  # recordings of the light voices: the words and the way they are said stay, the sound becomes this person's
+    from chatterbox.vc import ChatterboxVC  # noqa: E402
+    for dev in ["cuda"] * torch.cuda.is_available() + ["mps"] * torch.backends.mps.is_available() + ["cpu"]:
+        try:
+            m = ChatterboxVC.from_local(os.path.dirname(files[0]), dev)
+            for x in job["sound"]:
+                if x.get("ok"):
+                    continue
+                torch.manual_seed(1)
+                w = m.generate(x["file"], target_voice_path=x["like"]).squeeze().cpu().numpy()
+                if not np.isfinite(w).all() or abs(w).max() < .02:
+                    raise RuntimeError("no usable sound")
+                sf.write(x["file"] + ".part.wav", w, m.sr)
+                os.replace(x["file"] + ".part.wav", x["file"])
+                x["ok"] = True
+                print(json.dumps({"sounds": x["file"]}), flush=True)
+            sys.exit()
+        except Exception as e:  # noqa: BLE001
+            print(json.dumps({"note": f"{dev}: {e}"[:300]}), flush=True)
+            if dev == "cpu":
+                raise
 voices = {}
 
 

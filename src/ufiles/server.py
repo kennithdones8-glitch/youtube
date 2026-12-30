@@ -107,6 +107,11 @@ def job_view(st, j, full=False):
     script = st.out(j["id"], "script") or {}
     v = {"id": j["id"], "topic": j["title"], "category": j["category"], "status": j["status"], "created": j["created"], "priority": j["priority"], "repairs": j["repairs"], "stages": stages, "title": script.get("title"), "art": planner.art(st, j["id"]),
          "video": (d / "final.mp4").exists(), "cover": (d / "cover.jpg").exists(), "quality": json.loads(j["quality"]) if j["quality"] else None, "previews": [p.name for p in sorted((d / "previews").glob("S*.png"))]}
+    if comedy.on(st.cfg) and (full or j["status"] == "picture review") and st.out(j["id"], "narration"):  # what is on the screen, in words, and what the picture check found
+        seen = {p["shot"]: p for p in (st.out(j["id"], "previews") or {}).get("previews", [])}
+        v["board"] = [{"id": s["id"], "what": comedy.describe(s), "says": s["narration"], "who": "" if s["aside"] else comedy.CAST[s["who"]][3], "kind": s["camera"]["kind"], "light": s["params"].get("light", ""), "two": len(s["cast"]) > 1,
+                       "at": s["start"], "trouble": seen.get(s["id"], {}).get("trouble", []), "was": seen.get(s["id"], {}).get("was", [])} for s in st.shots(j["id"])]
+        v["lights"] = {"": "Normal", "golden": "Late sun", "gloomy": "Gloomy", "tense": "Dark and tense", "party": "Party"}
     if j["status"] == "script review":
         shots = (st.out(j["id"], "storyboard") or {}).get("shots", [])
         v["lines"] = [s["narration"] for s in shots]
@@ -154,8 +159,8 @@ def state(st):
     for t in topics:
         t["scores"] = json.loads(t["scores"] or "{}")
     vm, du = psutil.virtual_memory(), shutil.disk_usage(config.ROOT)
-    return {"version": keeper.here(), "notes": keeper.notes(st, model_up(st)), "aside": keeper.set_aside(db), "auto_update": bool(db.get("auto_update", True)), "managed": keeper.managed(), "notifies": keeper.MAC, "update": keeper.managed() and (config.BASE / "update" / "want").exists(), "approve_scripts": st.cfg["approve_scripts"], "crisp": st.cfg["crisp"], "edge": bool(st.cfg["edge_light"]),
-            "slug": config.here() or "main", "channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "format": st.cfg["format"], "tiktok": db.get("tiktok"), "trends": comedy.trends(db) if comedy.on(st.cfg) else [], "swearing": st.cfg["swearing"] == "loud", "actors": {"on": bool(st.cfg["voice_actors"]), "state": actor.state()} if comedy.on(st.cfg) else None, "words": comedy.LENGTHS[st.cfg["length"]]["words"], "length": st.cfg["length"], "lengths": {k: {"name": v["name"], "why": v["why"]} for k, v in comedy.LENGTHS.items()}, "color": st.cfg["color"], "host": st.cfg["host"], "voice": st.cfg["voice"], "voices": channels.VOICES, "colors": channels.COLORS, "archived": st.cfg["archived"],
+    return {"version": keeper.here(), "notes": keeper.notes(st, model_up(st)), "aside": keeper.set_aside(db), "auto_update": bool(db.get("auto_update", True)), "managed": keeper.managed(), "notifies": keeper.MAC, "update": keeper.managed() and (config.BASE / "update" / "want").exists(), "approve_scripts": st.cfg["approve_scripts"], "approve_pictures": st.shows_pictures(), "crisp": st.cfg["crisp"], "edge": bool(st.cfg["edge_light"]),
+            "slug": config.here() or "main", "channel": st.cfg["channel"], "tagline": st.cfg["tagline"], "format": st.cfg["format"], "tiktok": db.get("tiktok"), "trends": comedy.trends(db) if comedy.on(st.cfg) else [], "swearing": st.cfg["swearing"] == "loud", "actors": {"on": bool(st.cfg["voice_actors"]), "state": actor.state(st.cfg["voice_engine"]), "light": actor.state("light"), "engine": st.cfg["voice_engine"]} if comedy.on(st.cfg) else None, "words": comedy.LENGTHS[st.cfg["length"]]["words"], "length": st.cfg["length"], "lengths": {k: {"name": v["name"], "why": v["why"]} for k, v in comedy.LENGTHS.items()}, "color": st.cfg["color"], "host": st.cfg["host"], "voice": st.cfg["voice"], "voices": channels.VOICES, "colors": channels.COLORS, "archived": st.cfg["archived"],
             "channels": [channels.brief(k, s) for k, s in Handler.hub.all(True)] if Handler.hub else [], "money": money.page(st), "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
             "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
@@ -197,6 +202,27 @@ def act(st, name, b):
     if name == "script":
         st.review_script(b["job"], b["decision"])
         if b["decision"] != "rejected":
+            start_worker(db)
+        return {}
+    if name == "pictures":
+        st.review_pictures(b["job"], b["decision"], b.get("changes"))
+        if b["decision"] != "rejected":
+            start_worker(db)
+        return {}
+    if name == "cover":
+        st.choose_cover(b["job"], str(b.get("shot", "")))
+        return {}
+    if name == "picture-check":
+        insights.save_settings(st, {"approve_pictures": bool(b.get("on"))})
+        if not b.get("on"):
+            db.run("UPDATE jobs SET status='queued' WHERE status='picture review'")
+            _now.set()
+        return {}
+    if name == "voice-engine":
+        if b.get("engine") not in ("mix", "light"):
+            raise ValueError("Unknown voices")
+        insights.save_settings(st, {"voice_engine": b["engine"]})
+        if b["engine"] == "light" and st.voices_arrived():
             start_worker(db)
         return {}
     if name == "posted":

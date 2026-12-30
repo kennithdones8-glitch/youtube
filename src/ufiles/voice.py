@@ -6,6 +6,7 @@ independent check that every word was actually spoken.
 import difflib
 import json
 import re
+from functools import lru_cache
 
 import numpy as np
 import soundfile as sf
@@ -147,9 +148,14 @@ def _for_listener(path):
     return np.convolve(x, np.hanning(2 * k + 1) / np.hanning(2 * k + 1).sum(), "same")[::k].astype(np.float32)
 
 
-def listen(path):
+@lru_cache(maxsize=1)
+def _listener():
     from faster_whisper import WhisperModel
-    w = WhisperModel("base.en", device="cpu", compute_type="int8", download_root=str(config.MODELS / "whisper"))
+    return WhisperModel("base.en", device="cpu", compute_type="int8", download_root=str(config.MODELS / "whisper"))
+
+
+def listen(path):
+    w = _listener()  # loaded once: a story asks for it thirty times
     segs, _ = w.transcribe(_for_listener(path), language="en", word_timestamps=True, beam_size=5, condition_on_previous_text=False)
     return [(x.word.strip(), float(x.start), float(x.end)) for s in segs for x in s.words]
 

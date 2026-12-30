@@ -3,7 +3,7 @@ import math
 import random
 
 import bpy
-from mathutils import Matrix, Vector, noise
+from mathutils import Matrix, Quaternion, Vector, noise
 
 import people
 import places
@@ -11,8 +11,17 @@ import plays
 import studio as st
 
 
+MOODS = {  # how a scene is lit, beside the usual bright day: strength and colour of the main lamp and of the soft light around it
+    "golden": (1.15, (1, .66, .34), .62, (1, .80, .62)),  # late sun, for a sweet or a proud moment
+    "gloomy": (.42, (.80, .88, 1), .80, (.62, .70, .86)),  # rain outside, bad news
+    "tense": (.72, (1, .80, .60), .08, (.40, .50, .95)),  # one hard lamp and dark corners, for a showdown
+    "party": (.70, (1, .36, .72), .45, (.36, .50, 1)),
+}
+
+
 def _light(info, night, ctx):
     out = info.get("outside")
+    mood = MOODS.get(ctx.get("light"))
     if out and not night:
         st.world_color((.50, .70, .95), .75)
         st.light("SUN", (-4, -6, 7), (0, 0, 0), 3.4, (1, .90, .74), .05)
@@ -26,6 +35,20 @@ def _light(info, night, ctx):
         o.visible_glossy = size > 2
         if loc[1] > 0:
             o.data.spread = 1.6  # keep the back lights off the wall
+        if mood:
+            main, soft = mood[:2], mood[2:]
+            k2, col = main if e > 500 else soft
+            o.data.energy *= k2
+            o.data.color = col if e > 500 else [a * b for a, b in zip(o.data.color, col)]
+    if mood:
+        for x in bpy.data.objects:
+            if x.type == "LIGHT" and x.data.type == "SUN":
+                x.data.energy *= mood[0]
+                x.data.color = mood[1]
+        bg = next((q for q in bpy.context.scene.world.node_tree.nodes if q.type == "BACKGROUND"), None)
+        if bg:
+            bg.inputs[1].default_value *= mood[2]
+            bg.inputs[0].default_value = [a * b for a, b in zip(bg.inputs[0].default_value, (*mood[3], 1))]
 
 
 def build(spec):
@@ -145,14 +168,17 @@ def build(spec):
         pos = Vector((f.x + .35, f.y - 3.3, max(.35, f.z - 1.35)))
     move, last = shot.get("move", "push"), max(1, n - 1)
     rel = pos - tgt
+    rel = Matrix.Rotation(math.radians(shot.get("turn", 0)), 3, "Z") @ rel * shot.get("back", 1)  # what the picture check or the owner asked for
     for f in range(n):
         u = f / last
-        k = {"push": 1.03 - .07 * u, "pull": .96 + .10 * u, "crash": 1.10 - .30 * st.smooth(min(1, f / (fps * .28))), "hold": 1.0}.get(move, 1.0)
+        k = {"push": 1.03 - .07 * u, "pull": .96 + .10 * u, "crash": 1.10 - .30 * st.smooth(min(1, f / (fps * .28))), "hold": 1.0, "creep": 1.05 - .22 * u}.get(move, 1.0)
         q = tgt + rel * k
-        amp = .003 + (.016 if move == "crash" and f < fps * .5 else 0) + (.010 if shot.get("shake") else 0)
+        amp = .003 + (.016 if move == "crash" and f < fps * .5 else 0) + (.010 if shot.get("shake") or move == "handheld" else 0)
         q += Vector([noise.noise(Vector((f * (.03 + 8 * amp), a, 0))) for a in (1, 5, 9)]) * rel.length * amp
         cam.location, cam.rotation_mode = q, "QUATERNION"
         cam.rotation_quaternion = (tgt - q).to_track_quat("-Z", "Y")
+        if shot.get("roll"):  # a crooked picture for a crooked plan
+            cam.rotation_quaternion = cam.rotation_quaternion @ Quaternion((0, 0, 1), math.radians(shot["roll"]) * (1 if shot.get("side", 1) > 0 else -1))
         cam.keyframe_insert("location", frame=f)
         cam.keyframe_insert("rotation_quaternion", frame=f)
     cd.lens, cd.clip_end = lens, 300
@@ -231,7 +257,7 @@ def build(spec):
                 more.update(path=lambda t, w=who: game.way(w, t), pose=lambda t, w=who: game.pose(w, t))
             look = (lambda f, w=who: face_of(game.on if w != game.on else game.by, f / fps)) if not game.ball else lambda f, w=who: (plays.HOOP if w == game.by and game.kind != "cross" else face_of(game.by, f / fps) if w == game.on and f / fps < game.go else game.ball(f / fps))  # noqa: E731
         act = "fiver" if m.get("act") == "five" and x > 0 else m.get("act", "idle")  # with the hand on the side of the other one
-        p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), act, look, m.get("talk"), seed=spec.get("seed", 1) + i, tears=bool(m.get("tears")), **more)
+        p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), act, look, m.get("talk"), lips=m.get("lips"), seed=spec.get("seed", 1) + i, tears=bool(m.get("tears")), **more)
         if lift:
             for fc in p.root.animation_data.action.fcurves:
                 if fc.data_path == "location" and fc.array_index == 2:
@@ -303,5 +329,38 @@ def build(spec):
                 v.append([round(p.x, 4), round(1 - p.y, 4)])
         Path(spec["out"]).mkdir(parents=True, exist_ok=True)
         (Path(spec["out"]) / "heads.json").write_text(json.dumps(at))
+    if spec.get("out") and (spec.get("only") or spec.get("look_only")):  # a test picture
+        witness(spec, scn, cam, crew, kind, hidden)
     scn.frame_set(0)
     return cam
+
+
+def witness(spec, scn, cam, crew, kind, hidden):
+    """What the lens really sees of everybody, for the picture check (eyes.py): where each head is, how big, and how much of the face something else covers."""
+    import json
+    from pathlib import Path
+    from bpy_extras.object_utils import world_to_camera_view
+    n, out = spec["frames"], {"kind": kind, "hidden": sorted(hidden), "at": []}
+    for f in sorted({0, n // 4, int(n * .62), n - 1}):
+        scn.frame_set(f)
+        dg, eye, people_ = bpy.context.evaluated_depsgraph_get(), cam.matrix_world.translation, {}
+        for who, p in crew.items():
+            if who == "biscuit":
+                continue
+            M, big = p.head.matrix_world, p.big
+            mid = world_to_camera_view(scn, cam, M.translation)
+            top, side = (world_to_camera_view(scn, cam, M @ Vector(v)) for v in ((0, 0, big), (big, 0, 0)))
+            cover = 0
+            for a, b in ((-.18, .09), (.18, .09), (0, 0), (0, -.22), (-.18, -.12), (.18, -.12)):  # eyes, nose, mouth, cheeks
+                P = M @ Vector((a, p.fy(a, b) - .02, b))
+                ray = P - eye
+                hit, _, _, _, o, _ = scn.ray_cast(dg, eye, ray.normalized(), distance=ray.length - .01)
+                while hit and o and o.parent:
+                    o = o.parent
+                cover += bool(hit and o is not p.root)
+            r = max(abs(top.y - mid.y) * 16 / 9, abs(side.x - mid.x), 1e-3)
+            eyes = [world_to_camera_view(scn, cam, M @ Vector((a, p.fy(.26, .09), .09))).x for a in (-.30, .30)]
+            people_[who] = {"eyes": [round(min(eyes), 3), round(max(eyes), 3)], "x": round(mid.x, 3), "y": round(1 - mid.y, 3), "r": round(r, 3), "far": round(mid.z, 2), "covered": round(cover / 6, 2)}
+        out["at"].append({"frame": f, "who": people_})
+    Path(spec["out"]).mkdir(parents=True, exist_ok=True)
+    (Path(spec["out"]) / "seen.json").write_text(json.dumps(out))

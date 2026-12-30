@@ -1,4 +1,5 @@
 """Persistent production line. Each stage saves its result before the next begins, so nothing finished is ever redone."""
+import hashlib
 import json
 import math
 import os
@@ -14,7 +15,7 @@ from pathlib import Path
 
 import psutil
 
-from . import comedy, config, net, planner, qc, research, writer
+from . import comedy, config, eyes, net, planner, qc, research, writer
 from .db import DB
 from .llm import LLM, ModelUnavailable
 
@@ -214,6 +215,8 @@ class Studio:
 
     def rewind(self, jid, stage):
         """Redo from a stage onward."""
+        if STAGES.index(stage) <= STAGES.index("storyboard"):
+            self.forget("shots", jid)  # what was changed belongs to the old scenes
         for s in STAGES[STAGES.index(stage):]:
             self.db.run("UPDATE stages SET status='pending', attempts=0, error=NULL, progress=NULL WHERE job_id=? AND name=?", jid, s)
 
@@ -235,6 +238,10 @@ class Studio:
                 if nxt == "narration" and (self.cfg["approve_scripts"] or (self.out(jid, "script") or {}).get("by_owner")) and not self.script_ok(jid):
                     self.set(jid, "script review")
                     self.db.log("Script ready; waiting for your OK before anything is recorded or rendered", jid, "script")
+                    return jid
+                if nxt == "animation" and self.shows_pictures() and not self.pictures_ok(jid):
+                    self.set(jid, "picture review")
+                    self.db.log("Storyboard ready; waiting for your OK before it is rendered", jid, "previews")
                     return jid
                 if part == "write" and nxt == "narration":
                     self.set(jid, "queued")  # the renderer takes it from here
@@ -375,11 +382,14 @@ class Studio:
         if not self.cfg["voice_actors"]:
             return None
         loud, folder = self.cfg["swearing"] == "loud", self.folder(jid) / "takes"
-        if actor.missing(shots, folder, loud):
-            if why := actor.able():
-                raise NeedsVoices(why)
-            actor.install(say)
-        return actor.act(shots, folder, lambda a, b: self.progress(jid, "narration", a, b, "voices"), say, loud)
+        how = "full"
+        if actor.missing(shots, folder, loud):  # a video whose full recordings are all here keeps them
+            how = self.cfg["voice_engine"]
+            if actor.missing(shots, folder, loud, how):
+                if why := actor.able(how):
+                    raise NeedsVoices(why)
+                actor.install(say, how)
+        return actor.act(shots, folder, lambda a, b: self.progress(jid, "narration", a, b, "voices"), say, loud, how)
 
     def do_narration(self, jid):
         from . import voice
@@ -387,7 +397,7 @@ class Studio:
         if comedy.on(self.cfg):
             waves = self.actors(jid, board["shots"])
             sec, words, matched, talk = comedy.perform(board["shots"], wav, waves=waves, loud=self.cfg["swearing"] == "loud")
-            return {"seconds": sec, "shots": board["shots"], "words": words, "matched": matched, "talk": talk, "acted": bool(waves)}
+            return {"seconds": sec, "shots": board["shots"], "words": words, "matched": matched, "talk": talk, "lips": comedy.lips(words, len(talk), loud=self.cfg["swearing"] == "loud"), "acted": bool(waves)}
         if not self.cfg["host"]:  # a channel without Milo: nobody on screen, nobody meowing
             for s in board["shots"]:
                 s["host"] = {**(s.get("host") or {}), "on": False, "meow": False}
@@ -453,12 +463,26 @@ class Studio:
 
     def do_previews(self, jid):
         """One finished-look still per shot, checked before hours of rendering are spent."""
-        shots, d = self.out(jid, "narration")["shots"], self.folder(jid) / "previews"
-        shutil.rmtree(d, ignore_errors=True)
+        shots, d = self.shots(jid), self.folder(jid) / "previews"
+        done = json.loads((d / "done.json").read_text()) if (d / "done.json").exists() else {}  # only what changed is drawn again
+        d.mkdir(exist_ok=True)
+        for f in d.glob("S*"):
+            if f.stem not in {s["id"] for s in shots}:
+                shutil.rmtree(f) if f.is_dir() else f.unlink()
         res, picked, tested, auto = [], {}, {}, self.cfg["auto_samples"] and self.cfg["engine"].startswith("cycles")
         for i, s in enumerate(shots):
             self.check_pause(jid)
             sp = {**self.spec(jid, s), "parts": None}
+            sig = hashlib.sha1(_placeless(json.dumps({k: v for k, v in sp.items() if k != "samples"}, sort_keys=True)).encode()).hexdigest()
+            old = done.get(s["id"])
+            if old and old["sig"] == sig and (d / f"{s['id']}.png").exists():
+                res.append(old["res"])
+                if old.get("samples"):
+                    picked[s["id"]] = tested[(s.get("place"), s.get("night")) if s["template"] == "sitcom" else s["id"]] = old["samples"]
+                self.progress(jid, "previews", i + 1, len(shots), s["template"])
+                continue
+            trouble = was = []
+            shutil.rmtree(d / s["id"], ignore_errors=True)
             at = int(sp["frames"] * .62)
             place = (s.get("place"), s.get("night")) if s["template"] == "sitcom" else s["id"]  # thirty cuts in four places: each place is tested once
             test = auto and place not in tested
@@ -468,17 +492,37 @@ class Studio:
                 tested[place] = next((k for k in LEAN[:2] if marks[k] < CLEAN), LEAN[2])
             if auto:
                 picked[s["id"]] = tested[place]
+            if s["template"] == "sitcom" and (seen := eyes.read(d / s["id"])):
+                cam, trouble, was = eyes.settle(s, seen, lambda x: self.glance(jid, x, d / s["id"]))
+                if cam != s["camera"]:
+                    new = {k: v for k, v in cam.items() if s["camera"].get(k) != v}
+                    self.db.change("shots", lambda q, new=new, s=s: _changed(q, jid, s["id"], new))
+                    s["camera"] = cam
+                    self.db.log(f"{s['id']}: {was[0][2]}. The camera was moved", jid, "previews")
+                    (d / s["id"] / f"{at:05d}.png").unlink()
+                    sp = {**self.spec(jid, s), "parts": None}
+                    sig = hashlib.sha1(_placeless(json.dumps({k: v for k, v in sp.items() if k != "samples"}, sort_keys=True)).encode()).hexdigest()
+                    self.blender(jid, {**sp, "only": [at], "out": str(d / s["id"]), **({"samples": tested[place]} if auto else {})}, "preview-" + s["id"])
+                    seen = eyes.read(d / s["id"])
+                trouble = trouble + eyes.light(s, seen, d / s["id"] / f"{at:05d}.png")
             ok, m = qc.frame_ok(d / s["id"] / f"{at:05d}.png")
             if not ok:
                 raise RuntimeError(f"{s['id']} ({s['template']}) preview is too dark or empty: {m}")
             shutil.copy(d / s["id"] / f"{at:05d}.png", d / f"{s['id']}.png")
             shutil.rmtree(d / s["id"])
-            res.append({"shot": s["id"], "image": f"previews/{s['id']}.png", **m})
+            res.append({"shot": s["id"], "image": f"previews/{s['id']}.png", **m, **({"trouble": [t[2] for t in trouble]} if trouble else {}), **({"was": [t[2] for t in was]} if was else {})})
+            done[s["id"]] = {"sig": sig, "res": res[-1], "samples": picked.get(s["id"])}
+            (d / "done.json").write_text(json.dumps(done))
             self.progress(jid, "previews", i + 1, len(shots), s["template"])
         return {"previews": res, "samples": picked}
 
+    def glance(self, jid, s, folder):
+        """What another camera would see: where the heads are, without drawing anything. About two seconds."""
+        self.blender(jid, {**self.spec(jid, s), "parts": None, "look_only": True, "out": str(folder)}, "glance-" + s["id"], limit=300)
+        return eyes.read(folder)
+
     def do_animation(self, jid):
-        shots, d = self.out(jid, "narration")["shots"], self.folder(jid) / "frames"
+        shots, d = self.shots(jid), self.folder(jid) / "frames"
         specs = [(s, self.keep(self.spec(jid, s, out=str(d / s["id"])))) for s in shots]
         want = {s["id"]: len(frames_of(sp)) for s, sp in specs}
         for s, sp in specs:  # frames from an older version of the shot must not leak in
@@ -529,7 +573,7 @@ class Studio:
             x, ratio = comedy.mix(v, n["shots"], sum(map(ord, jid)), script.get("season"))
             edit.master(x, sr, d / "mix.wav")
             r = edit.assemble(n["shots"], n["words"], d / "frames", d / "mix.wav", d / "final.mp4", self.cfg, 0, t["title"], lambda a, b: (self.progress(jid, "edit", a, b), self.check_pause(jid)))
-            edit.cover(d / "previews" / f"{comedy.poster(n['shots'])}.png", script["title"], self.cfg, d / "cover.jpg")
+            self.cover(jid, n["shots"], script["title"])
             (d / "description.txt").write_text(f"{script['description']} " + " ".join("#" + h for h in script["hashtags"]) + "\n")
             return {**r, "voice_over_bed_db": round(ratio, 1), "video": "final.mp4", "cover": "cover.jpg"}
         photos = [pictures.window(s, n["words"])[0] for s in n["shots"] if s.get("picture")]
@@ -537,8 +581,7 @@ class Studio:
         edit.master(x, sr, d / "mix.wav")
         num = self.db.one("SELECT count(*) n FROM jobs WHERE created<=(SELECT created FROM jobs WHERE id=?)", jid)["n"]
         r = edit.assemble(n["shots"], n["words"], d / "frames", d / "mix.wav", d / "final.mp4", self.cfg, num, t["title"], lambda a, b: (self.progress(jid, "edit", a, b), self.check_pause(jid)))
-        best = max(n["shots"], key=lambda s: qc.frame_ok(d / "previews" / f"{s['id']}.png")[1]["std"])
-        edit.cover(d / "previews" / f"{best['id']}.png", script["title"], self.cfg, d / "cover.jpg")
+        self.cover(jid, n["shots"], script["title"])
         srcs = {c["source_url"]: c["source_title"] for c in research.citable(self.db, t["id"]) if any(c["id"] in s["fact_ids"] for s in n["shots"])}
         tags = " ".join("#" + "".join(ch for ch in h if ch.isalnum()) for h in script["hashtags"])
         pics = sorted({f"- {s['picture']['credit']}, public domain, images.nasa.gov/details/{s['picture']['paper'][5:]}, cropped" if s["picture"]["paper"].startswith("nasa:") else f"- {s['picture']['credit']}, public domain, https://collections.library.yale.edu/catalog/{s['picture']['paper'][5:].split('/')[0]}, cropped" if s["picture"]["paper"].startswith("yale:") else f"- {s['picture']['credit']} 4.0, https://doi.org/{s['picture']['doi']}, cropped" for s in n["shots"] if s.get("picture")})
@@ -546,6 +589,27 @@ class Studio:
         pics += "".join(f"\n\nReal recording:\n- {s['recording']['credit']}, {s['recording']['url']}" for s in n["shots"] if s.get("recording"))
         (d / "description.txt").write_text(f"{script['title']}\n\n{script['description']}\n\nSources:\n" + "\n".join(f"- {b}\n  {a}" for a, b in srcs.items()) + pics + f"\n\nAnimated reconstruction. Narration is a synthetic voice.\n\n{tags}\n")
         return {**r, "voice_over_bed_db": round(ratio, 1), "video": "final.mp4", "cover": "cover.jpg"}
+
+    def cover(self, jid, shots, title):
+        """The picture people see before they press play: the owner's choice, or the strongest one."""
+        from . import edit
+        d, mine = self.folder(jid), (self.db.get("covers") or {}).get(jid)
+        if mine in {s["id"] for s in shots}:
+            best = mine
+        elif comedy.on(self.cfg):
+            best = comedy.poster(shots)
+        else:
+            best = max(shots, key=lambda s: qc.frame_ok(d / "previews" / f"{s['id']}.png")[1]["std"])["id"]
+        edit.cover(d / "previews" / f"{best}.png", title, self.cfg, d / "cover.jpg")
+        return best
+
+    def choose_cover(self, jid, shot):
+        n = self.out(jid, "narration")
+        if not n or shot not in {s["id"] for s in n["shots"]} or not (self.folder(jid) / "previews" / f"{shot}.png").exists():
+            raise ValueError("There is no such picture")
+        self.db.change("covers", lambda d: {**(d or {}), jid: shot})
+        if self.out(jid, "edit"):
+            self.cover(jid, n["shots"], self.out(jid, "script")["title"])
 
     def do_quality(self, jid):
         n = self.out(jid, "narration")
@@ -558,6 +622,66 @@ class Studio:
         """True if a person approved this script after it was last written."""
         r = self.db.one("SELECT max(ts) t FROM reviews WHERE job_id=? AND decision='script approved'", jid)["t"]
         return r is not None and r >= (self.db.one("SELECT finished FROM stages WHERE job_id=? AND name='storyboard'", jid)["finished"] or 0)
+
+    def shows_pictures(self):
+        return comedy.on(self.cfg) if self.cfg["approve_pictures"] is None else self.cfg["approve_pictures"]
+
+    def pictures_ok(self, jid):
+        """True if a person approved these pictures after they were last drawn, or rendering had already begun."""
+        if self.db.one("SELECT progress FROM stages WHERE job_id=? AND name='animation'", jid)["progress"]:
+            return True
+        r = self.db.one("SELECT max(ts) t FROM reviews WHERE job_id=? AND decision='pictures approved'", jid)["t"]
+        return r is not None and r >= (self.db.one("SELECT finished FROM stages WHERE job_id=? AND name='previews'", jid)["finished"] or 0)
+
+    def review_pictures(self, jid, decision, changes=None):
+        """approved: it is rendered. redraw: changes = {shot: {"kind": ..., "light": ...}}, only those pictures are drawn again. rejected: the video is dropped."""
+        j = self.db.one("SELECT status FROM jobs WHERE id=?", jid)
+        if not j or j["status"] != "picture review":
+            raise ValueError("These pictures are not waiting for a decision")
+        if decision not in ("approved", "rejected", "redraw"):
+            raise ValueError("Unknown decision")
+        if decision == "redraw":
+            shots = {s["id"]: s for s in self.shots(jid)}
+            new = {}
+            for sid, c in (changes or {}).items():
+                if sid not in shots or not isinstance(c, dict):
+                    raise ValueError("There is no such picture")
+                x = {}
+                if c.get("kind") in ("close", "two", "wide", "full", "low"):
+                    if c["kind"] == "two" and len(shots[sid]["cast"]) < 2:
+                        raise ValueError("There is only one person in that scene")
+                    x["camera"] = {"kind": c["kind"], "turn": 0, "back": 1}
+                if c.get("light") in comedy.LIGHTS:
+                    x["light"] = c["light"]
+                if x:
+                    new[sid] = x
+            if not new:
+                raise ValueError("Choose what should be different first")
+
+            def put(d):
+                d = d or {}
+                mine = d.setdefault(jid, {})
+                for sid, x in new.items():
+                    old = mine.get(sid, {})
+                    mine[sid] = {**old, **x, "owner": True}
+                return d
+            self.db.change("shots", put)
+            self.rewind(jid, "previews")
+        self.db.run("INSERT INTO reviews(ts,job_id,decision,note) VALUES(?,?,?,?)", time.time(), jid, "pictures " + decision, json.dumps(changes) if changes else "")
+        if decision == "rejected":
+            self.db.run("UPDATE topics SET status='rejected' WHERE id=(SELECT topic_id FROM jobs WHERE id=?)", jid)
+        self.set(jid, "rejected" if decision == "rejected" else "queued")
+
+    def shots(self, jid):
+        """The cuts as they are filmed: as written, with what the picture check and the owner changed."""
+        shots, new = self.out(jid, "narration")["shots"], (self.db.get("shots") or {}).get(jid) or {}
+        for s in shots:
+            c = new.get(s["id"])
+            if c and s["template"] == "sitcom":
+                s["camera"] = {**s["camera"], **c.get("camera", {})}
+                if "light" in c:
+                    s["params"] = {**{k: v for k, v in s["params"].items() if k != "light"}, **({"light": c["light"]} if c["light"] else {})}
+        return shots
 
     def review_script(self, jid, decision):
         j = self.db.one("SELECT status FROM jobs WHERE id=?", jid)
@@ -626,7 +750,8 @@ class Studio:
         n = 0
         for j in self.db.q("SELECT id FROM jobs WHERE status='needs voices'"):
             shots = (self.out(j["id"], "storyboard") or {}).get("shots") or []
-            if not self.cfg["voice_actors"] or actor.able() is None or not actor.missing(shots, self.folder(j["id"]) / "takes", self.cfg["swearing"] == "loud"):
+            how, here = self.cfg["voice_engine"], lambda how: not actor.missing(shots, self.folder(j["id"]) / "takes", self.cfg["swearing"] == "loud", how)  # noqa: B023
+            if not self.cfg["voice_actors"] or actor.able(how) is None or here("full") or here(how):
                 self.set(j["id"], "queued")
                 n += 1
         return n
@@ -638,6 +763,13 @@ class Studio:
         recent = [r["category"] for r in self.db.q("SELECT t.category FROM jobs j JOIN topics t ON t.id=j.topic_id ORDER BY j.created DESC LIMIT 3")]
         ts = self.db.q("SELECT * FROM topics WHERE status IN ('candidate','researched')")
         return max(ts, key=lambda t: t["total"] - 12 * recent.count(t["category"]), default=None)
+
+
+def _changed(all_, jid, sid, camera):
+    all_ = all_ or {}
+    mine = all_.setdefault(jid, {}).setdefault(sid, {})
+    mine["camera"] = {**mine.get("camera", {}), **camera}
+    return all_
 
 
 def _placeless(spec):

@@ -174,7 +174,7 @@ SHOTS = [{"who": "jay", "line": 0, "narration": "Okay so listen to this.", "paus
 
 
 def test_the_plain_voices_never_take_over_by_themselves(st, monkeypatch):
-    monkeypatch.setattr(actor, "able", lambda: "they need a newer Mac")
+    monkeypatch.setattr(actor, "able", lambda how="full": "they need a newer Mac")
     st.cfg.update(format="comedy", voice_actors=True)
     j = job(st)
     with pytest.raises(NeedsVoices):
@@ -184,7 +184,7 @@ def test_the_plain_voices_never_take_over_by_themselves(st, monkeypatch):
 
 
 def test_a_video_waits_for_its_voices_and_goes_on_when_they_arrive(st, monkeypatch, tmp_path):
-    monkeypatch.setattr(actor, "able", lambda: "they need a newer Mac")
+    monkeypatch.setattr(actor, "able", lambda how="full": "they need a newer Mac")
     st.cfg.update(format="comedy", voice_actors=True, approve_scripts=False)
     j = job(st)
     st.db.run("UPDATE stages SET status='done', output=? WHERE job_id=? AND name='storyboard'", json.dumps({"shots": SHOTS}), j)

@@ -30,6 +30,7 @@ DEFAULTS = {
     "model": "qwen2.5:7b-instruct",          # research and checking
     "writer_model": "qwen2.5:14b-instruct",  # story lines; slower, writes better
     "swearing": "bleep",        # comedy: "bleep" covers swear words with a tone, "loud" lets them be heard; captions always have stars
+    "voice_engine": "mix",       # comedy: how the voices are recorded, see actor.py: "mix" (what the owner chose), "full", or "light" for an Intel Mac by itself
     "voice_actors": True,       # comedy: acted voices (about 5 GB, fetched once); off = the plain voices
     "length": "short",         # comedy: "short" stays under a minute, to grow; "rewards" is over a minute, which TikTok asks of videos it pays for
     "voice": "am_michael",
@@ -47,6 +48,7 @@ DEFAULTS = {
     "camera_cuts": True,        # change camera angle inside each scene every few seconds
     "frame_step": 2,            # 2 = render 15 real frames a second and motion-interpolate to 30
     "fps": 30,
+    "approve_pictures": None,    # nothing is rendered until you approve the storyboard pictures; None: yes for comedy, no for facts
     "approve_scripts": True,    # nothing is narrated or rendered until you approve its script
     "scripts_ahead": 5,         # autopilot: how many scripts may wait for you at once
     "stock_target": 10,         # autopilot: scripts + videos in the works or ready to post
@@ -57,7 +59,7 @@ DEFAULTS = {
     "min_score": 80,
 }
 # what belongs to this computer rather than to one channel: every channel takes these from config.json
-MACHINE = ("ollama_url", "model", "writer_model", "engine", "render_width", "samples", "look", "crisp", "voice_actors", "auto_samples", "camera_cuts", "frame_step", "fps", "stage_retries", "repair_limit", "min_score", "currency")
+MACHINE = ("ollama_url", "model", "writer_model", "engine", "render_width", "samples", "look", "crisp", "voice_actors", "voice_engine", "auto_samples", "camera_cuts", "frame_step", "fps", "stage_retries", "repair_limit", "min_score", "currency")
 _channel = ContextVar("channel", default=os.environ.get("UFILES_CHANNEL", ""))
 
 

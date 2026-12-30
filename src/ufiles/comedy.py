@@ -50,6 +50,7 @@ SELF = {"jay": "nervous", "moose": "happy", "nia": "deadpan", "pip": "happy", "m
 WARDROBE = {"jay": ((.90, .43, .02), (.12, .24, .52), (.62, .10, .08), (.78, .76, .70)), "moose": ((.045, .30, .27), (.55, .09, .06), (.80, .46, .05), (.16, .18, .40)), "nia": ((.30, .12, .55), (.05, .30, .30), (.75, .22, .10), (.80, .28, .42)),
             "pip": ((.85, .10, .16), (.95, .62, .10), (.20, .50, .30), (.55, .25, .60)), "mom": ((.05, .36, .22), (.62, .14, .20), (.14, .28, .50), (.72, .42, .10))}
 CAMS = ("wide", "full", "two", "close", "low", "board", "lift", "aboard", "look")  # board: the big card somebody holds up fills the picture; lift: from the feet to what they carry over their head; look: something else than the people (car "roadside": cow, sign or fuel; street "search": the helicopter)
+LIGHTS = ("", "golden", "gloomy", "tense", "party")  # how a scene is lit, see blender/sitcom.py; "" is the usual bright day or cosy night
 ONCE = ("backflip", "fall", "faint", "enter", "leave", "spin", "shoot")  # done once, not again in every cut of a long line
 # basketball that is really played (blender/plays.py), and the seconds each needs until the ball has landed
 PLAYS = {"drive": 1.5, "three": 2.5, "far": 2.9, "miss": 2.4, "cross": 2.0, "dunk": 2.1, "race": 2.6, "lead": 2.0, "drop": 1.5, "back": 1.6, "steal": 3.2}
@@ -154,6 +155,7 @@ def tidy(s):
     ok = lambda v, among, other: v if v in among else other
     s = {**s, "season": ok(s.get("season"), SEASONS, "")}
     for c in s["scenes"]:
+        c["light"] = ok(c.get("light"), LIGHTS, "")
         c["people"] = list(dict.fromkeys(c.get("people") or []))[:4]
     for x in s["lines"]:
         x["line"] = bleep(" ".join(str(x.get("line") or "").split()))
@@ -289,8 +291,8 @@ def direct(s, seed=1):
             if x["mood"] == "angry" and who == star:
                 cam["shake"] = True
             n = sum(not q["id"].endswith("b") for q in shots)  # the second picture of a line shares its number, so the cuts after it stay the same
-            shots.append({"id": f"S{n:02d}b" if turned else f"S{n + 1:02d}", "template": "sitcom", "place": c["place"], "night": bool(c.get("night")), "season": s["season"], "params": {k2: c[k2] for k2 in ("broken", "board", "card", "sign", "fans", "cop", "finish", "snow", "roadside", "bare", "search", "fire", "gum") if c.get(k2)}, "item": c.get("item"),
-                          "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "play": play, "how": x.get("how"), "voice": x.get("voice"), "flow": k == 0 and li in flow, "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") or then else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
+            shots.append({"id": f"S{n:02d}b" if turned else f"S{n + 1:02d}", "template": "sitcom", "place": c["place"], "night": bool(c.get("night")), "season": s["season"], "params": {k2: c[k2] for k2 in ("broken", "board", "card", "sign", "fans", "cop", "finish", "snow", "roadside", "bare", "search", "fire", "gum", "light") if c.get(k2)}, "item": c.get("item"),
+                          "cast": cast, "camera": cam, "who": who, "aside": aside, "mood": x["mood"], "play": play, "how": x.get("how"), "voice": x.get("voice"), "flow": k == 0 and li in flow, "cut": bool(k == 0 and line.get("cut")), "narration": text, "subtitle": text, "line": li, "hit": x["hit"] if k == (len(parts) - 1 if x.get("late") or then else 0) else None, "pause": float(x.get("pause") or 0) if k == len(parts) - 1 else 0,
                           "hearts": x.get("hearts") if k == len(parts) - 1 else {w: [v[0], v[0]] for w, v in (x.get("hearts") or {}).items()}, "emphasis": "", "fact_ids": [], "transition": "cut", "sfx": None, "seed": seed + n, "host": {"on": False, "meow": False}})
             last_scene, last_kind = x["scene"], kind
     return {"shots": shots}
@@ -327,11 +329,20 @@ def _acted(shots, waves):
     return out
 
 
+def gap(a, b):
+    """Seconds between two people. Who is upset answers at once, and who cuts in ("cut" in the story) starts before the other one has finished."""
+    if a["line"] == b["line"]:
+        return .12
+    if b.get("cut") and a["who"] != b["who"]:
+        return -.14
+    return .09 if a["who"] != b["who"] and b["mood"] in ("angry", "shocked") else .20
+
+
 def perform(shots, out, lead=.05, tail=.55, waves=None, loud=False):
     """Everybody's lines in order, close together like people who interrupt each other. Returns seconds, words with times, and how much was understood."""
     import soundfile as sf
     from . import voice
-    parts, t = [np.zeros(int(lead * SR), np.float32)], lead
+    parts, t = [], lead
     takes = _acted(shots, waves) if waves else None
     for i, s in enumerate(shots):
         if takes and takes[i] is None:
@@ -347,17 +358,25 @@ def perform(shots, out, lead=.05, tail=.55, waves=None, loud=False):
         for x in shots[i:last + 1]:  # a guess, until the words are heard
             x["duration"] = len(a) / SR * len(x["narration"].split()) / n
             x["voice_start"], at = round(at, 3), at + x["duration"]
-        same = last + 1 < len(shots) and shots[last + 1]["line"] == s["line"]
         if last > i:
             s["pause"] = shots[last]["pause"]
         if s.get("play"):  # the ball lands before the picture changes
             s["pause"] = max(s["pause"], PLAYS[s["play"]["kind"]] - len(a) / SR)
-        g = tail + s["pause"] if last == len(shots) - 1 else s["pause"] + (.12 if same else .20)
-        parts += [a, np.zeros(int(g * SR), np.float32)]
+        g = tail + s["pause"] if last == len(shots) - 1 else s["pause"] + gap(s, shots[last + 1])
+        parts.append((t, a))
         t += len(a) / SR + g
-    x = np.concatenate(parts)
+    x = np.zeros(int(t * SR), np.float32)
+    for at, a in parts:
+        i = int(at * SR)
+        x[i:i + len(a)] += a[:max(0, len(x) - i)]
     heard = [{**s, "narration": said(s["narration"], loud)} for s in shots]
+    before = [dict(s) for s in heard]
     words, matched = voice.align(heard, voice.listen(x))
+    if matched < .97:  # the listener has bad moments: with a breath of noise it often hears what it missed, and the captions need every word's time
+        noise = np.random.default_rng(1).standard_normal(len(x)).astype(np.float32) * .0008
+        again = voice.align(before, voice.listen(x + noise))
+        if again[1] > matched:
+            words, matched = again
     n = 0
     for i, s in enumerate(shots):
         if takes and takes[i] is None:
@@ -386,6 +405,62 @@ def perform(shots, out, lead=.05, tail=.55, waves=None, loud=False):
     return len(x) / SR, words, matched, [round(float(v), 2) for v in env]
 
 
+DOES = {"explain": "talks with both hands", "point": "points", "shrug": "shrugs", "facepalm": "puts a hand over the face", "headgrab": "grabs their head", "crossed": "stands with crossed arms", "hips": "stands with hands on hips", "cheer": "cheers", "laugh": "laughs", "wave": "waves", "walk": "walks", "run": "runs", "hold": "holds {}", "phone": "looks at a phone", "lean": "leans in close", "stomp": "stomps", "cower": "ducks away",
+        "think": "thinks", "zip": "zips their mouth shut", "knees": "drops to the knees", "stare": "stares without blinking", "blink": "blinks slowly", "dance": "dances", "spin": "spins", "backflip": "does a backflip", "fall": "falls over", "down": "lies on the floor", "faint": "faints", "flex": "flexes", "sneak": "sneaks", "enter": "walks in", "leave": "walks out", "score": "holds up a score card", "dribble": "dribbles the ball", "shoot": "shoots the ball",
+        "lift": "lifts {} over their head", "five": "gives a high five", "bonk": "gets a ball in the face"}
+FEELS = {"happy": "happy", "angry": "angry", "smug": "smug", "sad": "sad", "shocked": "shocked", "deadpan": "with a blank face", "nervous": "nervous", "evil": "with an evil grin", "disgust": "disgusted", "proud": "proud", "dazed": "dazed"}
+CAMERA = {"close": "Close on {}", "low": "Looking up at {}", "full": "{} from head to toe", "two": "{} and {}", "wide": "Everybody", "board": "The card in {}'s hands", "lift": "{} and what is held up", "aboard": "{} through the window"}
+SAYS = {"recap": "a big card", "burntpan": "a burnt pan", "upsidedown": "a paper upside down", "eggs": "eggs", "money": "money", "keys": "keys", "clippers": "hair clippers", "flowers": "flowers", "locker": "the locker door"}
+GAMES = {"drive": "{} dribbles past {}", "three": "{} shoots over {}", "far": "{} shoots from far away", "miss": "{} shoots and misses", "cross": "{} fakes out {}", "dunk": "{} dunks on {}", "race": "{} races {}", "lead": "{} runs ahead of {}", "drop": "{} drops while running from {}", "back": "{} runs back past {}", "steal": "{} walks the race against {}"}
+
+
+def describe(s):
+    """What is on the screen in one cut, in plain words, for the storyboard."""
+    cam, n = s["camera"], lambda w: CAST[w][3] if w in CAST else w
+    on = cam.get("on") or s["cast"][0]["who"]
+    if g := s.get("play"):
+        return GAMES.get(g["kind"], "{} plays {}").format(n(g["by"]), n(g["on"])) + f", in {PLACES[s['place']]}."
+    folks = [m for m in s["cast"] if m["who"] == on or cam["kind"] in ("wide", "two")]
+    others = [m["who"] for m in s["cast"] if m["who"] != on]
+    out = CAMERA.get(cam["kind"], "A look at something else than the people").format(n(on), n(cam.get("with") or (others or [on])[0]))
+    out += f" in {PLACES[s['place']].split(' with ')[0].split(', ')[0]}" + (" at night" if s.get("night") else "") + ". "
+    if cam["kind"] not in CAMERA:
+        return out.strip()
+    for m in sorted(folks, key=lambda m: m["who"] != on)[:3]:
+        prop = m.get("prop")
+        thing = SAYS.get(prop) or (f"a card that says {prop[5:]}" if str(prop).startswith("score") else f"a {prop}" if prop else "something")
+        does, feels = DOES.get(m["act"], "").format(thing), FEELS.get(m["mood"], "")
+        if prop and thing not in does and m["act"] not in ("score", "phone"):
+            does += (" with " if does else "holds ") + thing
+        if m.get("tears"):
+            does += (" and " if does else "") + "cries"
+        if does or feels:
+            out += n(m["who"]) + " " + (does or ("stands there" if feels.startswith("with") else "is")) + ((" " if feels.startswith("with") or not does else ", ") + feels if feels else "") + ". "
+    return out.strip()
+
+
+SHAPES = (("ee", "E"), ("oo", "O"), ("ou", "O"), ("ow", "A"), ("aw", "O"), ("ai", "E"), ("ay", "E"), ("ea", "E"), ("th", "."), ("wh", "O"), ("qu", "O"), ("a", "A"), ("e", "E"), ("i", "E"), ("y", "E"), ("o", "O"), ("u", "O"), ("w", "O"), ("m", "M"), ("b", "M"), ("p", "M"), ("f", "."), ("v", "."))
+
+
+def lips(words, frames, fps=30, loud=False):
+    """The shape of the mouth in every frame, from the letters of the word that is heard then."""
+    out = ["."] * frames
+    for w in words:
+        t, got = re.sub(r"[^a-z]", "", said(w["w"], loud).lower()), []
+        if len(t) > 2 and t[-1] == "e":  # not heard
+            t = t[:-1]
+        while t:
+            a, c = next(((a, c) for a, c in SHAPES if t.startswith(a)), (t[0], None))
+            t = t[len(a):]
+            if c and (not got or got[-1] != c):
+                got.append(c)
+        got = got or ["."]
+        a, b = round(w["s"] * fps), max(round(w["s"] * fps) + 1, round(w["e"] * fps))
+        for f in range(a, min(b, frames)):
+            out[f] = got[min(len(got) - 1, (f - a) * len(got) // (b - a))]
+    return "".join(out)
+
+
 def spec(st, jid, s, **kw):
     """What the renderer needs for one cut."""
     from .pipeline import parts
@@ -394,7 +469,7 @@ def spec(st, jid, s, **kw):
     a = round(s["start"] * fps)
     n = round((s["start"] + s["duration"]) * fps) - a + 2 * c["frame_step"]
     talk = nar["talk"][a:a + n] or [0]
-    cast = [{**{k: v for k, v in m.items() if k != "speaks"}, **({"talk": talk} if m.get("speaks") else {})} for m in s["cast"]]
+    cast = [{**{k: v for k, v in m.items() if k != "speaks"}, **({"talk": talk, **({"lips": nar["lips"][a:a + n]} if nar.get("lips") else {})} if m.get("speaks") else {})} for m in s["cast"]]
     w = c["render_width"]
     step = 1 if s.get("play") or any(m["act"] in ("backflip", "spin", "fall", "dribble", "shoot", "dance", "wave") for m in cast) else c["frame_step"]  # too fast to fill in the frames between
     samples = ((st.out(jid, "previews") or {}).get("samples") or {}).get(s["id"], c["samples"])
@@ -552,6 +627,69 @@ def poster(shots):
     return max(early, key=lambda s: loud.get(next((m["mood"] for m in s["cast"] if m["who"] == s["camera"]["on"]), ""), 0) + (s["camera"]["kind"] == "close") + .5 * (s["camera"]["on"] == "moose"))["id"]
 
 
+ROOMS = {  # how a place answers a voice (seconds, how much) and what can be heard in it when nobody speaks: (kind, how much)
+    "gym": (.85, .17, "hall"), "hallway": (.65, .15, "hall"), "classroom": (.35, .08, "quiet"), "kitchen": (.25, .07, "fridge"), "living_room": (.20, .045, "quiet"), "bedroom": (.16, .035, "quiet"),
+    "burger": (.32, .07, "grill"), "store": (.45, .08, "fridge"), "car": (.07, .05, "engine"), "street": (.10, .02, "birds")}
+
+
+def air(kind, n, rng):
+    """The sound of a place, very quiet: without it the gaps between two lines are dead."""
+    from .sound import _noise
+    sec, t = n / SR, np.arange(n) / SR
+    if kind == "engine":
+        x = _noise(sec, rng, 40, 160) * 2 + .3 * np.sin(2 * np.pi * 62 * t + 2 * np.sin(2 * np.pi * .4 * t))
+    elif kind == "fridge":
+        x = _noise(sec, rng, 120, 900) * .5 + .25 * np.sin(2 * np.pi * 120 * t)
+    elif kind == "grill":
+        x = _noise(sec, rng, 2500, 9000) * (.6 + .4 * np.abs(np.sin(2 * np.pi * .31 * t))) + _noise(sec, rng, 200, 900) * .5
+    elif kind == "birds":
+        x = _noise(sec, rng, 200, 1800) * .35
+        for at in np.arange(rng.uniform(.2, 1), sec, 1.7):
+            for k in range(int(rng.integers(2, 5))):
+                m, i = int(.07 * SR), int((at + .11 * k) * SR)
+                y = _sweep(rng.uniform(3200, 4200), rng.uniform(4200, 5400), .07) * np.hanning(m)
+                x[i:i + m] += .5 * y[:max(0, n - i)]
+    else:
+        x = _noise(sec, rng, 90, 700 if kind == "hall" else 400) * .6
+    f = min(n // 2, int(.08 * SR))
+    if f:
+        x[:f] *= np.linspace(0, 1, f)
+        x[n - f:] *= np.linspace(1, 0, f)
+    return x / (np.sqrt(np.mean(x ** 2)) + 1e-9)
+
+
+def stage(voice, shots, seed):
+    """The voices as they sound in the place they are said in. A storyteller who is not in the picture stays close and dry. Returns (voices, the air)."""
+    from .sound import _conv
+    rng, n = np.random.default_rng(seed + 7), len(voice)
+    wet, base = np.zeros(n), np.zeros(n)
+    level = float(np.sqrt(np.mean(voice[np.abs(voice) > .02] ** 2))) if (np.abs(voice) > .02).any() else .1
+    i = 0
+    while i < len(shots):  # one place at a time, so the air does not start again with every cut
+        j = i
+        while j + 1 < len(shots) and (shots[j + 1]["place"], shots[j + 1]["night"]) == (shots[i]["place"], shots[i]["night"]):
+            j += 1
+        a, b = int(shots[i]["start"] * SR), min(n, int((shots[j]["start"] + shots[j]["duration"]) * SR)) if j + 1 < len(shots) else n
+        sec, how, kind = ROOMS.get(shots[i]["place"], (.2, .04, "quiet"))
+        if b - a > SR // 10:
+            base[a:b] += air("quiet" if shots[i].get("night") and kind == "birds" else kind, b - a, rng) * level * 10 ** (-34 / 20)
+            dry = np.zeros(b - a)
+            for s in shots[i:j + 1]:
+                if not s.get("aside"):
+                    p, q = max(0, int(s["start"] * SR) - a), min(b - a, int((s["start"] + s["duration"]) * SR) - a)
+                    dry[p:q] = voice[a + p:a + q]
+            m = int(sec * SR)
+            k = rng.standard_normal(m) * np.exp(-np.arange(m) / (m / 5)) * (np.arange(m) > .004 * SR)
+            k = np.convolve(k, np.ones(9) / 9, "same")  # walls swallow the high part first
+            r = np.zeros(m * 2 + 1)
+            r[m + 1:] = k / np.sqrt(np.sum(k ** 2))
+            y = _conv(np.pad(dry, (0, len(r))), r)
+            e = min(n, a + len(y))
+            wet[a:e] += how * y[:e - a]
+        i = j + 1
+    return voice + wet, base
+
+
 STEPS = {"race": 9, "lead": 9, "drop": .75, "back": 1.2, "steal": 0}  # until when somebody runs in these
 
 
@@ -588,10 +726,18 @@ def mix(voice, shots, seed, season=""):
     talk = _conv((env > .012).astype(float), np.hanning(int(.25 * SR)) / np.hanning(int(.25 * SR)).sum())
     v, m = np.stack([voice, voice]).astype(np.float64), talk > .9
     bed = bed * (1 - .45 * np.clip(talk, 0, 1))
+    hush = np.ones(n)  # the music holds its breath where the story does, so the silence is heard
+    for s in shots[:-1]:
+        if s.get("pause", 0) >= .35:
+            b = int((s["start"] + s["duration"]) * SR)
+            hush[max(0, b - int(s["pause"] * SR)):b] = .12
+    bed *= _conv(hush, np.hanning(int(.12 * SR)) / np.hanning(int(.12 * SR)).sum())
+    said_, room = stage(voice, shots, seed)
+    v = np.stack([said_, said_]).astype(np.float64)
     level = lambda b: 20 * np.log10(np.sqrt(np.mean(v[:, m] ** 2)) / (np.sqrt(np.mean(b[:, m] ** 2)) + 1e-9))
     bed *= min(1, 10 ** ((level(bed) - 16) / 20))
     ratio = level(bed)
-    return np.tanh((v + bed + fx) * .95) / np.tanh(1), float(ratio)
+    return np.tanh((v + bed + fx + room) * .95) / np.tanh(1), float(ratio)
 
 
 # ---------------------------------------------------------------- writing

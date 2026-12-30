@@ -10,7 +10,7 @@ import time
 
 from . import comedy, config, research, writer
 
-STAGE = {"queued": "making", "running": "making", "paused": "making", "script review": "script", "needs voices": "making", "awaiting approval": "review", "approved": "ready", "failed": "failed"}
+STAGE = {"queued": "making", "running": "making", "paused": "making", "script review": "script", "picture review": "script", "needs voices": "making", "awaiting approval": "review", "approved": "ready", "failed": "failed"}
 
 
 def _text(v, limit):
@@ -93,10 +93,10 @@ def taken(db):
 def art(st, jid):
     """The worlds a video is staged in, in order, and its own stills once they are rendered."""
     shots = (st.out(jid, "storyboard") or {}).get("shots", [])
-    own = {p.stem for p in (config.DATA / "jobs" / jid / "previews").glob("S*.png")}
+    own = {p.stem: f"{p.name}?{int(p.stat().st_mtime)}" for p in (config.DATA / "jobs" / jid / "previews").glob("S*.png")}  # with its time, so a picture that was drawn again is seen
     if comedy.on(st.cfg):  # a face for a close-up, the place for everything else
-        return [{"id": s["id"], "world": ("who_" + s["camera"]["on"]) if s["camera"]["kind"] in ("close", "low") else "at_" + s["place"], "still": s["id"] + ".png" if s["id"] in own else None} for s in shots]
-    return [{"id": s["id"], "world": s["template"], "still": s["id"] + ".png" if s["id"] in own else None} for s in shots]
+        return [{"id": s["id"], "world": ("who_" + s["camera"]["on"]) if s["camera"]["kind"] in ("close", "low") else "at_" + s["place"], "still": own.get(s["id"])} for s in shots]
+    return [{"id": s["id"], "world": s["template"], "still": own.get(s["id"])} for s in shots]
 
 
 def items(st):

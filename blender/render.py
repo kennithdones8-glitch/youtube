@@ -48,6 +48,8 @@ def main(spec):
     if spec["template"] == "sitcom":
         import sitcom
         cam = sitcom.build(spec)
+        if spec.get("look_only"):  # only what the lens would see, see sitcom.witness
+            return
         return film(spec, scn, r, lambda f: cam)
     ctx = SimpleNamespace(frames=frames, fps=spec["fps"], p=spec.get("params", {}), move=spec.get("move", "push_in"),
                           amount=spec.get("amount", 1.0), seed=spec.get("seed", 1), picture=spec.get("picture"), only=(spec.get("only") or [0])[0])

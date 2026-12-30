@@ -84,7 +84,7 @@ def again(st, now=None):
     tried = db.get("second_tries") or {}  # only the caretaker writes this one
     before = json.dumps(tried)
     failed = db.q("SELECT id, updated FROM jobs WHERE status='failed'")
-    tried = {k: v for k, v in tried.items() if db.one("SELECT 1 FROM jobs WHERE id=? AND status NOT IN ('approved','rejected','awaiting approval','script review')", k)}
+    tried = {k: v for k, v in tried.items() if db.one("SELECT 1 FROM jobs WHERE id=? AND status NOT IN ('approved','rejected','awaiting approval','script review','picture review')", k)}
     for j in failed:
         n = tried.get(j["id"], 0)
         if n < len(AGAIN) and now - j["updated"] > AGAIN[n]:
@@ -171,11 +171,11 @@ def approved_stories(st):
 def tell(st):
     """A Mac notification when something new needs the owner."""
     c = autopilot.counts(st.db)
-    now, old = {"scripts": c["scripts"], "review": c["review"], "aside": len(set_aside(st.db))}, st.db.get("told") or {}
+    now, old = {"scripts": c["scripts"], "pictures": c["pictures"], "review": c["review"], "aside": len(set_aside(st.db))}, st.db.get("told") or {}
     if now == old:
         return
     st.db.set("told", now)
-    says = [t for k, t in (("review", "A finished video is ready for you to watch."), ("scripts", "A new script is ready for you to read."), ("aside", "A video needs your help.")) if now[k] > old.get(k, 0)]
+    says = [t for k, t in (("review", "A finished video is ready for you to watch."), ("scripts", "A new script is ready for you to read."), ("pictures", "A storyboard is ready for you to look at."), ("aside", "A video needs your help.")) if now[k] > old.get(k, 0)]
     if says and MAC:
         quiet(["osascript", "-e", "on run a", "-e", "display notification (item 1 of a) with title (item 2 of a)", "-e", "end run", says[0], st.cfg["channel"].title() if st.cfg["channel"].isupper() else st.cfg["channel"]])
 

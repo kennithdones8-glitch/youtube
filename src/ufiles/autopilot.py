@@ -14,7 +14,7 @@ DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 def counts(db):
     n = lambda s: db.one(f"SELECT count(*) n FROM jobs WHERE {s}")["n"]  # noqa: E731
     ready = n("status='approved' AND id NOT IN (SELECT job_id FROM posts)")
-    return {"scripts": n("status='script review'"), "making": n("status IN ('queued','running')"), "review": n("status='awaiting approval'"), "ready": ready}
+    return {"scripts": n("status='script review'"), "pictures": n("status='picture review'"), "making": n("status IN ('queued','running')"), "review": n("status='awaiting approval'"), "ready": ready}
 
 
 def wants_more(st):

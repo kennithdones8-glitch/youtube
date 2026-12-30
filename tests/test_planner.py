@@ -188,7 +188,7 @@ def test_videos_carry_the_worlds_they_are_staged_in(st):
     assert "big_ear" in {a["world"] for a in art} and all(a["still"] is None for a in art)
     (config.DATA / "jobs" / j / "previews").mkdir(parents=True)
     (config.DATA / "jobs" / j / "previews" / "S01.png").write_bytes(b"x")
-    assert planner.art(st, j)[0]["still"] == "S01.png"
+    assert planner.art(st, j)[0]["still"].split("?")[0] == "S01.png"
 
 
 def test_automatic_posting_follows_the_owners_dates_and_never_a_passed_one(st, monkeypatch):

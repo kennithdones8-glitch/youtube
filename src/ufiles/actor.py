@@ -4,6 +4,12 @@ Everybody has one recording in assets/voices, about ten seconds long, and everyt
 (free, MIT, runs on this computer). The recordings were designed from the descriptions below, so they belong to nobody. What somebody says in a row is
 recorded as one long take: said line by line it sounds like a robot. The program is fetched once. On a computer that cannot run it, such as a Mac with
 an Intel processor, a video waits until its recordings are brought in from another one (bring_in); the plain voices never take over by themselves.
+
+Three ways to record them, the setting voice_engine:
+  mix    said by the light program, then given the sound of the full one. The owner chose it by ear on December 30, 2026 (out of four samples), so it is the normal way.
+  full   the full program alone: the videos up to that day.
+  light  the light program alone (LIGHT, scripts/act_turbo.py): 700 MB, and an Intel Mac can do it. Only when the owner picks it, because it is not quite the voice they chose.
+A video that has all its full recordings already keeps them; one video never has two kinds.
 """
 import hashlib
 import json
@@ -12,6 +18,7 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -21,9 +28,21 @@ from pathlib import Path
 import numpy as np
 import psutil
 
-from . import config
+from . import config, net
 
 MODEL, REVISION = "ResembleAI/chatterbox", "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18"
+LIGHT, LIGHT_REV = "ResembleAI/chatterbox-turbo-ONNX", "d21799bd0354adb85e348b8a0442a8405110a2cf"
+LIGHT_FILES = {  # what must arrive, or it is not used
+    "tokenizer.json": "3f04e34bea22f9144d1a19151154095bc9ce0430bf421304f5797e716288a906",
+    "onnx/conditional_decoder_q4.onnx": "dccb7a6cea3472dc7f7d070eeb70ade18e6327fb4ec61a3d62cf211bfed90ea2",
+    "onnx/conditional_decoder_q4.onnx_data": "b5c5317e0b79a1a19dd3d5e2b2091ea06b15716716ab801a54eaeb906c6971ec",
+    "onnx/embed_tokens_q4.onnx": "fd6ba1d22902e8f539d3dd6d7c1c44b98ebb4c84ebbb5e47fcb826ddcf667561",
+    "onnx/embed_tokens_q4.onnx_data": "f54a51e234b509b64c3a03bb79e1149fba7e2eba6c2d9c222f18883379e1f5d8",
+    "onnx/language_model_q4.onnx": "b39d03d3f8b943b9e60c6fce3fb41191dbc1df4589f913291db1e214eef669b1",
+    "onnx/language_model_q4.onnx_data": "2c029dc0acf48752473d8c74c72b5ceaaad76b9886fe106eaf2022142d5b5d5e",
+    "onnx/speech_encoder_q4.onnx": "37956c20b67bed85a0da4bc83509d67b5969a1b257d1c546516a5236a17ad71e",
+    "onnx/speech_encoder_q4.onnx_data": "58956db217c6443e49c91bdd54d7cf76b4a243f225c748b7bf746459fc27bc7d",
+}
 ENV = config.ROOT / ".voice-env"
 CLIPS = config.ROOT / "assets" / "voices"  # who.flac, and in pitch.json how high each of them speaks in a video, in Hz
 QUIET = 30 * 60  # seconds a voice may take for one try
@@ -50,8 +69,8 @@ VOICES = {
 PACE = {"sad": 2.7, "evil": 2.8, "deadpan": 3.2, "dazed": 2.5}  # words a second; everything else is quicker
 
 
-def key(who, text):
-    return hashlib.sha1(json.dumps([REVISION, (CLIPS / f"{who}.flac").stat().st_size, who, text]).encode()).hexdigest()[:16]
+def key(who, text, how="full"):
+    return hashlib.sha1(json.dumps([{"full": REVISION, "light": LIGHT_REV, "mix": LIGHT_REV + REVISION}[how], (CLIPS / f"{who}.flac").stat().st_size, who, text]).encode()).hexdigest()[:16]
 
 
 def breaths(shots):
@@ -109,8 +128,22 @@ def python():
     return next((p for p in (ENV / "bin/python", ENV / "Scripts/python.exe") if p.exists()), None)
 
 
-def able():
+def light_home():
+    return config.MODELS / "voices-light"
+
+
+def light_ready():
+    return (light_home() / "ready").exists() and (light_home() / "ready").read_text().strip() == LIGHT_REV
+
+
+def able(how="full"):
     """Why this computer cannot have the voice actors, or None when it can."""
+    if how == "light":
+        if psutil.virtual_memory().total < 7e9:
+            return "they need 8 GB of memory"
+        if not light_ready() and shutil.disk_usage(config.ROOT).free < 2e9:
+            return "they need 2 GB of free disk space"
+        return None
     if platform.system() == "Darwin" and platform.machine() != "arm64":
         return "Macs with an Intel processor cannot run them"
     if psutil.virtual_memory().total < 14e9:
@@ -123,9 +156,11 @@ def ready():
     return python() is not None and (ENV / "ready").exists() and (ENV / "ready").read_text().strip() == REVISION
 
 
-def state():
+def state(how="full"):
     """For the settings page: ready, to be fetched with the next video, or why not."""
-    return "ready" if ready() else able() or "next"
+    if how == "light":
+        return "ready" if light_ready() else able(how) or "next"
+    return "ready" if ready() and (how == "full" or light_ready()) else able(how) or "next"
 
 
 def _env():
@@ -136,9 +171,10 @@ def _run(job, tick=lambda d: None, quiet=QUIET):
     """quiet: seconds without a sign of life until it is given up, so a stuck voice never holds up everything else."""
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "job.json"
-        f.write_text(json.dumps({"model": MODEL, "revision": REVISION, **job}))
+        light = job.pop("light", False)
+        f.write_text(json.dumps({"folder": str(light_home()), **job} if light else {"model": MODEL, "revision": REVISION, **job}))
         with open(Path(d) / "err", "w+") as err:
-            p = subprocess.Popen([str(python()), str(config.ROOT / "scripts" / "act.py"), str(f)], stdout=subprocess.PIPE, stderr=err, text=True, env=_env())
+            p = subprocess.Popen([sys.executable if light else str(python()), str(config.ROOT / "scripts" / ("act_turbo.py" if light else "act.py")), str(f)], stdout=subprocess.PIPE, stderr=err, text=True, env=_env())
             seen, late, done = [time.monotonic()], threading.Event(), threading.Event()
 
             def watch():
@@ -165,8 +201,50 @@ def _run(job, tick=lambda d: None, quiet=QUIET):
                     p.wait()
 
 
-def install(log=print):
+def _fetch_light(log, get=None):
+    import urllib.error
+    import urllib.request
+    get = get or (lambda u, start: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "ufiles", **({"Range": f"bytes={start}-"} if start else {})}), timeout=60))
+    home = light_home()
+    home.mkdir(parents=True, exist_ok=True)
+    log("Fetching the light voice actors (about 700 MB, once)")
+    for name, want in LIGHT_FILES.items():
+        to = home / Path(name).name
+        if to.exists():
+            continue
+        part = to.with_name(to.name + ".part")
+        for go in range(2):  # an interrupted download goes on where it stopped; a wrong one starts over once
+            have = part.stat().st_size if part.exists() else 0
+            try:
+                with get(f"https://huggingface.co/{LIGHT}/resolve/{LIGHT_REV}/{name}", have) as r, open(part, "ab" if have and r.status == 206 else "wb") as f:
+                    shutil.copyfileobj(r, f, 1 << 20)
+            except urllib.error.HTTPError as e:
+                if e.code == 429 or e.code >= 500:  # too busy: the video waits its turn and it goes on from here, see Studio.hold
+                    raise net.Offline(f"huggingface.co is busy ({e.code})") from None
+                if e.code != 416:  # 416: it was already complete
+                    raise
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                raise net.Offline(f"huggingface.co cannot be reached ({e})") from None
+            h = hashlib.sha256()
+            with open(part, "rb") as f:
+                while b := f.read(1 << 20):
+                    h.update(b)
+            if h.hexdigest() == want:
+                part.replace(to)
+                break
+            part.unlink()
+        else:
+            raise RuntimeError(f"The voices did not arrive in one piece ({to.name})")
+    (home / "ready").write_text(LIGHT_REV)
+    log("The light voice actors are ready")
+
+
+def install(log=print, how="full"):
     """About 5 GB, once: the program, then the voices. Stops nothing if it fails; it is tried again with the next video."""
+    if how != "full" and not light_ready():
+        _fetch_light(log)
+    if how == "light":
+        return
     if ready():
         return
     uv = shutil.which("uv") or str(Path.home() / ".local/bin/uv")
@@ -184,7 +262,7 @@ def install(log=print):
     log("The voice actors are ready")
 
 
-def _plan(shots, folder, loud):
+def _plan(shots, folder, loud, how="full"):
     """(takes to record, the file for each cut). A take's name comes from its voice and its words, so a recording made on another computer fits here."""
     from .comedy import said
     pitch, lines, where, out = json.loads((CLIPS / "pitch.json").read_text()), [], [], []
@@ -195,24 +273,31 @@ def _plan(shots, folder, loud):
     takes, file = [], {}
     for g in together(lines):
         who, text = lines[g[0]][0], " ".join(lines[i][1] for i in g)
-        x = {"text": text, "who": who, "clip": str(CLIPS / f"{who}.flac"), "pitch": pitch[who], "parts": {}}
+        heard = CLIPS / "light" / f"{who}.flac"  # the light voices copy what they hear, so they hear how this person sounds in the videos
+        x = {"text": text, "who": who, "clip": str(heard if how != "full" and heard.exists() else CLIPS / f"{who}.flac"), "pitch": pitch[who], "parts": {}}
         for k, i in enumerate(g):
-            file[lines[i]] = x["parts"][lines[i][1]] = str(folder / (key(who, text if len(g) == 1 else f"{k}|{text}") + ".wav"))
-        x["out"] = file[lines[g[0]]] if len(g) == 1 else str(folder / (key(who, text) + "_whole.wav"))
+            file[lines[i]] = x["parts"][lines[i][1]] = str(folder / (key(who, text if len(g) == 1 else f"{k}|{text}", how) + ".wav"))
+        x["out"] = file[lines[g[0]]] if len(g) == 1 else str(folder / (key(who, text, how) + "_whole.wav"))
         takes.append(x)
     for i, x in zip(where, lines):
         out[i] = file[x]
     return takes, out
 
 
+def _sound(who):
+    """Ten seconds of how this person sounds in the videos that the owner liked, or the designed clip."""
+    f = CLIPS / "sound" / f"{who}.flac"
+    return str(f if f.exists() else CLIPS / f"{who}.flac")
+
+
 def library():
     return config.BASE / "takes"  # recordings brought in from another computer, for all channels
 
 
-def missing(shots, folder, loud=False):
+def missing(shots, folder, loud=False, how="full"):
     """How many takes are not recorded yet. Those that were brought in are fetched first."""
     folder, n = Path(folder), 0
-    for x in _plan(shots, folder, loud)[0]:
+    for x in _plan(shots, folder, loud, how)[0]:
         for f in map(Path, x["parts"].values()):
             if not f.exists() and (library() / f.name).exists():
                 folder.mkdir(parents=True, exist_ok=True)
@@ -259,15 +344,15 @@ def bring_in(path=None):
     return n
 
 
-def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
+def act(shots, folder, tick=lambda a, b: None, log=print, loud=False, how="full"):
     """Every line as sound at 24 kHz: a file for the first cut of each line, None for the cuts that share it. Lines that were acted before are kept.
 
     Every take is listened to. One with a wrong or swallowed word is said again, and of all tries the best understood one is kept."""
     import soundfile as sf
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    missing(shots, folder, loud)
-    takes, out = _plan(shots, folder, loud)
+    missing(shots, folder, loud, how)
+    takes, out = _plan(shots, folder, loud, how)
     todo = [x for x in takes if not all(Path(f).exists() for f in x["parts"].values())]
     n = [len(takes) - len(todo)]
 
@@ -281,7 +366,9 @@ def act(shots, folder, tick=lambda a, b: None, log=print, loud=False):
     for go in range(ROUNDS):
         if not todo:
             break
-        _run({"items": [{k: x[k] for k in ("text", "clip", "pitch", "out")} for x in todo], "seed": go + 1}, got)
+        _run({"items": [{k: x[k] for k in ("text", "clip", "pitch", "out")} for x in todo], "seed": go + 1, "light": how != "full"}, got)
+        if how == "mix":  # what was said stays, who says it becomes the full voice
+            _run({"items": [], "sound": [{"file": x["out"], "like": _sound(x["who"])} for x in todo]}, lambda d: tick(min(n[0], len(takes)), len(takes)))
         for x in list(todo):
             f, parts = x["out"], x["parts"]
             if len(parts) > 1:
