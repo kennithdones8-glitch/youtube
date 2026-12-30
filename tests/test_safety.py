@@ -45,7 +45,7 @@ def test_an_old_history_is_copied_then_upgraded_and_no_row_is_lost(st, tmp_path)
     for i in range(5):
         job(st, f"video {i}")
     c = sqlite3.connect(tmp_path / "s.db")  # as an older studio left it
-    c.executescript("DROP TABLE also; PRAGMA user_version=0")
+    c.executescript("DROP TABLE also; DROP TABLE results; DROP TABLE offers; ALTER TABLE money DROP COLUMN job_id; ALTER TABLE deals DROP COLUMN job_id; PRAGMA user_version=0")
     c.close()
     before = rows(tmp_path / "s.db")
     DB(tmp_path / "s.db")

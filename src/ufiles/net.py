@@ -10,6 +10,7 @@ from . import config
 
 HOSTS = {"www.ebi.ac.uk": "Europe PMC (open research papers)", "en.wikipedia.org": "Wikipedia", "nominatim.openstreetmap.org": "OpenStreetMap place lookup"}
 GOOGLE = {"oauth2.googleapis.com", "youtube.googleapis.com", "youtubeanalytics.googleapis.com"}  # used only after the owner connects a channel
+# wikimedia.org is asked for page counts by radar.py only
 AGENT = "UnknownFilesResearch/0.1 (local educational research tool)"
 _last = {}
 

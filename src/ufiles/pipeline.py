@@ -143,7 +143,10 @@ class Studio:
 
     def description(self, jid):
         p = config.DATA / "jobs" / jid / "description.txt"
-        return p.read_text() if p.exists() else (self.out(jid, "script") or {}).get("description", "")
+        text = p.read_text() if p.exists() else (self.out(jid, "script") or {}).get("description", "")
+        from . import money
+        paid = [x for x in money.told(self.db, jid) if x.startswith("Paid")] if comedy.on(self.cfg) else money.told(self.db, jid)  # TikTok captions have no links
+        return "\n".join(paid) + "\n\n" + text if paid else text
 
     def create(self, topic_id, priority=0):
         if not self.db.one("SELECT id FROM topics WHERE id=?", topic_id):

@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 
 import psutil
 
-from . import actor, autopilot, channels, comedy, config, craft, insights, keeper, money, planner, results, trials, youtube
+from . import actor, autopilot, channels, comedy, config, craft, insights, keeper, money, planner, radar, results, trials, youtube
 from .pipeline import STAGES
 
 WEB = Path(__file__).parent / "web"
@@ -105,6 +105,8 @@ def job_view(st, j, full=False):
     stages.sort(key=lambda s: STAGES.index(s["name"]))
     for s in stages:
         s["progress"] = json.loads(s["progress"]) if s["progress"] else None
+    if not full:
+        stages = [{k: x for k, x in s.items() if x not in (None, 0, 0.0)} for s in stages]
     script = st.out(j["id"], "script") or {}
     v = {"id": j["id"], "topic": j["title"], "category": j["category"], "status": j["status"], "created": j["created"], "priority": j["priority"], "repairs": j["repairs"], "stages": stages, "title": script.get("title"), "art": planner.art(st, j["id"]),
          "video": (d / "final.mp4").exists(), "cover": (d / "cover.jpg").exists(), "quality": json.loads(j["quality"]) if j["quality"] else None, "previews": [p.name for p in sorted((d / "previews").glob("S*.png"))]}
@@ -126,7 +128,7 @@ def job_view(st, j, full=False):
             v["facts"] = [c["id"] for c in planner.allowed(st, j["id"], script)]
     if full:
         v.update(notes=(db.one("SELECT notes FROM plans WHERE job_id=?", j["id"]) or {}).get("notes"), at=planner.dates(db).get(j["id"]), posted=db.one("SELECT posted at, video_id video FROM posts WHERE job_id=?", j["id"]), also=db.q("SELECT platform, link, posted at FROM also WHERE job_id=? ORDER BY id", j["id"]), script=script, storyboard=(st.out(j["id"], "narration") or st.out(j["id"], "storyboard") or {}).get("shots"), claims=claims(db, j["topic_id"]),
-                 description=(d / "description.txt").read_text() if (d / "description.txt").exists() else None,
+                 description=st.description(j["id"]) if (d / "description.txt").exists() else None,
                  logs=db.q("SELECT ts,stage,level,message FROM logs WHERE job_id=? ORDER BY id DESC LIMIT 60", j["id"]), reviews=db.q("SELECT * FROM reviews WHERE job_id=? ORDER BY id DESC", j["id"]))
     return v
 
@@ -155,6 +157,15 @@ def model_up(st):
 
 
 def state(st):
+    d = _state(st)
+    have = {j["id"] for j in d["jobs"]}
+    for x in d["plan"] + d["calendar"]["upcoming"] + d["calendar"]["posted"]:  # the page takes a video's pictures from its job
+        if x.get("job") in have:
+            x.pop("art", None)
+    return d
+
+
+def _state(st):
     db = st.db
     jobs = [job_view(st, j) for j in db.q("SELECT j.*, t.title, t.category FROM jobs j JOIN topics t ON t.id=j.topic_id ORDER BY j.status IN ('approved','rejected'), j.created DESC LIMIT 200")]
     topics = db.q("SELECT id,title,category,angle,scores,total,status FROM topics ORDER BY total DESC")
@@ -166,7 +177,7 @@ def state(st):
             "channels": [channels.brief(k, s) for k, s in Handler.hub.all(True)] if Handler.hub else [], "money": money.page(st), "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
             "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
-            "youtube": yt(db), "plan": planner.items(st), "goal": db.get("goal"), "history": insights.history(db), "working_well": insights.working(st), "results": results.page(st), "trials": trials.page(st), "categories": config.CATEGORIES,
+            "youtube": yt(db), "plan": planner.items(st), "goal": db.get("goal"), "history": insights.history(db), "working_well": insights.working(st), "results": results.page(st), "trials": trials.page(st), "radar": radar.page(st), "categories": config.CATEGORIES,
             "health": {"cpu": psutil.cpu_percent(None), "cores": psutil.cpu_count(), "ram_used": vm.used, "ram": vm.total, "disk_free": du.free, "disk": du.total, "model": model_up(st), "model_name": st.cfg["model"],
                        "voice": (config.MODELS / "kokoro-v1.0.onnx").exists(), "blender": Path(config.blender_python()).exists(), "engine": st.cfg["engine"], "render_width": st.cfg["render_width"], "samples": st.cfg["samples"], "frame_step": st.cfg["frame_step"]}}
 
@@ -344,6 +355,9 @@ def act(st, name, b):
     if name == "sync":
         youtube.sync(db)
         results.pull(st)
+        return {}
+    if name == "offer":
+        money.offer(db, b)
         return {}
     if name == "result":
         results.add(st, b)

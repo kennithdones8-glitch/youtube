@@ -13,7 +13,7 @@ from pathlib import Path
 
 import psutil
 
-from . import autopilot, config, net, results, upgrades, youtube
+from . import autopilot, config, net, radar, results, upgrades, youtube
 
 MAC = platform.system() == "Darwin"
 AGAIN = (3600, 6 * 3600)          # a failed video is tried again by itself after an hour, then after six more
@@ -351,6 +351,12 @@ def _look_after(st, now, start_worker, start_writer, first):
             youtube.sync(st.db)
             results.pull(st)
         except Exception:  # noqa: BLE001  kept and shown on the Analytics page
+            pass
+    if radar.due(st.db):
+        st.db.set("radar_tried", time.time())
+        try:
+            radar.look(st)
+        except Exception:  # noqa: BLE001  only hints; the last ones stay, and it looks again later
             pass
     part("notification", tell, st)
     if errors != seen:

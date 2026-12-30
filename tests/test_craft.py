@@ -5,7 +5,7 @@ import time
 import numpy as np
 import pytest
 
-from ufiles import comedy, craft, edit, results, trials
+from ufiles import comedy, config, craft, edit, results, trials
 from ufiles.db import DB
 from ufiles.pipeline import Studio
 
@@ -21,6 +21,7 @@ def note(n, key):
 @pytest.fixture
 def st(tmp_path, monkeypatch):
     monkeypatch.setattr(Studio, "refresh", lambda self: None)
+    monkeypatch.setattr(config, "settings_file", lambda: tmp_path / "config.json")
     s = Studio()
     s.db = DB(tmp_path / "own.db")
     s.cfg.update(format="comedy", channel="Bro What Happened", categories=["Friends"])

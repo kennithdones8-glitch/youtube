@@ -148,7 +148,7 @@ def post_next(st, now=None):
     for old in db.q("SELECT * FROM posts"):
         if old["video_id"] in shut and old["posted"] + 1800 < synced:
             return _stop(st, f"YouTube kept “{shut[old['video_id']]['title']}” private after its posting time. Check it in YouTube Studio.", old["job_id"])
-    due = [u for u in calendar(st, now + timedelta(minutes=20))["upcoming"] if not u["late"]]  # a day the owner chose that has passed waits for a new one: YouTube would show it at once
+    due = [u for u in calendar(st, now + timedelta(minutes=20))["upcoming"] if not u["late"] and not db.one("SELECT 1 FROM deals WHERE job_id=?", u["job"])]  # a sponsored one needs the paid-promotion label, which only the owner can switch on  # a day the owner chose that has passed waits for a new one: YouTube would show it at once
     if not due or due[0]["at"] - now.timestamp() > 48 * 3600:
         return None
     v = due[0]

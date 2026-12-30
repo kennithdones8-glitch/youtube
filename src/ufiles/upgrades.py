@@ -21,6 +21,10 @@ STEPS = (
     # 2: what people did with each video, one reading a day on each platform
     """CREATE TABLE IF NOT EXISTS results(id INTEGER PRIMARY KEY, job_id TEXT NOT NULL, platform TEXT NOT NULL, day TEXT NOT NULL, hours REAL, views INTEGER, likes INTEGER, comments INTEGER,
          shares INTEGER, saves INTEGER, follows INTEGER, watched REAL, source TEXT, created REAL, UNIQUE(job_id, platform, day))""",
+    # 3: which video earned it, and links that pay
+    """ALTER TABLE money ADD COLUMN job_id TEXT;
+       ALTER TABLE deals ADD COLUMN job_id TEXT;
+       CREATE TABLE IF NOT EXISTS offers(id INTEGER PRIMARY KEY, name TEXT NOT NULL, link TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, created REAL)""",
 )
 
 
