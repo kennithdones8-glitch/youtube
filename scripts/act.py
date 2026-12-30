@@ -21,7 +21,7 @@ from chatterbox.tts import ChatterboxTTS  # noqa: E402
 if job.get("fetch"):  # the voices are here and the program starts
     print(json.dumps({"fetched": True}), flush=True)
     sys.exit()
-if job.get("sound"):  # recordings of the light voices: the words and the way they are said stay, the sound becomes this person's
+if job.get("sound"):  # takes of the light voices: the words and the way they are said stay, the sound is made in this person's voice
     from chatterbox.vc import ChatterboxVC  # noqa: E402
     for dev in ["cuda"] * torch.cuda.is_available() + ["mps"] * torch.backends.mps.is_available() + ["cpu"]:
         try:
@@ -30,7 +30,10 @@ if job.get("sound"):  # recordings of the light voices: the words and the way th
                 if x.get("ok"):
                     continue
                 torch.manual_seed(1)
-                w = m.generate(x["file"], target_voice_path=x["like"]).squeeze().cpu().numpy()
+                m.set_target_voice(x["like"])
+                with torch.inference_mode():  # from the speech sounds themselves: hearing the finished take and making it again sounds robotic
+                    w, _ = m.s3gen.inference(speech_tokens=torch.from_numpy(np.load(x["file"] + ".npy"))[None].to(dev), ref_dict=m.ref_dict)
+                w = m.watermarker.apply_watermark(w.squeeze(0).cpu().numpy(), sample_rate=m.sr)
                 if not np.isfinite(w).all() or abs(w).max() < .02:
                     raise RuntimeError("no usable sound")
                 sf.write(x["file"] + ".part.wav", w, m.sr)

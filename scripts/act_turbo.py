@@ -29,7 +29,8 @@ def clip(path):
     return x if sr == SR else np.interp(np.arange(0, len(x) - 1, sr / SR), np.arange(len(x)), x).astype(np.float32)
 
 
-def speak(m, x, seed, heat=.8, alive=lambda: None):
+def speak(m, x, seed, heat=.8, alive=lambda: None, sounds=None):
+    """sounds: a list that gets the speech sounds of this take, so that another voice can be given to it without hearing it first."""
     if x["clip"] not in m["voices"]:
         m["voices"][x["clip"]] = m["speech_encoder"].run(None, {"audio_values": clip(x["clip"])[None]})
     who, before, spk, feat = m["voices"][x["clip"]]
@@ -57,6 +58,8 @@ def speak(m, x, seed, heat=.8, alive=lambda: None):
         if k % 50 == 49:
             alive()
     said = [t for t in out[1:] if t < BEGIN]
+    if sounds is not None:
+        sounds[:] = said
     all_ = np.concatenate([before, [said], np.full((1, 3), HUSH)], 1).astype(np.int64)
     return m["conditional_decoder"].run(None, {"speech_tokens": all_, "speaker_embeddings": spk, "speaker_features": feat})[0].squeeze()
 
@@ -107,12 +110,14 @@ def main(job):
         best = None
         for go in range(4):
             say(**{"try": go})
-            w = speak(m, x, job.get("seed", 1) * 1000 + 20 * i + go, alive=lambda: say(alive=1))
+            w = speak(m, x, job.get("seed", 1) * 1000 + 20 * i + go, alive=lambda: say(alive=1), sounds=(sounds := []))
             far = stray(x, w) if fine(x, w) else 99
             if best is None or far < best[0]:
-                best = far, w
+                best = far, w, sounds
             if far < 1:
                 break
+        if job.get("keep"):
+            np.save(x["out"] + ".npy", np.array(best[2] + [HUSH] * 3, np.int64))
         sf.write(x["out"] + ".part.wav", best[1], SR)
         os.replace(x["out"] + ".part.wav", x["out"])
         say(done=x["out"], sec=round(len(best[1]) / SR, 2), stray=round(float(best[0]), 2), tries=go + 1, t=round(time.time() - t))

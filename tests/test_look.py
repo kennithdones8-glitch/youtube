@@ -206,6 +206,16 @@ def test_the_mix_is_said_light_and_then_gets_the_sound(tmp_path, monkeypatch):
     assert [j.get("light") for j in jobs] == [True, None] and jobs[1]["sound"][0]["file"] == out[0] == jobs[0]["items"][0]["out"]
 
 
+def test_moose_chuckles_now_and_then_and_the_captions_never_show_it(tmp_path):
+    says = [{**SAYS[0], "line": i, "narration": t, "mood": m} for i, (t, m) in enumerate((("Bro, they make these so cheap now.", "happy"), ("I eat eggs, bro, and I go to bed.", "happy"), ("I broke it. My bad, bro.", "happy"), ("Bro, get it off me right now!", "scared")))]
+    for s in list(says):  # somebody else talks in between
+        says.insert(says.index(s) + 1, {**s, "who": "jay", "narration": f"What {s['line']}?"})
+    x = next(x for x in actor._plan(says, tmp_path, True, "mix")[0] if x["who"] == "moose")
+    assert x["say"] == "Bro, [chuckle] they make these so cheap now. I eat eggs, bro, and I go to bed. I broke it. [sigh] My bad, bro. Bro, get it off me right now!"
+    assert "[" not in x["text"] and not any("[" in t for t in x["parts"])
+    assert all("[" not in x["say"] for x in actor._plan(says, tmp_path, True, "full")[0]) and "[" not in actor.human("jay", [("Bro, it's over, we lost.", "happy")])
+
+
 def test_a_video_never_has_two_kinds_of_voices(st, monkeypatch, tmp_path):
     """One full recording of two is here: then all of them are recorded in the chosen way."""
     two = [*SAYS, {**SAYS[0], "who": "jay", "line": 1, "narration": "You said that before, and then you ate all of my fries while I was looking right at you, bro."}]

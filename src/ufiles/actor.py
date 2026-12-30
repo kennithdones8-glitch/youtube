@@ -6,7 +6,8 @@ recorded as one long take: said line by line it sounds like a robot. The program
 an Intel processor, a video waits until its recordings are brought in from another one (bring_in); the plain voices never take over by themselves.
 
 Three ways to record them, the setting voice_engine:
-  mix    said by the light program, then given the sound of the full one. The owner chose it by ear on December 30, 2026 (out of four samples), so it is the normal way.
+  mix    the light program decides how it is said, the full one makes the sound of it, in one step (made twice it sounded robotic), and Moose chuckles or
+         sighs now and then (human). The owner chose this by ear on December 30, 2026, so it is the normal way.
   full   the full program alone: the videos up to that day.
   light  the light program alone (LIGHT, scripts/act_turbo.py): 700 MB, and an Intel Mac can do it. Only when the owner picks it, because it is not quite the voice they chose.
 A video that has all its full recordings already keeps them; one video never has two kinds.
@@ -70,7 +71,7 @@ PACE = {"sad": 2.7, "evil": 2.8, "deadpan": 3.2, "dazed": 2.5}  # words a second
 
 
 def key(who, text, how="full"):
-    return hashlib.sha1(json.dumps([{"full": REVISION, "light": LIGHT_REV, "mix": LIGHT_REV + REVISION}[how], (CLIPS / f"{who}.flac").stat().st_size, who, text]).encode()).hexdigest()[:16]
+    return hashlib.sha1(json.dumps([{"full": REVISION, "light": LIGHT_REV, "mix": LIGHT_REV + REVISION + "one step"}[how], (CLIPS / f"{who}.flac").stat().st_size, who, text]).encode()).hexdigest()[:16]
 
 
 def breaths(shots):
@@ -262,22 +263,54 @@ def install(log=print, how="full"):
     log("The voice actors are ready")
 
 
+LAUGHS = {"moose"}  # who chuckles and sighs while talking; only the light program can say these
+SORRY = re.compile(r"\b(my bad|sorry|i was being|i guess|whatever|fine)\b", re.I)
+
+
+def human(who, lines):
+    """What somebody says in one take, with a chuckle or a sigh where a real person would have one. lines: [(text, mood)]. At most two in a take
+    and never in two lines in a row, never when they are scared or angry, and always inside a line, so that a take can still be cut between its lines."""
+    out, last, n = [], False, 0
+    for text, mood in lines:
+        parts, tag = re.split(r"(?<=[.?!])\s+", text), None
+        if who in LAUGHS and not last and n < 2 and len(text.split()) >= 5:
+            tag = "[sigh]" if mood == "sad" or SORRY.search(text) else "[chuckle]" if mood in ("happy", "proud", "smug", "love", "neutral") else None
+        last = bool(tag)
+        opener = re.match(r"(?:bro|relax|nah|yo|see|oh|aw),? ", text, re.I)
+        if not tag:
+            out.append(text)
+        elif tag == "[sigh]" and len(parts) > 1:  # before the words that they are sorry about
+            i = next((i for i, p in enumerate(parts) if i and SORRY.search(p)), 1)
+            out.append(" ".join([*parts[:i], tag, *parts[i:]]))
+        elif opener:
+            out.append(f"{text[:opener.end()]}{tag} {text[opener.end():]}")
+        elif len(parts) > 1:
+            out.append(" ".join([parts[0], tag, *parts[1:]]))
+        else:  # nowhere to put it without breaking up a sentence
+            out.append(text)
+            last = False
+        n += last
+    return " ".join(out)
+
+
 def _plan(shots, folder, loud, how="full"):
     """(takes to record, the file for each cut). A take's name comes from its voice and its words, so a recording made on another computer fits here."""
     from .comedy import said
-    pitch, lines, where, out = json.loads((CLIPS / "pitch.json").read_text()), [], [], []
+    pitch, lines, where, out, moods = json.loads((CLIPS / "pitch.json").read_text()), [], [], [], []
     for g in breaths(shots):
         lines.append((shots[g[0]].get("voice") or shots[g[0]]["who"], " ".join(said(shots[i]["narration"], loud) for i in g)))
         where.append(len(out))
+        moods.append(shots[g[0]].get("mood"))
         out += [None] * len(g)
     takes, file = [], {}
     for g in together(lines):
         who, text = lines[g[0]][0], " ".join(lines[i][1] for i in g)
+        say = text if how == "full" else human(who, [(lines[i][1], moods[i]) for i in g])
         heard = CLIPS / "light" / f"{who}.flac"  # the light voices copy what they hear, so they hear how this person sounds in the videos
-        x = {"text": text, "who": who, "clip": str(heard if how != "full" and heard.exists() else CLIPS / f"{who}.flac"), "pitch": pitch[who], "parts": {}}
+        x = {"text": text, "say": say, "who": who, "clip": str(heard if how != "full" and heard.exists() else CLIPS / f"{who}.flac"), "pitch": pitch[who], "parts": {}}
         for k, i in enumerate(g):
-            file[lines[i]] = x["parts"][lines[i][1]] = str(folder / (key(who, text if len(g) == 1 else f"{k}|{text}", how) + ".wav"))
-        x["out"] = file[lines[g[0]]] if len(g) == 1 else str(folder / (key(who, text, how) + "_whole.wav"))
+            file[lines[i]] = x["parts"][lines[i][1]] = str(folder / (key(who, say if len(g) == 1 else f"{k}|{say}", how) + ".wav"))
+        x["out"] = file[lines[g[0]]] if len(g) == 1 else str(folder / (key(who, say, how) + "_whole.wav"))
         takes.append(x)
     for i, x in zip(where, lines):
         out[i] = file[x]
@@ -366,9 +399,11 @@ def act(shots, folder, tick=lambda a, b: None, log=print, loud=False, how="full"
     for go in range(ROUNDS):
         if not todo:
             break
-        _run({"items": [{k: x[k] for k in ("text", "clip", "pitch", "out")} for x in todo], "seed": go + 1, "light": how != "full"}, got)
-        if how == "mix":  # what was said stays, who says it becomes the full voice
+        _run({"items": [{"text": x["say"], **{k: x[k] for k in ("clip", "pitch", "out")}} for x in todo], "seed": go + 1, "light": how != "full", "keep": how == "mix"}, got)
+        if how == "mix":  # how it is said stays, the full voice makes the sound
             _run({"items": [], "sound": [{"file": x["out"], "like": _sound(x["who"])} for x in todo]}, lambda d: tick(min(n[0], len(takes)), len(takes)))
+            for x in todo:
+                Path(x["out"] + ".npy").unlink(missing_ok=True)
         for x in list(todo):
             f, parts = x["out"], x["parts"]
             if len(parts) > 1:
