@@ -18,3 +18,9 @@ def test_one_place_may_change_for_two_shots_but_never_three():
     assert check_board([a, b])                                # the automatic writer still may not
     assert not check_board([a, b] + [shot(t) for t in ("sea_lab", "jelly_cells", "jelly_size", "jelly_ocean")], by_hand=True)
     assert check_board([a, a], by_hand=True) and check_board([a, b, c], by_hand=True)
+
+
+def test_a_shot_without_milo_never_cuts_to_his_face():
+    assert angles(104, None, 1, host=False) == [[0, "main"]]
+    assert [k for _f, k in angles(200, None, 2, host=False)] == ["main", "detail"]
+    assert angles(200, {"from": 40, "to": 90}, 2, host=False) == [[0, "main"]]

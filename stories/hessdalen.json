@@ -4,7 +4,7 @@
  "category": "Strange natural phenomena",
  "angle": "Glowing lights have floated over one Norwegian valley for decades, and scientists still don't agree what they are",
  "title": "Scientists Still Can't Explain These Floating Lights",
- "description": "For decades, people in the Hessdalen valley in Norway have reported bright lights drifting through the sky. Some turned out to be planes or headlights. Scientists have measured the rest since the 1980s, and there is still no agreed explanation.",
+ "description": "For decades, people in the Hessdalen valley in Norway have reported bright lights drifting through the sky. Some turned out to be planes or headlights. An automatic station was set up in 1998 to record them, and there is still no agreed explanation.",
  "hashtags": [
   "Hessdalen",
   "Norway",
@@ -98,7 +98,7 @@
  },
  "beats": [
   {
-   "line": "In one valley in Norway, glowing lights float through the sky. And no one can fully explain them.",
+   "line": "In one Norwegian valley, glowing lights float through the sky. And no one can fully explain them.",
    "facts": [
     "what",
     "agree"
@@ -110,7 +110,7 @@
     "show": "one"
    },
    "milo": {
-    "meow": true
+    "on": false
    }
   },
   {
@@ -121,7 +121,10 @@
    ],
    "scene": "hess_farm",
    "emphasis": "hover above houses",
-   "purpose": "a light over the barn"
+   "purpose": "a light over the barn",
+   "milo": {
+    "meow": true
+   }
   },
   {
    "line": "In the early 1980s, people were seeing them up to 20 times a week.",

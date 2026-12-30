@@ -78,7 +78,8 @@ def too_far(a, b):
 
 def quick(spec, scn, camera):
     """{frame: (width, samples)}: the skipped frames in which Milo looks up, nods or blinks too fast to be worked out from their neighbours."""
-    head, res = bpy.data.objects.get("head"), {}
+    heads = [o for o in bpy.data.objects if o.name.split(".")[0] == "head" and any(c.name.startswith("eye") for c in o.children)]  # a hen has a head too: his is the one with his eyes on it
+    head, res = heads[0] if heads else None, {}
     if not head:
         return res
     kinds, tall = spec.get("cuts") or [[0, "main"]], spec["height"] / spec["width"]

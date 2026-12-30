@@ -38,17 +38,18 @@ def build(plan, frames):
     root = bpy.data.objects.get("host")
     out = []
     for i, (f0, kind) in enumerate(plan):
-        if kind == "main" or not root:
+        if kind == "main" or (kind == "face" and not root):
             out.append((f0, main))
             continue
         f1 = plan[i + 1][0] if i + 1 < len(plan) else frames
         cd = main.data.copy()
         cd.animation_data_clear()
         cam = st.link(bpy.data.objects.new("cut", cd))
-        k = root.matrix_world.to_scale().x
+        k = root.matrix_world.to_scale().x if root else 1.0
         cd.lens = 50 if kind == "face" else main.data.lens * 1.75
         scn.frame_set((f0 + f1) // 2)
-        M, hero0 = main.matrix_world.copy(), root.matrix_world @ Vector((0, 0, 1.2))
+        M = main.matrix_world.copy()
+        hero0 = root.matrix_world @ Vector((0, 0, 1.2)) if root else M @ Vector((-1, 0, -4))  # without Milo: a step to the right
         goal = st.FRAMING.get("hero") or st.FRAMING.get("target")  # hero: what the detail angle centres on
         goal = Vector(goal) if goal else M @ Vector((0, .9, -8))
         detail, keep = [], 1.0
