@@ -274,6 +274,40 @@ class Clip:
         self.p.wait()
 
 
+def moves(shots, fps):
+    """Lively cuts for a comedy: for every shot, how far the picture is zoomed in on each frame, and how much it shakes. The rules, all small:
+    two pictures of one person in a row are cut closer the second time; a sound effect lands with a short shake; the last line creeps in."""
+    out, close = [], False
+    for i, s in enumerate(shots):
+        n, cam, old = round(s["duration"] * fps) + 2, s["camera"], shots[i - 1]["camera"] if i else {}
+        close = not close if cam.get("on") == old.get("on") and cam["kind"] == old.get("kind") else False
+        z = np.full(n, 1.09 if close else 1.0)
+        shake = np.zeros((n, 2))
+        if s.get("hearts"):  # the hearts are placed on the heads, so that picture stays where it is
+            out.append((np.ones(n), shake))
+            continue
+        if i == len(shots) - 1:
+            z = z + .07 * np.linspace(0, 1, n) ** 1.5
+        if s.get("hit") in ("glass", "thud", "boing", "womp"):  # with the sound, see comedy.mix
+            at = max(0, min(n - 8, round((s["duration"] - max(.25, s.get("pause") or 0) if s["hit"] == "womp" else .02) * fps)))
+            k = np.arange(min(9, n - at))
+            shake[at:at + len(k), 0] = 9 * np.sin(k * 2.6) * np.exp(-k / 3)
+            shake[at:at + len(k), 1] = 13 * np.cos(k * 2.2) * np.exp(-k / 3)
+            z[at:at + len(k)] += .03 * np.exp(-k / 3)
+        out.append((z, shake))
+    return out
+
+
+def moved(f, z, by):
+    """One picture, zoomed towards the faces (a little above the middle) and pushed aside. Never shows an edge."""
+    if z <= 1.001:
+        return f
+    w, h = W / z, H / z
+    x, y = (W - w) / 2 + by[0], (H - h) * .38 + by[1]
+    x, y = min(max(0, x), W - w), min(max(0, y), H - h)
+    return np.asarray(Image.fromarray(f).resize((W, H), Image.BICUBIC, box=(x, y, x + w, y + h)))
+
+
 def blend(a, b, t, kind):
     if kind == "whip":
         k = int(W * (t * t * (3 - 2 * t)))
@@ -300,7 +334,8 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
     fps, step = cfg["fps"], cfg["frame_step"]
     colour(cfg["color"])
     comic = cfg.get("format") == "comedy"  # no opening tag and no sign-off: the joke starts at once and the video loops
-    cards, strong = groups(words, 2 if comic else 3), {}
+    cards, strong = groups(words, cfg.get("caption_words", 2) if comic else 3), {}
+    lively = moves(shots, fps) if comic and cfg.get("cut_style") == "lively" else None
     for s in shots:
         strong[s["id"]] = set(flat(s.get("emphasis") or "").split()) - {"the", "a", "of", "and"}
     total = round((shots[-1]["start"] + shots[-1]["duration"]) * fps)
@@ -323,6 +358,8 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
                 f, t = clip.next(), (starts[i] + k) / fps
                 if prev and k < OVERLAP and s["transition"] != "cut":
                     f = blend(prev.next(), f, (k + 1) / (OVERLAP + 1), s["transition"])
+                if lively:
+                    f = moved(f, lively[i][0][min(k, len(lively[i][0]) - 1)], lively[i][1][min(k, len(lively[i][1]) - 1)])
                 im = Image.fromarray(np.minimum((f.astype(np.uint32) * vig) >> 8, 255).astype(np.uint8))
                 remain = total / fps - t
                 if heads:

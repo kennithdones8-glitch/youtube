@@ -24,6 +24,8 @@ Lines of three words or fewer come out croaky. Give them five: "Relax, bro. I go
 
 When something happens in the middle of a long line, give the line a second picture: `"then": ["and my back goes pop", "fall", "shocked"]`. From those words on the person does the new move, so nobody lies on the floor before they fall. The voice take stays the same.
 
+A scene may have `"light": "golden"`, `"gloomy"`, `"tense"` or `"party"`; leave it out for a normal day. A line may have `"cut": true`: it cuts in before the last one is finished. Use it once in a video, where somebody really would.
+
 ## What the big accounts do (measured December 27, 2026)
 Nineteen videos by @comicalstories_ (ten videos in two weeks, 83,700 followers, best one 8.7 million views), @dannyissodrunk and @jayyallday. Transcribed here:
 - Seventeen of the nineteen swear within the first two seconds. @comicalstories_ has 5 to 13 swear words a video. Swearing does not keep them off the feed.
@@ -41,7 +43,7 @@ Take the shape, never their premises, lines or characters.
 |---|---|---|
 | Write | Four stories at once, as JSON | `comedy.check`, `comedy.dull` and `comedy.slow` find nothing |
 | Voices | Long takes, retaken when a word is wrong or croaks | under 95% of the words are understood |
-| Storyboard | One small still for each cut | a picture does not show what is said, or two people look alike |
+| Storyboard | One small still for each cut, checked and then shown to the owner | the owner has not said yes, a picture does not show what is said, or two people look alike |
 | Render | One video at a time, overnight | |
 | Check | The first half second of every cut, loudness, words | arms smear, somebody is hidden, words are missing |
 | Post | Cover, caption, five hashtags | |

@@ -30,6 +30,8 @@ DEFAULTS = {
     "model": "qwen2.5:7b-instruct",          # research and checking
     "writer_model": "qwen2.5:14b-instruct",  # story lines; slower, writes better
     "swearing": "bleep",        # comedy: "bleep" covers swear words with a tone, "loud" lets them be heard; captions always have stars
+    "cut_style": "calm",         # comedy edit: "calm", or "lively" (small zooms on the beats and a shake on a hit); see trials.py before changing it for all videos
+    "caption_words": 2,          # comedy: words on the screen at once
     "voice_engine": "mix",       # comedy: how the voices are recorded, see actor.py: "mix" (what the owner chose), "full", or "light" for an Intel Mac by itself
     "voice_actors": True,       # comedy: acted voices (about 5 GB, fetched once); off = the plain voices
     "length": "short",         # comedy: "short" stays under a minute, to grow; "rewards" is over a minute, which TikTok asks of videos it pays for

@@ -18,6 +18,9 @@ STEPS = (
        CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status, created);
        CREATE INDEX IF NOT EXISTS claims_topic ON claims(topic_id);
        CREATE INDEX IF NOT EXISTS reviews_job ON reviews(job_id, ts);""",
+    # 2: what people did with each video, one reading a day on each platform
+    """CREATE TABLE IF NOT EXISTS results(id INTEGER PRIMARY KEY, job_id TEXT NOT NULL, platform TEXT NOT NULL, day TEXT NOT NULL, hours REAL, views INTEGER, likes INTEGER, comments INTEGER,
+         shares INTEGER, saves INTEGER, follows INTEGER, watched REAL, source TEXT, created REAL, UNIQUE(job_id, platform, day))""",
 )
 
 

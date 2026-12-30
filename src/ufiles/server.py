@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 
 import psutil
 
-from . import actor, autopilot, channels, comedy, config, insights, keeper, money, planner, youtube
+from . import actor, autopilot, channels, comedy, config, craft, insights, keeper, money, planner, results, trials, youtube
 from .pipeline import STAGES
 
 WEB = Path(__file__).parent / "web"
@@ -121,6 +121,7 @@ def job_view(st, j, full=False):
             first = {s["line"]: i for i, s in reversed(list(enumerate(shots)))}
             v["pics"] = [first.get(i, 0) for i in range(len(v["lines"]))]
         v["issues"] = planner.issues(st, j["id"])
+        v["craft"], v["send"] = craft.notes(st, j["id"]), (db.get("send") or {}).get(j["id"]) or script.get("send") or ""
         if full and script:
             v["facts"] = [c["id"] for c in planner.allowed(st, j["id"], script)]
     if full:
@@ -165,7 +166,7 @@ def state(st):
             "channels": [channels.brief(k, s) for k, s in Handler.hub.all(True)] if Handler.hub else [], "money": money.page(st), "now": time.time(), "stages": STAGES, "paused": bool(db.get("paused")), "working": worker_alive(db), "jobs": jobs, "topics": topics,
             "autopilot": bool(db.get("autopilot")), "stock": autopilot.counts(db), "calendar": autopilot.calendar(st), "rhythm": {"days": st.cfg["post_days"], "time": st.cfg["post_time"], "stock": st.cfg["stock_target"]},
             "assets": db.q("SELECT * FROM assets"), "network": db.q("SELECT host,purpose,count(*) n,sum(bytes) bytes,max(ts) last,sum(status<>'ok') failed FROM network GROUP BY host,purpose ORDER BY last DESC"),
-            "youtube": yt(db), "plan": planner.items(st), "goal": db.get("goal"), "history": insights.history(db), "working_well": insights.working(st), "categories": config.CATEGORIES,
+            "youtube": yt(db), "plan": planner.items(st), "goal": db.get("goal"), "history": insights.history(db), "working_well": insights.working(st), "results": results.page(st), "trials": trials.page(st), "categories": config.CATEGORIES,
             "health": {"cpu": psutil.cpu_percent(None), "cores": psutil.cpu_count(), "ram_used": vm.used, "ram": vm.total, "disk_free": du.free, "disk": du.total, "model": model_up(st), "model_name": st.cfg["model"],
                        "voice": (config.MODELS / "kokoro-v1.0.onnx").exists(), "blender": Path(config.blender_python()).exists(), "engine": st.cfg["engine"], "render_width": st.cfg["render_width"], "samples": st.cfg["samples"], "frame_step": st.cfg["frame_step"]}}
 
@@ -342,6 +343,16 @@ def act(st, name, b):
         return {}
     if name == "sync":
         youtube.sync(db)
+        results.pull(st)
+        return {}
+    if name == "result":
+        results.add(st, b)
+        return {}
+    if name == "trial":
+        trials.start(st, b.get("key")) if b.get("on") else trials.end(st, b.get("use"))
+        return {}
+    if name == "send":
+        craft.send(st, b["job"], b.get("text"))
         return {}
     if name == "make":
         mine = None if b.get("topic") else planner.next_idea(db)

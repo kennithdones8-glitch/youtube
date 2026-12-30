@@ -560,7 +560,7 @@ class Studio:
 
     def do_edit(self, jid):
         import soundfile as sf
-        from . import edit, pictures, sound
+        from . import edit, pictures, sound, trials
         n, d, t = self.out(jid, "narration"), self.folder(jid), self.topic(jid)
         script = self.out(jid, "script")
         if bad := edit.damaged(d / "frames"):  # half-written pictures: draw them again, or the film would skip them without a word
@@ -572,7 +572,7 @@ class Studio:
         if comedy.on(self.cfg):
             x, ratio = comedy.mix(v, n["shots"], sum(map(ord, jid)), script.get("season"))
             edit.master(x, sr, d / "mix.wav")
-            r = edit.assemble(n["shots"], n["words"], d / "frames", d / "mix.wav", d / "final.mp4", self.cfg, 0, t["title"], lambda a, b: (self.progress(jid, "edit", a, b), self.check_pause(jid)))
+            r = edit.assemble(n["shots"], n["words"], d / "frames", d / "mix.wav", d / "final.mp4", trials.dressed(self, jid), 0, t["title"], lambda a, b: (self.progress(jid, "edit", a, b), self.check_pause(jid)))
             self.cover(jid, n["shots"], script["title"])
             (d / "description.txt").write_text(f"{script['description']} " + " ".join("#" + h for h in script["hashtags"]) + "\n")
             return {**r, "voice_over_bed_db": round(ratio, 1), "video": "final.mp4", "cover": "cover.jpg"}
