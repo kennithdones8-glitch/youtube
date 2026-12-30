@@ -57,7 +57,8 @@
     "jay": "right",
     "moose": "left"
    },
-   "night": true
+   "night": true,
+   "fire": "glow"
   },
   {
    "place": "living_room",
@@ -71,7 +72,29 @@
     "moose": "left",
     "mom": "back"
    },
-   "night": true
+   "night": true,
+   "fire": "out"
+  },
+  {
+   "place": "kitchen",
+   "people": [
+    "moose"
+   ],
+   "at": {
+    "moose": "left"
+   },
+   "night": true,
+   "fire": "burn"
+  },
+  {
+   "place": "classroom",
+   "people": [
+    "teacher"
+   ],
+   "at": {
+    "teacher": "back"
+   },
+   "gum": true
   }
  ],
  "lines": [
@@ -125,11 +148,20 @@
     ]
    },
    "hit": "ding",
-   "late": true
+   "late": true,
+   "cuts": {
+    "2": {
+     "scene": 0,
+     "show": "moose",
+     "act": "zip",
+     "mood": "smug",
+     "cam": "close"
+    }
+   }
   },
   {
    "who": "jay",
-   "line": "So we get to school, and the teacher's standing there, and there's gum on the back of her f***ing pants, and she goes,",
+   "line": "So we get to school, and somebody put gum on the teacher's f***ing chair, and she sat in it, bro, and she goes,",
    "scene": 1,
    "aside": true,
    "show": "teacher",
@@ -146,6 +178,21 @@
      "still",
      "neutral"
     ]
+   },
+   "then": [
+    "and she sat in it",
+    "crossed",
+    "angry",
+    "wide"
+   ],
+   "cuts": {
+    "0": {
+     "scene": 6,
+     "show": "teacher",
+     "act": "still",
+     "mood": "angry",
+     "cam": "look"
+    }
    }
   },
   {
@@ -257,7 +304,13 @@
      "crossed",
      "smug"
     ]
-   }
+   },
+   "then": [
+    "he's pointing at the kitchen",
+    "point",
+    "shocked",
+    "full"
+   ]
   },
   {
    "who": "jay",
@@ -295,7 +348,22 @@
    "cam": "close",
    "hit": "scratch",
    "late": true,
-   "pause": 0.4
+   "pause": 0.4,
+   "then": [
+    "Your kitchen's",
+    "still",
+    "deadpan",
+    "look"
+   ],
+   "cuts": {
+    "1": {
+     "scene": 5,
+     "show": "moose",
+     "act": "still",
+     "mood": "deadpan",
+     "cam": "look"
+    }
+   }
   },
   {
    "who": "jay",

@@ -57,6 +57,17 @@
     "moose": "left",
     "nia": "back"
    }
+  },
+  {
+   "place": "living_room",
+   "people": [
+    "jay",
+    "moose"
+   ],
+   "at": {
+    "jay": "right",
+    "moose": "seat1"
+   }
   }
  ],
  "lines": [
@@ -75,6 +86,23 @@
      "crossed",
      "deadpan"
     ]
+   },
+   "cuts": {
+    "0": {
+     "scene": 4,
+     "show": "moose",
+     "act": "hold",
+     "mood": "happy",
+     "cam": "wide",
+     "prop": "flowers"
+    },
+    "2": {
+     "scene": 0,
+     "show": "moose",
+     "act": "still",
+     "mood": "nervous",
+     "cam": "look"
+    }
    }
   },
   {
@@ -217,7 +245,22 @@
     ]
    },
    "hit": "sting",
-   "late": true
+   "late": true,
+   "then": [
+    "this girl walks up",
+    "enter",
+    "happy",
+    "wide"
+   ],
+   "cuts": {
+    "0": {
+     "scene": 2,
+     "show": "jay",
+     "act": "explain",
+     "mood": "smug",
+     "cam": "wide"
+    }
+   }
   },
   {
    "who": "nia",
@@ -275,7 +318,22 @@
    "act": "stare",
    "mood": "nervous",
    "cam": "close",
-   "pause": 0.3
+   "pause": 0.3,
+   "then": [
+    "Her name's Dora",
+    "stare",
+    "nervous",
+    "close"
+   ],
+   "cuts": {
+    "0": {
+     "scene": 3,
+     "show": "jay",
+     "act": "still",
+     "mood": "nervous",
+     "cam": "look"
+    }
+   }
   },
   {
    "who": "moose",

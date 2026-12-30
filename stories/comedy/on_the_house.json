@@ -61,6 +61,15 @@
     "jay": "behind",
     "moose": "left"
    }
+  },
+  {
+   "place": "burger",
+   "people": [
+    "jay"
+   ],
+   "at": {
+    "jay": "behind"
+   }
   }
  ],
  "lines": [
@@ -278,7 +287,7 @@
    "scene": 3,
    "aside": true,
    "show": "moose",
-   "act": "walk",
+   "act": "enter",
    "mood": "happy",
    "cam": "wide",
    "how": "dry, low energy, telling a friend",
@@ -287,6 +296,21 @@
      "still",
      "dazed"
     ]
+   },
+   "then": [
+    "and guess who",
+    "enter",
+    "happy",
+    "wide"
+   ],
+   "cuts": {
+    "0": {
+     "scene": 4,
+     "show": "jay",
+     "act": "still",
+     "mood": "dazed",
+     "cam": "close"
+    }
    }
   },
   {
