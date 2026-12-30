@@ -12,3 +12,4 @@ __pycache__/
 client_secret*.json
 token*.json
 .DS_Store
+config.lock

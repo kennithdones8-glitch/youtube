@@ -31,7 +31,7 @@ def _look(path):
         for p in c.demux():
             for f in p.decode():
                 if isinstance(f, av.VideoFrame):
-                    g = f.reformat(54, 96, "gray").to_ndarray().astype(np.float32)
+                    g = f.reformat(54, 96, "gray").to_ndarray()
                     luma.append((g.mean(), np.percentile(g, 95)))
                     thumbs.append(g)
                 else:
@@ -106,7 +106,7 @@ def inspect(db, topic_id, video, board, narration, edit, cfg):
     # picture -----------------------------------------------------------
     black = runs(luma[:, 1] < 14)
     check("visual", "No black frames", black == 0, f"longest dark run {black} frames", fix="animation")
-    d = np.abs(np.diff(th, axis=0)).mean((1, 2))
+    d = np.array([np.abs(a.astype(np.int16) - b).mean() for a, b in zip(th[1:], th)])
     frozen = runs(d < .02)
     check("visual", "No frozen picture", frozen < 20, f"longest still run {frozen} frames", fix="edit")
     fps, flick, dim, flat_ = cfg["fps"], [], [], []
@@ -115,7 +115,7 @@ def inspect(db, topic_id, video, board, narration, edit, cfg):
         a, b = int(s["start"] * fps) + (2 if comic else 10), int((s["start"] + s["duration"]) * fps) - 4
         if s is shots[-1] and not comic:
             b -= int(1.4 * fps)
-        seg = th[a:max(a + 5, b)]
+        seg = th[a:max(a + 5, b)].astype(np.float32)
         m = seg.mean((1, 2))
         means.append(seg.mean(0))
         if flickers(m):
