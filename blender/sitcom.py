@@ -229,7 +229,7 @@ def build(spec):
         x, y, z, _ = game.way(who, t)
         return Vector((x, y, z + 1.9 * size[who]))
     # the people
-    things = {"monitor": info.get("monitor"), "camera": None}
+    things = {"monitor": info.get("monitor"), "tray": info.get("tray"), "camera": None}
     for i, m in enumerate(spec["cast"]):
         who = m["who"]
         if who in hidden:
@@ -250,7 +250,7 @@ def build(spec):
             t0, at = m["glance"]
             first = face(t0) if t0 in spots else cam.location.copy() if t0 == "camera" else Vector((x - .3, y - 1.2, .1))
             look = lambda f, a=first, b=look or cam.location.copy(), at=at + .04 * (i % 4): a.lerp(b, st.smooth(min(1, max(0, (f / fps - at) / .17))))  # noqa: E731
-        extra = {k: m[k] for k in ("hat", "apron", "hatcol", "glasses", "stache", "tie", "top", "gown", "style", "shaved", "swole") if m.get(k) is not None}
+        extra = {k: m[k] for k in ("hat", "apron", "hatcol", "glasses", "stache", "tie", "top", "gown", "style", "shaved", "swole", "stuffed") if m.get(k) is not None}
         if m.get("wears") and "top" not in extra:  # another shirt than last time
             extra["top"] = (people.CAST[who]["top"][0], tuple(m["wears"]))
         p = crew[who] = people.Person(who, extra)
@@ -297,7 +297,7 @@ def build(spec):
                     o.location = Vector([fc.evaluate(f) for fc in curves]) + Vector((-.02, -.09, .10))
                     o.keyframe_insert("location", frame=f)
                 continue
-            one = m["prop"] in ("phone", "mic", "cup", "burger", "money", "slice", "flowers", "keys", "remote", "hotdog", "bag", "mug")
+            one = m["prop"] in ("phone", "mic", "cup", "burger", "money", "slice", "flowers", "keys", "remote", "hotdog", "bag", "mug", "fry", "fries")
             if m["prop"] == "bus":  # carried over the head, a little askew
                 for f in range(n):
                     o.location = (0, 0, 1.31 + .025 * math.sin(f / fps * 2.6))
@@ -311,6 +311,8 @@ def build(spec):
             elif m.get("act", "idle") in ("hold", "phone"):
                 o.location = (-.08, -.50, .30) if m["act"] == "phone" else (0, -.54 - (.07 if m["prop"] == "paper" else 0) - .12 * (m.get("swole") or 0), {"baby": .06, "plate": .30, "dish": .30, "locker": .06}.get(m["prop"], .24))  # a plate lies on the hands, not around them
                 o.rotation_euler.x = -.25 if m["prop"] in ("phone", "paper") else 0
+                if info.get("tray") and seat is not None:  # over what stands on the table
+                    o.location.z += .16
             else:  # in the left hand, whatever the arms do
                 o.parent, o.location, o.scale = p.hand[1], (0, -.06, -.13), (.85, .85, .85)
                 o.rotation_euler.x = math.pi if one else 0

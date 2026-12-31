@@ -375,7 +375,16 @@ def burger(c):
             o = box("heat", (.6, .5, .30), (-2.55 + .75 * i, 2.0, 1.40), paint((.90, .62, .12), .6), .06)
         for i in range(3):
             st.lathe("cup", [(1e-4, 0), (.085, 0), (.115, .30), (.125, .31), (1e-4, .33)], w).location = (-1.75 + .32 * i, .35, 1.21)
-    return dict(marks={"left": (-.85, -.95, 26, None), "right": (.85, -.95, -26, None), "center": (0, -1.0, 0, None), "back": (-.35, 1.15, 0, None), "far": (1.25, 1.15, -6, None), "front": (0, -2.1, 0, None),
+    seats, more = {}, {}
+    if c.get("table"):  # two friends at a table in front of the counter, with whatever is on the tray of the one on the right
+        table(0, -1.72, 2.55, .74, .90, (.86, .80, .70))
+        for x, turn in ((-.58, 10), (.58, -10)):
+            chair(x, -1.02, turn, (.66, .035, .03), h=.62)
+        seats = {"seat1": (-.58, -1.07, 13, .62), "seat2": (.58, -1.07, -13, .62)}
+        spot = (.36, -1.80, .955)
+        more = dict(tray=spot, views={"tray": ((.42, -4.2, 2.35), (.42, -1.76, 1.02), 58)})
+        tray(c.get("tray"), spot)
+    return dict(**more, marks={**seats, "left": (-.85, -.95, 26, None), "right": (.85, -.95, -26, None), "center": (0, -1.0, 0, None), "back": (-.35, 1.15, 0, None), "far": (1.25, 1.15, -6, None), "front": (0, -2.1, 0, None),
                        "behind": (0, 1.15, 0, None), "till": (1.2, 1.15, -8, None), "floor": (.05, -1.65, -6, None)}, high={"behind": .22, "till": .22, "back": .22, "far": .22},
                 wide=((0, -7.6, 2.0), (0, 0, 1.36), 42), tree=(-2.75, -.6), hang=(2.42, 4.9), gifts=(-2.2, -1.2), top=(0, .1, 1.21))
 
@@ -987,6 +996,36 @@ def card(text, e, w=.98, h=.84):
         words(r, fit(r, each * .92), (0, -.020, h * (.5 - top) - each * (i + .5)), paint((.80, .10, .03) if i == len(rows) - 1 else (.03, .07, .22), .7, 0), parent=e, depth=.002)
 
 
+def tray(what, at):
+    """Lunch on a red tray. what: full (a burger, fries and a drink), going (the burger is gone already, and the fries are on their way), empty (somebody was quick), nodrink (empty, and the drink is in somebody's hands), or nothing at all."""
+    if not what:
+        return
+    e = st.empty("tray", at)
+    dark = paint((.10, .11, .13), .45, .2)
+    box("traybase", (.98, .52, .025), (0, 0, 0), dark, .012, parent=e)
+    for x, y, w, d in ((0, .25, .98, .03), (0, -.25, .98, .03), (-.475, 0, .03, .52), (.475, 0, .03, .52)):
+        box("trayrim", (w, d, .055), (x, y, .018), dark, .012, parent=e)
+    box("liner", (.80, .40, .004), (0, 0, .016), paint((.93, .90, .82), .85, 0), 0, rot=(0, 0, .05), parent=e)
+    things = [("cup", (.33, .03, .20), 1.0)] if what != "nodrink" else []
+    if what == "full":
+        things += [("burger", (-.27, -.02, .16), .95), ("fries", (.05, .02, .15), 1.0)]
+    elif what == "going":
+        things += [("fries", (-.27, .02, .15), 1.0)]
+    else:
+        things += [("friesbox", (.02, .03, .055), 1.0)]
+        rnd = random.Random(5)
+        for i in range(16):
+            ball("crumb", rnd.uniform(.008, .017), paint((.74, .42, .13), .7), (rnd.uniform(-.40, .12), rnd.uniform(-.17, .10), .026), e, 10)
+        wrap = ball("wrapper", (.11, .10, .065), paint((.95, .66, .10), .7, 0), (-.26, .02, .07), e, 14, 1.6)
+        for i, v in enumerate(wrap.data.vertices):
+            v.co *= 1 + .16 * math.sin(i * 2.7)
+    for kind, loc, k in things:
+        o = prop(kind)
+        o.parent, o.location, o.scale = e, loc, (k,) * 3
+        if kind == "friesbox":  # tipped over
+            o.rotation_euler = (math.pi / 2 - .1, 0, .5)
+
+
 def prop(kind, hand=None):
     """A thing around its own origin, to hold in front of the chest or put on a surface."""
     e = st.empty("prop_" + kind)
@@ -1040,6 +1079,20 @@ def prop(kind, hand=None):
         ball("power", (.022, .012, .022), st.glow("power", (1, .10, .05), 1.6), (0, -.028, .15), e, 12)
         for i in range(8):
             ball("key", (.018, .010, .014), paint((.62, .62, .64), .5), (-.032 + .064 * (i % 2), -.027, .09 - .055 * (i // 2)), e, 10)
+    elif kind in ("fry", "fries", "friesbox"):  # one single fry, a box of them, or only the box
+        gold = paint((.96, .66, .16), .55)
+        if kind == "fry":
+            box("fry", (.045, .045, .30), (0, 0, .02), gold, .008, rot=(0, .10, 0), parent=e)
+        else:
+            red = paint((.72, .04, .03), .5)
+            box("carton", (.24, .13, .20), (0, 0, -.03), red, .015, parent=e)
+            box("cartonback", (.24, .02, .10), (0, .055, .10), red, .01, parent=e)
+            box("band", (.245, .135, .05), (0, 0, -.04), paint(WHITE, .5), .012, parent=e)
+        if kind == "fries":
+            rnd = random.Random(4)
+            for i in range(17):
+                x = -.095 + .19 * (i % 6) / 5
+                box("fry", (.032, .032, .24), (x, -.035 + .035 * (i // 6), .10 + rnd.uniform(-.02, .05)), gold, .006, rot=(rnd.uniform(-.12, .12), x * 1.6 + rnd.uniform(-.08, .08), 0), parent=e)
     elif kind == "hotdog":
         for q in (-1, 1):
             ball("bun", (.24, .06, .075), paint((.80, .44, .14), .55), (0, .045 * q, -.02), e, 28, 2.6)
@@ -1269,7 +1322,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("recap", "phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "burntpan", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "pencil", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker", "locker", "eggs", "bus")
+THINGS = ("recap", "phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "burntpan", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "pencil", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker", "locker", "eggs", "bus", "fry", "fries", "friesbox")
 
 
 class Dog:

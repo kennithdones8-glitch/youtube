@@ -448,6 +448,11 @@ class Person:
         for q in (-1, 1):
             e = ball("ear", (.060, .078, .100), self.skin, (q * .455, .03, -.05), self.head, 20)
             e.rotation_euler = (0, q * .15, 0)
+        self.puffs = []
+        if self.c.get("stuffed"):  # a whole lunch behind each cheek
+            for q in (-1, 1):
+                o = ball("puff", (.215, .215, .185), self.skin, (q * .280, self.fy(.24, -.20) + .150, -.205), self.head, 40, 2.2)
+                self.puffs.append((q, o, o.scale.copy()))
         nose = plastic("nose_" + self.c["skin"], tuple(min(1, x * k) for x, k in zip(SKIN[self.c["skin"]], (1.06, .90, .86))), .55, .05, 0, .18)
         ball("nose", (.052, .055, .050), nose, (0, self.fy(0, -.080) - .024, -.080), self.head, 20)
         lidline = plastic("lidline", (.085, .018, .014), .6, 0)
@@ -779,6 +784,9 @@ class Person:
                         kb[k].slider_max = 2
                     kb[k].value = lips[k]
                     kb[k].keyframe_insert("value", frame=f)
+            for q, o, size in self.puffs:  # chewing, first on one side and then on the other
+                k = .07 * math.sin(t * 13 + q * .9)
+                _key(o, "scale", Vector((size.x * (1 + k), size.y * (1 + k), size.z * (1 - k))), f)
             self.limbs(Q, f, seat, b1, emph, walk, jump, cr, hz, act)
 
     def limbs(self, Q, f, seat, b1, emph, walk, jump, cr, hz, act=""):
