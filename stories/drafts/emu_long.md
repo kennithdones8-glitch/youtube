@@ -36,7 +36,7 @@ But the emus didn't stop. So within a week, the army was sent back. This time th
 So what finally worked? Not the army. The government paid local people for every emu they hunted themselves. In six months of 1934, they claimed more than 57,000. And then there were fences. Western Australia still has one today. It's more than 1,000 miles long, and one of its jobs is keeping out emus.
 
 **11. The last twist (3:58)** *A gold coin with the coat of arms. The emu on it blinks. Milo meows.*
-And here's the best part. Look at Australia's coat of arms. There's a kangaroo, and right beside it, an emu. It was already there in 1932. Australia had gone to war with its own national symbol. And the bird won.
+And here's the best part. Look at Australia's coat of arms. There's a kangaroo, and right beside it, an emu. It was already there in 1932. Australia had gone to war with the bird on its own coat of arms. And the bird won.
 
 ## Where the facts come from
 - Emu War, Wikipedia: https://en.wikipedia.org/wiki/Emu_War (dates, guns, bullets, three men, target practice, hats, cameraman, dam, truck, 986 and 9,860, "highly disputed", bounties)
