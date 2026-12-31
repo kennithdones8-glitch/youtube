@@ -1,6 +1,6 @@
 # Australia Sent Soldiers to Fight Birds. The Birds Won.
 
-First 4-minute video, filmed wide. Script APPROVED by the owner on 2026-12-30. Built scene by scene: the owner approves the look of each scene before the next one starts.
+First 4-minute video, filmed wide. Script APPROVED by the owner on 2026-12-30. Built scene by scene. On 2026-12-31 the owner said to keep building at the same quality, so each scene is shown but nobody waits for an OK.
 People will send this to a friend because a real army really lost to birds, and it keeps getting worse.
 
 ## Script
