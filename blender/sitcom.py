@@ -246,6 +246,10 @@ def build(spec):
             p.root.location.z = (seat or 0) + lift
             crew[who] = p
             continue
+        if m.get("glance"):  # [where they look first, the second at which they turn]
+            t0, at = m["glance"]
+            first = face(t0) if t0 in spots else cam.location.copy() if t0 == "camera" else Vector((x - .3, y - 1.2, .1))
+            look = lambda f, a=first, b=look or cam.location.copy(), at=at + .04 * (i % 4): a.lerp(b, st.smooth(min(1, max(0, (f / fps - at) / .17))))  # noqa: E731
         extra = {k: m[k] for k in ("hat", "apron", "hatcol", "glasses", "stache", "tie", "top", "gown", "style", "shaved", "swole") if m.get(k) is not None}
         if m.get("wears") and "top" not in extra:  # another shirt than last time
             extra["top"] = (people.CAST[who]["top"][0], tuple(m["wears"]))
@@ -288,7 +292,7 @@ def build(spec):
             o.parent = p.chest
             if m["prop"] == "pencil":  # in the right hand, point down on the paper, going along with it
                 curves = [fc for fc in p.hand[-1].animation_data.action.fcurves if fc.data_path == "location"]
-                o.rotation_euler = (math.pi - .55, -.45, 0) if m.get("act") == "erase" else (.40, -.45, 0)  # the pink end down to rub something out
+                o.rotation_euler = (math.pi - .55, -.45, 0) if m.get("act") in ("erase", "panic", "rub") else (.40, -.45, 0)  # the pink end down to rub something out
                 for f in range(n):
                     o.location = Vector([fc.evaluate(f) for fc in curves]) + Vector((-.02, -.09, .10))
                     o.keyframe_insert("location", frame=f)

@@ -40,10 +40,10 @@ PLACES = {"living_room": "Jay's living room", "bedroom": "Jay's bedroom with his
 WHERE = {"living_room": ["roommate", "party", "gift", "couch", "movie", "santa", "dog", "resolution"], "bedroom": ["game", "gaming", "controller", "sleep", "night", "monitor", "phone", "text"], "kitchen": ["mom", "cook", "dinner", "food", "thanksgiving", "family", "recipe"],
          "burger": ["job", "boss", "work", "restaurant", "customer", "hired", "fired", "manager"], "classroom": ["school", "teacher", "test", "homework", "class", "project", "principal"], "store": ["shopping", "store", "buy", "black friday", "sale", "money"],
          "street": ["neighbor", "police", "halloween", "dog", "house", "delivery"], "car": ["drive", "driving", "car", "road", "trip", "uber"], "gym": ["basketball", "coach", "sport", "sports", "team", "workout", "dunk"], "hallway": ["locker", "hallway", "crush", "late"]}
-ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "knees", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "bonk")
+ACTS = ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "knees", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "bonk", "write", "erase", "panic", "rub", "yell")
 ROOM = ("dance", "spin", "backflip", "fall", "down", "faint", "sneak", "enter", "leave", "walk", "run", "dribble", "shoot")  # what nobody can do in a chair or behind a counter
 MOODS = ("neutral", "happy", "angry", "smug", "sad", "shocked", "deadpan", "nervous", "evil", "disgust", "proud", "dazed")
-THINGS = ("recap", "phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "burntpan", "mic", "baby", "slice", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker", "locker", "eggs", "bus", *(f"score{n}" for n in range(11)))
+THINGS = ("recap", "phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "burntpan", "mic", "baby", "slice", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "pencil", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker", "locker", "eggs", "bus", *(f"score{n}" for n in range(11)))
 HITS = ("pop", "whoosh", "boing", "ding", "glass", "thud", "womp", "scratch", "crickets", "drum", "cash", "sting", "crowd")
 SELF = {"jay": "nervous", "moose": "happy", "nia": "deadpan", "pip": "happy", "mom": "neutral", "boss": "sad", "teacher": "deadpan", "officer": "deadpan", "coach": "proud", "ollie": "nervous", "tony": "smug", "nana": "happy", "biscuit": "deadpan"}
 # what people wear changes from story to story; their faces, hair and glasses never do
@@ -405,7 +405,7 @@ def perform(shots, out, lead=.05, tail=.55, waves=None, loud=False):
     return len(x) / SR, words, matched, [round(float(v), 2) for v in env]
 
 
-DOES = {"explain": "talks with both hands", "point": "points", "shrug": "shrugs", "facepalm": "puts a hand over the face", "headgrab": "grabs their head", "crossed": "stands with crossed arms", "hips": "stands with hands on hips", "cheer": "cheers", "laugh": "laughs", "wave": "waves", "walk": "walks", "run": "runs", "hold": "holds {}", "phone": "looks at a phone", "lean": "leans in close", "stomp": "stomps", "cower": "ducks away",
+DOES = {"write": "writes", "erase": "erases an answer", "panic": "freezes, then erases an answer", "rub": "slowly erases an answer", "yell": "leans over and yells", "explain": "talks with both hands", "point": "points", "shrug": "shrugs", "facepalm": "puts a hand over the face", "headgrab": "grabs their head", "crossed": "stands with crossed arms", "hips": "stands with hands on hips", "cheer": "cheers", "laugh": "laughs", "wave": "waves", "walk": "walks", "run": "runs", "hold": "holds {}", "phone": "looks at a phone", "lean": "leans in close", "stomp": "stomps", "cower": "ducks away",
         "think": "thinks", "zip": "zips their mouth shut", "knees": "drops to the knees", "stare": "stares without blinking", "blink": "blinks slowly", "dance": "dances", "spin": "spins", "backflip": "does a backflip", "fall": "falls over", "down": "lies on the floor", "faint": "faints", "flex": "flexes", "sneak": "sneaks", "enter": "walks in", "leave": "walks out", "score": "holds up a score card", "dribble": "dribbles the ball", "shoot": "shoots the ball",
         "lift": "lifts {} over their head", "five": "gives a high five", "bonk": "gets a ball in the face"}
 FEELS = {"happy": "happy", "angry": "angry", "smug": "smug", "sad": "sad", "shocked": "shocked", "deadpan": "with a blank face", "nervous": "nervous", "evil": "with an evil grin", "disgust": "disgusted", "proud": "proud", "dazed": "dazed"}
@@ -471,7 +471,7 @@ def spec(st, jid, s, **kw):
     talk = nar["talk"][a:a + n] or [0]
     cast = [{**{k: v for k, v in m.items() if k != "speaks"}, **({"talk": talk, **({"lips": nar["lips"][a:a + n]} if nar.get("lips") else {})} if m.get("speaks") else {})} for m in s["cast"]]
     w = c["render_width"]
-    step = 1 if s.get("play") or any(m["act"] in ("backflip", "spin", "fall", "dribble", "shoot", "dance", "wave") for m in cast) else c["frame_step"]  # too fast to fill in the frames between
+    step = 1 if s.get("play") or any(m["act"] in ("backflip", "spin", "fall", "dribble", "shoot", "dance", "wave", "erase", "panic", "yell") for m in cast) else c["frame_step"]  # too fast to fill in the frames between
     samples = ((st.out(jid, "previews") or {}).get("samples") or {}).get(s["id"], c["samples"])
     samples = min(samples, 3)  # smooth clay needs no more: half the time of six, and nobody can tell them apart (compared side by side)
     plan = parts(n, [[0, "main"]], step, w, samples, s["start"] < .5, c["crisp"])
@@ -479,7 +479,7 @@ def spec(st, jid, s, **kw):
         plan = [[0, 16, 1, *plan[0][3:]], [16, *plan[0][1:]]]
     elif step > 1 and len(plan) == 1 and n <= 40 and any(m["act"] == "headgrab" for m in cast):
         plan = [[0, n, 1, *plan[0][3:]]]
-    return {"template": "sitcom", "place": s["place"], "night": s["night"], "season": s["season"], "params": s["params"], "item": s.get("item"), "cast": cast, "camera": s["camera"], "hearts": s.get("hearts"), "play": s.get("play"), "seed": s["seed"], "frames": n, "fps": fps, "step": step,
+    return {"template": "sitcom", "place": s["place"], "night": s["night"], "season": s["season"], "params": s["params"], "item": s.get("item"), "cast": cast, "camera": s["camera"], "hearts": s.get("hearts"), "play": s.get("play"), **({"class": s["class"]} if s.get("class") else {}), "seed": s["seed"], "frames": n, "fps": fps, "step": step,
             "width": w, "height": w * 16 // 9, "samples": samples, "engine": c["engine"], "cuts": [[0, "main"]], "parts": plan, **kw}
 
 
