@@ -1065,6 +1065,20 @@ def _still(t, d, b1, b2, e):
     return {}
 
 
+def _write(t, d, b1, b2, e):  # head down over a test, small quick strokes
+    return {"handR": (.10 + .035 * math.sin(t * 1.7), -.46 + .010 * math.sin(t * 13), .27 + .008 * math.sin(t * 17), .8, .3, -.6), "handL": (.20, -.42, .25, .9, .3, -.5), "chest": (.10, 0, 0), "head": (.20, .02 * math.sin(t * 1.7), 0)}
+
+
+def _erase(t, d, b1, b2, e):  # rubbing an answer out as if somebody is chasing them
+    r = math.sin(t * 24)
+    return {"handR": (.10 + .075 * r, -.47, .27, .8, .3, -.6), "handL": (.20, -.42, .25, .9, .3, -.5), "chest": (.14, 0, .025 * r), "head": (.20, 0, .02 * r)}
+
+
+def _yell(t, d, b1, b2, e):  # leans over to the next desk with a hand at the mouth, as if this were a whisper
+    k = ease(t, .02, .22)
+    return {"chest": (.06 * k, .22 * k, .20 * k), "handL": mix((.20, -.42, .25), (.33, -.40, .66), k) + (.9, .2, -.6), "handR": (.17, -.42, .25, .9, .3, -.5), "head": (-.08 * k, .05 * e, 0)}
+
+
 ACTS = {k[1:]: v for k, v in list(globals().items()) if k.startswith("_") and k[1:] in
-        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "knees", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver", "bonk")}
+        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "knees", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver", "bonk", "write", "erase", "yell")}
 BIG = ("dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "walk", "run", "cheer", "dribble", "shoot")  # moves that need the whole body in the picture

@@ -425,6 +425,12 @@ def classroom(c):
             marks[f"seat{i + 1}"] = (x, y - .05, 0, .60)
         else:
             marks[f"seat{i + 1}"] = (x, y - .05, 0, .60)
+    if c.get("exam"):  # everybody has the same test in front of them
+        for i, (x, y, _) in enumerate(sets):
+            a = (-.10, .07, -.05, .12, -.08)[i]
+            box("test", (.42, .36, .006), (x, y - .62, .960), paint((.93, .91, .84), .9, 0), 0, rot=(0, 0, a))
+            for k in range(4):
+                box("testline", (.30 - .07 * (k % 2), .022, .004), (x - .02, y - .50 - .075 * k, .966), paint((.20, .22, .34), .9, 0), 0, rot=(0, 0, a))
     if c.get("gum"):  # the teacher's chair, and what somebody left on it
         chair(0, -1.75, 0, (.10, .22, .34), h=.62)
         pink = paint((.95, .22, .50), .22, .5)
@@ -433,7 +439,7 @@ def classroom(c):
             ball("gum", (.06, .05, .035), pink, (.02 + r * math.cos(a), -1.86 + r * .8 * math.sin(a), .69), seg=18)
         st.tube("strand", [(.02, -1.86, .72), (.05, -1.88, .84), (.03, -1.90, .95)], .014, pink)
     marks.update({"left": (-.66, -1.75, 20, None), "right": (.66, -1.75, -20, None), "center": (0, -1.5, 0, None), "back": (-1.75, -1.15, 24, None), "far": (1.8, -1.25, -24, None), "front": (0, -2.7, 0, None), "beside": (-.24, -1.6, 6, None), "teacher": (1.5, -1.5, -20, None), "floor": (1.5, -2.3, -25, None)})
-    return dict(marks=marks, sets=sets, crowd=[("lady", "seat1"), ("guy", "seat3"), ("kid", "seat4")], wide=((0, -7.6, 1.65), (0, 0, 1.40), 34), tree=(-3.3, 1.8), hang=(2.42, 3.75), gifts=(-3.0, 1.0),
+    return dict(marks=marks, sets=sets, crowd=[("lady", "seat1"), ("guy", "seat5" if c.get("exam") else "seat3"), ("kid", "seat4")], wide=((0, -7.6, 1.65), (0, 0, 1.40), 34), tree=(-3.3, 1.8), hang=(2.42, 3.75), gifts=(-3.0, 1.0),
                 views={"look": ((.55, -4.1, 1.75), (0, -1.75, .78), 40)} if c.get("gum") else {})
 
 
@@ -1053,6 +1059,10 @@ def prop(kind, hand=None):
             ball("heart", .022, paint(GOLD, .5), (x, y, z + .02), e, 10)
         for i in range(5):
             ball("leaf", (.07, .03, .05), paint((.10, .34, .10), .7), (.16 * math.cos(1.25 * i), .14 * math.sin(1.25 * i), .03), e, 12)
+    elif kind == "pencil":  # a yellow one with a pink eraser
+        capsule("pencil", .016, .016, .24, paint((.95, .62, .06), .45), e).location = (0, 0, .12)
+        ball("eraser", (.020, .020, .024), paint((.92, .36, .42), .7), (0, 0, .13), e, 14)
+        ball("lead", (.010, .010, .026), paint(BLACK, .5), (0, 0, -.13), e, 12)
     elif kind == "pen":
         o = capsule("pen", .022, .012, .26, paint((.04, .12, .42), .35, .3), e)
         o.location = (0, 0, .13)
@@ -1259,7 +1269,7 @@ def prop(kind, hand=None):
     return e
 
 
-THINGS = ("recap", "phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "burntpan", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker", "locker", "eggs", "bus")
+THINGS = ("recap", "phone", "burger", "paper", "gift", "controller", "money", "box", "cup", "trophy", "monitor", "plate", "burntpan", "mic", "baby", "slice", "score", "basketball", "brownie", "keys", "remote", "hotdog", "bag", "pen", "pencil", "flowers", "mug", "dish", "clippers", "can", "charger", "bike", "barbell", "backpack", "note", "volcano", "photo", "upsidedown", "menu", "marker", "locker", "eggs", "bus")
 
 
 class Dog:

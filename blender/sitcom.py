@@ -201,7 +201,7 @@ def build(spec):
             x, y, yaw, seat = marks[at]
             spots[who], size[who] = (x, y, math.radians(yaw), seat, 0), people.CAST[who]["size"]
             crew_look = shot.get("on")
-            spec["cast"].append({"who": who, "at": at, "act": "idle", "mood": "deadpan", "look": crew_look})
+            spec["cast"].append({"who": who, "at": at, "act": "idle", "mood": "deadpan", "look": crew_look, **(spec.get("class") or {})})
     hidden = set(spots) if kind in info.get("views", {}) else set()
     if kind in ("close", "low", "board"):  # whoever would stand in front of the lens steps out of this cut
         a, b = Vector((pos.x, pos.y)), Vector(spots[on][:2])
@@ -286,6 +286,13 @@ def build(spec):
         elif m.get("prop"):
             o = places.prop(m["prop"])
             o.parent = p.chest
+            if m["prop"] == "pencil":  # in the right hand, point down on the paper, going along with it
+                curves = [fc for fc in p.hand[-1].animation_data.action.fcurves if fc.data_path == "location"]
+                o.rotation_euler = (math.pi - .55, -.45, 0) if m.get("act") == "erase" else (.40, -.45, 0)  # the pink end down to rub something out
+                for f in range(n):
+                    o.location = Vector([fc.evaluate(f) for fc in curves]) + Vector((-.02, -.09, .10))
+                    o.keyframe_insert("location", frame=f)
+                continue
             one = m["prop"] in ("phone", "mic", "cup", "burger", "money", "slice", "flowers", "keys", "remote", "hotdog", "bag", "mug")
             if m["prop"] == "bus":  # carried over the head, a little askew
                 for f in range(n):
