@@ -785,7 +785,8 @@ class Person:
                     kb[k].value = lips[k]
                     kb[k].keyframe_insert("value", frame=f)
             for q, o, size in self.puffs:  # chewing, first on one side and then on the other
-                k = .07 * math.sin(t * 13 + q * .9)
+                how = self.c["stuffed"]  # chew: all the time; once: caught, and then one slow bite; still: not at all
+                k = .07 * math.sin(t * 13 + q * .9) if how in (1, "chew") else .11 * math.sin(math.pi * min(1, max(0, (t - 1.35) / .38))) if how == "once" else 0
                 _key(o, "scale", Vector((size.x * (1 + k), size.y * (1 + k), size.z * (1 - k))), f)
             self.limbs(Q, f, seat, b1, emph, walk, jump, cr, hz, act)
 
@@ -903,6 +904,11 @@ def _run(t, d, b1, b2, e):
 
 def _hold(t, d, b1, b2, e):  # something in both hands, in front of the chest
     return {"handR": (.13, -.42, .20 + .02 * b1, 1, .1, -.6), "handL": (.13, -.42, .20 + .02 * b1, 1, .1, -.6), "head": (.04, 0, 0)}
+
+
+def _sip(t, d, b1, b2, e):  # brings the straw up to the mouth and drinks
+    k = ease(t, .55, .85)
+    return {"handR": (.13, -.42, .25 + .02 * k, 1, .1, -.6), "handL": (.13, -.42, .25 + .02 * k, 1, .1, -.6), "head": (.04 + .05 * k, 0, 0), "mouth": {"A": 0, "E": 0, "O": .14 * k, "Smile": 0, "Frown": 0}}
 
 
 def _phone(t, d, b1, b2, e):
@@ -1104,5 +1110,5 @@ def _yell(t, d, b1, b2, e):  # leans over to the next desk with a hand at the mo
 
 
 ACTS = {k[1:]: v for k, v in list(globals().items()) if k.startswith("_") and k[1:] in
-        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "knees", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver", "bonk", "write", "erase", "panic", "rub", "yell")}
+        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "knees", "stare", "blink", "still", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver", "bonk", "write", "erase", "panic", "rub", "yell", "sip")}
 BIG = ("dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "walk", "run", "cheer", "dribble", "shoot")  # moves that need the whole body in the picture

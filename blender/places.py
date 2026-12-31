@@ -383,7 +383,7 @@ def burger(c):
         seats = {"seat1": (-.58, -1.07, 13, .62), "seat2": (.58, -1.07, -13, .62)}
         spot = (.36, -1.80, .955)
         more = dict(tray=spot, views={"tray": ((.42, -4.2, 2.35), (.42, -1.76, 1.02), 58)})
-        tray(c.get("tray"), spot)
+        tray(c.get("tray"), spot, c.get("frames", 60))
     return dict(**more, marks={**seats, "left": (-.85, -.95, 26, None), "right": (.85, -.95, -26, None), "center": (0, -1.0, 0, None), "back": (-.35, 1.15, 0, None), "far": (1.25, 1.15, -6, None), "front": (0, -2.1, 0, None),
                        "behind": (0, 1.15, 0, None), "till": (1.2, 1.15, -8, None), "floor": (.05, -1.65, -6, None)}, high={"behind": .22, "till": .22, "back": .22, "far": .22},
                 wide=((0, -7.6, 2.0), (0, 0, 1.36), 42), tree=(-2.75, -.6), hang=(2.42, 4.9), gifts=(-2.2, -1.2), top=(0, .1, 1.21))
@@ -996,18 +996,22 @@ def card(text, e, w=.98, h=.84):
         words(r, fit(r, each * .92), (0, -.020, h * (.5 - top) - each * (i + .5)), paint((.80, .10, .03) if i == len(rows) - 1 else (.03, .07, .22), .7, 0), parent=e, depth=.002)
 
 
-def tray(what, at):
-    """Lunch on a red tray. what: full (a burger, fries and a drink), going (the burger is gone already, and the fries are on their way), empty (somebody was quick), nodrink (empty, and the drink is in somebody's hands), or nothing at all."""
+def tray(what, at, n=60):
+    """Lunch on a tray. what: lands (full, and put down hard in the first moment), full (a burger, fries and a drink), going (the burger is gone already, and the fries are on their way), empty (somebody was quick), nodrink (empty, and the drink is in somebody's hands), or nothing at all."""
     if not what:
         return
     e = st.empty("tray", at)
+    if what == "lands":
+        for f in range(5):
+            st.key(e, "location", f, (at[0], at[1], at[2] + .20 * (1 - min(1, f / 3)) ** 1.5))
     dark = paint((.10, .11, .13), .45, .2)
     box("traybase", (.98, .52, .025), (0, 0, 0), dark, .012, parent=e)
     for x, y, w, d in ((0, .25, .98, .03), (0, -.25, .98, .03), (-.475, 0, .03, .52), (.475, 0, .03, .52)):
         box("trayrim", (w, d, .055), (x, y, .018), dark, .012, parent=e)
     box("liner", (.80, .40, .004), (0, 0, .016), paint((.93, .90, .82), .85, 0), 0, rot=(0, 0, .05), parent=e)
     things = [("cup", (.33, .03, .20), 1.0)] if what != "nodrink" else []
-    if what == "full":
+    lands = what == "lands"
+    if what in ("full", "lands"):
         things += [("burger", (-.27, -.02, .16), .95), ("fries", (.05, .02, .15), 1.0)]
     elif what == "going":
         things += [("fries", (-.27, .02, .15), 1.0)]
@@ -1022,6 +1026,15 @@ def tray(what, at):
     for kind, loc, k in things:
         o = prop(kind)
         o.parent, o.location, o.scale = e, loc, (k,) * 3
+        if lands:  # everything hops when the tray hits the table
+            for f in range(min(n, 16)):
+                u = max(0.0, (f - 3) / 9)
+                st.key(o, "location", f, (loc[0], loc[1], loc[2] + (.055 * math.sin(math.pi * u) if u < 1 else 0)))
+        if kind == "fries" and what == "going":  # somebody out of the picture pulls them over, in two tugs
+            for f in range(n):
+                t = f / 30
+                x = .10 * st.smooth(min(1, max(0, (t - .75) / .18))) + .75 * st.smooth(min(1, max(0, (t - 1.45) / .40)))
+                st.key(o, "location", f, (loc[0] - x, loc[1], loc[2]))
         if kind == "friesbox":  # tipped over
             o.rotation_euler = (math.pi / 2 - .1, 0, .5)
 
