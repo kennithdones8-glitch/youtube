@@ -662,8 +662,9 @@ class Person:
             o.rotation_euler = (.22, 0, 0)
 
     # ------------------------------------------------ acting
-    def perform(self, frames, fps, at, yaw, seat=None, mood="neutral", act="idle", look=None, talk=None, prop=None, seed=1, start=0.0, tears=False, path=None, pose=None, front=0.0, lips=None):
-        """at: (x, y); yaw 0 faces the camera, + turns to screen right. seat: height of what they sit on. look: a point, or None for the lens.
+    def perform(self, frames, fps, at, yaw, seat=None, mood="neutral", act="idle", look=None, talk=None, prop=None, seed=1, start=0.0, tears=False, path=None, pose=None, front=0.0, lips=None, shout=False):
+        """shout: the mouth goes as wide as it can.
+        at: (x, y); yaw 0 faces the camera, + turns to screen right. seat: height of what they sit on. look: a point, or None for the lens.
         talk: mouth opening for every frame, 0 to 1. path, pose: where they are and what their body does at a moment, for a game that is really played.
         lips: one letter for every frame, the shape of what is said then: A, E, O wide or round, M closed, . nothing.
         front: the direction of the lens, when it is not in front of the room."""
@@ -762,6 +763,8 @@ class Person:
                 c = says[min(f, len(says) - 1)]
                 o = .35 + .65 * loud  # a vowel opens the mouth even when it is said softly
                 w.update({"A": o * .15, "E": o * .15, "O": 0} if c == "." else {"A": 0, "E": 0, "O": 0} if c == "M" else {k: (o if k == c else 0) * (.85 if k == "A" else .95) for k in "AEO"})
+            if shout and loud > .05:
+                w.update(A=max(w["A"] * 1.75, 1.0 * loud), E=w["E"] * .8, O=w["O"] * 1.1, Smile=0, Frown=0)
             if mood == "shocked" and loud < .1:
                 w["O"] = .75
             if mood in ("happy", "evil", "proud") and loud < .1 and act in ("laugh", "cheer"):
@@ -772,6 +775,8 @@ class Person:
                 if f == 0:
                     lips[k] = x
                 for kb in self.keys:
+                    if shout:
+                        kb[k].slider_max = 2
                     kb[k].value = lips[k]
                     kb[k].keyframe_insert("value", frame=f)
             self.limbs(Q, f, seat, b1, emph, walk, jump, cr, hz, act)

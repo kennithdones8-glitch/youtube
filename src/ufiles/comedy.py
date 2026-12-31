@@ -475,9 +475,9 @@ def spec(st, jid, s, **kw):
     samples = ((st.out(jid, "previews") or {}).get("samples") or {}).get(s["id"], c["samples"])
     samples = min(samples, 3)  # smooth clay needs no more: half the time of six, and nobody can tell them apart (compared side by side)
     plan = parts(n, [[0, "main"]], step, w, samples, s["start"] < .5, c["crisp"])
-    if step > 1 and len(plan) == 1 and n > 40 and (s["camera"].get("move") == "crash" or any(m["act"] in ("explain", "headgrab") for m in cast)):  # arms fly up in the first half second: every frame is real, or they smear
+    if step > 1 and len(plan) == 1 and n > 40 and (s["camera"].get("move") == "crash" or any(m["act"] in ("explain", "headgrab", "facepalm") for m in cast)):  # arms fly up in the first half second: every frame is real, or they smear
         plan = [[0, 16, 1, *plan[0][3:]], [16, *plan[0][1:]]]
-    elif step > 1 and len(plan) == 1 and n <= 40 and any(m["act"] == "headgrab" for m in cast):
+    elif step > 1 and len(plan) == 1 and n <= 40 and any(m["act"] in ("headgrab", "facepalm") for m in cast):
         plan = [[0, n, 1, *plan[0][3:]]]
     return {"template": "sitcom", "place": s["place"], "night": s["night"], "season": s["season"], "params": s["params"], "item": s.get("item"), "cast": cast, "camera": s["camera"], "hearts": s.get("hearts"), "play": s.get("play"), **({"class": s["class"]} if s.get("class") else {}), "seed": s["seed"], "frames": n, "fps": fps, "step": step,
             "width": w, "height": w * 16 // 9, "samples": samples, "engine": c["engine"], "cuts": [[0, "main"]], "parts": plan, **kw}

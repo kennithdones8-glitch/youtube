@@ -261,7 +261,7 @@ def build(spec):
                 more.update(path=lambda t, w=who: game.way(w, t), pose=lambda t, w=who: game.pose(w, t))
             look = (lambda f, w=who: face_of(game.on if w != game.on else game.by, f / fps)) if not game.ball else lambda f, w=who: (plays.HOOP if w == game.by and game.kind != "cross" else face_of(game.by, f / fps) if w == game.on and f / fps < game.go else game.ball(f / fps))  # noqa: E731
         act = "fiver" if m.get("act") == "five" and x > 0 else m.get("act", "idle")  # with the hand on the side of the other one
-        p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), act, look, m.get("talk"), lips=m.get("lips"), seed=spec.get("seed", 1) + i, tears=bool(m.get("tears")), **more)
+        p.perform(n, fps, (x, y), yaw, seat, m.get("mood", "neutral"), act, look, m.get("talk"), lips=m.get("lips"), shout=bool(m.get("shout")), seed=spec.get("seed", 1) + i, tears=bool(m.get("tears")), **more)
         if lift:
             for fc in p.root.animation_data.action.fcurves:
                 if fc.data_path == "location" and fc.array_index == 2:
