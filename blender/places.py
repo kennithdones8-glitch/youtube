@@ -541,7 +541,7 @@ def street(c):
         family_car(-1.95, .75)
     if c.get("jar"):  # what fell out on the way
         red = paint((.62, .05, .02), .25, .5)
-        x, y = c["jar"]
+        x, y, old = *c["jar"], set(bpy.data.objects)
         ball("sauce", (.34, .25, .020), red, (x, y, .012), seg=36)
         for i, (a, b, r) in enumerate(((.38, .10, .10), (-.36, -.10, .13), (.10, -.30, .09), (-.16, .26, .08), (.52, -.12, .05), (-.54, .06, .05))):
             ball("splat", (r, r * .8, .016), red, (x + a, y + b, .010), seg=20)
@@ -550,6 +550,23 @@ def street(c):
         for i in range(7):
             a = i * .95
             st.mesh_obj("shard", [(0, 0, 0), (.09, .01, .01), (.03, .02, .10)], [(0, 1, 2)], paint((.75, .92, .92), .06, .8), False).location = (x + (.16 + .05 * (i % 3)) * math.cos(a), y + .17 * math.sin(a), .02)
+        if at := c.get("crash"):  # the second at which it hits the ground; until then it is still a whole jar
+            hit, glass = round(at * 30), paint((.70, .85, .85), .08, .8)
+            for o in set(bpy.data.objects) - old:
+                size = o.scale.copy()
+                for f, k in ((0, .001), (hit - 1, .001), (hit + (3 if o.name.startswith(("sauce", "splat")) else 1), 1)):
+                    o.scale = size * k
+                    o.keyframe_insert("scale", frame=f)
+            e = st.empty("wholejar", (x, y, .75))
+            ball("jar", (.10, .10, .13), red, (0, 0, 0), e, 24, 3)
+            ball("jartop", (.088, .088, .03), paint((.90, .75, .15), .3, .4), (0, 0, .14), e, 24, 4)
+            for f in range(0, hit + 2):
+                k = max(0, f - (hit - 11)) / 11
+                e.location.z, e.rotation_euler = .80 - .68 * min(1, k * k), (1.9 * k, .6 * k, 0)
+                e.scale = (1, 1, 1) if hit - 11 <= f < hit else (.001, .001, .001)
+                e.keyframe_insert("location", frame=f)
+                e.keyframe_insert("rotation_euler", frame=f)
+                e.keyframe_insert("scale", frame=f)
     if c.get("heap"):  # all of it, on the ground, at once
         rnd = random.Random(4)
         for i in range(17):
@@ -560,8 +577,28 @@ def street(c):
             e.rotation_euler = (rnd.uniform(-.15, .15), rnd.uniform(-.25, .25), rnd.uniform(-1.5, 1.5))
             if i % 4 == 1:
                 e.rotation_euler.x, e.location.z = -1.35, .17
-        for i in range(9):
-            ball("orange", .065, paint((.95, .42, .03), .5), (c["heap"][0] + rnd.uniform(-1.25, 1.25), c["heap"][1] - rnd.uniform(.55, 1.05), .065), seg=18)
+            if at := c.get("drop"):  # let go of at this second: they fall from his arms and bounce once
+                end, turn = e.location.copy(), e.rotation_euler.copy()
+                up = Vector((c["heap"][0] + (-1 if i % 2 else 1) * (.35 + .05 * (i % 5)), c["heap"][1] + .25, .55 + .06 * (i % 4)))
+                for f in range(0, c.get("frames", 60) + 1):
+                    u = (f / 30 - at - .012 * i) / .30
+                    k = min(1, max(0, u))
+                    hop = .10 * math.sin(math.pi * min(1, (u - 1) / .6)) if u > 1 else 0
+                    e.location = (up.x + (end.x - up.x) * k, up.y + (end.y - up.y) * k, up.z + (end.z - up.z) * k * k + hop)
+                    e.rotation_euler = [a * k for a in turn]
+                    e.keyframe_insert("location", frame=f)
+                    e.keyframe_insert("rotation_euler", frame=f)
+        for i in range(9):  # oranges roll away
+            o = ball("orange", .065, paint((.95, .42, .03), .5), (c["heap"][0] + rnd.uniform(-1.25, 1.25), c["heap"][1] - rnd.uniform(.55, 1.05), .065), seg=18)
+            if at := c.get("drop"):
+                end = o.location.copy()
+                for f in range(0, c.get("frames", 60) + 1):
+                    k = max(0, f / 30 - at - .22)
+                    w = 1 - math.exp(-k * 2.2)
+                    o.location = (c["heap"][0] + (end.x - c["heap"][0]) * (.35 + .65 * w), c["heap"][1] - .2 + (end.y - c["heap"][1] + .2) * w, .065)
+                    o.scale = (1, 1, 1) if k > 0 else (.001, .001, .001)
+                    o.keyframe_insert("location", frame=f)
+                    o.keyframe_insert("scale", frame=f)
     if c.get("sign"):  # not a house today
         box("signboard", (2.9, .10, .72), (.6, 3.78, 2.86), paint((.04, .16, .34), .4, .2), .03)
         words(c["sign"], .46, (.6, 3.71, 2.86), paint((.95, .80, .40), .4))
