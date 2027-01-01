@@ -537,6 +537,8 @@ def street(c):
                 o.keyframe_insert("location", frame=f)
     if night:
         st.world_color((.012, .02, .07), 1.0)
+    if c.get("yard"):
+        front_yard(c)
     if c.get("car"):
         family_car(-1.95, .75)
     if c.get("jar"):  # what fell out on the way
@@ -561,9 +563,9 @@ def street(c):
             ball("jar", (.10, .10, .13), red, (0, 0, 0), e, 24, 3)
             ball("jartop", (.088, .088, .03), paint((.90, .75, .15), .3, .4), (0, 0, .14), e, 24, 4)
             for f in range(0, hit + 2):
-                k = max(0, f - (hit - 11)) / 11
-                e.location.z, e.rotation_euler = .80 - .68 * min(1, k * k), (1.9 * k, .6 * k, 0)
-                e.scale = (1, 1, 1) if hit - 11 <= f < hit else (.001, .001, .001)
+                k = max(0, f - (hit - 14)) / 14
+                e.location, e.rotation_euler = (x - .22 * (1 - min(1, k)), y, .95 - .80 * min(1, k * k)), (1.9 * k, .6 * k, 0)
+                e.scale = (1.35, 1.35, 1.35) if hit - 14 <= f < hit else (.001, .001, .001)
                 e.keyframe_insert("location", frame=f)
                 e.keyframe_insert("rotation_euler", frame=f)
                 e.keyframe_insert("scale", frame=f)
@@ -1162,6 +1164,196 @@ def hang_bags(p, count, n, fps, walking, neck=True):
         st.tube("strap", [(-.07, -.33, .30), (-.19, -.21, .47), (-.17, .02, .56), (.17, .02, .56), (.19, -.21, .47), (.07, -.33, .30)], .020, paint(SHOP[2], .38, .25), p.chest)
 
 
+def front_yard(c):
+    """Everything that makes the street in front of the house look lived in: nothing here is needed for a story, all of it is seen."""
+    rnd, n = random.Random(12), c.get("frames", 60)
+    white, stone, dark = paint(WHITE, .5), paint((.52, .50, .47), .85, 0), paint((.06, .06, .07), .6)
+    # the roof, one shingle at a time
+    tones = [paint(k, .85, 0) for k in ((.30, .075, .065), (.25, .060, .055), (.35, .095, .075), (.28, .085, .08))]
+    a = math.atan2(2.1, 1.9)
+    for r in range(13):
+        u = .03 + .075 * r
+        for i in range(19):
+            x = -3.15 + .41 * i + (.2 if r % 2 else 0)
+            if x < 4.35:
+                box("shingle", (.39, .25, .035), (x, 3.5 + 1.9 * u, 3.53 + 2.1 * u), rnd.choice(tones), .012, rot=(a - .07, 0, rnd.uniform(-.012, .012)))
+    st.tube("gutter", [(-3.2, 3.44, 3.47), (4.4, 3.44, 3.47)], .065, white)
+    st.tube("downpipe", [(4.15, 3.50, 3.45), (4.15, 3.80, 3.25), (4.15, 3.80, .15), (4.15, 3.62, .06)], .05, white)
+    box("fascia", (7.5, .05, .16), (.6, 3.53, 3.37), white, .01)
+    brick = paint((.45, .17, .11), .9, 0)
+    box("chimney", (.62, .62, 1.5), (2.9, 5.1, 5.6), brick, .02)
+    box("chimneytop", (.76, .76, .14), (2.9, 5.1, 6.36), stone, .03)
+    # around the door
+    for x in (.02, 1.18):
+        box("doorpost", (.13, .14, 2.3), (x, 3.85, 1.30), white, .02)
+    box("doorhead", (1.42, .18, .15), (.6, 3.84, 2.47), white, .02)
+    for z, h in ((1.78, .62), (.78, .62)):
+        for x in (.38, .82):
+            box("doorpanel", (.30, .03, h), (x, 3.805, z), paint((.035, .20, .24), .4, .3), .02)
+    box("letterslot", (.26, .03, .06), (.6, 3.785, 1.27), paint(GOLD, .3, .4), .01)
+    words("24", .20, (1.42, 3.82, 1.98), paint((.05, .05, .06), .4))
+    box("lampplate", (.10, .05, .22), (-.24, 3.86, 2.05), dark, .02)
+    ball("porchlamp", (.085, .085, .12), st.glow("porch", (1, .80, .45), 1.5), (-.24, 3.74, 2.03), seg=20)
+    ball("lampcap", (.10, .10, .035), dark, (-.24, 3.74, 2.15), seg=20)
+    box("mat", (.95, .50, .035), (.6, 3.28, .215), paint((.33, .19, .09), .95, 0), .01)
+    words("HI", .22, (.6, 3.26, .236), paint((.05, .04, .03), .9), rot=(0, 0, 0))
+    clay_, leaf = paint((.60, .24, .11), .8), paint((.07, .33, .08), .8, 0)
+    petals = [paint(k, .6) for k in ((.90, .12, .20), (.96, .62, .05), (.80, .30, .75), (.93, .90, .84))]
+    for x in (-.42, 1.72):  # a pot on both sides
+        ball("pot", (.17, .17, .17), clay_, (x, 3.30, .17), seg=24, p=3.2)
+        ball("potrim", (.19, .19, .035), clay_, (x, 3.30, .32), seg=24, p=3)
+        for i in range(9):
+            b, r = i * 2.4, .05 + .016 * i
+            p = (x + r * math.cos(b), 3.28 + r * math.sin(b), .48 + .09 * math.cos(i * 1.7))
+            st.tube("stem", [(x, 3.30, .32), p], .010, leaf)
+            ball("bloom", (.055, .055, .042), petals[i % 3], p, seg=14)
+    for x in (-1.4, 2.7):  # shutters, a box of flowers and curtains at both windows
+        for q in (-1, 1):
+            box("shutter", (.30, .05, 1.36), (x + q * .84, 3.86, 1.9), paint((.05, .26, .30), .5, .1), .02)
+            for k in range(9):
+                box("slat", (.23, .03, .05), (x + q * .84, 3.825, 1.36 + .135 * k), paint((.035, .20, .24), .5, .1), .008)
+            st.tube("curtain", [(x + q * .46, 3.835, 2.42), (x + q * .44, 3.83, 2.0), (x + q * .50, 3.835, 1.40)], .075, paint((.90, .84, .74), .9, 0))
+        box("planter", (1.25, .22, .20), (x, 3.72, 1.16), paint((.42, .22, .10), .8), .02)
+        for i in range(13):
+            p = (x - .55 + .092 * i, 3.66 + .05 * math.sin(i * 2), 1.34 + .05 * math.sin(i * 3.1))
+            ball("planterleaf", (.08, .08, .07), leaf, (p[0], p[1] + .03, p[2] - .06), seg=12)
+            ball("planterbloom", (.050, .050, .042), petals[(i * 3) % 4], p, seg=12)
+    fur, ear = paint((.85, .42, .10), .8), paint((.95, .65, .50), .7)
+    cat = st.empty("windowcat", (-1.40, 3.80, 1.44))  # somebody is watching all of this
+    ball("catbody", (.17, .05, .22), fur, (0, 0, .12), cat, 24)
+    head = st.empty("cathead", (0, -.02, .36), cat)
+    ball("cathead", (.145, .07, .125), fur, (0, 0, 0), head, 28)
+    for q in (-1, 1):
+        st.mesh_obj("catear", [(q * .03, 0, .09), (q * .135, 0, .06), (q * .105, -.01, .205)], [(0, 1, 2)], fur, False, head)
+        ball("cateye", (.028, .012, .034), paint((.55, .80, .15), .2), (q * .058, -.066, .015), head, 14)
+        ball("catpupil", (.011, .008, .028), dark, (q * .058, -.077, .015), head, 12)
+    ball("catnose", (.018, .010, .013), ear, (0, -.072, -.028), head, 10)
+    for f in range(0, n + 1, 3):
+        t = f / 30
+        head.rotation_euler = (0, .16 * math.sin(t * 1.1), .55 * math.sin(t * .8 + .5))
+        head.keyframe_insert("rotation_euler", frame=f)
+    # the lawn: thousands of blades in one piece, some daisies, a path to the door
+    for shade, count in (((.13, .37, .07), 5200), ((.24, .50, .10), 3600)):
+        v, fc = [], []
+        for _ in range(count):
+            x, y = rnd.uniform(-7, 7), .14 + 3.7 * rnd.random() ** 1.25
+            if rnd.random() < .10:
+                y = rnd.uniform(-2.95, -2.72)
+            if y > 0 and ((abs(x - .6) < .48 and y < 3) or (c.get("car") and -3.9 < x < -.1 and y < 1.75) or (abs(x - .6) < 1 and y > 2.95)):
+                continue
+            h, w, b = rnd.uniform(.05, .125), rnd.uniform(.010, .018), rnd.uniform(0, math.pi)
+            dx, dy, k = w * math.cos(b), w * math.sin(b), len(v)
+            v += [(x - dx, y - dy, -.01), (x + dx, y + dy, -.01), (x + rnd.uniform(-.045, .045), y + rnd.uniform(-.03, .03), h)]
+            fc.append((k, k + 1, k + 2))
+        st.mesh_obj("blades", v, fc, paint(shade, .8, 0), False)
+    for i in range(46):
+        x, y = rnd.uniform(-5.5, 5.5), rnd.uniform(.35, 3.0)
+        if abs(x - .6) < .6 or (c.get("car") and -3.9 < x < -.1 and y < 1.8):
+            continue
+        ball("daisy", (.040, .040, .014), petals[3 if i % 3 else 1], (x, y, .10), seg=10)
+        ball("daisyeye", (.016, .016, .014), petals[1], (x, y - .006, .112), seg=8)
+    for i in range(5):
+        ball("slab", (.40 + .03 * (i % 2), .25, .035), stone, (.6 + .05 * (-1) ** i, .42 + .56 * i, .012), seg=28, p=3.5)
+    if c.get("car"):
+        box("driveway", (3.8, 1.75, .05), (-2.0, .90, -.012), paint((.50, .48, .46), .85, 0), .01)
+        for x in (-3.2, -2.0, -.8):
+            box("driveline", (.025, 1.75, .01), (x, .90, .014), paint((.34, .32, .31), .9, 0), 0)
+        ball("oil", (.20, .13, .004), paint((.20, .19, .19), .5), (-1.2, .30, .016), seg=20)
+    # things people leave lying around
+    bin_, lid = paint((.10, .30, .16), .55, .1), paint((.07, .22, .12), .5, .1)
+    for x, m, l in ((-2.72, bin_, lid), (-3.28, paint((.10, .20, .42), .55, .1), paint((.07, .14, .32), .5, .1))):
+        box("bin", (.46, .46, .80), (x, 3.35, .46), m, .06)
+        box("binlid", (.52, .52, .08), (x, 3.33, .90), l, .03)
+        box("binhandle", (.30, .05, .05), (x, 3.07, .84), l, .015)
+    hose = paint((.12, .45, .16), .45, .2)
+    st.tube("hose", [(1.95 + (.15 + .0022 * k) * math.cos(k * .5), 3.80 - .004 * k, .88 + (.15 + .0022 * k) * math.sin(k * .5)) for k in range(44)], .020, hose)
+    gn = st.empty("gnome", (2.25, 2.55, 0))  # the only one here with a plan
+    gn.rotation_euler.z = -.25
+    ball("gnomebody", (.15, .13, .19), paint((.10, .22, .60), .5), (0, 0, .17), gn, 24)
+    ball("gnomehead", (.105, .10, .10), paint((.90, .58, .42), .5), (0, -.01, .40), gn, 24)
+    ball("gnomebeard", (.10, .07, .13), paint((.90, .90, .88), .7), (0, -.075, .32), gn, 20)
+    ball("gnomenose", .030, paint((.92, .42, .32), .5), (0, -.115, .41), gn, 14)
+    st.mesh_obj("gnomehat", [(.125 * math.cos(TAU * i / 20), .12 * math.sin(TAU * i / 20), .44) for i in range(20)] + [(.02, .03, .78)], [(i, (i + 1) % 20, 20) for i in range(20)], paint((.75, .06, .05), .5), True, gn)
+    for q in (-1, 1):
+        ball("gnomeeye", .013, dark, (q * .038, -.10, .435), gn, 10)
+    e = st.empty("football", (-1.25, 2.35, .15))
+    ball("ball", .15, paint((.88, .87, .84), .45), (0, 0, 0), e, 28)
+    for i in range(9):
+        b, z = i * 2.4, 1 - 2 * (i + .5) / 9
+        r = math.sqrt(1 - z * z)
+        ball("patch", (.042, .042, .042), dark, (.115 * r * math.cos(b), .115 * r * math.sin(b), .115 * z), e, 12)
+    for i in range(16):  # leaves on the path
+        o = ball("fallenleaf", (.055, .032, .006), paint(rnd.choice(((.72, .30, .05), (.62, .42, .06), (.30, .42, .08))), .8, 0), (rnd.uniform(-3.5, 3.5), rnd.uniform(-2.35, .02), .016), seg=10)
+        o.rotation_euler.z = rnd.uniform(0, 3)
+    # the road
+    for i in range(9):
+        box("lane", (1.1, .13, .012), (-8.4 + 2.1 * i, -5.0, -.062), paint((.86, .70, .22), .8, 0), 0)
+    ball("manhole", (.42, .42, .010), paint((.17, .17, .18), .5, .2), (.95, -3.55, -.064), seg=36)
+    for k in range(5):
+        box("grate", (.60 - .10 * abs(k - 2), .035, .010), (.95, -3.79 + .12 * k, -.052), paint((.08, .08, .085), .6), 0)
+    st.tube("crack", [(-2.2, -2.9, -.068), (-1.7, -3.2, -.068), (-1.5, -3.15, -.068), (-1.0, -3.6, -.068), (-.6, -3.65, -.068)], .012, paint((.055, .055, .06), .9, 0))
+    for x in (-4.6, -1.55, 1.95, 4.9):  # where people may park
+        box("bay", (.09, 1.5, .012), (x, -3.75, -.063), paint((.78, .78, .75), .8, 0), 0)
+    grit = [paint((k, k, k * 1.03), .9, 0) for k in (.20, .26, .06)]
+    for i in range(170):
+        k = rnd.uniform(.008, .022)
+        ball("grit", (k, k, k * .5), grit[i % 3], (rnd.uniform(-3, 3), rnd.uniform(-4.6, -2.95), -.066), seg=6)
+    box("drain", (.62, .26, .02), (-.75, -2.86, -.062), dark, .01)
+    for k in range(7):
+        box("drainbar", (.035, .22, .02), (-.99 + .08 * k, -2.86, -.050), paint((.30, .30, .31), .4, .2), 0)
+    vine, green = paint((.22, .13, .06), .9, 0), [paint(k, .7, 0) for k in ((.05, .26, .06), (.09, .36, .09), (.14, .42, .10))]
+    way = lambda u: (4.0 - 4.9 * u, 3.86, 2.98 + .13 * math.sin(u * 13) - .10 * u)  # ivy under the eaves, from the downpipe to over the door  # noqa: E731
+    st.tube("ivy", [(3.95, 3.86, .3), (3.90, 3.86, 1.6)] + [way(u / 24) for u in range(25)], .018, vine)
+    for i in range(230):
+        x, y, z = way(rnd.random()) if i < 185 else (3.93, 3.86, rnd.uniform(.3, 2.9))
+        drop = rnd.random() ** 2 * .34
+        o = ball("ivyleaf", (.062, .016, .052), green[i % 3], (x + rnd.uniform(-.09, .09), y - rnd.uniform(.02, .09), z + .08 - drop), seg=8)
+        o.rotation_euler = (rnd.uniform(-.5, .5), rnd.uniform(-1, 1), rnd.uniform(-.5, .5))
+    # behind: the house next door, hedges, clouds
+    for x, wall, roof in ((-9.3, (.55, .68, .72), (.20, .22, .27)), (10.2, (.80, .74, .62), (.25, .30, .22))):
+        box("nexthouse", (6, 4, 3.4), (x, 11, 1.7), paint(wall, .8, 0), .02)
+        v = [(x - 3.4, 8.7, 3.3), (x + 3.4, 8.7, 3.3), (x + 3.4, 13.3, 3.3), (x - 3.4, 13.3, 3.3), (x - 3.4, 11, 5.4), (x + 3.4, 11, 5.4)]
+        st.mesh_obj("nextroof", v, [(0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5), (0, 3, 2, 1)], paint(roof, .8, 0), False)
+        for q in (-1.5, 1.5):
+            box("nextwin", (1.0, .05, 1.1), (x + q, 8.97, 1.9), st.glow("nextwin", (.45, .65, .85), .8), 0)
+            box("nextframe", (.07, .07, 1.1), (x + q, 8.94, 1.9), white, 0)
+            box("nextframe", (1.0, .07, .07), (x + q, 8.94, 1.9), white, 0)
+    for i in range(12):
+        ball("hedge", (.62, .5, .62), paint((.05, .25, .06) if i % 2 else (.07, .30, .08), .9, 0), (-9.2 + .55 * i, 6.3, .45), seg=18)
+    cloud = st.glow("cloud", (.96, .97, 1), .95)
+    for x, y, z, k in ((-9, 34, 13.5, 1.5), (4, 40, 18, 1.9), (13, 36, 12.5, 1.5), (-3.5, 38, 21, 1.5)):
+        e = st.empty("cloud", (x, y, z))
+        for dx, dz, r in ((-1.5, -.1, .8), (-.6, .3, 1.15), (.5, .15, 1.0), (1.4, -.12, .7), (0, -.25, 1.0)):
+            ball("puff", (r * k * 1.25, r * k * .6, r * k * .72), cloud, (dx * k, 0, dz * k), e, 20)
+        st.key(e, "location", 0, (x, y, z))
+        st.key(e, "location", n, (x + n / 30 * .10, y, z))
+    st.tube("powerline", [(-14, 8, 6.2), (-7, 8, 5.9), (0, 8, 6.3)], .018, dark)
+    # two birds on the gutter, and a butterfly
+    for i, (x, col) in enumerate(((-1.95, (.14, .30, .62)), (-1.60, (.62, .25, .12)))):
+        e = st.empty("bird", (x, 3.40, 3.60))
+        e.rotation_euler.z = .5 - .9 * i
+        m = paint(col, .7)
+        ball("birdbody", (.075, .11, .085), m, (0, 0, .03), e, 18)
+        ball("birdhead", .062, m, (0, -.07, .13), e, 18)
+        st.mesh_obj("beak", [(-.018, -.12, .13), (.018, -.12, .13), (0, -.12, .15), (0, -.175, .13)], [(0, 1, 3), (1, 2, 3), (2, 0, 3)], petals[1], False, e)
+        for q in (-1, 1):
+            ball("birdeye", .011, dark, (q * .035, -.118, .145), e, 8)
+        for f in range(0, n + 1, 2):
+            e.location.z = 3.60 + .07 * max(0, math.sin(f / 30 * 5 + i * 2.2)) * (math.sin(f / 30 * 1.1 + i * 2) > .3)
+            e.keyframe_insert("location", frame=f)
+    e = st.empty("butterfly")
+    wings = [st.mesh_obj("wing", [(0, 0, 0), (q * .09, .05, .0), (q * .11, -.01, 0), (q * .07, -.07, 0)], [(0, 1, 2, 3)], petals[1], False, e) for q in (-1, 1)]
+    for f in range(0, n + 1):
+        t = f / 30
+        e.location = (1.95 + .35 * math.sin(t * .9), 2.5 + .2 * math.sin(t * 1.3), 1.15 + .16 * math.sin(t * 2.3))
+        e.rotation_euler = (.7, 0, t)
+        e.keyframe_insert("location", frame=f)
+        e.keyframe_insert("rotation_euler", frame=f)
+        for q, w in zip((-1, 1), wings):
+            w.rotation_euler.y = -q * (.5 + .7 * math.sin(f * 1.9))
+            w.keyframe_insert("rotation_euler", frame=f)
+
+
 def family_car(x, y, k=1.25):
     """Side on, the open boot on the right."""
     e = st.empty("familycar", (x, y, 0))
@@ -1178,6 +1370,16 @@ def family_car(x, y, k=1.25):
     box("handle", (.16, .03, .035), (.12, -.625, .76), paint(STEEL, .25, .4), .01, parent=e)
     ball("taillight", (.05, .10, .07), st.glow("tail", (1, .05, .03), 1.6), (1.33, -.42, .70), e, 18)
     box("bootfloor", (.74, .96, .05), (.98, 0, .93), dark, .03, parent=e)
+    for a in (-.10, .60):  # doors, a sill, a mirror, a plate
+        box("seam", (.014, .03, .56), (a, -.612, .66), dark, 0, parent=e)
+    box("sill", (1.25, .04, .05), (0, -.60, .37), dark, .01, parent=e)
+    ball("mirror", (.07, .07, .055), body, (-.66, -.66, .98), e, 18)
+    ball("headlight", (.05, .11, .08), st.glow("headlight", (1, .95, .80), 1.2), (-1.32, -.40, .66), e, 18)
+    st.tube("aerial", [(-.45, .2, 1.42), (-.30, .2, 1.85)], .010, dark, e)
+    for a in (-.82, .82):
+        for k in range(5):
+            b = TAU * k / 5
+            box("spoke", (.035, .02, .11), (a + .07 * math.cos(b), -.627, .27 + .07 * math.sin(b)), dark, .005, rot=(0, math.pi / 2 - b, 0), parent=e)
     lid = st.empty("lid", (.66, 0, 1.02), e)
     lid.rotation_euler.y = -1.12
     box("bootlid", (.72, 1.08, .07), (.36, 0, 0), body, .035, parent=lid)
