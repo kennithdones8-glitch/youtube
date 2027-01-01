@@ -537,6 +537,31 @@ def street(c):
                 o.keyframe_insert("location", frame=f)
     if night:
         st.world_color((.012, .02, .07), 1.0)
+    if c.get("car"):
+        family_car(-1.95, .75)
+    if c.get("jar"):  # what fell out on the way
+        red = paint((.62, .05, .02), .25, .5)
+        x, y = c["jar"]
+        ball("sauce", (.34, .25, .020), red, (x, y, .012), seg=36)
+        for i, (a, b, r) in enumerate(((.38, .10, .10), (-.36, -.10, .13), (.10, -.30, .09), (-.16, .26, .08), (.52, -.12, .05), (-.54, .06, .05))):
+            ball("splat", (r, r * .8, .016), red, (x + a, y + b, .010), seg=20)
+        ball("jarlow", (.10, .10, .07), paint((.70, .85, .85), .08, .8), (x - .03, y + .02, .06), seg=24, p=3)
+        ball("jarlid", (.085, .085, .020), paint((.90, .75, .15), .3, .4), (x + .30, y - .16, .03), seg=24, p=4)
+        for i in range(7):
+            a = i * .95
+            st.mesh_obj("shard", [(0, 0, 0), (.09, .01, .01), (.03, .02, .10)], [(0, 1, 2)], paint((.75, .92, .92), .06, .8), False).location = (x + (.16 + .05 * (i % 3)) * math.cos(a), y + .17 * math.sin(a), .02)
+    if c.get("heap"):  # all of it, on the ground, at once
+        rnd = random.Random(4)
+        for i in range(17):
+            a, r = -3.1 + i * .40, .42 + .24 * (i % 3)
+            e = grocery(i, None, True)
+            e.location = (c["heap"][0] + r * 1.15 * math.cos(a), c["heap"][1] + .8 * r * math.sin(a) - .12, 0)
+            e.scale = (1.35, 1.35, 1.35)
+            e.rotation_euler = (rnd.uniform(-.15, .15), rnd.uniform(-.25, .25), rnd.uniform(-1.5, 1.5))
+            if i % 4 == 1:
+                e.rotation_euler.x, e.location.z = -1.35, .17
+        for i in range(9):
+            ball("orange", .065, paint((.95, .42, .03), .5), (c["heap"][0] + rnd.uniform(-1.25, 1.25), c["heap"][1] - rnd.uniform(.55, 1.05), .065), seg=18)
     if c.get("sign"):  # not a house today
         box("signboard", (2.9, .10, .72), (.6, 3.78, 2.86), paint((.04, .16, .34), .4, .2), .03)
         words(c["sign"], .46, (.6, 3.71, 2.86), paint((.95, .80, .40), .4))
@@ -568,7 +593,7 @@ def street(c):
         for q, col in ((-1, (1, .06, .04)), (1, (.08, .20, 1))):
             ball("siren", (.17, .13, .09), st.glow(f"siren{q}", col, 7), (.05 + q * .20, 0, 1.56), e, 18)
             st.light("POINT", (-2.7 + q * .3, .7, 1.8), (0, 0, 0), 45, col, .2)
-    return dict(marks={"left": (-.82, -.85, 28, None), "right": (.82, -.85, -28, None), "center": (0, -.9, 0, None), "back": (.02, .45, 0, None), "far": (1.8, .9, -20, None), "front": (0, -2.0, 0, None), "door": (.6, 3.25, 0, None), "floor": (.05, -1.5, -6, None)},
+    return dict(marks={"left": (-.82, -.85, 28, None), "right": (.82, -.85, -28, None), "center": (0, -.9, 0, None), "back": (.02, .45, 0, None), "far": (1.8, .9, -20, None), "front": (0, -2.0, 0, None), "door": (.6, 3.25, 0, None), "boot": (.02, -.55, 6, None), "byboot": (1.55, -.50, -22, None), "way": (-.30, -1.75, 4, None), "behind": (.95, .30, -14, None), "doorl": (.10, 2.35, 12, None), "doorr": (1.55, 2.35, -20, None), "floor": (.05, -1.5, -6, None)},
                 wide=((0, -7.8, 1.65), (0, 0, 1.12), 44), tree=(-2.2, 1.6), hang=(3.80, 3.5), gifts=(-1.7, 1.1), outside=True,
                 views={"horse": ((2.9, -4.2, 1.70), (2.45, .8, 1.42), 46), "party": ((-.5, -4.6, 1.95), (-.4, 1.4, 1.22), 34)} if c.get("fans") else {"look": ((-.2, -10.2, 1.5), (.2, 0, 3.0), 34)} if c.get("search") else {})
 
@@ -1037,6 +1062,89 @@ def tray(what, at, n=60):
                 st.key(o, "location", f, (loc[0] - x, loc[1], loc[2]))
         if kind == "friesbox":  # tipped over
             o.rotation_euler = (math.pi / 2 - .1, 0, .5)
+
+
+SHOP = ((.74, .73, .68), (.85, .36, .03), (.62, .45, .27), (.20, .52, .36), (.74, .73, .68), (.78, .12, .10), (.16, .36, .70))  # the colours of the carrier bags
+
+
+def grocery(i, parent=None, standing=False, low=0.0):
+    """A full carrier bag. Its origin is where the handles hang; standing: its origin is the ground."""
+    e = st.empty("grocery", (0, 0, 0), parent)
+    h = .44 if standing else 0
+    col = paint(SHOP[i % len(SHOP)], .38, .25)
+    wob = (.94, 1.06, 1.0, 1.12)[i % 4]
+    ball("sack", (.165 * wob, .125, .165), col, (0, 0, h - .30), e, 32, 2.7)
+    ball("sackneck", (.105 * wob, .075, .10), col, (0, 0, h - .175), e, 24, 2.4)
+    for q in (-1, 1):
+        st.tube("handle", [(q * .085, 0, h - .13), (q * .060, 0, h - .05), (0, 0, h + .015)], .017, col, e)
+    if low:  # it hangs under the others
+        st.tube("longhandle", [(0, 0, h), (0, 0, h + low)], .017, col, e)
+    k = i % 5
+    if k == 0:  # what sticks out
+        st.tube("baguette", [(.04, .0, h - .22), (.10, .01, h - .02), (.15, .02, h + .14)], .042, paint((.78, .42, .13), .6), e)
+    elif k == 1:
+        for a in (-.05, .0, .05):
+            st.tube("leek", [(-.06, 0, h - .2), (-.10 + a * .4, .0, h - .06), (-.13 + a * 1.6, .02, h + .09)], .020, paint((.16, .48, .08), .6), e)
+    elif k == 2:
+        box("cereal", (.15, .07, .22), (.03, .02, h - .12), paint((.85, .10, .07), .5), .01, rot=(0, .16, 0), parent=e)
+        ball("bowl", (.045, .008, .045), paint((.98, .80, .15), .5), (.04, -.020, h - .09), e, 16)
+    elif k == 3:
+        ball("milk", (.058, .058, .10), paint(WHITE, .35, .3), (-.03, .01, h - .10), e, 20, 3)
+        ball("milkcap", (.030, .030, .022), paint((.06, .25, .75), .4), (-.03, .01, h + .01), e, 16)
+    return e
+
+
+def hang_bags(p, count, n, fps, walking, neck=True):
+    """count bags along both arms, always straight down, swinging when he walks."""
+    for q in (-1, 1):
+        curves = [fc for fc in p.hand[q].animation_data.action.fcurves if fc.data_path == "location"]
+        top = Vector((q * .285 * p.w, 0, .455))
+        each = count // 2 + (count % 2 if q < 0 else 0)
+        for i in range(each):
+            u = .99 - .62 * i / max(1, each - 1)
+            e = grocery(i * 2 + (q > 0), p.chest, low=.22 if i % 3 == 2 else 0)
+            k = 1.12 + .10 * (i * 7 % 3)
+            e.scale = (k, k, k)
+            for f in range(n):
+                a = Vector([fc.evaluate(f) for fc in curves])
+                t = f / fps
+                sag = -.05 * math.sin(math.pi * min(1, u)) - .035
+                e.location = top.lerp(a, u) + Vector((0, (-.13, .11, -.02)[i % 3], sag - (.0, .05, .27)[i % 3]))
+                s = (.20 if walking else .035) * math.sin(t * (7 if walking else 5) + i * .5)
+                e.rotation_euler = (s * .6, s, .5 * (i % 3 - 1))
+                e.keyframe_insert("location", frame=f)
+                e.keyframe_insert("rotation_euler", frame=f)
+    if neck:
+        e = grocery(2, p.chest)
+        e.scale = (1.3, 1.3, 1.3)
+        for f in range(0, n, 2):
+            s = (.16 if walking else .03) * math.sin(f / fps * (7 if walking else 4))
+            e.location, e.rotation_euler = (0, -.33, .36), (0, s, 0)
+            e.keyframe_insert("rotation_euler", frame=f)
+        e.location = (0, -.33, .36)
+        st.tube("strap", [(-.07, -.33, .30), (-.19, -.21, .47), (-.17, .02, .56), (.17, .02, .56), (.19, -.21, .47), (.07, -.33, .30)], .020, paint(SHOP[2], .38, .25), p.chest)
+
+
+def family_car(x, y, k=1.25):
+    """Side on, the open boot on the right."""
+    e = st.empty("familycar", (x, y, 0))
+    e.scale = (k, k, k)
+    body, dark, glass = paint((.10, .30, .62), .22, .7), paint((.03, .03, .035), .6), paint((.10, .16, .22), .12, .7)
+    ball("carbody", (1.35, .62, .36), body, (0, 0, .58), e, 44, 5)
+    ball("cabin", (.80, .54, .40), body, (-.05, 0, 1.06), e, 40, 4)
+    for a, w in ((-.40, .27), (.27, .30)):
+        box("carwindow", (w * 2, .06, .36), (a, -.53, 1.13), glass, .09, parent=e)
+    for a in (-.82, .82):
+        for q in (-1, 1):
+            ball("tyre", (.27, .10, .27), dark, (a, q * .56, .27), e, 32, 3)
+            ball("rim", (.14, .11, .14), paint(STEEL, .25, .4), (a, q * .568, .27), e, 20)
+    box("handle", (.16, .03, .035), (.12, -.625, .76), paint(STEEL, .25, .4), .01, parent=e)
+    ball("taillight", (.05, .10, .07), st.glow("tail", (1, .05, .03), 1.6), (1.33, -.42, .70), e, 18)
+    box("bootfloor", (.74, .96, .05), (.98, 0, .93), dark, .03, parent=e)
+    lid = st.empty("lid", (.66, 0, 1.02), e)
+    lid.rotation_euler.y = -1.12
+    box("bootlid", (.72, 1.08, .07), (.36, 0, 0), body, .035, parent=lid)
+    return e
 
 
 def prop(kind, hand=None):
