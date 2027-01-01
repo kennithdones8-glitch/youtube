@@ -605,3 +605,11 @@ def test_one_picture_of_a_line_can_be_somewhere_else():
     away = next(x for x in new if x["narration"].startswith("And she walks away"))
     assert away["place"] == "hallway" and away["camera"]["on"] == "nia"
     assert away["cast"] != next(y for y in old if y["id"] == away["id"])["cast"]
+
+
+def test_the_voice_is_cut_in_the_pause_and_not_inside_a_word():
+    """"practice" goes quiet for a moment before its last sound; cutting there moved "-ce" to the front of the next sentence."""
+    say, hush = (lambda d: .2 * np.sin(np.arange(int(d * voice.SR)) * .05)), (lambda d: np.zeros(int(d * voice.SR)))
+    a = np.concatenate([say(.5), hush(.10), say(.12), hush(.45), say(.5)]).astype(np.float32)
+    assert .80 < voice.pause(a, .2, 1.25) / voice.SR < 1.10
+    assert voice.pause(np.concatenate([say(.5), hush(.08), say(.5)]), .2, .9) is None  # no real stop, so no cut

@@ -78,8 +78,9 @@ def perform(lines, cfg, limit=430):
         if groups_[-1] and sum(len(ph[k]) + 1 for k in groups_[-1]) + len(p) > limit:
             groups_.append([])
         groups_[-1].append(i)
-    out = []
-    for g in groups_:
+    todo, out = groups_, []
+    while todo:
+        g = todo.pop(0)
         a = _raw(" ".join(ph[i].strip() for i in g), cfg)
         if len(g) == 1:
             out.append(_trim(a))
@@ -89,15 +90,36 @@ def perform(lines, cfg, limit=430):
         if matched < .9:  # never cut on timings that are not trusted
             out += [_trim(_raw(ph[i], cfg)) for i in g]
             continue
-        cuts, w = [0], int(.03 * SR)
-        env = np.convolve(np.abs(a), np.ones(w) / w, "same")
+        cuts = [0]
         for x, y in zip(g, g[1:]):
             e = [q for q in words if q["shot"] == str(x)][-1]
             b = [q for q in words if q["shot"] == str(y)][0]
-            p0, p1 = int((e["s"] + .6 * (e["e"] - e["s"])) * SR), int((b["s"] + .12) * SR)
-            cuts.append(p0 + int(np.argmin(env[p0:max(p1, p0 + w)])))
+            cuts.append(pause(a, e["s"] + .3 * (e["e"] - e["s"]), b["s"] + .12))
+        if None in cuts:  # two sentences ran together: cutting there would chop a word, so they are read again as two passages
+            k = cuts.index(None)
+            todo[:0] = [g[:k], g[k:]]
+            continue
         out += [_trim(a[p:q]) for p, q in zip(cuts, cuts[1:] + [len(a)])]
     return out
+
+
+def pause(a, start, end, least=.15, step=.01):
+    """Where to cut between two sentences: the middle of the longest quiet stretch, or None if the narrator did not stop.
+
+    The quietest single moment is often inside a word, just before the last sound of "practice" or "hats". Cutting there
+    leaves the word unfinished and puts its ending in front of the next sentence.
+    """
+    h = int(step * SR)
+    loud = np.sqrt((a[:len(a) // h * h].reshape(-1, h) ** 2).mean(1)) > .008
+    i, stop, best = int(start / step), min(len(loud), int(end / step)), (0, 0)
+    while i < stop:
+        j = i
+        while j < len(loud) and not loud[j]:
+            j += 1
+        if j - i >= best[0]:
+            best = (j - i, i)
+        i = max(j, i + 1)
+    return (best[1] + best[0] // 2) * h if best[0] * step >= least - 1e-9 else None
 
 
 def recording(name):
