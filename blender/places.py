@@ -511,7 +511,7 @@ def street(c):
     for x in (-1.4, 2.7):
         box("housepane", (1.1, .05, 1.1), (x, 3.87, 1.9), lit, 0)
         for a, b, p, q in ((1.3, .12, 0, .58), (1.3, .12, 0, -.58), (.12, 1.2, .6, 0), (.12, 1.2, -.6, 0), (.06, 1.1, 0, 0), (1.1, .06, 0, 0)):
-            box("frame", (a, .12, b), (x + p, 3.84, 1.9 + q), tr, .015)
+            box("frame", (a, .12, b), (x + p, 3.84 if a > b else 3.846, 1.9 + q), tr, .015)
     for x in (-1.4, 2.7):
         for i in range(3):
             ball("bush", (.48, .40, .42), paint((.05, .27, .07), .85, 0), (x - .5 + .5 * i, 3.4, .32), seg=20)
@@ -539,6 +539,7 @@ def street(c):
         st.world_color((.012, .02, .07), 1.0)
     if c.get("yard"):
         front_yard(c)
+        more_yard(c)
     if c.get("car"):
         family_car(-1.95, .75)
     if c.get("jar"):  # what fell out on the way
@@ -1175,9 +1176,11 @@ def front_yard(c):
         u = .03 + .075 * r
         for i in range(19):
             x = -3.15 + .41 * i + (.2 if r % 2 else 0)
-            if x < 4.35:
+            if -3.3 < x < 4.35:
                 box("shingle", (.39, .25, .035), (x, 3.5 + 1.9 * u, 3.53 + 2.1 * u), rnd.choice(tones), .012, rot=(a - .07, 0, rnd.uniform(-.012, .012)))
-    st.tube("gutter", [(-3.2, 3.44, 3.47), (4.4, 3.44, 3.47)], .065, white)
+    for x in (-3.24, 4.45):  # the edge of the roof
+        box("verge", (.36, 2.95, .16), (x, 4.50, 4.66), white, .01, rot=(a, 0, 0))
+    st.tube("gutter", [(-3.4, 3.44, 3.47), (4.55, 3.44, 3.47)], .065, white)
     st.tube("downpipe", [(4.15, 3.50, 3.45), (4.15, 3.80, 3.25), (4.15, 3.80, .15), (4.15, 3.62, .06)], .05, white)
     box("fascia", (7.5, .05, .16), (.6, 3.53, 3.37), white, .01)
     brick = paint((.45, .17, .11), .9, 0)
@@ -1283,7 +1286,7 @@ def front_yard(c):
         r = math.sqrt(1 - z * z)
         ball("patch", (.042, .042, .042), dark, (.115 * r * math.cos(b), .115 * r * math.sin(b), .115 * z), e, 12)
     for i in range(16):  # leaves on the path
-        o = ball("fallenleaf", (.055, .032, .006), paint(rnd.choice(((.72, .30, .05), (.62, .42, .06), (.30, .42, .08))), .8, 0), (rnd.uniform(-3.5, 3.5), rnd.uniform(-2.35, .02), .016), seg=10)
+        o = ball("fallenleaf", (.055, .032, .006), paint(rnd.choice(((.72, .30, .05), (.62, .42, .06), (.30, .42, .08))), .8, 0), (rnd.uniform(-3.5, 3.5), rnd.uniform(-1.75, .02), .016), seg=10)
         o.rotation_euler.z = rnd.uniform(0, 3)
     # the road
     for i in range(9):
@@ -1354,6 +1357,173 @@ def front_yard(c):
             w.keyframe_insert("rotation_euler", frame=f)
 
 
+def more_yard(c):
+    """The second look: what you only see when you watch it again."""
+    rnd, n = random.Random(31), c.get("frames", 60)
+    white, dark, leaf = paint(WHITE, .5), paint((.06, .06, .07), .6), paint((.07, .33, .08), .8, 0)
+    steel, chalks = paint(STEEL, .3, .3), [paint(k, .95, 0) for k in ((.85, .10, .32), (.06, .38, .80), (.95, .58, .03), (.20, .55, .20))]
+    greens = [paint(k, .75, 0) for k in ((.05, .25, .06), (.08, .33, .08), (.12, .41, .10))]
+    petals = [paint(k, .6) for k in ((.90, .12, .20), (.96, .62, .05), (.80, .30, .75), (.93, .90, .84))]
+    # leaves all over the bushes and the trees, and roses in the bushes
+    def leaves(x, y, z, a, b, h, count, size, blooms=0):
+        for i in range(count):
+            t, w = rnd.uniform(0, TAU), rnd.uniform(-.25, 1)
+            u = math.sqrt(1 - w * w)
+            p = (x + a * u * math.cos(t), y - b * abs(u * math.sin(t)), z + h * w)
+            o = ball("leaf", (size, size * .35, size * .72), greens[i % 3], p, seg=8)
+            o.rotation_euler = (rnd.uniform(-.8, .8), rnd.uniform(-1, 1), rnd.uniform(-.8, .8))
+            if i < blooms:
+                ball("rose", (.058, .052, .055), petals[i % 3], (p[0] * 1.0, p[1] - .03, p[2]), seg=14)
+                ball("roseheart", (.026, .02, .026), petals[3], (p[0], p[1] - .075, p[2]), seg=8)
+    for x in (-1.4, 2.7):
+        for i in range(3):
+            leaves(x - .5 + .5 * i, 3.4, .32, .49, .41, .43, 60, .075, 5)
+    leaves(-3.9, 3.0, 2.75, 1.05, 1.0, 1.0, 150, .12)
+    # stones along the foot of the wall, and bricks that show through it
+    for i in range(20):
+        x = -2.45 + .325 * i
+        if abs(x - .6) > .95:
+            box("stone", (.30, .07, .24), (x, 3.87, .14), paint(rnd.choice(((.44, .42, .40), (.52, .49, .45), (.37, .36, .36))), .9, 0), .035)
+            box("stone", (.30, .07, .22), (x + .14, 3.87, .38), paint(rnd.choice(((.44, .42, .40), (.52, .49, .45), (.37, .36, .36))), .9, 0), .035)
+    for x, z in ((1.52, 2.66), (1.70, 1.42), (-.42, 2.52), (-.52, 1.10), (3.62, 2.35), (-2.38, 2.60)):
+        for i, (a, b) in enumerate(((0, 0), (.21, 0), (.10, .10), (-.10, .10), (.10, -.10))):
+            box("brick", (.19, .05, .08), (x + a, 3.885, z + b), paint(((.52, .20, .12), (.60, .26, .15))[i % 2], .9, 0), .012)
+    # coloured bulbs under the gutter
+    y, hang = 3.50, lambda u: 3.28 - .17 * abs(math.sin(u * math.pi * 5))
+    st.tube("wire", [(-2.6 + 6.4 * k / 60, y, hang(k / 60)) for k in range(61)], .009, dark)
+    cols = ((1, .25, .20), (1, .75, .20), (.25, .80, .40), (.30, .55, 1), (1, .40, .75))
+    for k in range(26):
+        u = (k + .5) / 26
+        e = st.empty("bulb", (-2.6 + 6.4 * u, y, hang(u)))
+        ball("bulbcap", (.018, .018, .022), dark, (0, 0, -.018), e, 10)
+        ball("bulb", (.034, .034, .046), st.glow("bulb%d" % (k % 5), cols[k % 5], 1.6), (0, 0, -.072), e, 14)
+        for f in range(0, n + 1, 4):
+            e.rotation_euler = (.15 * math.sin(f / 30 * 2 + k), .22 * math.sin(f / 30 * 1.6 + k * .7), 0)
+            e.keyframe_insert("rotation_euler", frame=f)
+    # on the door: a wreath, and a bell next to it
+    for i in range(34):
+        a = TAU * i / 34
+        q_ = .20 + .035 * math.sin(i * 2.3)
+        o = ball("wreath", (.055, .022, .038), greens[i % 3], (.6 + q_ * math.cos(a), 3.765, 1.80 + q_ * math.sin(a)), seg=8)
+        o.rotation_euler.y = -a + .6
+        if i % 5 == 0:
+            ball("berry", .024, petals[0], (.6 + .2 * math.cos(a), 3.735, 1.80 + .2 * math.sin(a)), seg=10)
+    for q_ in (-1, 1):
+        ball("bow", (.065, .02, .042), petals[0], (.6 + q_ * .06, 3.73, 1.60), seg=14).rotation_euler.y = q_ * .5
+    box("bellplate", (.07, .03, .13), (1.34, 3.86, 1.45), white, .015)
+    ball("bell", .019, paint((.9, .55, .15), .3), (1.34, 3.84, 1.45), seg=10)
+    # a basket of flowers from the gutter, moving in the wind
+    e = st.empty("basket", (3.35, 3.38, 3.36))
+    for q_ in (-1, 0, 1):
+        st.tube("chain", [(0, 0, 0), (q_ * .19, -.02, -.62)], .006, dark, e)
+    ball("basketpot", (.21, .19, .15), paint((.45, .26, .12), .9, 0), (0, 0, -.68), e, 24)
+    for i in range(26):
+        a, b = i * 2.4, .05 + .008 * i
+        ball("basketleaf", (.075, .05, .055), greens[i % 3], (b * math.cos(a), b * math.sin(a), -.56 - .9 * b * (i % 3 == 0)), e, 8)
+        if i % 2:
+            ball("basketbloom", (.05, .05, .042), petals[i % 4], (b * 1.1 * math.cos(a), b * 1.1 * math.sin(a) - .03, -.51 - .5 * b), e, 12)
+    for f in range(0, n + 1, 3):
+        e.rotation_euler = (.03 * math.sin(f / 30 * 1.4), .07 * math.sin(f / 30 * 1.9), 0)
+        e.keyframe_insert("rotation_euler", frame=f)
+    # on the roof: a window, a dish, what went up and never came down, and a squirrel with places to be
+    a, up = math.atan2(2.1, 1.9), lambda u, h=0.0: (3.5 + 1.9 * u - .74 * h, 3.53 + 2.1 * u + .67 * h)  # noqa: E731
+    yy, zz = up(.52, .05)
+    box("skyframe", (.95, .95, .10), (1.95, yy, zz), white, .02, rot=(a, 0, 0))
+    yy, zz = up(.52, .11)
+    box("skyglass", (.80, .80, .02), (1.95, yy, zz), st.glow("sky", (.50, .70, .92), .9), .01, rot=(a, 0, 0))
+    yy, zz = up(.52, .13)
+    box("skybar", (.05, .80, .02), (1.95, yy, zz), white, 0, rot=(a, 0, 0))
+    yy, zz = up(.33, .06)
+    ball("frisbee", (.17, .17, .025), paint((.10, .65, .75), .4), (.75, yy, zz), seg=28).rotation_euler.x = a
+    yy, zz = up(.24, .16)
+    ball("lostball", .15, paint((.90, .35, .08), .6), (.05, yy, zz), seg=24)
+    st.tube("dishpole", [(-2.55, 4.6, 4.7), (-2.55, 4.55, 5.25)], .025, steel)
+    ball("dish", (.28, .07, .28), paint((.74, .75, .76), .4), (-2.50, 4.45, 5.30), seg=28).rotation_euler = (-.35, 0, .4)
+    fur, belly = paint((.36, .17, .07), .85, 0), paint((.80, .62, .42), .85, 0)
+    e = st.empty("squirrel")
+    ball("sqbody", (.15, .075, .085), fur, (0, 0, .09), e, 20)
+    ball("sqhead", (.075, .062, .066), fur, (.16, 0, .17), e, 18)
+    ball("sqnose", .014, dark, (.235, 0, .165), e, 8)
+    ball("sqeye", .014, dark, (.195, -.05, .19), e, 8)
+    ball("sqear", (.016, .012, .035), fur, (.14, -.03, .245), e, 8)
+    ball("sqbelly", (.10, .05, .05), belly, (.02, -.035, .07), e, 14)
+    st.tube("sqtail", [(-.13, 0, .10), (-.25, 0, .16), (-.27, 0, .30), (-.19, 0, .38)], .060, fur, e)
+    for f in range(0, n + 1):  # runs, stops, looks, runs
+        t = f / 30
+        run = max(0, t - .9) if t < 2.4 else 1.5 + max(0, t - 3.1)
+        move = (.9 < t < 2.4) or t > 3.1
+        yy, zz = up(.085, .03)
+        e.location = (-1.0 + 1.05 * run, yy, zz + (.07 * abs(math.sin(t * 13)) if move else .008 * math.sin(t * 20)))
+        e.rotation_euler = (0, .28 * math.cos(t * 13) if move else 0, 0)
+        e.keyframe_insert("location", frame=f)
+        e.keyframe_insert("rotation_euler", frame=f)
+    # on the lawn
+    pink = paint((.95, .30, .48), .5)
+    for x, y_, turn in ((2.12, 1.75, 0), (2.62, 1.25, 1)):  # the neighbours have complained about these
+        e = st.empty("flamingo", (x, y_, 0))
+        e.scale = (-1 if turn else 1, 1, 1)
+        for q_ in (-.035, .035):
+            st.tube("flleg", [(q_, 0, 0), (q_, 0, .42)], .010, steel, e)
+        ball("flbody", (.17, .085, .105), pink, (0, 0, .50), e, 22)
+        ball("fltail", (.08, .05, .05), pink, (.16, 0, .54), e, 14)
+        st.tube("flneck", [(-.13, 0, .53), (-.22, 0, .62), (-.17, 0, .74), (-.19, 0, .84)], .024, pink, e)
+        ball("flhead", (.046, .036, .038), pink, (-.20, 0, .86), e, 14)
+        ball("flbeak", (.035, .014, .016), dark, (-.255, 0, .845), e, 10)
+        ball("fleye", .009, dark, (-.215, -.034, .87), e, 8)
+        for f in range(0, n + 1, 3):
+            e.rotation_euler = (0, .05 * math.sin(f / 30 * 1.7 + x), .12)
+            e.keyframe_insert("rotation_euler", frame=f)
+    for i in range(5):  # a little lamp at every stone
+        for q_ in (-1, 1):
+            x, y_ = .6 + q_ * .66, .50 + .56 * i
+            if i in (2, 3):  # people stand here
+                continue
+            st.tube("lampstick", [(x, y_, 0), (x, y_, .20)], .012, dark)
+            ball("pathlamp", (.036, .036, .045), st.glow("pathlamp", (1, .86, .55), 1.5), (x, y_, .22), seg=12)
+            ball("lamphat", (.055, .055, .018), dark, (x, y_, .265), seg=14)
+    moss, line = paint((.16, .34, .09), .95, 0), paint((.27, .26, .245), .95, 0)
+    for i in range(5):  # moss and cracks on the stones
+        x, y_ = .6 + .05 * (-1) ** i, .42 + .56 * i
+        for k in range(4):
+            b = rnd.uniform(0, TAU)
+            ball("moss", (.07, .045, .012), moss, (x + .32 * math.cos(b), y_ + .19 * math.sin(b), .040), seg=10)
+        st.tube("slabcrack", [(x - .28, y_ - .06, .046), (x - .10, y_ + .02, .049), (x - .02, y_ - .05, .049), (x + .12, y_ + .03, .048)], .005, line)
+    for i in range(7):
+        x, y_ = rnd.choice((-.75, 1.75)) + rnd.uniform(-.35, .35), rnd.uniform(.3, 2.2)
+        ball("mushstem", (.022, .022, .05), petals[3], (x, y_, .05), seg=10)
+        ball("mushroom", (.055, .055, .032), petals[0], (x, y_, .105), seg=14)
+        ball("mushdot", (.012, .012, .008), petals[3], (x + .015, y_ - .030, .130), seg=6)
+    # drawn on the pavement in chalk
+    for k, (a, b) in enumerate(((0, 0), (.30, 0), (.60, .15), (.60, -.15), (.90, 0), (1.20, .15), (1.20, -.15))):
+        x, y_, m = 1.15 + a, -1.95 + b, chalks[k % 4]
+        for p in ([(-.13, -.13), (.13, -.13)], [(.13, -.13), (.13, .13)], [(.13, .13), (-.13, .13)], [(-.13, .13), (-.13, -.13)]):
+            st.tube("chalk", [(x + i, y_ + j, .006) for i, j in p], .010, m)
+        words(str(k + 1), .15, (x, y_, .008), m, rot=(0, 0, 0), depth=.001)
+    sun = (-1.55, -1.95)
+    st.tube("chalksun", [(sun[0] + .15 * math.cos(TAU * i / 20), sun[1] + .15 * math.sin(TAU * i / 20), .006) for i in range(21)], .011, chalks[2])
+    for i in range(9):
+        b = TAU * i / 9
+        st.tube("chalkray", [(sun[0] + .20 * math.cos(b), sun[1] + .20 * math.sin(b), .006), (sun[0] + .30 * math.cos(b), sun[1] + .30 * math.sin(b), .006)], .010, chalks[2])
+    words("ONE TRIP CLUB" if c.get("car") else "HI", .27, (-.08, -2.12, .006), chalks[1], rot=(0, 0, 0), depth=.001)
+    # the gutter: a puddle with its owner, and a skateboard
+    ball("puddle", (.52, .26, .006), paint((.16, .24, .32), .04, 1), (-.25, -3.45, -.066), seg=40)
+    yel = paint((.98, .74, .06), .35, .5)
+    e = st.empty("duck", (-.25, -3.45, -.05))
+    ball("duckbody", (.11, .085, .07), yel, (0, 0, .05), e, 20)
+    ball("duckhead", .060, yel, (-.06, -.01, .14), e, 18)
+    ball("duckbeak", (.032, .024, .012), petals[1], (-.118, -.015, .135), e, 10)
+    ball("duckeye", .009, dark, (-.085, -.055, .155), e, 8)
+    for f in range(0, n + 1, 3):
+        e.rotation_euler = (0, .08 * math.sin(f / 30 * 2.5), .5 * math.sin(f / 30 * .5))
+        e.keyframe_insert("rotation_euler", frame=f)
+    e = st.empty("skateboard", (-1.15, -3.55, -.07))
+    e.rotation_euler.z = .35
+    ball("deck", (.36, .10, .018), paint((.75, .12, .30), .5), (0, 0, .10), e, 28, 3)
+    for a in (-.22, .22):
+        for q_ in (-.07, .07):
+            ball("wheel", (.035, .022, .035), petals[3], (a, q_, .045), e, 12)
+
+
 def family_car(x, y, k=1.25):
     """Side on, the open boot on the right."""
     e = st.empty("familycar", (x, y, 0))
@@ -1380,6 +1550,14 @@ def family_car(x, y, k=1.25):
         for k in range(5):
             b = TAU * k / 5
             box("spoke", (.035, .02, .11), (a + .07 * math.cos(b), -.627, .27 + .07 * math.sin(b)), dark, .005, rot=(0, math.pi / 2 - b, 0), parent=e)
+    for a in (-.45, .35):  # a rack with a surfboard nobody here has ever used
+        box("rack", (.05, 1.0, .05), (a, 0, 1.48), dark, .01, parent=e)
+    ball("surfboard", (1.05, .24, .035), paint((.93, .78, .45), .35, .4), (-.05, -.12, 1.545), e, 36)
+    ball("surfstripe", (1.0, .05, .036), paint((.85, .20, .15), .35, .4), (-.05, -.12, 1.549), e, 30)
+    for a, z, k in ((.92, .62, (.95, .75, .10)), (1.06, .70, (.20, .65, .35)), (1.00, .55, (.90, .25, .35))):
+        ball("sticker", (.060, .012, .045), paint(k, .5), (a, -.612, z), e, 16, 4)
+    for i in range(6):  # mud
+        ball("mud", (.05 + .01 * (i % 3), .010, .035), paint((.25, .15, .07), .95, 0), (-.95 + .40 * i, -.612, .42 + .03 * (i % 2)), e, 10)
     lid = st.empty("lid", (.66, 0, 1.02), e)
     lid.rotation_euler.y = -1.12
     box("bootlid", (.72, 1.08, .07), (.36, 0, 0), body, .035, parent=lid)
