@@ -1080,6 +1080,11 @@ def bonk_at(t):
     return way * 1.5 * u + Vector((-.5 * u, 0, .9 * u - 4.2 * u * u))
 
 
+def _asleep(t, d, b1, b2, e):  # gone: the head has fallen to the side and the mouth is open
+    k = .5 + .5 * math.sin(t * 2.1)
+    return {"shut": 1, "head": (-.10, .30, .06), "chest": (-.05 + .03 * k, .05, 0), "mouth": {"A": 0, "E": 0, "O": .50 + .22 * k, "Smile": 0, "Frown": 0}}
+
+
 def _loaded(t, d, b1, b2, e):  # far too many bags on both arms: everything shakes, nobody admits it
     j = .012 * math.sin(t * 31) + .008 * math.sin(t * 47)
     return {"handR": (.80, -.16, .17 + j + .02 * b1), "handL": (.80, -.16, .17 - j + .02 * b2), "squat": .05 + .012 * math.sin(t * 1.9), "sway": .02 * math.sin(t * 2.3) + j * .4, "stance": .06, "chest": (.05, .03 * math.sin(t * 2.3), 0), "brow": .2}
@@ -1121,5 +1126,5 @@ def _yell(t, d, b1, b2, e):  # leans over to the next desk with a hand at the mo
 
 
 ACTS = {k[1:]: v for k, v in list(globals().items()) if k.startswith("_") and k[1:] in
-        ("idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "knees", "stare", "blink", "still", "loaded", "waddle", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver", "bonk", "write", "erase", "panic", "rub", "yell", "sip")}
+        ("asleep", "idle", "explain", "point", "shrug", "facepalm", "headgrab", "crossed", "hips", "cheer", "laugh", "wave", "walk", "run", "hold", "phone", "lean", "stomp", "cower", "think", "zip", "knees", "stare", "blink", "still", "loaded", "waddle", "dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "score", "dribble", "shoot", "lift", "five", "fiver", "bonk", "write", "erase", "panic", "rub", "yell", "sip")}
 BIG = ("dance", "spin", "backflip", "fall", "down", "faint", "flex", "sneak", "enter", "leave", "walk", "run", "cheer", "dribble", "shoot")  # moves that need the whole body in the picture

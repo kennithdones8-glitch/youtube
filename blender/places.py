@@ -210,6 +210,10 @@ def living_room(c):
     seat = sofa(.1, 1.35, (.62, .12, .09))
     lamp(2.35, 1.6)
     plant(-2.75, 1.5, 1.2)
+    if c.get("home"):
+        lived_in(c)
+    if c.get("hand"):
+        handheld(c)
     if c.get("fire"):  # glow: it burns next door and only one of them has noticed; out: what is left of it
         if c["fire"] == "glow":
             flicker(st.light("AREA", (3.9, -1.2, 1.5), (0, .4, 1.3), 170, (1, .30, .05), 1.4), c["frames"])
@@ -217,7 +221,177 @@ def living_room(c):
     return dict(marks={"left": (-.82, -.75, 28, None), "right": (.82, -.75, -28, None), "center": (0, -.9, 0, None), "back": (.02, .30, 0, None), "far": (1.75, .2, -22, None), "front": (0, -2.0, 0, None),
                        "seat1": (-.85, 1.10, 0, seat), "seat2": (.1, 1.10, 0, seat), "seat3": (1.05, 1.10, 0, seat), "floor": (.05, -1.45, -6, None)},
                 wide=((0, -7.4, 1.75), (0, 0, 1.08), 45), tree=(-2.35, .6), hang=(2.42, 3.75), gifts=(-1.9, -.1),
-                views={"look": ((.9, -5.6, 1.5), (.1, 1.2, .85), 44)})  # the couch, which has done nothing wrong
+                views={"look": ((.9, -5.6, 1.5), (.1, 1.2, .85), 44), "phone": ((0, -8.6, 1.62), (0, -4.6, 1.47), 56)} if c.get("hand") else {"look": ((.9, -5.6, 1.5), (.1, 1.2, .85), 44)})  # the couch, which has done nothing wrong
+
+
+def lived_in(c):
+    """The living room with somebody living in it: shelves, a fish, a table full of snacks, a dog asleep."""
+    rnd, n = random.Random(14), c.get("frames", 60)
+    white, dark, wood, steel = paint(WHITE, .5), paint((.05, .05, .06), .5), paint((.36, .17, .07), .6), paint(STEEL, .25, .4)
+    bright = [paint(k, .6) for k in ((.80, .14, .10), (.95, .62, .08), (.10, .45, .50), (.16, .28, .62), (.88, .82, .70), (.35, .55, .20), (.60, .25, .50))]
+    # wallpaper over a low wooden wall
+    stripe = paint((.30, .44, .44), .85, 0)
+    for i in range(30):
+        box("stripe", (.13, .012, 7.4), (-5.8 + .40 * i, 2.535, 5.0), stripe, 0)
+    for i in range(20):
+        box("wainscot", (.56, .05, .96), (-5.7 + .60 * i, 2.52, .68), paint((.80, .76, .68), .6), .03)
+    box("dado", (12, .11, .09), (0, 2.50, 1.24), white, .02)
+    # two shelves: books, a cup, a plant that hangs down, a goldfish
+    for z, x0, x1 in ((2.28, -.60, .03), (3.06, -.60, .03)):
+        box("shelf", (x1 - x0, .30, .06), ((x0 + x1) / 2, 2.38, z), wood, .01)
+        for x in (x0 + .14, x1 - .14):
+            box("bracket", (.04, .24, .12), (x, 2.42, z - .08), dark, .01)
+    x = -.57
+    for k in range(5):
+        w, h = rnd.uniform(.045, .075), rnd.uniform(.24, .34)
+        box("book", (w, .20, h), (x + w / 2, 2.38, 2.31 + h / 2), bright[k % 7], .008, rot=(0, .16 if k == 4 else 0, 0))
+        box("band", (w * 1.02, .01, .02), (x + w / 2, 2.277, 2.31 + h * .78), paint(GOLD, .4, .3), 0)
+        x += w + .006
+    bowl = (-.12, 2.34, 2.44)
+    ball("water", (.145, .125, .115), paint((.30, .62, .75), .05, .9), (bowl[0], bowl[1] + .05, bowl[2] - .02), seg=28)
+    st.lathe("bowlrim", [(.10, .115), (.115, .13), (.10, .14)], steel, 30).location = (bowl[0], bowl[1] + .03, bowl[2] - .01)
+    e = st.empty("fish")
+    ball("fishbody", (.042, .016, .026), bright[1], (0, 0, 0), e, 16)
+    st.mesh_obj("fishtail", [(.035, 0, 0), (.080, 0, .030), (.080, 0, -.030)], [(0, 1, 2)], bright[1], False, e)
+    ball("fisheye", .007, dark, (-.026, -.014, .006), e, 8)
+    for f in range(0, n + 1, 2):
+        t = f / 30
+        e.location = (bowl[0] + .07 * math.sin(t * 1.5), bowl[1] - .085, bowl[2] - .02 + .03 * math.sin(t * 2.3))
+        e.rotation_euler.z = 0 if math.cos(t * 1.5) < 0 else math.pi * .96
+        e.keyframe_insert("location", frame=f)
+        e.keyframe_insert("rotation_euler", frame=f)
+    cup = st.empty("cup", (-.45, 2.36, 3.09))
+    st.lathe("trophy", [(1e-4, 0), (.07, 0), (.07, .04), (.02, .06), (.02, .13), (.09, .20), (.10, .30), (1e-4, .28)], paint(GOLD, .25, .6), 28, cup)
+    words("8TH", .05, (0, -.074, .02), dark, parent=cup, depth=.002)
+    ball("vinepot", (.10, .09, .09), bright[4], (-.14, 2.36, 3.18), seg=20, p=3)
+    green = [paint(k, .7, 0) for k in ((.06, .28, .08), (.10, .38, .11), (.16, .46, .12))]
+    for k in range(5):
+        for j in range(9):
+            a = -.30 + .075 * k
+            o = ball("vineleaf", (.040, .014, .030), green[(j + k) % 3], (a + .022 * math.sin(j * 1.8 + k), 2.24 - .01 * k, 3.25 - (.050 + .008 * k) * j), seg=8)
+            o.rotation_euler = (.3, rnd.uniform(-1, 1), rnd.uniform(-.5, .5))
+    # more on the wall: a clock shaped like a cat, photographs, a light switch, a string of small lamps
+    ck = st.empty("catclock", (1.13, 2.50, 3.22))
+    ball("clockbody", (.10, .03, .14), dark, (0, 0, 0), ck, 24)
+    ball("clockhead", (.11, .04, .095), dark, (0, -.01, .20), ck, 24)
+    ball("clockface", (.075, .01, .075), white, (0, -.030, -.01), ck, 24)
+    box("bighand", (.010, .006, .055), (0, -.044, .015), dark, 0, parent=ck)
+    box("smallhand", (.040, .006, .010), (.018, -.044, -.01), dark, 0, parent=ck)
+    for q_ in (-1, 1):
+        st.mesh_obj("clockear", [(q_ * .03, 0, .27), (q_ * .11, 0, .24), (q_ * .09, 0, .345)], [(0, 1, 2)], dark, False, ck)
+        ball("clockeye", (.034, .01, .030), white, (q_ * .045, -.046, .21), ck, 14)
+        p = ball("clockpupil", (.014, .008, .018), dark, (q_ * .045, -.056, .21), ck, 10)
+        for f in range(0, n + 1, 3):
+            p.location.x = q_ * .045 + .016 * math.sin(f / 30 * math.pi)
+            p.keyframe_insert("location", frame=f)
+    tail = st.empty("clocktail", (0, 0, -.13), ck)
+    st.tube("tail", [(0, 0, 0), (0, 0, -.12), (.02, 0, -.20), (.06, 0, -.22)], .014, dark, tail)
+    for f in range(0, n + 1, 3):
+        tail.rotation_euler.y = -.35 * math.sin(f / 30 * math.pi)
+        tail.keyframe_insert("rotation_euler", frame=f)
+    for k, (x, z, w, h) in enumerate(((-3.35, 2.75, .5, .62), (.18, 3.62, .55, .42), (2.35, 2.95, .5, .62), (1.02, 2.32, .34, .42), (2.30, 2.18, .42, .34))):
+        picture(x, z, 2.55, w, h, ((.55, .18, .25), (.10, .36, .30), (.72, .45, .08), (.30, .20, .50), (.12, .30, .55))[k], k % 3)
+    cols = ((1, .78, .35), (1, .45, .35), (.45, .80, 1), (.60, 1, .55))
+    sag = lambda u: 3.92 - .20 * abs(math.sin(u * math.pi * 4))  # noqa: E731
+    st.tube("wire", [(-3 + 6 * k / 50, 2.44, sag(k / 50)) for k in range(51)], .007, dark)
+    for k in range(25):
+        u = (k + .5) / 25
+        ball("wallbulb", (.028, .028, .038), st.glow("wallbulb%d" % (k % 4), cols[k % 4], 1.8), (-3 + 6 * u, 2.43, sag(u) - .05), seg=12)
+    # on the sofa: cushions, a blanket over the arm, what fell between the seats
+    for x, m, tilt in ((-1.36, bright[1], .30), (1.50, bright[2], -.30)):
+        o = ball("pillow", (.25, .11, .25), m, (x, 1.36, .98), seg=28, p=3)
+        o.rotation_euler = (-.25, tilt, 0)
+        for q_ in (-.09, 0, .09):
+            box("pillowline", (.40, .005, .014), (x + q_ * .2, 1.245, .98 + q_ * 1.3), white, 0, rot=(-.25, tilt, 0))
+    wool = [soft((.86, .78, .60)), soft((.70, .20, .14))]
+    for k in range(7):
+        box("blanket", (.075, .92, .05), (-1.66 + .075 * k - .10, 1.28, .945 - .012 * abs(k - 3)), wool[k % 2], .02)
+        box("blanketfall", (.055, .05, .46), (-1.66 + .075 * k - .10, .80, .74), wool[k % 2], .02)
+    # a low table in front: everything two people need for an evening
+    tx, ty, tz = -.40, -.42, .40
+    box("lowtable", (1.55, .66, .06), (tx, ty, tz), wood, .02)
+    for a in (-.68, .68):
+        for b in (-.25, .25):
+            st.tube("lowleg", [(tx + a, ty + b, 0), (tx + a * .94, ty + b * .9, tz)], .028, dark)
+    top = tz + .03
+    ball("chipbowl", (.19, .19, .09), bright[2], (tx + .42, ty + .02, top + .06), seg=28)
+    for k in range(34):
+        a, b = k * 2.4, .020 * math.sqrt(k) * 1.5
+        o = ball("chip", (.045, .035, .008), paint(((.95, .66, .18), (.88, .52, .10))[k % 2], .7), (tx + .42 + b * math.cos(a), ty + .02 + b * math.sin(a), top + .145 + .03 * (1 - b / .2)), seg=10)
+        o.rotation_euler = (rnd.uniform(-.8, .8), rnd.uniform(-.8, .8), a)
+    for x, y, m in ((.13, .14, bright[0]), (.04, -.16, bright[3]), (-.62, .15, bright[5])):
+        st.lathe("can", [(1e-4, 0), (.045, 0), (.050, .015), (.050, .15), (.040, .165), (1e-4, .160)], m, 24).location = (tx + x, ty + y, top)
+        st.lathe("canlid", [(1e-4, 0), (.040, 0), (.040, .006), (1e-4, .004)], steel, 20).location = (tx + x, ty + y, top + .163)
+        box("canband", (.052, .004, .05), (tx + x, ty + y - .050, top + .08), white, 0)
+    box("pizzabox", (.46, .46, .045), (tx - .33, ty - .02, top + .024), paint((.66, .45, .25), .9, 0), .008, rot=(0, 0, .12))
+    box("pizzalid", (.46, .03, .44), (tx - .36, ty + .22, top + .24), paint((.72, .50, .29), .9, 0), .008, rot=(-.22, 0, .12))
+    st.mesh_obj("pizza", [(tx - .48, ty - .12, top + .055), (tx - .22, ty - .16, top + .055), (tx - .30, ty + .14, top + .055)], [(0, 1, 2)], paint((.95, .66, .20), .5), False)
+    for a, b in ((-.40, -.07), (-.29, -.09), (-.33, .02)):
+        ball("salami", (.030, .030, .007), bright[0], (tx + a, ty + b, top + .060), seg=14)
+    box("remote", (.055, .17, .022), (tx + .66, ty - .16, top + .012), dark, .008, rot=(0, 0, .5))
+    # the floor: a game console with its cable, shoes, popcorn, a ball and the dog
+    for k in range(3):
+        st.lathe("rugring", [(.55 + .62 * k, .026), (.66 + .62 * k, .026)], soft(((.72, .22, .14), (.12, .40, .42), (.72, .22, .14))[k]), 64).location = (0, -.7, 0)
+    for k in range(16):
+        ball("popcorn", rnd.uniform(.016, .026), white, (rnd.uniform(-1.5, .9), rnd.uniform(-1.5, -.85), .045), seg=8)
+    for x, y, a in ((.92, -.55, .4), (1.16, -.40, 1.1)):
+        ball("sneaker", (.075, .15, .060), bright[3], (x, y, .075), seg=20).rotation_euler.z = a
+        ball("sole", (.080, .158, .022), white, (x, y, .040), seg=20, p=3).rotation_euler.z = a
+    if c.get("dog", True):
+        d = Dog(.72)
+        d.root.location, d.root.rotation_euler = (1.72, .05, 0), (0, 0, -.5)
+        for f in range(0, n + 1, 3):
+            d.tail.rotation_euler.z = .5 * math.sin(f / 30 * 9) * (math.sin(f / 30 * 1.3) > 0)
+            d.tail.keyframe_insert("rotation_euler", frame=f)
+
+
+def handheld(c):
+    """Somebody else's phone, as seen by the one who was only supposed to look at one picture. hand: {"img": a picture, or one with %04d for every frame, "swipes": [seconds]}."""
+    h, n, fps = c["hand"], c.get("frames", 60), 30
+    e = st.empty("bigphone", (0, -4.6, 1.50))
+    e.rotation_euler = (-.03, 0, .04)
+    box("phonebody", (1.06, .10, 2.14), (0, 0, 0), paint((.03, .03, .04), .25, .6), .05, parent=e)
+    box("phoneedge", (1.09, .07, 2.17), (0, .01, 0), paint((.55, .12, .10), .35, .5), .04, parent=e)
+    for z, k in ((.55, .20), (.25, .14)):
+        box("button", (.03, .04, k), (.555, 0, z), paint(STEEL, .25, .4), .01, parent=e)
+    m = bpy.data.materials.new("gallery")
+    m.use_nodes = True
+    nt = st.Nodes(m.node_tree)
+    t = nt.add("ShaderNodeTexImage", {"Vector": nt.add("ShaderNodeUVMap", uv_map="p").outputs[0]})
+    first = h["img"] % 0 if "%" in h["img"] else h["img"]
+    t.image = bpy.data.images.load(first)
+    if "%" in h["img"]:
+        t.image.source = "SEQUENCE"
+        t.image_user.frame_duration, t.image_user.frame_start, t.image_user.frame_offset, t.image_user.use_auto_refresh = n + 1, 0, -1, True
+    em = nt.add("ShaderNodeEmission", {"Color": t.outputs[0], "Strength": 1.0})
+    nt.link(em.outputs[0], next(q for q in m.node_tree.nodes if q.type == "OUTPUT_MATERIAL").inputs["Surface"])
+    p = st.mesh_obj("gallery", [(-.485, -.053, -1.0), (.485, -.053, -1.0), (.485, -.053, 1.0), (-.485, -.053, 1.0)], [(0, 1, 2, 3)], m, False, e)
+    lay = p.data.uv_layers.new(name="p")
+    for lp, uv in zip(lay.data, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        lp.uv = uv
+    skin, sleeve = pe.skin(*people_skin(h.get("who", "moose"))), cloth("bigsleeve", h.get("sleeve", (.045, .30, .27)))
+    for k in range(4):  # fingers round the left side
+        o = capsule("finger", .098, .108, .34, skin, e)
+        o.location, o.rotation_euler = (-.545 - .03 * abs(k - 1), -.09, .30 - .215 * k), (0, math.pi / 2 - .10 + .05 * k, 0)
+    ball("palm", (.30, .26, .46), skin, (-.66, .20, -.20), e, 32)
+    ball("cuff", (.40, .36, .42), sleeve, (-.86, .28, -.96), e, 32)
+    th = st.empty("swiper", (.36, -.16, -.52), e)
+    a = capsule("bigthumb", .125, .115, .62, skin, th)
+    a.location, a.rotation_euler = (.20, -.02, -.26), (.10, -.62, 0)
+    ball("nail", (.070, .030, .085), paint((.95, .74, .66), .35, .3), (.19, -.135, -.265), th, 18).rotation_euler.y = -.62
+    ball("thumbbase", (.28, .22, .34), skin, (.52, .06, -.70), th, 28)
+    ball("cuff2", (.36, .30, .40), sleeve, (.72, .14, -1.18), th, 28)
+    for f in range(n + 1):
+        u, x = f / fps, 0.0
+        for q_ in h.get("swipes", []):  # over the glass to the left, and back through the air
+            k = (u - q_) / .16
+            x += -.52 * st.smooth(k) if 0 <= k <= 1 else (-.52 * (1 - st.smooth(min(1, (k - 1) / 1.1))) if 1 < k < 2.1 else 0)
+        th.location = (.36 + max(-.56, x), -.16 - (.05 if x == 0 else 0), -.52 + .06 * x)
+        th.keyframe_insert("location", frame=f)
+
+
+def people_skin(who):
+    return pe.CAST[who]["skin"], pe.SKIN[pe.CAST[who]["skin"]]
 
 
 def bedroom(c):
