@@ -326,6 +326,8 @@ def build(spec):
                 o.rotation_euler.x = math.pi if one else 0
             if m["prop"] == "phone":
                 o.rotation_euler.z = math.pi if m.get("show") else 0
+                if m.get("img"):  # what is on it
+                    places.screen(m["img"], .15, .29, o, .0175, back=True)
     if game and game.ball:
         o = places.prop("basketball")
         for f in range(n):

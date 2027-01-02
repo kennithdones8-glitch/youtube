@@ -325,6 +325,13 @@ def lived_in(c):
         box("canband", (.052, .004, .05), (tx + x, ty + y - .050, top + .08), white, 0)
     box("pizzabox", (.46, .46, .045), (tx - .33, ty - .02, top + .024), paint((.66, .45, .25), .9, 0), .008, rot=(0, 0, .12))
     box("pizzalid", (.46, .03, .44), (tx - .36, ty + .22, top + .24), paint((.72, .50, .29), .9, 0), .008, rot=(-.22, 0, .12))
+    lid = st.empty("lidprint", (tx - .36, ty + .22, top + .24))
+    lid.rotation_euler = (-.22, 0, .12)
+    words("HOT", .15, (0, -.019, .09), bright[0], parent=lid, depth=.003)
+    words("& late", .085, (0, -.019, -.035), dark, parent=lid, depth=.003)
+    box("lidline", (.40, .004, .012), (0, -.018, -.095), bright[0], 0, parent=lid)
+    for a, b, k in ((-.12, -.15, .030), (.05, -.16, .042), (.15, .15, .022)):
+        ball("grease", (k, .003, k * .8), paint((.50, .31, .15), .5), (a, -.016, b), lid, 12)
     st.mesh_obj("pizza", [(tx - .48, ty - .12, top + .055), (tx - .22, ty - .16, top + .055), (tx - .30, ty + .14, top + .055)], [(0, 1, 2)], paint((.95, .66, .20), .5), False)
     for a, b in ((-.40, -.07), (-.29, -.09), (-.33, .02)):
         ball("salami", (.030, .030, .007), bright[0], (tx + a, ty + b, top + .060), seg=14)
@@ -345,6 +352,25 @@ def lived_in(c):
             d.tail.keyframe_insert("rotation_euler", frame=f)
 
 
+def screen(img, w, h, parent, y, n=0, back=False):
+    """A picture that shines, or a film when the name has %04d in it. back: it looks the other way."""
+    m = bpy.data.materials.new("gallery")
+    m.use_nodes = True
+    nt = st.Nodes(m.node_tree)
+    t = nt.add("ShaderNodeTexImage", {"Vector": nt.add("ShaderNodeUVMap", uv_map="p").outputs[0]})
+    t.image = bpy.data.images.load(img % 0 if "%" in img else img)
+    if "%" in img:
+        t.image.source = "SEQUENCE"
+        t.image_user.frame_duration, t.image_user.frame_start, t.image_user.frame_offset, t.image_user.use_auto_refresh = n + 1, 0, -1, True
+    em = nt.add("ShaderNodeEmission", {"Color": t.outputs[0], "Strength": 1.0})
+    nt.link(em.outputs[0], next(q for q in m.node_tree.nodes if q.type == "OUTPUT_MATERIAL").inputs["Surface"])
+    a = -w / 2 if not back else w / 2
+    p = st.mesh_obj("gallery", [(a, y, -h / 2), (-a, y, -h / 2), (-a, y, h / 2), (a, y, h / 2)], [(0, 1, 2, 3)], m, False, parent)
+    for lp, uv in zip(p.data.uv_layers.new(name="p").data, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        lp.uv = uv
+    return p
+
+
 def handheld(c):
     """Somebody else's phone, as seen by the one who was only supposed to look at one picture. hand: {"img": a picture, or one with %04d for every frame, "swipes": [seconds]}."""
     h, n, fps = c["hand"], c.get("frames", 60), 30
@@ -354,21 +380,7 @@ def handheld(c):
     box("phoneedge", (1.09, .07, 2.17), (0, .01, 0), paint((.55, .12, .10), .35, .5), .04, parent=e)
     for z, k in ((.55, .20), (.25, .14)):
         box("button", (.03, .04, k), (.555, 0, z), paint(STEEL, .25, .4), .01, parent=e)
-    m = bpy.data.materials.new("gallery")
-    m.use_nodes = True
-    nt = st.Nodes(m.node_tree)
-    t = nt.add("ShaderNodeTexImage", {"Vector": nt.add("ShaderNodeUVMap", uv_map="p").outputs[0]})
-    first = h["img"] % 0 if "%" in h["img"] else h["img"]
-    t.image = bpy.data.images.load(first)
-    if "%" in h["img"]:
-        t.image.source = "SEQUENCE"
-        t.image_user.frame_duration, t.image_user.frame_start, t.image_user.frame_offset, t.image_user.use_auto_refresh = n + 1, 0, -1, True
-    em = nt.add("ShaderNodeEmission", {"Color": t.outputs[0], "Strength": 1.0})
-    nt.link(em.outputs[0], next(q for q in m.node_tree.nodes if q.type == "OUTPUT_MATERIAL").inputs["Surface"])
-    p = st.mesh_obj("gallery", [(-.485, -.053, -1.0), (.485, -.053, -1.0), (.485, -.053, 1.0), (-.485, -.053, 1.0)], [(0, 1, 2, 3)], m, False, e)
-    lay = p.data.uv_layers.new(name="p")
-    for lp, uv in zip(lay.data, ((0, 0), (1, 0), (1, 1), (0, 1))):
-        lp.uv = uv
+    screen(h["img"], .97, 2.0, e, -.053, n)
     skin, sleeve = pe.skin(*people_skin(h.get("who", "moose"))), cloth("bigsleeve", h.get("sleeve", (.045, .30, .27)))
     for k in range(4):  # fingers round the left side
         o = capsule("finger", .098, .108, .34, skin, e)
@@ -382,10 +394,12 @@ def handheld(c):
     ball("thumbbase", (.28, .22, .34), skin, (.52, .06, -.70), th, 28)
     ball("cuff2", (.36, .30, .40), sleeve, (.72, .14, -1.18), th, 28)
     for f in range(n + 1):
-        u, x = f / fps, 0.0
-        for q_ in h.get("swipes", []):  # over the glass to the left, and back through the air
-            k = (u - q_) / .16
-            x += -.52 * st.smooth(k) if 0 <= k <= 1 else (-.52 * (1 - st.smooth(min(1, (k - 1) / 1.1))) if 1 < k < 2.1 else 0)
+        u, x, all_ = f / fps, 0.0, sorted(h.get("swipes", []))
+        for a, b in zip(all_, all_[1:] + [1e9]):  # over the glass to the left, and back through the air before the next one
+            if a <= u < b:
+                d = min(.15, .55 * (b - a))
+                back = min(.20, b - a - d)
+                x = -.52 * st.smooth(min(1, (u - a) / d)) if u < a + d else -.52 * (1 - st.smooth(min(1, (u - a - d) / back)))
         th.location = (.36 + max(-.56, x), -.16 - (.05 if x == 0 else 0), -.52 + .06 * x)
         th.keyframe_insert("location", frame=f)
 
