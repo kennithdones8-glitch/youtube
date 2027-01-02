@@ -364,7 +364,7 @@ def assemble(shots, words, frames_dir, audio, out, cfg, number, subject, progres
                 remain = total / fps - t
                 if heads:
                     hearts(im, s, heads, k, fps)
-                im.paste(mark, (52, 150), mark) if not heads and 2.6 < t and remain > 1.5 else None
+                im.paste(mark, (52, cfg.get("mark_y", 150)), mark) if not heads and 2.6 < t and remain > 1.5 else None
                 if t < 2.6 and not comic:
                     a = min(1, t / .18) * min(1, (2.6 - t) / .3)
                     x = int(60 - 60 * (1 - min(1, t / .22)) ** 3)
