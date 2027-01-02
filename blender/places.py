@@ -375,6 +375,8 @@ def burger(c):
             o = box("heat", (.6, .5, .30), (-2.55 + .75 * i, 2.0, 1.40), paint((.90, .62, .12), .6), .06)
         for i in range(3):
             st.lathe("cup", [(1e-4, 0), (.085, 0), (.115, .30), (.125, .31), (1e-4, .33)], w).location = (-1.75 + .32 * i, .35, 1.21)
+    if c.get("diner"):
+        diner(c)
     seats, more = {}, {}
     if c.get("table"):  # two friends at a table in front of the counter, with whatever is on the tray of the one on the right
         table(0, -1.72, 2.55, .74, .90, (.86, .80, .70))
@@ -1059,6 +1061,223 @@ def card(text, e, w=.98, h=.84):
     each = h * (1 - top) / max(1, len(rows))
     for i, r in enumerate(rows):
         words(r, fit(r, each * .92), (0, -.020, h * (.5 - top) - each * (i + .5)), paint((.80, .10, .03) if i == len(rows) - 1 else (.03, .07, .22), .7, 0), parent=e, depth=.002)
+
+
+def diner(c):
+    """The same restaurant on a day when somebody looked after it: everything between the counter and the menus, and what goes on behind the people."""
+    rnd, n = random.Random(21), c.get("frames", 60)
+    white, steel, dark = paint(WHITE, .35, .3), paint(STEEL, .22, .4), paint((.05, .05, .06), .5)
+    red, mustard, green = paint((.70, .04, .03), .35, .3), paint((.92, .58, .04), .4, .3), paint((.08, .36, .10), .6)
+    bun, patty, fry, wood = paint((.80, .42, .12), .6), paint((.20, .08, .04), .7), paint((.96, .70, .22), .6), paint((.34, .17, .07), .6)
+    # tiles up to the menus, with a red line on top
+    for mat, pick in ((white, 0), (paint((.80, .76, .68), .3, .4), 1), (paint((.72, .22, .16), .3, .4), 2)):
+        v, fc = [], []
+        for r in range(12):
+            for i in range(-15, 16):
+                kind = 2 if r in (2, 10) else int((i * 7 + r * 13) % 5 == 0)
+                if kind != pick:
+                    continue
+                x, z, k = .32 * i + (.16 if r % 2 else 0), 1.22 + .137 * r, len(v)
+                v += [(x - .152, 2.525, z - .061), (x + .152, 2.525, z - .061), (x + .152, 2.525, z + .061), (x - .152, 2.525, z + .061)]
+                fc.append((k, k + 1, k + 2, k + 3))
+        st.mesh_obj("tiles", v, fc, mat, False)
+    box("grout", (10, .01, 1.72), (0, 2.532, 1.97), paint((.50, .46, .42), .9, 0), 0)
+    box("rail", (10, .07, .06), (0, 2.51, 2.83), red, .02)
+    # the menus: a heading, prices, small bulbs round the edge
+    ink, price = paint((.50, .03, .03), .7, 0), paint((.10, .09, .09), .7, 0)
+    for i, head in enumerate(("BURGERS", "COMBOS", "SIDES")):
+        x = (i - 1) * 2.0
+        words(head, .15, (x, 2.315, 3.89), ink, depth=.002)
+        for k in range(3):
+            words(("4.99", "6.49", "2.99", "7.25", "9.50", "8.75", "1.99", "2.50", "3.25")[i * 3 + k], .10, (x + .72, 2.315, 3.77 - .30 * k), price, depth=.002)
+            for j, w in enumerate((.62, .46)):
+                box("small", (w, .01, .018), (x + .13 - (.62 - w) / 2, 2.318, 3.705 - .034 * j - .30 * k), paint((.52, .42, .30), .9, 0), 0)
+            ball("lettuce", (.18, .018, .022), green, (x - .55, 2.312, 3.735 - .30 * k), seg=16)
+            ball("meat", (.165, .018, .022), patty, (x - .55, 2.308, 3.705 - .30 * k), seg=16)
+        for k in range(11):
+            for z in (2.89, 4.01):
+                ball("edge", .022, st.glow("edge", (1, .78, .35), 2.0), (x - .86 + .172 * k, 2.33, z), seg=8)
+    # a hatch to the kitchen, and the cook in it
+    for x, tone in ((-.22, .9), (2.05, .9)):
+        box("hatch", (1.25, .03, .86), (x, 2.50, 2.10), st.glow("hatch", (1, .74, .40), tone), 0)
+        for a, b, p, q_ in ((1.37, .09, 0, .46), (1.37, .09, 0, -.46), (.09, .95, .66, 0), (.09, .95, -.66, 0)):
+            box("hatchframe", (a, .12, b), (x + p, 2.45, 2.10 + q_), steel, .015)
+        box("hatchshelf", (1.40, .30, .05), (x, 2.36, 1.63), steel, .01)
+        for k in range(5):  # orders waiting
+            o = box("ticket", (.12, .008, .19 + .03 * (k % 2)), (x - .46 + .22 * k, 2.36, 2.44 - .015 * (k % 2)), paint((.94, .92, .85) if k % 3 else (.96, .88, .50), .9, 0), 0)
+            for f in range(0, n + 1, 4):
+                o.rotation_euler.x = .10 * math.sin(f / 30 * 2.2 + k)
+                o.keyframe_insert("rotation_euler", frame=f)
+    for x in (-.22, 2.05):  # shelves, pans and plates in there
+        for z in (2.02, 2.28):
+            box("backshelf", (1.22, .02, .022), (x, 2.478, z), paint((.45, .25, .10), .6), 0)
+        for k in range(8):
+            kind, a = (k * 5) % 3, x - .50 + .145 * k
+            if kind == 0:
+                ball("jarback", (.045, .010, .065), paint(((.55, .12, .06), (.30, .36, .12), (.60, .42, .10))[k % 3], .5), (a, 2.47, 2.355), seg=14, p=3.5)
+            elif kind == 1:
+                ball("canback", (.050, .010, .055), steel, (a, 2.47, 2.345), seg=14, p=4)
+            else:
+                ball("plateback", (.062, .008, .062), white, (a, 2.47, 2.350), seg=20)
+            ball("panback", (.055, .008, .055), dark if k % 2 else steel, (a, 2.465, 2.18), seg=18)
+            box("panhandle", (.014, .008, .07), (a, 2.465, 2.245), dark, 0)
+    cook = st.empty("cook", (-.42, 2.44, 1.66))
+    skin, shirt = paint((.72, .42, .26), .55), paint((.90, .90, .88), .7, 0)
+    ball("cookbody", (.24, .03, .24), shirt, (0, 0, .12), cook, 24)
+    ball("cookhead", (.15, .05, .15), skin, (0, -.01, .42), cook, 28)
+    ball("cookhat", (.155, .05, .065), paint((.85, .10, .08), .6), (0, -.012, .56), cook, 24, 3)
+    ball("moustache", (.065, .02, .018), dark, (0, -.06, .375), cook, 14)
+    for q_ in (-1, 1):
+        ball("cookeye", (.030, .012, .034), white, (q_ * .052, -.052, .445), cook, 14)
+        ball("cookpupil", (.015, .008, .018), dark, (q_ * .052 + .008, -.064, .442), cook, 10)
+    arm = st.empty("cookarm", (.20, -.03, .20), cook)
+    st.tube("arm", [(0, 0, 0), (.14, -.01, -.03), (.25, -.02, .03)], .035, shirt, arm)
+    ball("cookhand", .042, skin, (.27, -.02, .04), arm, 14)
+    st.tube("spatula", [(.27, -.03, .04), (.46, -.03, .0)], .010, steel, arm)
+    box("blade", (.13, .03, .016), (.52, -.03, -.008), steel, .004, parent=arm)
+    meat = ball("flipped", (.085, .035, .026), patty, (.52, -.04, .22), cook, 20)
+    for f in range(0, n + 1):
+        t = (f / 30 + .45 * c.get("beat", 0)) % 1.7  # up it goes, over, and down again
+        u = min(1, max(0, (t - .5) / .75))
+        arm.rotation_euler.y = -.35 * math.exp(-((t - .5) / .10) ** 2) + .02 * math.sin(f * .2)
+        arm.keyframe_insert("rotation_euler", frame=f)
+        meat.location.z, meat.rotation_euler.y = .225 + .34 * 4 * u * (1 - u), TAU * u
+        meat.keyframe_insert("location", frame=f)
+        meat.keyframe_insert("rotation_euler", frame=f)
+        cook.location.z = 1.66 + .012 * math.sin(f / 30 * 4)
+        cook.keyframe_insert("location", frame=f)
+        if f % 3 == 0:
+            cook.rotation_euler.y = .03 * math.sin(f / 30 * 2)
+            cook.keyframe_insert("rotation_euler", frame=f)
+    for k in range(4):  # finished ones on the other hatch
+        x = 1.62 + .28 * k
+        ball("donebun", (.11, .09, .035), bun, (x, 2.34, 1.69), seg=20)
+        ball("donemeat", (.115, .095, .022), patty, (x, 2.34, 1.725), seg=20)
+        ball("donegreen", (.12, .10, .014), green, (x, 2.34, 1.75), seg=20)
+        ball("donetop", (.11, .09, .065), bun, (x, 2.34, 1.785), seg=20)
+    # lamps over the counter, swinging a little
+    for i, x in enumerate((-2.1, -.05, 1.95)):
+        e = st.empty("pendant", (x, .75, 4.6))
+        st.tube("cord", [(0, 0, 0), (0, 0, -1.38)], .010, dark, e)
+        st.lathe("shade", [(.03, .20), (.06, .19), (.22, .05), (.25, 0), (.235, 0), (.05, .16)], red, 36, e).location = (0, 0, -1.58)
+        ball("shadebulb", .075, st.glow("shadebulb", (1, .82, .50), 3), (0, 0, -1.58), e, 16)
+        for f in range(0, n + 1, 3):
+            e.rotation_euler = (.012 * math.sin(f / 30 * 1.5 + i), .022 * math.sin(f / 30 * 1.2 + i * 2), 0)
+            e.keyframe_insert("rotation_euler", frame=f)
+    # on the counter
+    top = 1.21
+    for x in (-.05,):  # cakes under glass
+        st.lathe("stand", [(1e-4, 0), (.10, 0), (.03, .03), (.03, .13), (.21, .15), (.21, .17), (1e-4, .17)], white, 36).location = (x, .34, top)
+        for k in range(6):
+            a = TAU * k / 6
+            o = st.lathe("donut", [(.035, 0), (.055, .022), (.078, 0), (.055, -.022), (.035, 0)], paint(((.93, .40, .58), (.30, .13, .06), (.95, .80, .50))[k % 3], .4, .3), 18)
+            o.location, o.rotation_euler = (x + .12 * math.cos(a), .34 + .12 * math.sin(a), top + .20), (.35 * math.sin(a), -.35 * math.cos(a), 0)
+    st.lathe("tipjar", [(1e-4, 0), (.075, 0), (.08, .16), (.07, .18), (.07, .20), (1e-4, .20)], paint((.66, .80, .82), .1, .7), 28).location = (.45, .18, top)
+    words("TIPS", .07, (.45, .095, top + .09), ink, depth=.002)
+    for k in range(3):
+        box("bill", (.07, .008, .11), (.42 + .03 * k, .18, top + .22), paint((.25, .50, .28), .8, 0), 0, rot=(.1, .3 - .3 * k, .4 * k))
+    for x, m in ((-.62, red), (-.50, mustard)):
+        st.lathe("bottle", [(1e-4, 0), (.045, 0), (.048, .17), (.018, .21), (.008, .28), (1e-4, .28)], m, 24).location = (x, .12, top)
+    st.lathe("straws", [(1e-4, 0), (.06, 0), (.065, .16), (.055, .16), (1e-4, .02)], steel, 24).location = (.72, .15, top)
+    for k in range(9):
+        a = k * 2.4
+        st.tube("straw", [(.72 + .02 * math.cos(a), .15 + .02 * math.sin(a), top + .02), (.72 + .055 * math.cos(a), .15 + .055 * math.sin(a), top + .30)], .009, (red, white, mustard)[k % 3])
+    board = st.empty("board", (-1.74, .0, top))
+    board.rotation_euler = (-.14, 0, .10)
+    box("slate", (.50, .03, .38), (0, 0, .20), dark, .01, parent=board)
+    for a, b, p, r_ in ((.55, .05, 0, .39), (.55, .05, 0, .01), (.05, .42, .26, .20), (.05, .42, -.26, .20)):
+        box("slateframe", (a, .05, b), (p, 0, r_), wood, .01, parent=board)
+    for k, (t, m) in enumerate((("NO FREE", white), ("FRIES", mustard))):
+        words(t, .125, (0, -.024, .28 - .15 * k), m, parent=board, depth=.002)
+    for k in range(15):  # keys on the till, and what the last one paid
+        ball("till", (.020, .012, .016), (white, mustard, red)[(k // 5) % 3], (1.09 + .08 * (k % 5), .065, top + .06 + .055 * (k // 5)), seg=10, p=3)
+    words("4.99", .13, (1.25, .37, top + .44), paint((.02, .12, .09), .6), rot=(math.pi / 2 + .25, 0, 0), depth=.002)
+    # the drinks machine
+    e = st.empty("soda", (-3.15, .45, top))
+    box("sodabody", (.80, .50, .95), (0, 0, .48), steel, .04, parent=e)
+    box("sodasign", (.74, .02, .24), (0, -.26, .80), st.glow("sodasign", (1, .30, .22), 1.5), .01, parent=e)
+    words("COLD", .17, (0, -.28, .80), white, parent=e, depth=.004)
+    for k in range(4):
+        box("tap", (.10, .10, .12), (-.27 + .18 * k, -.28, .55), (red, mustard, green, paint(BLUE, .4))[k], .02, parent=e)
+    # the front of the counter: panels, a strip of steel, stools
+    for i in range(14):
+        box("panel", (.38, .03, .46), (-2.99 + .46 * i, -.085, .36), paint((.56, .030, .026) if i % 2 else (.72, .045, .035), .4, .3), .03)
+    for z in (.10, .64, .86, 1.06):
+        box("strip", (6.62, .03, .022), (0, -.09, z), steel, .005)
+    for x in (-2.45, -1.55, 1.55, 2.45):
+        st.lathe("stool", [(1e-4, 0), (.20, 0), (.19, .03), (.035, .05), (.035, .62), (.19, .64), (.19, .67), (1e-4, .67)], steel, 32).location = (x, -.48, 0)
+        ball("stoolseat", (.215, .215, .065), red, (x, -.48, .71), seg=28, p=3)
+    # a gumball machine on one side, plants and a music box on the other
+    st.lathe("gumfoot", [(1e-4, 0), (.18, 0), (.17, .04), (.04, .07), (.04, .62), (.15, .66), (.17, .95), (.10, .98), (1e-4, .98)], red, 32).location = (3.35, -.35, 0)
+    for k in range(70):
+        a, w, r_ = k * 2.4, rnd.uniform(-1, .75), .185
+        u = math.sqrt(1 - w * w)
+        ball("gum", .036, paint(((.9, .1, .1), (.95, .7, .05), (.15, .5, .85), (.2, .65, .25), (.9, .4, .65))[k % 5], .3, .4), (3.35 + r_ * u * math.cos(a), -.35 + r_ * u * math.sin(a), 1.18 + r_ * w), seg=10)
+    ball("gumlid", (.13, .13, .05), red, (3.35, -.35, 1.40), seg=24)
+    plant(-3.75, 1.5, 1.5)
+    # the wall clock
+    ck = (.98, 2.44, 2.42)
+    for r_, m, y in ((.20, red, 0), (.170, white, -.012)):
+        o = ball("clock", (r_, .02, r_), m, (ck[0], ck[1] + y, ck[2]), seg=36)
+    for k in range(12):
+        a = TAU * k / 12
+        ball("tick", (.010, .006, .010), dark, (ck[0] + .135 * math.sin(a), ck[1] - .034, ck[2] + .135 * math.cos(a)), seg=8)
+    for length, w, speed, m in ((.085, .018, .01, dark), (.125, .012, .05, dark), (.130, .007, TAU / 60, red)):
+        h = st.empty("hand", (ck[0], ck[1] - .038, ck[2]))
+        box("handbar", (w, .006, length), (0, 0, length / 2), m, 0, parent=h)
+        for f in range(0, n + 1, 5 if speed > .06 else 30):
+            h.rotation_euler.y = length * 30 + speed * int(f / 30 + .01) if speed > .06 else length * 30
+            h.keyframe_insert("rotation_euler", frame=f)
+    # pictures between the hatches and by the door
+    for k, (x, z, t) in enumerate(((-1.95, 2.42, "HI"), (-2.05, 1.95, "YUM"), (3.15, 2.10, "EAT"))):
+        box("sticker", (.50, .03, .38), (x, 2.49, z), wood, .01)
+        box("stickerin", (.43, .02, .31), (x, 2.475, z), paint(((.10, .42, .46), (.90, .60, .10), (.80, .15, .12))[k], .7), 0)
+        words(t, .19, (x, 2.46, z), paint((.96, .92, .82), .7), depth=.002)
+    # the table: sauces, napkins, salt and pepper, a steel edge, and what the last ones left
+    if c.get("table"):
+        z = .942
+        for x, m in ((-.20, red), (-.10, mustard)):
+            st.lathe("sauce", [(1e-4, 0), (.036, 0), (.038, .13), (.014, .165), (.006, .215), (1e-4, .215)], m, 22).location = (x, -1.42, z)
+            ball("label", (.030, .012, .030), white, (x, -1.452, z + .07), seg=14)
+        box("napkinbox", (.13, .09, .14), (.02, -1.42, z + .07), steel, .015)
+        box("napkins", (.09, .012, .12), (.02, -1.467, z + .078), white, 0)
+        for x, m in ((.115, white), (.165, dark)):
+            st.lathe("shaker", [(1e-4, 0), (.020, 0), (.020, .055), (1e-4, .055)], m, 16).location = (x, -1.43, z)
+            ball("shakertop", (.021, .021, .016), steel, (x, -1.43, z + .060), seg=12)
+        for y in (-2.096, -1.344):
+            box("edgestrip", (2.50, .014, .050), (0, y, .902), steel, .004)
+            for zz in (.890, .914):
+                box("edgeline", (2.50, .018, .004), (0, y, zz), dark, 0)
+        st.lathe("ring", [(.046, 0), (.050, .0015), (.055, 0)], paint((.60, .50, .38), .6), 28).location = (-1.02, -1.92, z)
+        for k in range(14):
+            ball("salt", rnd.uniform(.003, .006), white, (rnd.uniform(-1.15, -.30), rnd.uniform(-2.0, -1.5), z + .003), seg=6)
+    # the floor, and the only one here who really is hungry
+    for k in range(9):
+        o = capsule("dropped", .020, .020, .10, fry, None)
+        o.location, o.rotation_euler = (rnd.uniform(-1.9, 1.9), rnd.uniform(-2.5, -1.3), .022), (0, math.pi / 2, rnd.uniform(0, 3))
+    o = ball("crumpled", (.09, .08, .05), paint((.92, .89, .82), .9, 0), (1.35, -1.75, .05), seg=12, p=1.6)
+    for i, v in enumerate(o.data.vertices):
+        v.co *= 1 + .16 * math.sin(i * 2.7)
+    grey, ear = paint((.42, .40, .42), .85, 0), paint((.90, .55, .55), .7)
+    e = st.empty("mouse")
+    ball("mbody", (.13, .075, .075), grey, (0, 0, .08), e, 20)
+    ball("mhead", (.070, .058, .058), grey, (.13, 0, .11), e, 18)
+    ball("mnose", .014, ear, (.20, 0, .105), e, 8)
+    for q_ in (-1, 1):
+        ball("mear", (.014, .042, .042), grey, (.105, q_ * .050, .175), e, 14)
+        ball("mearin", (.014, .028, .028), ear, (.113, q_ * .050, .175), e, 12)
+        ball("meye", .012, dark, (.180, q_ * .032, .130), e, 8)
+    st.tube("mtail", [(-.12, 0, .07), (-.22, .03, .05), (-.30, -.03, .09), (-.38, .02, .12)], .010, ear, e)
+    f_ = capsule("mfry", .020, .020, .22, fry, e)
+    f_.location, f_.rotation_euler = (.20, .11, .085), (math.pi / 2, 0, 0)
+    for f in range(0, n + 1):
+        t = f / 30
+        run = 1.9 * max(0, t - .35) if t < .95 else 1.14 + 1.9 * max(0, t - 1.55)
+        move = .35 < t < .95 or t > 1.55
+        e.location = (-1.55 + run, -.78, .018 * abs(math.sin(t * 22)) if move else 0)
+        e.rotation_euler = (0, .10 * math.sin(t * 22) if move else -.10, 0 if move else -.5)
+        e.keyframe_insert("location", frame=f)
+        e.keyframe_insert("rotation_euler", frame=f)
 
 
 def tray(what, at, n=60):
